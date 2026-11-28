@@ -121,8 +121,13 @@ describe("Plan B: nutrition sub-navigation", () => {
 
   it("renders the sub-nav with an entry for each anchored section", () => {
     expect(nutritionPage).toContain('aria-label="Nutrition sections"');
-    expect(entries).toEqual(["nut-plan", "nut-grocery", "nut-modes", "nut-programmes", "nut-dishes"]);
-    expect(anchors).toEqual(entries);
+    /* M-265: the Today entry leads (the phone view switcher's first
+       view, anchored on the day group). The nut-today id is written
+       twice in source — the fresh-account section and the day-group
+       wrapper, of which exactly one renders — so the anchor census
+       dedupes before comparing. */
+    expect(entries).toEqual(["nut-today", "nut-plan", "nut-grocery", "nut-modes", "nut-programmes", "nut-dishes"]);
+    expect([...new Set(anchors)]).toEqual(entries);
   });
 
   it("jump margins clear the fixed brand bar", () => {

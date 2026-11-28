@@ -198,7 +198,9 @@ describe("N2 — segmented goal control", () => {
 /* ----------------------- (b) underline sub-nav --------------------- */
 
 describe("N2 — underline sub-nav", () => {
-  const entries = ["nut-plan", "nut-grocery", "nut-modes", "nut-programmes", "nut-dishes"];
+  /* M-265: the Today item leads — it is the phone view switcher's
+     first view and the day group's own anchor. */
+  const entries = ["nut-today", "nut-plan", "nut-grocery", "nut-modes", "nut-programmes", "nut-dishes"];
 
   it("items are text anchors, never pills; the active one is marked for the underline", () => {
     const { container } = render(<NutritionSubNav active="nut-modes" showGrocery />);

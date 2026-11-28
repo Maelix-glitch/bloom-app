@@ -347,7 +347,10 @@ describe("section system — Nutrition page render", () => {
     const nav = container.querySelector<HTMLElement>(".nut-subnav");
     expect(nav, "the sub-nav renders").not.toBeNull();
     const hrefs = [...nav!.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    /* M-265: the Today item leads the bar — the phone view switcher's
+       first view, anchored on the day group. */
     expect(hrefs).toEqual([
+      "#nut-today",
       "#nut-plan",
       "#nut-grocery",
       "#nut-modes",
