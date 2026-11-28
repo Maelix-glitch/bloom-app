@@ -19,6 +19,15 @@
  * flow, period state, current-plan handling and notices are the
  * earlier eras', unchanged; only the presentation was rebuilt.
  *
+ * M-266 (2026-11-28, owner screenshots, desktop + phone): the glow
+ * layer is RETIRED — the four 70px-blurred corner glows washed the
+ * panel out (the bright patch at its top-left) and were the sheet's
+ * scroll lag on the phone; the panel is the family's opaque ink
+ * slab, full stop. The invitation's sub paragraph moves below the
+ * plan rows and the pill, so the plans are the first thing the
+ * scroll area offers; its words are unchanged. The closing lines
+ * stay in the foot zone (M-202's pin), verbatim.
+ *
  * The owner's one amendment to the preview (2026-11-23): when a plan
  * is selected, a GLASS drop-down expands under its row listing what
  * is included in that plan (PAYWALL_BULLETS, the sheet's own words
@@ -380,15 +389,6 @@ export function PaywallSheet({
       size="lg"
       panelClassName="bill-a-panel"
     >
-      {/* Design A's scene: the preview's four corner glows over the
-          ink ground, fixed to the panel while the column scrolls
-          above them. Decorative only. */}
-      <div className="bill-a-glows" aria-hidden="true">
-        <i className="bill-a-glow bill-a-glow--gold-tl" />
-        <i className="bill-a-glow bill-a-glow--sage-r" />
-        <i className="bill-a-glow bill-a-glow--rose-bl" />
-        <i className="bill-a-glow bill-a-glow--gold-br" />
-      </div>
       {/* The family's visible way out, like the tracker and data sheets
           carry: Escape and the backdrop already dismissed this sheet,
           but nothing on screen said so. It only dismisses. The 44px
@@ -410,8 +410,9 @@ export function PaywallSheet({
         <div className="bill-stack">
           <div className="bill-a-wrap">
             {/* Design A's head — the approved preview's composition
-                and words, verbatim: orb, eyebrow, serif headline,
-                the invitation's own sub. */}
+                and words, verbatim: orb, eyebrow, serif headline.
+                (The invitation's own sub rides below the pill since
+                M-266 — see its note there.) */}
             <InvitationOrb />
             <p className="bill-a-eyebrow">Bloom Membership</p>
             <h3 className="bill-a-title">
@@ -419,10 +420,6 @@ export function PaywallSheet({
               <br />
               full bloom.
             </h3>
-            <p className="bill-a-sub">
-              Choose how much of Bloom you want. Every plan keeps your data, your history and
-              your streak, upgrading only opens more of the garden.
-            </p>
 
             {/* What was reached, stated plainly — the context's own
                 headline, kept from the card era: the sheet is specific
@@ -592,6 +589,17 @@ export function PaywallSheet({
                 Manage your membership
               </button>
             ) : null}
+
+            {/* M-266: the invitation's own sub, verbatim — it used to
+                sit under the headline, where its three lines pushed
+                the plan rows below the phone's fold (the owner's
+                "couldn't see the subscription options" screenshot).
+                As reassurance prose it now rides below the pill,
+                after the plans have had the first word. */}
+            <p className="bill-a-sub">
+              Choose how much of Bloom you want. Every plan keeps your data, your history and
+              your streak, upgrading only opens more of the garden.
+            </p>
 
             {notice ? (
               <p className="bill-note" role="status">

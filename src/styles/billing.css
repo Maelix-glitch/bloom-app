@@ -8,6 +8,10 @@
  * its rules live in the M-220 section at the foot of this file, in
  * the preview's literal values (the preview is the spec). The
  * Profile membership card (.bill-plan / .bill-meter) is unchanged.
+ *
+ * M-266 (2026-11-28): the M-220 section's four corner glows are
+ * retired and the plan rows lose their backdrop blur — see the
+ * M-266 notes at those rules. The rest of design A stands.
  * ------------------------------------------------------------------------- */
 
 .bill-stack {
@@ -261,9 +265,10 @@
    no change, even the background color"). The values below are the
    preview's literals, the way M-170 carried the Welcome preview's:
    the ink ground (the house --background token, whose value
-   it is), the four corner glows, the 340px column, Fraunces at
-   37px, the rows at 18px radius over rgba(23, 25, 31, .72) with the
-   preview's own 6px blur, and the gold pill in the preview's
+   it is), the four corner glows (retired by M-266), the 340px
+   column, Fraunces at 37px, the rows at 18px radius over
+   rgba(23, 25, 31, .72) with the preview's own 6px blur (also
+   retired by M-266), and the gold pill in the preview's
    180deg gradient (the --gold-grad-hi / --gold / --gold-grad-lo
    stops at 0/55/100%, on-gold ink a scoped token below) —
    not the house --gold-gradient, whose angle and stops differ. */
@@ -279,54 +284,23 @@
   background: var(--background);
   border-top: 0;
 }
-/* The scene and the foot ride above the glow layer. */
+/* The scroll region and the foot ride above the panel ground.
+   (Born in the glow era to lift them over the scene layer; kept —
+   the layering against the panel's own decorations is still the
+   right order, and .bsheet-foot carries the same in the shell.) */
 .bsheet-panel.bill-a-panel .bsheet-scroll,
 .bsheet-panel.bill-a-panel .bsheet-foot {
   position: relative;
   z-index: 1;
 }
 
-/* The preview's four corner glows, fixed to the panel (the panel
-   clips them at its radius, exactly as the preview's stage does). */
-.bill-a-glows {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.bill-a-glow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-}
-.bill-a-glow--gold-tl {
-  width: 340px;
-  height: 340px;
-  top: -150px;
-  left: -140px;
-  background: radial-gradient(circle, rgba(246, 233, 205, 0.5), rgba(246, 233, 205, 0) 65%);
-}
-.bill-a-glow--sage-r {
-  width: 320px;
-  height: 320px;
-  top: 24%;
-  right: -170px;
-  background: radial-gradient(circle, rgba(143, 199, 162, 0.42), rgba(143, 199, 162, 0) 65%);
-}
-.bill-a-glow--rose-bl {
-  width: 300px;
-  height: 300px;
-  bottom: -140px;
-  left: -120px;
-  background: radial-gradient(circle, rgba(227, 145, 159, 0.34), rgba(227, 145, 159, 0) 65%);
-}
-.bill-a-glow--gold-br {
-  width: 260px;
-  height: 260px;
-  bottom: -110px;
-  right: -90px;
-  background: radial-gradient(circle, rgba(220, 192, 143, 0.4), rgba(220, 192, 143, 0) 65%);
-}
+/* M-266: the preview's four corner glows are RETIRED. Each was a
+   260–340px radial gradient under a 70px blur, fixed inside the
+   panel: the gold one's wash was the bright patch in the owner's
+   desktop screenshot, the set of them was the sheet's scroll lag
+   on his phone, and their light through the rows was what made an
+   opaque panel read as translucent. The panel is the flat ink
+   slab now; nothing paints over it but the content itself. */
 
 /* The preview's centred column. Its rhythm is the preview's own
    margins, so the stack's grid gap must not add a second rhythm:
@@ -391,7 +365,10 @@
   color: var(--foreground);
 }
 .bill-a-sub {
-  margin: 0 0 26px;
+  /* M-266: the sub rides below the pill now (see PaywallSheet) —
+     its spacing is the gap after the purchase cluster, not the
+     headline's after-space. */
+  margin: 22px 0 0;
   font-size: var(--bill-a-fs-sub);
   line-height: 1.65;
   color: rgba(236, 232, 225, 0.64);
@@ -437,8 +414,12 @@
   border: 1px solid rgba(236, 232, 225, 0.1);
   background: rgba(23, 25, 31, 0.72);
   color: var(--foreground);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* M-266: the preview's 6px backdrop blur is gone — a backdrop
+     filter on every row inside a scrolling region repaints on
+     every scroll frame, and since the glow scene retired there is
+     nothing behind the rows but the flat opaque panel for it to
+     blur. The rgba tone over that flat ground reads exactly as
+     the preview's row did over its ground. */
   cursor: pointer;
   font: inherit;
 }
