@@ -23,12 +23,13 @@ import { describe, expect, it } from "vitest";
  * scroll region. M-220 replaced design G's comparison composition with
  * design A, "The Invitation" (owner pick, 2026-11-23, copied exactly
  * from the approved preview), so the G pins became A pins: the panel
- * wears the preview's ink ground, the four glows ride inside it, the
- * column is the preview's 340px measure, the rows and the gold pill
- * carry the preview's literal values, and the owner's glass drop-down
- * is present — as the glass.css material consumed by class, never
- * re-tokenised in this stylesheet (billing.css stays --lg--free, as
- * glass.guard requires of the sheet kit).
+ * wears the preview's ink ground, the column is the preview's 340px
+ * measure, the rows and the gold pill carry the preview's literal
+ * values, and the owner's glass drop-down is present — as the
+ * glass.css material consumed by class, never re-tokenised in this
+ * stylesheet (billing.css stays --lg--free, as glass.guard requires
+ * of the sheet kit). M-266 (2026-11-28) retired the preview's four
+ * corner glows — the glow pin below is an absence pin now.
  */
 
 const SRC = join(process.cwd(), "src");
@@ -93,21 +94,19 @@ describe("paywall layout guards", () => {
     expect(sheetTsx).toContain('panelClassName="bill-a-panel"');
   });
 
-  it("design A: the preview's four corner glows ride inside the panel", () => {
-    expect(sheetTsx).toContain("bill-a-glows");
-    for (const glow of [
-      ".bill-a-glow--gold-tl",
-      ".bill-a-glow--sage-r",
-      ".bill-a-glow--rose-bl",
-      ".bill-a-glow--gold-br",
-    ]) {
-      expect(billingCss, `${glow} must be defined`).toContain(glow);
-    }
-    expect(billingCss).toContain("blur(70px)");
-    /* The preview's own radial stops. */
-    expect(billingCss).toContain("rgba(246, 233, 205, 0.5)");
-    expect(billingCss).toContain("rgba(143, 199, 162, 0.42)");
-    expect(billingCss).toContain("rgba(227, 145, 159, 0.34)");
+  it("M-266: the preview's four corner glows are retired, everywhere", () => {
+    /* The glows were design A's scene (M-220); the owner's
+       2026-11-28 screenshots retired them — the gold one's wash
+       was the bright patch on the panel, and four 70px-blurred
+       layers inside a scrolling sheet were its phone lag. The
+       absence is the pin now (paywallSheetFix.guard.test.ts
+       censuses the whole src tree for the class). */
+    expect(sheetTsx).not.toContain("bill-a-glows");
+    expect(billingCss).not.toContain("bill-a-glow");
+    expect(billingCss).not.toContain("blur(70px)");
+    expect(billingCss).not.toContain("rgba(246, 233, 205, 0.5)");
+    expect(billingCss).not.toContain("rgba(143, 199, 162, 0.42)");
+    expect(billingCss).not.toContain("rgba(227, 145, 159, 0.34)");
   });
 
   it("design A: the column is the preview's 340px measure, centred", () => {

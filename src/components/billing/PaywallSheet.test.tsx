@@ -222,9 +222,10 @@ describe("PaywallHost + PaywallSheet", () => {
     expect(scroll).toBeTruthy();
     expect(scroll!.closest(".bsheet-panel")).toBeTruthy();
     expect(document.querySelector(".bill-a-period .bill-toggle")).toBeTruthy();
-    /* The panel wears design A's ground, and the glows ride in it. */
+    /* The panel wears design A's ground — and since M-266 nothing
+       else rides in it: the preview's glow layer is retired. */
     expect(scroll!.closest(".bsheet-panel")!.className).toContain("bill-a-panel");
-    expect(document.querySelector(".bsheet-panel .bill-a-glows")).toBeTruthy();
+    expect(document.querySelector(".bsheet-panel .bill-a-glows")).toBeNull();
   });
 
   it("different contexts open with their own headline", async () => {
