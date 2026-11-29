@@ -12,6 +12,15 @@
  *    existing user).
  * The locked state is the house invitation: one headline, one line,
  * one gold action into the Assessment on the Profile page.
+ *
+ * M-269 (owner directive 2026-11-29): in front of that gate stands
+ * the tester gate — while the rebuilt engine is in closing testing,
+ * only a granted tester or founder badge (M-209, read here through
+ * the rail identity, the route's badge source) opens the tab at
+ * all; everyone else gets the testing notice. The M-251 cases below
+ * therefore run as a granted tester, and the M-269 block varies the
+ * badges: tester -> page, founder -> page, no badge -> the notice
+ * and NOT the page, whatever the Assessment says.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -38,6 +47,21 @@ vi.mock("@/hooks/useSession", () => ({
   useSession: () => ({ userId: "user-1", ready: true }),
 }));
 
+/* The route reads its badge facts through the rail identity (the
+   M-209 facts the rail already loads). Only the hook is replaced —
+   the rest of the module (the profile-changed event, the cache
+   reset other surfaces use) stays the real one. */
+const rail = vi.hoisted(() => ({
+  identity: null as RailIdentity | null,
+}));
+
+vi.mock("@/hooks/useRailIdentity", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/hooks/useRailIdentity")>();
+  return { ...actual, useRailIdentity: () => rail.identity as RailIdentity };
+});
+
+import type { RailIdentity } from "@/hooks/useRailIdentity";
+import { UNPROVEN_FACTS } from "@/lib/profile/verificationService";
 import { setPref } from "@/lib/prefs";
 import { resetPrefCache } from "@/lib/prefsStore";
 import {
@@ -67,7 +91,27 @@ beforeEach(() => {
       }) as unknown as MediaQueryList);
   window.localStorage.clear();
   resetPrefCache();
+  /* The standing identity is a granted tester, so the M-251 cases
+     below exercise the Assessment gate exactly as they always have;
+     the M-269 block re-seats the badges per case. */
+  setIdentity(["tester"]);
 });
+
+/** Seat the rail identity as a signed-in member holding exactly the
+ *  given member_badges kinds (and, when asked, a trainer row). */
+function setIdentity(memberBadgeKinds: string[], hasTrainerRow = false): void {
+  rail.identity = {
+    status: "signed-in",
+    displayName: null,
+    avatarPath: null,
+    accent: "amber",
+    bio: null,
+    username: null,
+    emailConfirmed: true,
+    verification: UNPROVEN_FACTS,
+    badges: { hasTrainerRow, memberBadgeKinds },
+  };
+}
 
 function seedState(status: AssessmentState["status"], answers = EMPTY_ANSWERS): void {
   const state: AssessmentState = {
@@ -107,5 +151,58 @@ describe("the Nutrition gate (M-251)", () => {
     render(<Gate />);
     expect(screen.queryByText("Nutrition opens after your Assessment")).toBeNull();
     expect(screen.getByText(/What you eat/)).toBeTruthy();
+  });
+});
+
+describe("the Nutrition tester gate (M-269)", () => {
+  it("a granted tester with a completed assessment gets the page, not the notice", () => {
+    setIdentity(["tester"]);
+    seedState("complete");
+    render(<Gate />);
+    expect(screen.getByText(/What you eat/)).toBeTruthy();
+    expect(screen.queryByText("Nutrition is in final testing")).toBeNull();
+  });
+
+  it("the founder badge opens the tab the same way", () => {
+    setIdentity(["founder"]);
+    seedState("complete");
+    render(<Gate />);
+    expect(screen.getByText(/What you eat/)).toBeTruthy();
+    expect(screen.queryByText("Nutrition is in final testing")).toBeNull();
+  });
+
+  it("no badge: the testing notice — and neither the page nor the Assessment invitation", () => {
+    setIdentity([]);
+    seedState("complete");
+    render(<Gate />);
+    expect(screen.getByText("Nutrition is in final testing")).toBeTruthy();
+    expect(
+      screen.getByText(/closing out testing on the rebuilt nutrition engine/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/What you eat/)).toBeNull();
+    expect(screen.queryByText("Nutrition opens after your Assessment")).toBeNull();
+  });
+
+  it("no badge and no assessment: still the notice — the tester gate stands first", () => {
+    setIdentity([]);
+    render(<Gate />);
+    expect(screen.getByText("Nutrition is in final testing")).toBeTruthy();
+    expect(screen.queryByText("Nutrition opens after your Assessment")).toBeNull();
+    expect(screen.queryByText(/What you eat/)).toBeNull();
+  });
+
+  it("a trainer badge alone does not open the tab — tester and founder are the grants", () => {
+    setIdentity([], true);
+    seedState("complete");
+    render(<Gate />);
+    expect(screen.getByText("Nutrition is in final testing")).toBeTruthy();
+    expect(screen.queryByText(/What you eat/)).toBeNull();
+  });
+
+  it("a granted tester without a completed assessment still meets the Assessment lock", () => {
+    setIdentity(["tester"]);
+    render(<Gate />);
+    expect(screen.getByText("Nutrition opens after your Assessment")).toBeTruthy();
+    expect(screen.queryByText("Nutrition is in final testing")).toBeNull();
   });
 });
