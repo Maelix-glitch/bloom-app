@@ -3789,3 +3789,68 @@ a.day-path__label:hover {
     height: 30px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * M-265 — the Nutrition tab becomes switchable views on the phone.
+ * The owner ruled the tab "TOO CONGESTED" on his phone: the today view
+ * is one stack of ~11 sections, roughly 30 phone screens, all competing
+ * at once. On phone widths the sub-nav now SWITCHES views instead of
+ * only marking the scroll position: the page tags each top-level block
+ * with data-nut-view (today / plan / grocery / modes / programmes /
+ * dishes — the twin and the pattern lab ride with plan, the photo
+ * credits with dishes) and marks the root with the active view
+ * (data-nut-view-active, today view only); below, only the active
+ * view's groups render. EVERY rule lives inside this one phone block —
+ * nothing outside it changes, so desktop keeps the full stack and the
+ * anchor behaviour untouched, and a past day (no root marker) shows
+ * everything exactly as before.
+ * The same block carries the phone fixes the inspection measured:
+ * the sub-nav holds one line (it wrapped to two at 350px), the empty
+ * day row stacks so its text is never squeezed into a narrow column
+ * beside its button, the page bottom clears the floating orb / back-
+ * to-top / bottom nav stack, and the day arc's captions — 66px wide
+ * on arc centres the geometry only guarantees ~31px apart at 350px —
+ * narrow and wrap so neighbouring labels no longer collide.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 30rem) {
+  .nut-page[data-nut-view-active="today"] [data-nut-view]:not([data-nut-view="today"]),
+  .nut-page[data-nut-view-active="plan"] [data-nut-view]:not([data-nut-view="plan"]),
+  .nut-page[data-nut-view-active="grocery"] [data-nut-view]:not([data-nut-view="grocery"]),
+  .nut-page[data-nut-view-active="modes"] [data-nut-view]:not([data-nut-view="modes"]),
+  .nut-page[data-nut-view-active="programmes"] [data-nut-view]:not([data-nut-view="programmes"]),
+  .nut-page[data-nut-view-active="dishes"] [data-nut-view]:not([data-nut-view="dishes"]) {
+    display: none;
+  }
+
+  .nut-subnav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nut-subnav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nut-page .empty-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nut-page {
+    /* Over the base calc(var(--space-8) + 84px) ≈ 124px: the phone's
+       floating stack (bottom nav + orb + back-to-top) runs taller
+       than the 84px the base allows for. */
+    padding-bottom: 9rem;
+  }
+
+  .nut-care-node-cap {
+    width: 44px;
+  }
+  .nut-care-node-time {
+    font-size: var(--text-meta);
+    white-space: normal;
+  }
+  .nut-care-node.is-stagger .nut-care-node-cap {
+    transform: translate(-14px, 38px);
+  }
+}

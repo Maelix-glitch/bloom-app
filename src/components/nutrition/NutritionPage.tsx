@@ -15,6 +15,7 @@
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
 import { Camera, Plus, Sparkles, Undo2, X } from "lucide-react";
 
 import { FeelIn } from "@/components/system/FeelIn";
@@ -59,6 +60,29 @@ interface SheetState {
 }
 
 /**
+ * The phone views (M-265): at phone width the today view is not one
+ * ~30-screen stack — the sub-nav switches between these views and the
+ * phone block in nutrition.css shows only the active one. The view is
+ * a pure display grouping: "today" is the day itself (hero, log,
+ * timeline), "plan" carries the plan and the two record insights that
+ * read off it (the metabolic twin, the pattern lab), and grocery,
+ * modes, programmes and dishes keep their own sections' views.
+ * Desktop never hides anything — every hiding rule lives inside the
+ * phone media query.
+ */
+export type NutView = "today" | "plan" | "grocery" | "modes" | "programmes" | "dishes";
+
+/** Each view's sub-nav anchor — the section id its item points at. */
+const ANCHOR_OF_VIEW: Record<NutView, string> = {
+  today: "nut-today",
+  plan: "nut-plan",
+  grocery: "nut-grocery",
+  modes: "nut-modes",
+  programmes: "nut-programmes",
+  dishes: "nut-dishes",
+};
+
+/**
  * The Nutrition sub-nav (brief v7 N2, M-155): the section anchors as
  * plain text under ONE gold underline that slides to the section in
  * view. The pills are retired — no fill, no ring; the active item is
@@ -69,13 +93,25 @@ interface SheetState {
  * does), so an item never points at a section that is not on the
  * page. Until the scrollspy marks a section, no item is selected
  * and the underline stays hidden — the honest state.
+ *
+ * M-265: the items are also the phone view switchers. A click chooses
+ * the item's view (the page re-marks the root, and the phone CSS
+ * shows only that view); on desktop widths the click ALSO keeps the
+ * anchor behaviour, smooth-scrolling to the section, while on phone
+ * the bar itself scrolls to the top of the viewport so the chosen
+ * view starts at its top. `active` is the EFFECTIVE selection the
+ * page computed — the explicitly chosen view wins over the scrollspy;
+ * before any choice the scrollspy drives it, exactly as before.
+ * Without an onSelect (a bare render) the items stay plain anchors.
  */
 export function NutritionSubNav({
   active,
   showGrocery,
+  onSelect,
 }: {
   active: string | null;
   showGrocery: boolean;
+  onSelect?: (view: NutView) => void;
 }) {
   const navRef = useRef<HTMLElement | null>(null);
   const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null);
@@ -90,29 +126,49 @@ export function NutritionSubNav({
     return () => window.removeEventListener("resize", measure);
   }, [active, showGrocery]);
 
-  const itemProps = (id: string) => ({
+  const choose =
+    (id: string, view: NutView) =>
+    (event: ReactMouseEvent<HTMLAnchorElement>) => {
+      if (!onSelect) return;
+      event.preventDefault();
+      onSelect(view);
+      const desktop =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(min-width: 30.0625rem)").matches;
+      if (desktop) {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        navRef.current?.scrollIntoView({ block: "start" });
+      }
+    };
+
+  const itemProps = (id: string, view: NutView) => ({
     className: "nut-subnav__item",
     "data-selected": active === id || undefined,
     "aria-current": active === id ? ("page" as const) : undefined,
+    onClick: choose(id, view),
   });
 
   return (
     <nav ref={navRef} className="nut-subnav" aria-label="Nutrition sections">
-      <a {...itemProps("nut-plan")} href="#nut-plan">
+      <a {...itemProps("nut-today", "today")} href="#nut-today">
+        Today
+      </a>
+      <a {...itemProps("nut-plan", "plan")} href="#nut-plan">
         Plan
       </a>
       {showGrocery ? (
-        <a {...itemProps("nut-grocery")} href="#nut-grocery">
+        <a {...itemProps("nut-grocery", "grocery")} href="#nut-grocery">
           Grocery &amp; pantry
         </a>
       ) : null}
-      <a {...itemProps("nut-modes")} href="#nut-modes">
+      <a {...itemProps("nut-modes", "modes")} href="#nut-modes">
         Condition modes
       </a>
-      <a {...itemProps("nut-programmes")} href="#nut-programmes">
+      <a {...itemProps("nut-programmes", "programmes")} href="#nut-programmes">
         Programmes
       </a>
-      <a {...itemProps("nut-dishes")} href="#nut-dishes">
+      <a {...itemProps("nut-dishes", "dishes")} href="#nut-dishes">
         Dishes
       </a>
       <span
@@ -140,6 +196,13 @@ export function NutritionPage() {
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [undoable, setUndoable] = useState<(Undoable & { entry: LogEntry }) | null>(null);
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
+  /* The phone view (M-265): null until the person picks a sub-nav
+     item; the effective view defaults to "today" and the effective
+     sub-nav selection is the chosen view's anchor once chosen — the
+     scrollspy's mark only drives the bar before any choice. */
+  const [chosenView, setChosenView] = useState<NutView | null>(null);
+  const view: NutView = chosenView ?? "today";
+  const selectedAnchor = chosenView ? ANCHOR_OF_VIEW[chosenView] : activeAnchor;
 
   const isToday = day === nutrition.today;
   const dayLog = nutrition.dayLog(day);
@@ -251,7 +314,10 @@ export function NutritionPage() {
   }, [isToday, freshAccount]);
 
   return (
-    <div className="nut-wrap nut-page">
+    <div
+      className="nut-wrap nut-page"
+      data-nut-view-active={isToday ? view : undefined}
+    >
       <header className="nut-rise">
         <p className="eyebrow">Nutrition</p>
         <h1 className="mt-2 font-display text-[clamp(30px,4.6vw,44px)] leading-[1.05] text-foreground">
@@ -332,11 +398,20 @@ export function NutritionPage() {
           is day-coupled — a dish logged from it lands on the day being
           viewed, which is this page's state. */}
       {isToday ? (
-        <NutritionSubNav active={activeAnchor} showGrocery={!freshAccount} />
+        <NutritionSubNav
+          active={selectedAnchor}
+          showGrocery={!freshAccount}
+          onSelect={setChosenView}
+        />
       ) : null}
 
       {freshAccount ? (
-        <section className="nut-card nut-rise mt-4" aria-label="Nothing logged yet">
+        <section
+          id="nut-today"
+          data-nut-view="today"
+          className="nut-card nut-rise mt-4"
+          aria-label="Nothing logged yet"
+        >
           <EmptyState
             title="Nothing logged yet"
             description="When you log a food, this page fills in, your totals, your week and the patterns behind them, every value labelled with its source."
@@ -351,7 +426,7 @@ export function NutritionPage() {
           />
         </section>
       ) : (
-        <>
+        <div id="nut-today" data-nut-view="today">
           <NutritionHero
             day={day}
             today={nutrition.today}
@@ -399,11 +474,11 @@ export function NutritionPage() {
               <Spectrum rows={spectrum} sex={nutrition.spectrumSex} />
             </div>
           </FeelIn>
-        </>
+        </div>
       )}
 
       {isToday && yesterdayCount > 0 ? (
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex justify-end" data-nut-view="today">
           <Button
             type="button"
             variant="secondary"
@@ -418,9 +493,11 @@ export function NutritionPage() {
       {/* Today's plan — a plan is built for a day, so it belongs to the
           today view; other days are the record, not the plan. */}
       {isToday ? (
-        <FeelIn id="nut-plan" className="nut-jump" delay={60}>
-          <NutritionPlanSection />
-        </FeelIn>
+        <div data-nut-view="plan">
+          <FeelIn id="nut-plan" className="nut-jump" delay={60}>
+            <NutritionPlanSection />
+          </FeelIn>
+        </div>
       ) : null}
 
       {/* The grocery list + pantry (System 5) — derived from the same
@@ -430,9 +507,11 @@ export function NutritionPage() {
           N5 (§7.1): the plan's shopping list precedes the Twin — the
           day reads plan → balance → adjustments → shopping → Twin. */}
       {isToday && !freshAccount ? (
-        <FeelIn id="nut-grocery" className="nut-jump" delay={120}>
-          <GrocerySection />
-        </FeelIn>
+        <div data-nut-view="grocery">
+          <FeelIn id="nut-grocery" className="nut-jump" delay={120}>
+            <GrocerySection />
+          </FeelIn>
+        </div>
       ) : null}
       {/* The metabolic twin — a standing model of the person, computed
           from the record as of today; it belongs to every day's view
@@ -440,45 +519,55 @@ export function NutritionPage() {
           In the merged empty state it steps aside: every one of its
           fields would only read "insufficient". */}
       {!freshAccount ? (
-        <FeelIn delay={180}>
-          <MetabolicTwinSection />
-        </FeelIn>
+        <div data-nut-view="plan">
+          <FeelIn delay={180}>
+            <MetabolicTwinSection />
+          </FeelIn>
+        </div>
       ) : null}
       {/* Condition modes (System 14) — the person's own guardrails on
           the plan above; they belong with the plan, on the today view. */}
       {isToday ? (
-        <FeelIn id="nut-modes" className="nut-jump" delay={240}>
-          <ModesSection />
-        </FeelIn>
+        <div data-nut-view="modes">
+          <FeelIn id="nut-modes" className="nut-jump" delay={240}>
+            <ModesSection />
+          </FeelIn>
+        </div>
       ) : null}
       {/* Programmes — a multi-week arc over the plan, the log and
           the weigh-ins; like the plan, it belongs to the today
           view, other days are the record. */}
       {isToday ? (
-        <FeelIn id="nut-programmes" className="nut-jump" delay={300}>
-          <ProgrammesSection />
-        </FeelIn>
+        <div data-nut-view="programmes">
+          <FeelIn id="nut-programmes" className="nut-jump" delay={300}>
+            <ProgrammesSection />
+          </FeelIn>
+        </div>
       ) : null}
 
       {/* The dish library (D4) — browsing and logging a recipe belong
           to every day's view; a dish logged from here lands on the day
           being viewed. */}
-      <FeelIn id="nut-dishes" className="nut-jump" delay={300}>
-        <DishesSection day={day} />
-      </FeelIn>
+      <div data-nut-view="dishes">
+        <FeelIn id="nut-dishes" className="nut-jump" delay={300}>
+          <DishesSection day={day} />
+        </FeelIn>
+      </div>
 
       {/* The pattern lab reads the log, so on a fresh account it is
           one more empty block — the merged state above covers it. */}
       {!freshAccount ? (
-        <FeelIn delay={300}>
-          <PatternLab patterns={patterns} />
-        </FeelIn>
+        <div data-nut-view="plan">
+          <FeelIn delay={300}>
+            <PatternLab patterns={patterns} />
+          </FeelIn>
+        </div>
       ) : null}
 
       {/* Photo credits — the reference foods' photographs are real
           photographs from Wikimedia Commons; their authors and licences
           are credited in full, one tap away (P3-R). */}
-      <footer className="mt-8 border-t border-border-subtle pt-4">
+      <footer className="mt-8 border-t border-border-subtle pt-4" data-nut-view="dishes">
         <Button type="button" variant="ghost" size="sm" onClick={() => setCreditsOpen(true)}>
           Photo credits
         </Button>
