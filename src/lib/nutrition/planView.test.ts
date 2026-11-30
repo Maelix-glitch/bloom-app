@@ -286,6 +286,52 @@ describe("planView — pickPrimaryMeal (M-149)", () => {
   });
 });
 
+describe("planView — one primary ROW (M-276)", () => {
+  /* Method 18 split the snack slot into occasion rows, and the
+     primary flag is a ROW's, not the slot's: flagging by slot
+     lit both snack rows gold whenever the clock picked the
+     snack slot (the evening double-gold). The primary lands on
+     the picked slot's first row in canonical order, and the
+     rail's "now" follows the same row. */
+  const occasionPlan = (): DailyPlan => ({
+    ...planWithout("timeline"),
+    meals: [
+      planMeal("breakfast"),
+      planMeal("lunch"),
+      { ...planMeal("snack"), occasion: "mid_morning" as const },
+      { ...planMeal("snack"), occasion: "evening" as const },
+      planMeal("dinner"),
+    ],
+  });
+
+  it("16:15, snack window: one primary, on the first snack row; one rail stop is now", () => {
+    const view = buildPlanView({
+      plan: occasionPlan(),
+      log: NO_LOG,
+      now: at("16:15"),
+      byFoodId: BY_FOOD,
+    });
+    const primaries = view.meals.filter((m) => m.primary);
+    expect(primaries).toHaveLength(1);
+    expect(primaries[0]).toMatchObject({ meal: "snack", occasion: "mid_morning" });
+    const nowStops = view.rail.filter((s) => s.state === "now");
+    expect(nowStops).toHaveLength(1);
+    expect(nowStops[0]!.key).toBe("snack:mid_morning");
+  });
+
+  it("20:45, dinner window: the primary is dinner's row, as before", () => {
+    const view = buildPlanView({
+      plan: occasionPlan(),
+      log: NO_LOG,
+      now: at("20:45"),
+      byFoodId: BY_FOOD,
+    });
+    const primaries = view.meals.filter((m) => m.primary);
+    expect(primaries).toHaveLength(1);
+    expect(primaries[0]!.meal).toBe("dinner");
+  });
+});
+
 /* ----------------------------- adjustments ---------------------------- */
 
 const KITCHEN: PlanReason = {

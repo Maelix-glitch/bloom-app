@@ -364,11 +364,7 @@ function clockText(hhmm: string): string {
   return m === 0 ? `${h12}:00 ${period}` : `${h12}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-function buildRail(
-  plan: DailyPlan,
-  viewMeals: readonly PlanViewMeal[],
-  primary: Meal | null,
-): PlanRailStop[] {
+function buildRail(plan: DailyPlan, viewMeals: readonly PlanViewMeal[]): PlanRailStop[] {
   /* Method 18: view meals are keyed by slot AND occasion — the
      snack slot's occasions are separate stops with their own
      totals, not one collapsed snack. */
@@ -386,7 +382,10 @@ function buildRail(
       kind: "meal",
       whenText: time ? `~${clockText(time)}` : WINDOW_WORD[slot]!,
       whenEstimated: time !== null,
-      state: vm?.logged ? "done" : slot === primary ? "now" : "later",
+      /* M-276: "now" is the primary ROW's state (vm.primary),
+         not its slot's — the snack slot's occasions are separate
+         stops, and only the primary row's stop is now. */
+      state: vm?.logged ? "done" : vm?.primary ? "now" : "later",
       meal: slot,
       ...(occasion ? { occasion } : {}),
       ...(vm ? { kcal: vm.totals.kcal } : {}),
@@ -619,15 +618,28 @@ export function buildPlanView(input: PlanViewInput): PlanView {
     nowMin,
   );
 
-  const meals: PlanViewMeal[] = sortMeals(plan.meals).map((source) => ({
-    meal: source.meal,
-    ...(source.occasion ? { occasion: source.occasion } : {}),
-    source,
-    totals: mealTotals(source),
-    logged: loggedOf(source),
-    primary: source.meal === primary,
-    addOns: mealAddOns(source),
-  }));
+  /* M-276: the pick is a SLOT, but the gold is a ROW. Since
+     method 18 the snack slot holds up to three rows (occasions),
+     and flagging by slot equality lit every one of them — two
+     gold Log meal buttons whenever the clock picked the snack
+     slot. The primary lands on the FIRST row of the picked slot
+     in canonical order: the row pickPrimaryMeal's own find
+     selects at slot level, and the row the section already
+     opens by default. Exactly one row is ever primary. */
+  let primaryClaimed = false;
+  const meals: PlanViewMeal[] = sortMeals(plan.meals).map((source) => {
+    const isPrimary = !primaryClaimed && source.meal === primary;
+    if (isPrimary) primaryClaimed = true;
+    return {
+      meal: source.meal,
+      ...(source.occasion ? { occasion: source.occasion } : {}),
+      source,
+      totals: mealTotals(source),
+      logged: loggedOf(source),
+      primary: isPrimary,
+      addOns: mealAddOns(source),
+    };
+  });
 
   const planKcal = meals.reduce((s, m) => s + m.totals.kcal, 0);
   const planProteinG = Math.round(meals.reduce((s, m) => s + m.totals.proteinG, 0) * 10) / 10;
@@ -699,7 +711,7 @@ export function buildPlanView(input: PlanViewInput): PlanView {
       },
       guide: { kcal: plan.targets.kcal, proteinG: plan.targets.proteinG },
     },
-    rail: buildRail(plan, meals, primary),
+    rail: buildRail(plan, meals),
     meals,
     balance: {
       groups,

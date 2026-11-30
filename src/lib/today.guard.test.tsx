@@ -61,6 +61,7 @@ import {
   generatePlan,
   pickPrimaryMeal,
   readPlan,
+  sortMeals,
   writeFoodLog,
   writePlan,
   type LogEntry,
@@ -281,7 +282,27 @@ describe("today guard, the owner's corner, composed through the page", () => {
     expect(golds.length, "primary buttons in the day section").toBe(primarySlot ? 1 : 0);
     if (primarySlot) {
       expect(golds[0]!.textContent).toBe("Log meal");
-      const primaryRow = planSection.querySelector<HTMLElement>(`#meal-${primarySlot}`);
+      /* Method 18 re-contract (M-276, disclosed in the registry):
+         the row lookup names the clock's ROW, not only its slot.
+         The pre-18 selector `#meal-${slot}` matched the slot's
+         only row; since the snack split, rows are keyed slot +
+         occasion (planMeals.guard pins those ids), and the
+         clock's row is the picked slot's first row in canonical
+         order — the row buildPlanView flags primary. Every
+         assertion is unchanged in strength: exactly one gold,
+         and it sits on exactly that row. Nothing is logged today
+         in this fixture, so the first row of the slot is the
+         unlogged row the clock's pick means. */
+      const primaryMealRow = sortMeals(stored.meals).find((m) => m.meal === primarySlot);
+      const primaryRowKey = primaryMealRow?.occasion
+        ? `${primarySlot}:${primaryMealRow.occasion}`
+        : primarySlot;
+      /* The attribute form, as planMeals.guard uses: an occasion
+         row key contains a colon, which an #id selector would
+         read as a pseudo-class. */
+      const primaryRow = planSection.querySelector<HTMLElement>(
+        `[id="meal-${primaryRowKey}"]`,
+      );
       expect(primaryRow, "the clock's meal row renders").not.toBeNull();
       expect(primaryRow!.contains(golds[0]!)).toBe(true);
     }
