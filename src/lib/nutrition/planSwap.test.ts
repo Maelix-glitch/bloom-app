@@ -123,7 +123,9 @@ describe("planWithDishSwapped", () => {
     )!;
     const next = planWithDishSwapped(plan, meal.meal, original.dishId, replacement);
     expect(next).not.toBeNull();
-    const swappedMeal = next!.meals.find((m) => m.meal === meal.meal)!;
+    const swappedMeal = next!.meals.find(
+      (m) => m.meal === meal.meal && m.occasion === meal.occasion,
+    )!;
     const swapped = swappedMeal.dishes.find((d) => d.dishId === replacement.id)!;
     expect(swapped).toBeTruthy();
     expect(swapped.role).toBe(original.role);
@@ -141,7 +143,12 @@ describe("planWithDishSwapped", () => {
     /* The old dish is gone from that meal; other meals are untouched. */
     expect(swappedMeal.dishes.some((d) => d.dishId === original.dishId)).toBe(false);
     for (const other of next!.meals) {
-      if (other.meal !== meal.meal) expect(other).toBe(plan.meals.find((m) => m.meal === other.meal));
+      /* Method 18: identity is slot + occasion — the snack slot's
+         other occasions are other meals, matched by both. */
+      if (other.meal !== meal.meal || other.occasion !== meal.occasion)
+        expect(other).toBe(
+          plan.meals.find((m) => m.meal === other.meal && m.occasion === other.occasion),
+        );
     }
     /* Targets and identity untouched — and the plan still parses. */
     expect(next!.targets).toEqual(plan.targets);
@@ -192,6 +199,33 @@ describe("planWithDishSwapped", () => {
     expect(next!.meals.find((m) => m.meal === "breakfast")!.dishes[0]).toBe(
       legacy.meals.find((m) => m.meal === "breakfast")!.dishes[0],
     );
+  });
+
+  it("records the swap as an event, and the event survives storage (W9 E2)", () => {
+    const plan = ownerPlan();
+    const meal = plan.meals.find((m) => m.dishes.length > 0)!;
+    const original = meal.dishes[0]!;
+    const replacement = DISH_LIBRARY.find(
+      (d) =>
+        d.id !== original.dishId &&
+        !meal.dishes.some((x) => x.dishId === d.id) &&
+        dishPatterns(d).includes("eggetarian"),
+    )!;
+    const next = planWithDishSwapped(plan, meal.meal, original.dishId, replacement)!;
+    expect(next.swapEvents).toEqual([
+      {
+        fromDishId: original.dishId,
+        toDishId: replacement.id,
+        day: plan.day,
+        fromName: original.name,
+        toName: replacement.name.en,
+      },
+    ]);
+    const reread = parsePlanValue(planValueOf(next));
+    expect(reread?.swapEvents).toEqual(next.swapEvents);
+    /* The unswapped plan carries no events, before or after storage. */
+    expect(plan.swapEvents).toBeUndefined();
+    expect(parsePlanValue(planValueOf(plan))?.swapEvents).toBeUndefined();
   });
 
   it("refuses what is not there, and a dish already in the meal", () => {

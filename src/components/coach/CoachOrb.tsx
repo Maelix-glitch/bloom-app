@@ -54,6 +54,7 @@ import { usePlan } from "@/hooks/usePlan";
 import { routeShowsAppNav } from "@/lib/appNav";
 import { GOAL_LABEL } from "@/lib/assessment/questions";
 import { ASSESSMENT_KEY, parseAssessmentState } from "@/lib/assessment/state";
+import { writeAssessmentState } from "@/lib/assessment/resolveProfile";
 import { messageTime } from "@/lib/coach/ui-helpers";
 import {
   DISH_CATEGORY_LABEL,
@@ -711,7 +712,9 @@ export function CoachOrb() {
             ? assessmentStateWithChange(current, proposal, new Date().toISOString())
             : null;
           if (next) {
-            setPref(ASSESSMENT_KEY, next);
+            /* writeAssessmentState keeps the body mirror in step
+               with the applied change (M-267). */
+            writeAssessmentState(next);
             ok = true;
             line = "Applied, your assessment is updated.";
           } else {

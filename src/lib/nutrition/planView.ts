@@ -58,7 +58,7 @@ import {
 } from "./balance";
 import { incompleteOptionalFields, sumNutrients } from "./math";
 import type { Dish } from "./dishes";
-import type { DailyPlan, PlanGoalProfile, PlanMeal, PlanSuggestion } from "./plan";
+import type { DailyPlan, PlanGoalProfile, PlanMeal, PlanSuggestion, SnackOccasion } from "./plan";
 import type { Food, LogEntry, Meal, Nutrients } from "./types";
 
 /* ------------------------------- order --------------------------------- */
@@ -328,6 +328,9 @@ export interface PlanRailStop {
   state: "done" | "now" | "later";
   /** The meal slot, on meal stops — the stop links to its row. */
   meal?: Meal;
+  /** The snack occasion, on a snack stop (method 18) — with the
+   *  slot it identifies WHICH snack meal the stop links to. */
+  occasion?: SnackOccasion;
   /** The meal's kcal (from `mealTotals`), on meal stops. */
   kcal?: number;
 }
@@ -366,17 +369,26 @@ function buildRail(
   viewMeals: readonly PlanViewMeal[],
   primary: Meal | null,
 ): PlanRailStop[] {
-  const bySlot = new Map(viewMeals.map((m) => [m.meal, m] as const));
-  const mealStop = (slot: Meal, label: string, time: string | null): PlanRailStop => {
-    const vm = bySlot.get(slot);
+  /* Method 18: view meals are keyed by slot AND occasion — the
+     snack slot's occasions are separate stops with their own
+     totals, not one collapsed snack. */
+  const bySlot = new Map(viewMeals.map((m) => [`${m.meal}:${m.occasion ?? ""}`, m] as const));
+  const mealStop = (
+    slot: Meal,
+    occasion: SnackOccasion | undefined,
+    label: string,
+    time: string | null,
+  ): PlanRailStop => {
+    const vm = bySlot.get(`${slot}:${occasion ?? ""}`);
     return {
-      key: slot,
+      key: occasion ? `${slot}:${occasion}` : slot,
       label,
       kind: "meal",
       whenText: time ? `~${clockText(time)}` : WINDOW_WORD[slot]!,
       whenEstimated: time !== null,
       state: vm?.logged ? "done" : slot === primary ? "now" : "later",
       meal: slot,
+      ...(occasion ? { occasion } : {}),
       ...(vm ? { kcal: vm.totals.kcal } : {}),
     };
   };
@@ -401,7 +413,8 @@ function buildRail(
     const stops: PlanRailStop[] = [];
     for (const item of plan.timeline.items) {
       if (item.kind === "wake") stops.push(frameStop("wake", item.label, "water", item.time));
-      else if (item.kind === "meal" && item.meal) stops.push(mealStop(item.meal, item.label, item.time));
+      else if (item.kind === "meal" && item.meal)
+        stops.push(mealStop(item.meal, item.occasion, item.label, item.time));
       else if (item.kind === "wind_down")
         stops.push(frameStop("winddown", item.label, "rest", item.time));
       else if (item.kind === "sleep") stops.push(frameStop("bed", item.label, "rest", item.time));
@@ -412,7 +425,7 @@ function buildRail(
      from the meals alone, words instead of times. */
   return [
     frameStop("wake", "On waking", "water", null),
-    ...viewMeals.map((m) => mealStop(m.meal, SLOT_LABEL[m.meal], null)),
+    ...viewMeals.map((m) => mealStop(m.meal, m.occasion, SLOT_LABEL[m.meal], null)),
     frameStop("winddown", "Wind down", "rest", null),
     frameStop("bed", "Bedtime", "rest", null),
   ];
@@ -523,6 +536,11 @@ export interface PlanViewInput {
 
 export interface PlanViewMeal {
   meal: Meal;
+  /** The snack occasion, on snack view meals (method 18): a meal's
+   *  identity in the view is its slot AND its occasion — the snack
+   *  slot holds up to three meals, and rows, rail stops and keys
+   *  tell them apart by it. Absent on mains and pre-18 snacks. */
+  occasion?: SnackOccasion;
   /** The plan's own meal record — rendering reads names, dishes and
    *  suggestions from it; every NUMBER comes from this view. */
   source: PlanMeal;
@@ -603,6 +621,7 @@ export function buildPlanView(input: PlanViewInput): PlanView {
 
   const meals: PlanViewMeal[] = sortMeals(plan.meals).map((source) => ({
     meal: source.meal,
+    ...(source.occasion ? { occasion: source.occasion } : {}),
     source,
     totals: mealTotals(source),
     logged: loggedOf(source),

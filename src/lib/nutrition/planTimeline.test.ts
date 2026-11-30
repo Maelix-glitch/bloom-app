@@ -124,25 +124,34 @@ describe("P12 · the relative day", () => {
     expect(items[0]).toMatchObject({ kind: "wake", label: "On waking", time: null });
     expect(items[items.length - 1]).toMatchObject({ kind: "sleep", label: "Bedtime", time: null });
     expect(items.every((i) => i.time === null)).toBe(true);
-    /* Every composed meal appears exactly once, in day order. */
-    const meals = items.filter((i) => i.kind === "meal").map((i) => i.meal);
+    /* Every composed meal appears exactly once, in day order —
+       method 18: a meal's identity is its slot AND its occasion
+       (the snack slot holds up to three meals now). */
+    const meals = items
+      .filter((i) => i.kind === "meal")
+      .map((i) => `${i.meal}:${i.occasion ?? ""}`);
     expect(new Set(meals).size).toBe(meals.length);
-    expect([...meals].sort()).toEqual(plan.meals.map((m) => m.meal).sort());
+    expect([...meals].sort()).toEqual(
+      plan.meals.map((m) => `${m.meal}:${m.occasion ?? ""}`).sort(),
+    );
     expect(items.some((i) => i.kind === "wind_down")).toBe(true);
     /* The snapshot records the absence of an anchor honestly. */
     expect(plan.inputs.wakeTime).toBeNull();
     expect(plan.inputs.bedTime).toBeNull();
   });
 
-  it("a one-meal day still opens and closes: wake, lunch, snack, wind-down, sleep", () => {
+  it("a one-meal day still opens and closes: wake, mid-morning snack, lunch, evening snack, wind-down, sleep", () => {
     const plan = gen(fullProfile("omnivore", { mealsPerDay: 1 }));
     const kinds = plan.timeline!.items.map((i) => i.kind);
     expect(kinds[0]).toBe("wake");
     expect(kinds[kinds.length - 1]).toBe("sleep");
-    expect(plan.timeline!.items.filter((i) => i.kind === "meal").map((i) => i.meal)).toEqual([
-      "lunch",
-      "snack",
-    ]);
+    /* Method 18: the snack arrives as its two occasions, one
+       either side of the day's single main. */
+    expect(
+      plan.timeline!.items
+        .filter((i) => i.kind === "meal")
+        .map((i) => `${i.meal}:${i.occasion ?? "-"}`),
+    ).toEqual(["snack:mid_morning", "lunch:-", "snack:evening"]);
   });
 });
 

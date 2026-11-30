@@ -74,6 +74,7 @@ import {
   readPlan,
   writePlan,
   type DailyPlan,
+  type PlanMeal,
   type Meal,
   type PlanTimeline,
   type PlanTimelineItem,
@@ -173,13 +174,31 @@ function fixtureTimeline(
     dinner: "Dinner",
     snack: "Snack",
   };
+  /* Method 18: the fixture timeline matches the plan's meals by
+     slot + occasion, as the parser now requires — the snack slot's
+     occasions each get an item: the evening occasion keeps the
+     slot's stated time, the mid-morning sits between breakfast
+     and lunch. */
+  const occasionTime = (m: PlanMeal): string | null => {
+    if (m.occasion === "mid_morning") return "10:45";
+    if (m.occasion === "pre_sleep") return "22:00";
+    return times[m.meal] ?? null;
+  };
+  const occasionLabel = (m: PlanMeal): string =>
+    m.occasion === "mid_morning"
+      ? "Mid-morning snack"
+      : m.occasion === "pre_sleep"
+        ? "Before bed"
+        : (labels[m.meal] ?? slotLabel[m.meal]);
   const meals = plan.meals
-    .filter((m) => times[m.meal])
+    .filter((m) => occasionTime(m) !== null)
     .map((m): PlanTimelineItem => ({
       kind: "meal",
       meal: m.meal,
-      time: times[m.meal]!,
-      label: labels[m.meal] ?? slotLabel[m.meal],
+      ...(m.occasion ? { occasion: m.occasion } : {}),
+      ...(m.occasion === "pre_sleep" ? { preSleep: true } : {}),
+      time: occasionTime(m)!,
+      label: occasionLabel(m),
     }))
     .sort((a, b) => (a.time! < b.time! ? -1 : 1));
   return {
@@ -382,6 +401,10 @@ describe("day arc guard, your whole day as the Day Arc (M-198)", () => {
           (m): PlanTimelineItem => ({
             kind: "meal",
             meal: m.meal,
+            /* Method 18: items carry their meal's occasion, as
+               the parser's matching requires. */
+            ...(m.occasion ? { occasion: m.occasion } : {}),
+            ...(m.occasion === "pre_sleep" ? { preSleep: true } : {}),
             time: null,
             label: slotLabel[m.meal],
           }),
