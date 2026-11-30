@@ -6,7 +6,7 @@
 
 import { useCallback, useMemo } from "react";
 
-import { getPref, setPref } from "@/lib/prefs";
+import { getPref } from "@/lib/prefs";
 import { usePrefValue } from "@/lib/prefsStore";
 import { useBodyProfile } from "@/hooks/useBodyProfile";
 import {
@@ -28,6 +28,7 @@ import {
   withPending,
   writeAssessmentHistoryValue,
 } from "@/lib/assessment/history";
+import { writeAssessmentState } from "@/lib/assessment/resolveProfile";
 import type { AssessmentStep } from "@/lib/assessment/questions";
 import type { ConsentRecord } from "@/lib/vitalis/domain/consent";
 
@@ -79,30 +80,30 @@ export function useAssessment(): AssessmentStore {
     if (snapshot) {
       writeAssessmentHistoryValue(withPending(readAssessmentHistoryValue(), snapshot));
     }
-    setPref(ASSESSMENT_KEY, beginAssessment(s, nowIso(), s.startedAt === null ? seed : undefined));
+    writeAssessmentState(beginAssessment(s, nowIso(), s.startedAt === null ? seed : undefined));
   }, [seed]);
 
   const saveStepFn = useCallback(
     (patch: Partial<AssessmentAnswers>, resumeStep: AssessmentStep) => {
-      setPref(ASSESSMENT_KEY, saveStep(current(), patch, resumeStep, nowIso()));
+      writeAssessmentState(saveStep(current(), patch, resumeStep, nowIso()));
     },
     [],
   );
 
   const recordConsentsFn = useCallback((records: ConsentRecord[]) => {
     if (records.length === 0) return;
-    setPref(ASSESSMENT_KEY, recordConsents(current(), records, nowIso()));
+    writeAssessmentState(recordConsents(current(), records, nowIso()));
   }, []);
 
   const complete = useCallback(() => {
-    setPref(ASSESSMENT_KEY, completeAssessment(current(), nowIso()));
+    writeAssessmentState(completeAssessment(current(), nowIso()));
     /* The retake finished: the snapshot it replaced becomes history. */
     const history = readAssessmentHistoryValue();
     if (history.pending) writeAssessmentHistoryValue(commitPending(history));
   }, []);
 
   const restart = useCallback(() => {
-    setPref(ASSESSMENT_KEY, restartAssessment(current(), nowIso()));
+    writeAssessmentState(restartAssessment(current(), nowIso()));
   }, []);
 
   return {

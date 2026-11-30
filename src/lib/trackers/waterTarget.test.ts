@@ -4,11 +4,14 @@
  * Trackers).
  *
  * The one guide: `bodyTargetsOf` in lib/health/body.ts — the function the
- * plan composer itself consults (directly as usePlan's fallback input,
- * and wrapped by `targetsFor` for the gated outcome). These tests pin
- * that the resolver Trackers read returns THAT figure, and that a plan
- * composed the way usePlan composes it carries the identical number in
- * its hydration schedule. Same source, not same-looking.
+ * plan composer itself consults, wrapped by `targetsFor` for the gated
+ * outcome. These tests pin that the resolver Trackers read returns THAT
+ * figure, and that a plan composed the way usePlan composes it carries
+ * the identical number in its hydration schedule. Same source, not
+ * same-looking. (M-267: the composer no longer takes a body-document
+ * water input at all — the gated outcome is the plan's only water
+ * source, and this resolver resolves through the shared
+ * `resolveProfile` assembly `usePlan` itself calls.)
  */
 import { describe, expect, it } from "vitest";
 
@@ -89,8 +92,8 @@ describe("waterTargetMlOf — the resolver reads the plan's own guide", () => {
       fallbackTargets: null,
       foods: USDA_REFERENCE_FOODS,
       dishes: DISH_LIBRARY,
-      /* usePlan's own wiring: the body profile's water target rides along. */
-      waterMl: bodyTargetsOf(legacy, DAY)?.waterMl ?? null,
+      /* usePlan's own wiring (M-267): no water input — the gated
+         outcome carries the figure, as it carries the calories. */
       day: DAY,
       now: NOW,
       id: "plan-water-sync",
@@ -162,7 +165,6 @@ describe("planWaterTargetMlOf — the plan's own resolution, shared", () => {
       fallbackTargets: null,
       foods: USDA_REFERENCE_FOODS,
       dishes: DISH_LIBRARY,
-      waterMl: null,
       day: DAY,
       now: NOW,
       id: "plan-water-assessment-only",
@@ -202,6 +204,28 @@ describe("planWaterTargetMlOf — the plan's own resolution, shared", () => {
         today: DAY,
       }),
     ).toBeNull();
+  });
+
+  it("M-268: the hot-day switch adds 500 ml on BOTH legs, so they never split by the allowance", () => {
+    /* The gated leg (Assessment complete): female, light →
+       1,500 + 150 = 1,650 off; 2,150 on. */
+    const off = planWaterTargetMlOf({
+      assessmentState: ASSESSMENT_COMPLETE,
+      bodyProfile: DEFAULT_BODY,
+      today: DAY,
+    });
+    const on = planWaterTargetMlOf({
+      assessmentState: ASSESSMENT_COMPLETE,
+      bodyProfile: DEFAULT_BODY,
+      today: DAY,
+      waterHeatAllowance: true,
+    });
+    expect(off).toBe(1650);
+    expect(on).toBe(2150);
+    /* The body leg (no Assessment): BODY_PROFILE resolves 2,200
+       off (the pin above); the same +500 on. */
+    expect(waterTargetMlOf(BODY_PROFILE, DAY)).toBe(2200);
+    expect(waterTargetMlOf(BODY_PROFILE, DAY, true)).toBe(2700);
   });
 });
 

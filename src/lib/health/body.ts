@@ -92,8 +92,24 @@ export interface BodyTargets {
   /** The raw deficit/surplus before the floor, for an honest explanation. */
   calorieDelta: number;
   floorApplied: boolean;
+  /** M-268: the ICMR-NIN deficit rail (the deficit may not exceed
+   *  40% of estimated needs) is what set the target, not the pace. */
+  deficitCapApplied: boolean;
   proteinG: number;
   waterMl: number;
+  /** The pace the target arithmetic carries: for loss, the stated
+   *  pace after the absolute cap AND the body-weight cap (M-268:
+   *  at most 1% of body weight per week); for gain, the stated pace
+   *  (the surplus itself is a percentage of maintenance, M-268);
+   *  for maintain/recomp, the stated pace, unused. */
+  rateKgPerWeek: number;
+  /** The pace the FLOORED target actually delivers, kg per week —
+   *  the F-06 effective rate, stated for every lose/gain target
+   *  (not only when a goal weight exists), because the trend
+   *  proposal (M-268) judges the record against the pace the plan
+   *  was really built to deliver. Null for maintain/recomp, and
+   *  when the floor leaves no delivered pace at all. */
+  expectedRateKgPerWeek: number | null;
   /** Null when there is no goal weight. */
   weeksToGoal: number | null;
   goalDate: string | null;
@@ -166,7 +182,28 @@ export function calorieFloor(sex: BodySex): number {
   return 1350;
 }
 
-export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets | null {
+/** The gain surplus as a share of maintenance (M-268, Grand Phase
+ *  targets pass): a percentage, not a flat kcal add — Iraki et al.
+ *  2019 put the off-season surplus at 10–20% of maintenance for
+ *  novice/intermediate lifters (5–10% advanced); Bloom takes the
+ *  middle of the band. Slater et al. 2019: larger surpluses mainly
+ *  add fat mass. */
+export const GAIN_SURPLUS_SHARE = 0.15;
+
+/** The user-switched hot-day water allowance (M-268): added AFTER
+ *  the 3,000 ml clamp, so the effective ceiling with it on is
+ *  3,500 ml. No authority publishes a fixed heat figure — EFSA's
+ *  adequate intake is scoped to moderate temperature and ICMR-NIN
+ *  2024 confirms the need rises in very hot weather without naming
+ *  a number — so this is a guide the person switches on, never a
+ *  measurement, and the copy says so. */
+export const HEAT_ALLOWANCE_ML = 500;
+
+export function bodyTargetsOf(
+  profile: BodyProfile,
+  today: string,
+  opts?: { heatAllowance?: boolean },
+): BodyTargets | null {
   if (!isBodyReady(profile) || !profile.age) return null;
   const heightCm = profile.heightCm!;
   const weightKg = profile.weightKg!;
@@ -177,28 +214,73 @@ export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets 
   const bmr = bmrOf(profile)!;
   const tdee = round(bmr * ACTIVITY_FACTOR[profile.activity]);
 
-  const rate = Math.min(MAX_RATE_KG_PER_WEEK, Math.max(0.25, profile.rateKgPerWeek || 0.5));
+  const statedRate = Math.min(MAX_RATE_KG_PER_WEEK, Math.max(0.25, profile.rateKgPerWeek || 0.5));
+  /* M-268 (Grand Phase targets pass): for LOSS the pace is also
+     capped at 1% of body weight per week — the top of the supported
+     0.5–1% band (Helms et al. 2014; Garthe et al. 2011: at 1.4% of
+     body weight per week athletes lost the same fat and gained no
+     lean mass, where 0.7% gained both). A slower chosen pace stands
+     untouched; the cap only bites where the flat 0.75 kg ceiling
+     would let a lighter person plan faster than 1% of themselves. */
+  const rate = profile.goal === "lose" ? Math.min(statedRate, weightKg * 0.01) : statedRate;
   /* Recomposition is maintenance energy by definition — the same weight,
      differently composed — so it takes no rate delta, exactly like
-     maintain. Only its protein band differs (below). */
+     maintain. Only its protein band differs (below). Gain's delta is
+     a percentage of maintenance (GAIN_SURPLUS_SHARE), not the pace
+     times a constant: a flat add overfeeds small bodies and
+     underfeeds large ones. */
   const rawDelta =
-    profile.goal === "maintain" || profile.goal === "recomp" ? 0 : round((rate * 7700) / 7);
+    profile.goal === "maintain" || profile.goal === "recomp"
+      ? 0
+      : profile.goal === "gain"
+        ? round(tdee * GAIN_SURPLUS_SHARE)
+        : round((rate * 7700) / 7);
   const rawCalories = profile.goal === "lose" ? tdee - rawDelta : profile.goal === "gain" ? tdee + rawDelta : tdee;
   const floor = calorieFloor(profile.sex);
   const floorApplied = rawCalories < floor;
-  const calories = Math.max(floor, Math.min(4500, round(rawCalories)));
+  let calories = Math.max(floor, Math.min(4500, round(rawCalories)));
+  /* The deficit rails (M-268; ICMR-NIN, Dietary Guidelines for
+     Indians 2024): a reducing diet's deficit may not exceed 40% of
+     daily energy needs — beyond it, higher protein can no longer
+     protect muscle — and intake never goes below 1,000 kcal/day.
+     The second rail needs no code of its own: the sex floors above
+     (1,200 to 1,500) already hold every target above 1,000, and a
+     test sweeps profiles to keep it true. The 40% rail does bind:
+     where the pace's deficit would pass it, the target rises to
+     60% of needs and the outcome says which rail held it. */
+  let deficitCapApplied = false;
+  if (profile.goal === "lose") {
+    const deficitCapKcal = Math.ceil(tdee * 0.6);
+    if (calories < deficitCapKcal) {
+      calories = deficitCapKcal;
+      deficitCapApplied = true;
+    }
+  }
 
-  /* Protein bands (g per kg body weight): lose 1.8 (a deficit needs the
-     most protection per calorie), gain 1.6, maintain 1.4. Recomposition
-     gets 2.2 — the highest band of the four, because it asks for fat loss
-     and muscle gain at maintenance energy, the most protein-demanding
-     combination. 2.2 g/kg is the upper confidence bound in Morton et al.'s
-     2018 meta-analysis of protein and lean mass (BJSM), and sits inside
-     the ISSN position stand's range for maximising lean mass; the safety
-     classifier separately blocks the profiles for whom a high-protein
-     target needs a clinician (chronic kidney disease, pregnancy,
-     eating-disorder history), so the band never reaches them from here.
-     BASIS (M-219, audit F-05): the band multiplies a REFERENCE weight,
+  /* Protein bands (g per kg of the basis weight below). M-268
+     (Grand Phase targets pass, 2026-11-28) re-set two bands against
+     the evidence the phase read in full text: LOSE rose 1.8 → 2.2 —
+     a deficit is where lean mass is lost, and the sports-medicine
+     band for hypocaloric retention runs higher than 1.8 (ISSN
+     position stand, Jäger et al. 2017: 2.3–3.1 g/kg of fat-free
+     mass for resistance-trained dieters; Helms et al. 2014 the
+     same per kg of lean mass) — 2.2 on Bloom's basis weight is the
+     defensible middle for general users, with the 2.3+ territory
+     left to lean, trained people in larger deficits. GAIN rose
+     1.6 → 1.8: Morton et al. 2018 (49 studies, BJSM) put the
+     fat-free-mass breakpoint at ~1.62 g/kg with the confidence
+     interval reaching ~2.2, and Iraki et al. 2019 recommend
+     1.6–2.2 — 1.8 centres the band instead of sitting on its
+     floor. RECOMP stays 2.2 (inside the 1.6–2.4 band the
+     recomposition literature clusters in, Barakat et al. 2020;
+     Longland et al. 2016 used 2.4 under deficit), and MAINTAIN
+     stays 1.4 (the ISSN floor for exercising adults, Jäger et
+     al. 2017). The safety classifier separately blocks the
+     profiles for whom a high-protein target needs a clinician
+     (chronic kidney disease, pregnancy, eating-disorder history),
+     so the bands never reach them from here.
+     BASIS (M-219, audit F-05 — UNCHANGED by M-268; the basis is a
+     human-review item, M-82): the band multiplies a REFERENCE weight,
      not always the scale weight. Above the healthy range (BMI ≥ 23),
      dosing on actual weight treats adipose tissue as protein-demanding
      mass and — where the calorie floor binds — pushes protein past the
@@ -207,7 +289,7 @@ export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets 
      (22.9 × height²): the lean-mass-protective dose for the body the
      plan is feeding, uninfluenced by the fat mass it is reducing. */
   const proteinPerKg =
-    profile.goal === "lose" ? 1.8 : profile.goal === "gain" ? 1.6 : profile.goal === "recomp" ? 2.2 : 1.4;
+    profile.goal === "lose" ? 2.2 : profile.goal === "gain" ? 1.8 : profile.goal === "recomp" ? 2.2 : 1.4;
   const proteinBasisKg = bmi >= OVERWEIGHT_BMI ? max : weightKg;
   const proteinG = round(proteinBasisKg * proteinPerKg);
 
@@ -236,7 +318,13 @@ export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets 
           : profile.activity === "active"
             ? 500
             : 700;
-  const waterMl = Math.round(Math.min(3000, Math.max(1200, drinkingBaseMl + activityBonus)) / 50) * 50;
+  const clampedWaterMl =
+    Math.round(Math.min(3000, Math.max(1200, drinkingBaseMl + activityBonus)) / 50) * 50;
+  /* The hot-day allowance (M-268) applies AFTER the clamp: a
+     very-active person already sits at 2,600 ml, and clamping
+     after adding would silently eat the allowance the person
+     switched on. With it on, the effective ceiling is 3,500 ml. */
+  const waterMl = opts?.heatAllowance ? clampedWaterMl + HEAT_ALLOWANCE_ML : clampedWaterMl;
 
   const targetWeightKg =
     profile.targetWeightKg && profile.targetWeightKg >= 30
@@ -244,6 +332,20 @@ export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets 
       : profile.goal === "maintain" || profile.goal === "recomp"
         ? weightKg
         : null;
+
+  /* The pace the floored target actually delivers (M-219's F-06
+     effective rate, hoisted in M-268 so the trend proposal can
+     judge the record against it too): the delivered deficit or
+     surplus, restated as kg per week. Zero or backwards — the
+     floor ate the whole pace — means no honest expectation, and
+     the field stays null rather than naming a pace the plan
+     cannot deliver. */
+  const deliveredDelta =
+    profile.goal === "lose" ? tdee - calories : profile.goal === "gain" ? calories - tdee : 0;
+  const expectedRateKgPerWeek =
+    (profile.goal === "lose" || profile.goal === "gain") && deliveredDelta > 0
+      ? round((deliveredDelta * 7) / 7700, 2)
+      : null;
 
   let weeksToGoal: number | null = null;
   let goalDate: string | null = null;
@@ -268,7 +370,6 @@ export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets 
          35 kg reads ~47 weeks, not the 35 the requested 1.0 kg/wk
          used to print. When the delivered delta is zero or runs the
          wrong way, no honest date exists and none is shown. */
-      const deliveredDelta = profile.goal === "lose" ? tdee - calories : calories - tdee;
       const effectiveRate = (deliveredDelta * 7) / 7700;
       if (effectiveRate > 0) {
         weeksToGoal = Math.ceil(diff / effectiveRate);
@@ -289,8 +390,11 @@ export function bodyTargetsOf(profile: BodyProfile, today: string): BodyTargets 
     calorieDelta:
       profile.goal === "lose" ? calories - tdee : profile.goal === "gain" ? calories - tdee : 0,
     floorApplied,
+    deficitCapApplied,
     proteinG,
     waterMl,
+    rateKgPerWeek: round(rate, 2),
+    expectedRateKgPerWeek,
     weeksToGoal,
     goalDate,
     targetWeightKg,

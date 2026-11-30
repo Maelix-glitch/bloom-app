@@ -256,9 +256,12 @@ describe("today guard, the owner's corner, composed through the page", () => {
        header card ("Your plan for today") carries the head alone. */
     const planSection = sectionByLabel(container, "Your day");
 
-    /* Every meal offers the same short label; only styling differs. */
+    /* Every meal offers the same short label; only styling differs.
+       Method 18: the count is the stored plan's own meal count —
+       the snack slot's occasions are rows of their own now (the
+       owner's recomp day carries five rows here). */
     const logButtons = within(planSection).getAllByRole("button", { name: "Log meal" });
-    expect(logButtons.length).toBe(4);
+    expect(logButtons.length).toBe(readPlan()?.meals.length);
     expect(within(planSection).queryByRole("button", { name: "Log this meal" })).toBeNull();
 
     /* The primary belongs to the CLOCK's pick (brief v7 M-149:
@@ -288,7 +291,8 @@ describe("today guard, the owner's corner, composed through the page", () => {
        are the section's labelled articles ("Breakfast plan"); the
        learning insights are articles too, and are not meal rows. */
     const cards = planSection.querySelectorAll('article[aria-label$=" plan"]');
-    expect(cards.length).toBe(4);
+    /* Method 18: one card per stored meal row, occasions included. */
+    expect(cards.length).toBe(stored.meals.length);
     for (const card of cards) {
       expect(card.querySelector(".meal-macros .dot--protein"), "protein dot").not.toBeNull();
       expect(card.querySelector(".meal-macros .dot--carb"), "carb dot").not.toBeNull();

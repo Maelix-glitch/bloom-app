@@ -110,6 +110,58 @@ const PREPARATION = {
   "12-495": "as_purchased",
 };
 
+const CURATION = {
+  "12-495": {
+    kind: "food",
+    moments: ["morning", "pre_activity", "lunch", "evening"],
+    comboRoles: ["protein_anchor", "calcium_source", "slow_protein"],
+  },
+};
+
+/* W7 (M-273, 2026-11-29): the curation pins — kind, moments and
+   combo roles per pick, assigned by the same mechanical rules the
+   USDA wave's scan applied (moments by kind/group; roles by the
+   food's own values and group). The goal SHELVES are never pinned:
+   they are derived from the food's published values by the one
+   shared derivation (src/lib/nutrition/curation.ts) at generation
+   time and re-derived by --check, so a tag can never drift from
+   the values it describes. */
+const { deriveShelves, bridgeEligible } = await load("src/lib/nutrition/curation.ts");
+
+function curationFor(code, per100g, servings, classification) {
+  const pin = CURATION[code];
+  if (!pin) throw new Error(`pick ${code} has no pinned curation`);
+  const input = { per100g, servings, group: classification.group, kind: pin.kind };
+  if (pin.moments.includes("hunger_bridge") && !bridgeEligible(input)) {
+    throw new Error(`pick ${code} is pinned to the hunger bridge but its own values do not pass the bridge rule`);
+  }
+  return {
+    shelves: deriveShelves(input),
+    kind: pin.kind,
+    moments: pin.moments,
+    comboRoles: pin.comboRoles,
+  };
+}
+
+function checkCuration(fail, food, code) {
+  const pin = CURATION[code];
+  if (!pin) fail(`${food.id} has no pinned curation`);
+  const expected = {
+    shelves: deriveShelves({
+      per100g: food.per100g,
+      servings: food.servings ?? [],
+      group: food.classification?.group ?? null,
+      kind: pin.kind,
+    }),
+    kind: pin.kind,
+    moments: pin.moments,
+    comboRoles: pin.comboRoles,
+  };
+  if (JSON.stringify(food.curation) !== JSON.stringify(expected)) {
+    fail(`${food.id} curation differs from its pin/derivation: ships ${JSON.stringify(food.curation)}, expected ${JSON.stringify(expected)}`);
+  }
+}
+
 /** Which workbook sheet + column header carries each shipped field. */
 const FIELD_SOURCES = [
   { sheet: "1.3 Proximates", header: "Energy (kcal) (kcal)", field: "kcal" },
@@ -288,6 +340,7 @@ function extractFood(pick, workbookPath, strings, paths) {
     },
     classification,
     preparation: { state: preparationState },
+    curation: curationFor(pick.code, per100g, [], classification),
   };
 }
 
@@ -392,6 +445,7 @@ async function check() {
     if (food.preparation?.state !== PREPARATION[pick.code]) {
       fail(`${food.id} ships with preparation basis "${food.preparation?.state}", pinned as "${PREPARATION[pick.code]}"`);
     }
+    checkCuration(fail, food, pick.code);
   }
   const fingerprint = createHash("sha256").update(canonicalise(raw), "utf8").digest("hex");
   if (fingerprint !== data.COFID_REFERENCE_FINGERPRINT) {
