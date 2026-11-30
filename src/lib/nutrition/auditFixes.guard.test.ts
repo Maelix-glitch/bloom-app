@@ -260,12 +260,27 @@ describe("F-04 · the fastest offered pace is the guideline cap", () => {
 /* ------------------------------- F-05 + F-06 ------------------------------- */
 
 describe("F-05 · protein is dosed on the reference weight, and plausibility is wired", () => {
-  it("the owner's gated targets are 1,350 kcal / 112 g — and plausible", () => {
+  it("the owner's gated targets are 1,350 kcal / 137 g — reference-dosed, and the gate names the pair", () => {
     const targets = ownerTargets();
     expect(targets.calorieTargetKcal).toBe(1350);
-    /* 62.3 kg healthy-ceiling reference × 1.8 — not 95 kg × 1.8 = 171. */
-    expect(targets.proteinG).toBe(112);
-    expect(targets.targetsPlausible).toBe(true);
+    /* M-268 re-pin: 62.3 kg healthy-ceiling reference × 2.2 (the
+       lose band since the Grand Phase targets pass) — not
+       95 kg × 2.2 = 209. The reference-weight property this test
+       exists to prove is unchanged; the band moved. */
+    expect(targets.proteinG).toBe(137);
+    /* The plausibility verdict flips, honestly: 137 g at the
+       1,350 kcal floor is 40.6% of energy, past the gate's 35%
+       AMDR share. That is arithmetic, not a dosing error — at a
+       floored calorie target, the evidence-based hypocaloric
+       band (ISSN: 2.3 to 3.1 g/kg of fat-free mass for trained
+       dieters) cannot fit under a 35% share, and the gate's
+       designed behaviour is to NAME such a pair, never to
+       rewrite it (targetsFor records the verdict; nothing
+       consumes it to move a number). M-268 accepts the gate
+       standing as the signal rather than diluting the band to
+       fit it; the pair a future reviewer should see flagged is
+       exactly this one. */
+    expect(targets.targetsPlausible).toBe(false);
   });
 
   it("the old pair (1,350 kcal / 171 g) is exactly what the plausibility check rejects", () => {

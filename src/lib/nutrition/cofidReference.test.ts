@@ -133,7 +133,7 @@ describe("the CoFID reference set (M-229)", () => {
     expect(COFID_REFERENCE_VERSION.releases).toBe("2021 update (19 March 2021)");
     expect(COFID_REFERENCE_VERSION.retrievedOn).toBe(COFID_REFERENCE_RETRIEVED_ON);
     expect(COFID_REFERENCE_VERSION.fingerprint).toBe(COFID_REFERENCE_FINGERPRINT);
-    expect(cofidDatasetVersionLine()).toContain("fingerprint 3db8ba0e");
+    expect(cofidDatasetVersionLine()).toContain("fingerprint 5f269573");
   });
 
   it("passes the licence gate through the registry, honestly derived", () => {
@@ -148,11 +148,13 @@ describe("the CoFID reference set (M-229)", () => {
   });
 
   it("joins the combined library without touching the USDA set", () => {
-    expect(USDA_REFERENCE_FOODS.length).toBe(158);
+    expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     expect(USDA_REFERENCE_FOODS.every((f) => f.provenance.kind === "usda")).toBe(true);
     /* 159 at M-229; M-230 (2026-11-24) added the AFCD (6) and CNF (3)
-       sets to the combined pool — the CoFID set itself is unchanged. */
-    expect(REFERENCE_FOODS.length).toBe(168);
+       sets to the combined pool — the CoFID set itself is unchanged.
+       W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158, so the
+       combined library is 1,168. */
+    expect(REFERENCE_FOODS.length).toBe(1168);
     expect(findReferenceFood(PANEER_ID)?.provenance.kind).toBe("cofid");
     expect(searchReferenceFoods("paneer")[0]?.id).toBe(PANEER_ID);
     /* The stamp dispatch keeps each set's own name on its own foods. */

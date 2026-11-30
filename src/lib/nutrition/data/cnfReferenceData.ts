@@ -18,10 +18,10 @@
  * identity facts about the curated food, not values read from the CNF.
  */
 
-export const CNF_REFERENCE_RETRIEVED_ON = "2026-11-23";
+export const CNF_REFERENCE_RETRIEVED_ON = "2026-11-29";
 
 /** SHA-256 over the canonicalised foods array (see the generator). */
-export const CNF_REFERENCE_FINGERPRINT = "fa89aefd6e78d67ab1486c79b9578680ab05e301b983321a9117a4fe7dbdb314";
+export const CNF_REFERENCE_FINGERPRINT = "fe729ba001b2a4b510fc157ba49fd1d0292d53dea48190bcbf7fbf9298624469";
 
 /** The dataset version stamp (audit #29): which dataset this set came
  *  from, under what licence, when Bloom retrieved it, and the fingerprint
@@ -31,14 +31,14 @@ export const CNF_REFERENCE_VERSION = {
   dataset: "Canadian Nutrient File (CNF)",
   licence: "Open Government Licence – Canada v2.0",
   releases: "2026 files (open.canada.ca)",
-  retrievedOn: "2026-11-23",
-  fingerprint: "fa89aefd6e78d67ab1486c79b9578680ab05e301b983321a9117a4fe7dbdb314",
+  retrievedOn: "2026-11-29",
+  fingerprint: "fe729ba001b2a4b510fc157ba49fd1d0292d53dea48190bcbf7fbf9298624469",
 } as const;
 
 /** The reference foods, raw — read them through `../cnfReference`,
  *  which parses every entry with the strict N1 parser. */
 export const CNF_REFERENCE_FOODS_RAW: readonly unknown[] = [
-  {"id":"cnf-6995","name":"Yogourt (yogurt), fresh cheese-type (quark), fat free, plain, unsalted","per100g":{"kcal":64,"proteinG":11.23,"carbsG":3.49,"fatG":0.239,"fibreG":0,"sodiumMg":34,"potassiumMg":146,"magnesiumMg":11,"calciumMg":121,"ironMg":0.12,"vitaminCMg":0},"servings":[],"provenance":{"kind":"cnf","sourceId":"6995","label":"Canadian Nutrient File (Health Canada)"},"classification":{"group":"dairy","containsEgg":false,"containsDairy":true,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"}},
-  {"id":"cnf-6999","name":"Kefir, plain, low fat (0.5-1.9% M.F.)","per100g":{"kcal":37,"proteinG":3.09,"carbsG":3,"fatG":1.42,"fibreG":0,"sodiumMg":38,"potassiumMg":154,"magnesiumMg":10,"calciumMg":107,"ironMg":0.09,"vitaminCMg":1.5},"servings":[],"provenance":{"kind":"cnf","sourceId":"6999","label":"Canadian Nutrient File (Health Canada)"},"classification":{"group":"dairy","containsEgg":false,"containsDairy":true,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"}},
-  {"id":"cnf-6330","name":"Plant-based beverage, soy beverage, plain, unsweetened, fortified, refrigerated and/or shelf-stable","per100g":{"kcal":32,"proteinG":2.73,"carbsG":2.25,"fatG":1.39,"fibreG":0.6,"sodiumMg":26,"potassiumMg":131,"magnesiumMg":19,"calciumMg":113,"ironMg":0.53,"vitaminCMg":0.22},"servings":[],"provenance":{"kind":"cnf","sourceId":"6330","label":"Canadian Nutrient File (Health Canada)"},"classification":{"group":"pulses_legumes","containsEgg":false,"containsDairy":false,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"}},
+  {"id":"cnf-6995","name":"Yogourt (yogurt), fresh cheese-type (quark), fat free, plain, unsalted","per100g":{"kcal":64,"proteinG":11.23,"carbsG":3.49,"fatG":0.239,"fibreG":0,"sodiumMg":34,"potassiumMg":146,"magnesiumMg":11,"calciumMg":121,"ironMg":0.12,"vitaminCMg":0},"servings":[],"provenance":{"kind":"cnf","sourceId":"6995","label":"Canadian Nutrient File (Health Canada)"},"classification":{"group":"dairy","containsEgg":false,"containsDairy":true,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"},"curation":{"shelves":["lose","muscle","general_health"],"kind":"food","moments":["morning","pre_activity","lunch","evening"],"comboRoles":["protein_anchor","calcium_source","slow_protein"]}},
+  {"id":"cnf-6999","name":"Kefir, plain, low fat (0.5-1.9% M.F.)","per100g":{"kcal":37,"proteinG":3.09,"carbsG":3,"fatG":1.42,"fibreG":0,"sodiumMg":38,"potassiumMg":154,"magnesiumMg":10,"calciumMg":107,"ironMg":0.09,"vitaminCMg":1.5},"servings":[],"provenance":{"kind":"cnf","sourceId":"6999","label":"Canadian Nutrient File (Health Canada)"},"classification":{"group":"dairy","containsEgg":false,"containsDairy":true,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"},"curation":{"shelves":["lose","muscle","general_health"],"kind":"shake","moments":["morning","pre_activity","evening"],"comboRoles":["protein_anchor","calcium_source","slow_protein"]}},
+  {"id":"cnf-6330","name":"Plant-based beverage, soy beverage, plain, unsweetened, fortified, refrigerated and/or shelf-stable","per100g":{"kcal":32,"proteinG":2.73,"carbsG":2.25,"fatG":1.39,"fibreG":0.6,"sodiumMg":26,"potassiumMg":131,"magnesiumMg":19,"calciumMg":113,"ironMg":0.53,"vitaminCMg":0.22},"servings":[],"provenance":{"kind":"cnf","sourceId":"6330","label":"Canadian Nutrient File (Health Canada)"},"classification":{"group":"pulses_legumes","containsEgg":false,"containsDairy":false,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"},"curation":{"shelves":["lose","muscle","general_health"],"kind":"drink","moments":["morning","mid_morning","post_lunch","evening"],"comboRoles":["pulse","protein_anchor","calcium_source"]}},
 ];
