@@ -248,6 +248,34 @@ export function effectiveState(
   return { ...state, answers: effectiveAnswers(state.answers, value) };
 }
 
+/**
+ * The body-data clear (M-279), delta half: a delta update may carry
+ * `weightKg` / `activity`, and left in place those values resurface
+ * the moment anyone reads the effective answers or the "since your
+ * assessment" lines — the clear would be undone by the person's own
+ * update history. Strip exactly those two fields from every update;
+ * the update's other facts (sleep, the kitchen) and its date stand.
+ * An update left holding no changes is dropped — the shape the parser
+ * already reads as no update at all. A value with nothing to strip is
+ * returned untouched (same reference).
+ */
+export function deltaWithoutBodyData(value: AssessmentDeltaValue): AssessmentDeltaValue {
+  let changed = false;
+  const updates: AssessmentDeltaUpdate[] = [];
+  for (const update of value.updates) {
+    if (update.changes.weightKg === undefined && update.changes.activity === undefined) {
+      updates.push(update);
+      continue;
+    }
+    changed = true;
+    const changes = { ...update.changes };
+    delete changes.weightKg;
+    delete changes.activity;
+    if (Object.keys(changes).length > 0) updates.push({ ...update, changes });
+  }
+  return changed ? { ...value, updates } : value;
+}
+
 /* ---------------------------- change detection ----------------------------- */
 
 export interface SinceLine {
