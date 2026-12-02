@@ -3039,23 +3039,23 @@ const WAVE2_HUNTED_REASONS = new Map(WAVE2_HUNTED_PHOTOLESS);
 /* M-288 (2026-12-02): the CNF photo hunt joins the union pin list.
    CNF_PINS and CNF_HUNTED_REASONS are the hunt's own record, imported
    from nutrition-cnf-photo-hunt.mjs; the photo-less constructions are
-   the hunt tree's own. Three of the 35 hunt wins are held out of the
+   the hunt tree's own. Four of the 35 hunt wins are held out of the
    union pin list, honestly and by name:
-     - cnf-7250 (chapati, whole wheat) and cnf-7915 (pita, Greek
-       style): their one truthful Commons photograph is already
-       pinned to the USDA record of the same bread in the wave pins,
-       and one Commons title pins to one food only - these records
-       carry a photo-less reason (CNF_UNION_PHOTOLESS) instead of
-       sharing the image.
+     - cnf-7250 (chapati, whole wheat), cnf-7915 (pita, Greek style)
+       and cnf-7753 (edam, mini wheel, light): their one truthful
+       Commons photograph is already pinned to the USDA record of
+       the same food in the wave pins, and one Commons title pins to
+       one food only - these records carry a photo-less reason
+       (CNF_UNION_PHOTOLESS) instead of sharing the image.
      - cnf-7754 (feta, light): its photograph (File:Feta Cheese.jpg)
        cannot take the feta filename, which belongs to the USDA feta
        photograph (File:Feta Greece 2.jpg); the pin activates when
        the renamed asset (feta-light.webp) lands.
    CNF_PINNED_IDS keeps all 35 hunt pins for the photo-less filters,
-   so the three held-out records fall out of the generic lists and
+   so the four held-out records fall out of the generic lists and
    are carried by CNF_UNION_PHOTOLESS with their union reasons. */
 const CNF_PINNED_IDS = new Set(CNF_PINS.map(([id]) => id));
-const CNF_UNION_EXCLUDED = new Set(["cnf-7250", "cnf-7915", "cnf-7754"]);
+const CNF_UNION_EXCLUDED = new Set(["cnf-7250", "cnf-7915", "cnf-7753", "cnf-7754"]);
 const CNF_PINS_LANDED = CNF_PINS.filter(([id]) => !CNF_UNION_EXCLUDED.has(id));
 const CNF_PHOTOLESS_REASON =
   "Added in the Canadian food wave (M-282, 2026-12-02) from Health Canada's Canadian Nutrient File; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
@@ -3078,6 +3078,10 @@ const CNF_UNION_PHOTOLESS = [
   [
     "cnf-7915",
     "Hunted 2026-12-02 (M-288): the one truthful Commons photograph of a white pita (File:Pita (bread).JPG) is already pinned to the USDA record of the same bread, and one Commons title pins to one food only, so this Greek-style record ships photo-less rather than sharing or substituting an image.",
+  ],
+  [
+    "cnf-7753",
+    "Hunted 2026-12-02 (M-288): the one truthful Commons photograph of a small Edam (File:SmallEdamCheese.jpg) is already pinned to the USDA record of the same cheese, and one Commons title pins to one food only, so this record ships photo-less rather than sharing or substituting an image.",
   ],
   [
     "cnf-7754",

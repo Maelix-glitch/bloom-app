@@ -442,7 +442,6 @@ import coconutBeverage from "../../../assets/foods/coconut-beverage.webp";
 import asiago from "../../../assets/foods/asiago.webp";
 import bocconcini from "../../../assets/foods/bocconcini.webp";
 import cheeseCurds from "../../../assets/foods/cheese-curds.webp";
-import edam from "../../../assets/foods/edam.webp";
 import emmental from "../../../assets/foods/emmental.webp";
 import hempMilk from "../../../assets/foods/hemp-milk.webp";
 import crumpets from "../../../assets/foods/crumpets.webp";
@@ -471,7 +470,7 @@ import whaleMeat from "../../../assets/foods/whale-meat.webp";
 export const FOOD_IMAGES_RETRIEVED_ON = "2026-12-02";
 
 /** SHA-256 over the canonicalised attribution records (see the generator). */
-export const FOOD_IMAGES_FINGERPRINT = "cb8ecaaca8538fb49d8b8c260cc733bf30b7fb4f7984d9743a826dc662c31950";
+export const FOOD_IMAGES_FINGERPRINT = "50f24285c022f320c86e8d2a37c1c2e845ce6b1a6a83905707db3724c8e868fd";
 
 export interface FoodImageRaw {
   foodId: string;
@@ -917,7 +916,6 @@ export const FOOD_IMAGES_RAW: readonly FoodImageRaw[] = [
   { "foodId": "cnf-7732", "foodName": "Cheese, asiago", "slug": "asiago", "src": asiago, "commonsTitle": "File:Asiago.jpg", "author": "veggek", "license": "CC BY-SA 2.0", "pageUrl": "https://commons.wikimedia.org/wiki/File:Asiago.jpg" },
   { "foodId": "cnf-7743", "foodName": "Cheese, bocconcini", "slug": "bocconcini", "src": bocconcini, "commonsTitle": "File:Bocconcini gobeirne.jpg", "author": "Photograph by Greg O'Beirne", "license": "CC BY-SA 3.0", "pageUrl": "https://commons.wikimedia.org/wiki/File:Bocconcini_gobeirne.jpg" },
   { "foodId": "cnf-7745", "foodName": "Cheese, curds", "slug": "cheese-curds", "src": cheeseCurds, "commonsTitle": "File:Cheese curds 2.jpg", "author": "TShilo12 at English Wikipedia", "license": "CC BY-SA 3.0", "pageUrl": "https://commons.wikimedia.org/wiki/File:Cheese_curds_2.jpg" },
-  { "foodId": "cnf-7753", "foodName": "Cheese, edam, mini wheel, light", "slug": "edam", "src": edam, "commonsTitle": "File:SmallEdamCheese.jpg", "author": "Yvwv", "license": "CC BY-SA 3.0", "pageUrl": "https://commons.wikimedia.org/wiki/File:SmallEdamCheese.jpg" },
   { "foodId": "cnf-7766", "foodName": "Cheese, swiss, light", "slug": "emmental", "src": emmental, "commonsTitle": "File:A slice of Emmental Cheese.jpg", "author": "Peachyeung316", "license": "CC BY-SA 4.0", "pageUrl": "https://commons.wikimedia.org/wiki/File:A_slice_of_Emmental_Cheese.jpg" },
   { "foodId": "cnf-7807", "foodName": "Plant-based beverage, hemp beverage, plain, unsweetened, calcium-fortified, shelf-stable", "slug": "hemp-milk", "src": hempMilk, "commonsTitle": "File:Hemp milk with hemp seeds 1.jpg", "author": "Mx. Granger", "license": "CC0", "pageUrl": "https://commons.wikimedia.org/wiki/File:Hemp_milk_with_hemp_seeds_1.jpg" },
   { "foodId": "cnf-7910", "foodName": "Crumpets, plain", "slug": "crumpets", "src": crumpets, "commonsTitle": "File:Crumpets, hot.jpg", "author": "Rls", "license": "CC BY-SA 3.0", "pageUrl": "https://commons.wikimedia.org/wiki/File:Crumpets,_hot.jpg" },
@@ -1720,6 +1718,7 @@ export const FOOD_IMAGE_PHOTOLESS: readonly FoodImagePhotoless[] = [
   { "foodId": "cnf-7475", "foodName": "Margarine, tub, non-hydrogenated, canola oil (includes some sunflower oil), Calorie-reduced", "reason": "Hunted 2026-12-02 (M-288): Commons offers margarine only in branded tubs, on shop shelves and in vintage advertisements; the soy oil base of this record cannot be shown in a photograph in any case, so no photograph is pinned." },
   { "foodId": "cnf-7719", "foodName": "Milk, fluid, goat, vitamin A, D and folic acid added, 2% M.F.", "reason": "Hunted 2026-12-02 (M-288): Commons offers goat milk only in branded cartons, on shop shelves, or as goats being milked; a plain glass of milk cannot be verified as goat milk in a photograph, and its fat level cannot be shown in any case, so no photograph is pinned." },
   { "foodId": "cnf-7744", "foodName": "Cheese, bocconcini, light", "reason": "Hunted 2026-12-02 (M-288): bocconcini balls were photographed and pin the regular bocconcini record; a photograph cannot show the reduced fat of this light form, so no photograph is pinned." },
+  { "foodId": "cnf-7753", "foodName": "Cheese, edam, mini wheel, light", "reason": "Hunted 2026-12-02 (M-288): the one truthful Commons photograph of a small Edam (File:SmallEdamCheese.jpg) is already pinned to the USDA record of the same cheese, and one Commons title pins to one food only, so this record ships photo-less rather than sharing or substituting an image." },
   { "foodId": "cnf-7754", "foodName": "Cheese, feta, light", "reason": "Hunted 2026-12-02 (M-288): a reviewed Commons photograph of feta (File:Feta Cheese.jpg) is pinned in the hunt record, but its asset cannot take the feta filename — that name belongs to the USDA feta photograph (File:Feta Greece 2.jpg) — so this light record ships photo-less until the renamed asset (feta-light.webp) lands." },
   { "foodId": "cnf-7755", "foodName": "Cheese, friulano", "reason": "Hunted 2026-12-02 (M-288): Commons offers this cheese only as a sealed wheel under a large printed label, as a salami of the same name, and as language maps; no unbranded photograph of the cheese itself could be verified, so no photograph is pinned." },
   { "foodId": "cnf-7757", "foodName": "Cheese, havarti", "reason": "Hunted 2026-12-02 (M-288): the plain cheese photographs filed under this name are Tilsit, a different cheese; the rest are sandwiches and melted servings, so no photograph is pinned." },
