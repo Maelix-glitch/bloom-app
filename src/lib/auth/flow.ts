@@ -98,7 +98,7 @@ export function messageFor(error: unknown): string {
     return "No connection. Check your network and try again.";
   }
   if (/invite|invitation/i.test(text)) {
-    return "That address isn't on the invite list.";
+    return "If that address has an invitation, a sign-in link is on its way. If nothing arrives, the address may not be invited yet.";
   }
   return "That didn't work. Check your connection and try again.";
 }
@@ -172,7 +172,8 @@ export function authReducer(state: AuthState, event: AuthEvent): AuthState {
         ? {
             ...state,
             phase: "rejected",
-            message: "That address isn't on the invite list.",
+            message:
+              "If that address has an invitation, a sign-in link is on its way. If nothing arrives, the address may not be invited yet.",
           }
         : state;
 

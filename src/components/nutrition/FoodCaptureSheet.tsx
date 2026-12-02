@@ -64,6 +64,11 @@ const FAILURE_COPY: Record<CaptureFailureReason, string> = {
 const SAVE_ERROR_COPY =
   "Bloom couldn't log that, the numbers may be beyond what one meal can carry. Try a smaller portion.";
 
+/** Client-side size gate (audit A8, client half): a photo over this
+ *  never leaves the device — it is refused here, before any upload. */
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const PHOTO_TOO_LARGE_COPY = "That photo is too large — please pick one under 10 MB.";
+
 export function FoodCaptureSheet({
   open,
   onClose,
@@ -86,6 +91,7 @@ export function FoodCaptureSheet({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   /* The confirm form — seeded from the estimate the moment one is
      ready, so what the user sees first is digit-for-digit what the
@@ -111,6 +117,7 @@ export function FoodCaptureSheet({
   useEffect(() => {
     if (open) {
       dispatch({ type: "RESET" });
+      setPhotoError(null);
       setConsentNote(false);
       clearPhoto();
       return;
@@ -140,6 +147,12 @@ export function FoodCaptureSheet({
 
   const choosePhoto = (file: File | undefined) => {
     if (!file) return;
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError(PHOTO_TOO_LARGE_COPY);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    setPhotoError(null);
     fileRef.current = file;
     setPreviewUrl((url) => {
       if (url) URL.revokeObjectURL(url);
@@ -235,6 +248,12 @@ export function FoodCaptureSheet({
             aria-label="Choose a meal photo"
             onChange={(e) => choosePhoto(e.target.files?.[0])}
           />
+
+          {photoError ? (
+            <p role="alert" className="mt-5 text-[length:var(--text-callout)] text-foreground">
+              {photoError}
+            </p>
+          ) : null}
 
           {state.status === "done" ? (
             <div className="mt-6 text-center">

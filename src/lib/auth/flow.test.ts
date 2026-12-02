@@ -88,7 +88,7 @@ describe("rejection", () => {
 
   it("is a clear dead end with a message", () => {
     expect(rejected.phase).toBe("rejected");
-    expect(rejected.message).toMatch(/invite list/i);
+    expect(rejected.message).toMatch(/invitation/i);
   });
 
   it("can be escaped by typing another address", () => {
@@ -98,7 +98,9 @@ describe("rejection", () => {
   it("does not leak a reason", () => {
     // The message must not distinguish "never invited" from "revoked" or
     // "already used" — that would turn the screen into a list probe.
-    expect(rejected.message).toBe("That address isn't on the invite list.");
+    expect(rejected.message).toBe(
+      "If that address has an invitation, a sign-in link is on its way. If nothing arrives, the address may not be invited yet.",
+    );
   });
 });
 
@@ -201,7 +203,7 @@ describe("messageFor", () => {
     ["rate limit exceeded", /minute/i],
     ["SMTP provider error", /email right now/i],
     ["Failed to fetch", /connection/i],
-    ["Bloom access is by invitation only.", /invite list/i],
+    ["Bloom access is by invitation only.", /invitation/i],
     ["some opaque internal thing", /didn't work/i],
   ])("translates %s", (input, expected) => {
     expect(messageFor(new Error(input))).toMatch(expected);

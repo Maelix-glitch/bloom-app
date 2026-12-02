@@ -186,7 +186,7 @@ describe("invite glass guard: the frozen flow still behaves", () => {
     setup();
     askMock.mockResolvedValue({ status: "not-invited", reason: null });
     await submitWith("stranger@example.com");
-    expect(await screen.findByText(/isn't on the invite list/)).toBeTruthy();
+    expect(await screen.findByText(/If that address has an invitation/)).toBeTruthy();
     expect(screen.getByRole("button", { name: /try another email/i })).toBeTruthy();
     expect(magicLinkMock).not.toHaveBeenCalled();
   });
