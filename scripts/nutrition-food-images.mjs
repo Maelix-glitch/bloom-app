@@ -41,6 +41,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { W7_PICKS } from "./nutrition-usda-w7-pins.mjs";
+import { CNF_WAVE_PICKS } from "./nutrition-cnf-wave-pins.mjs";
+import { CNF_WAVE2_PICKS } from "./nutrition-cnf-wave2-pins.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/foodImagesData.ts");
@@ -221,17 +224,17 @@ const PINS = [
  * reason, never silently omitted and never given a substitute image.
  */
 const PHOTOLESS = [
-  [174370, "No photograph verifiably depicting raw ground lamb exists on Wikimedia Commons under a free licence — searches (including a 2026-11 re-hunt) found only cooked lamb dishes, a garnished kibbeh nayyeh plate, generic ground-meat graphics and packaged mince."],
-  [334194, "Only branded cans, supermarket-shelf packaging and prepared tuna dishes exist under free licences — packaging is not the food, so no photograph is pinned. (Re-hunted 2026-11.)"],
-  [2514747, "The only free-licence depictions are ground turkey already browning in a skillet and photographs of live turkeys — no verifiable photograph of raw ground turkey. (Re-hunted 2026-11.)"],
-  [2515380, "Free-licence photographs show pumpkin seeds in their hulls, or the hulled kernels roasted and salted — the raw hulled pepita kernel itself is not verifiably depicted. (Re-hunted 2026-11.)"],
+  [174370, "No photograph verifiably depicting raw ground lamb exists on Wikimedia Commons under a free licence, searches (including a 2026-11 re-hunt) found only cooked lamb dishes, a garnished kibbeh nayyeh plate, generic ground-meat graphics and packaged mince."],
+  [334194, "Only branded cans, supermarket-shelf packaging and prepared tuna dishes exist under free licences, packaging is not the food, so no photograph is pinned. (Re-hunted 2026-11.)"],
+  [2514747, "The only free-licence depictions are ground turkey already browning in a skillet and photographs of live turkeys, no verifiable photograph of raw ground turkey. (Re-hunted 2026-11.)"],
+  [2515380, "Free-licence photographs show pumpkin seeds in their hulls, or the hulled kernels roasted and salted, the raw hulled pepita kernel itself is not verifiably depicted. (Re-hunted 2026-11.)"],
   /* Photo wave 2 (2026-11) hunted the D1 and dishes-expansion foods;
      most were pinned (see PINS). The entries below were hunted hard
      and stay photo-less for the reasons given. */
-  [170929, "Hunted 2026-11 (English, French, German, Dutch, Italian and Polish searches, plus title searches): ground mustard seed appears under free licences only in vintage branded tins and pharmacy jars — packaging — or as whole seeds; no photograph of the ground spice itself."],
+  [170929, "Hunted 2026-11 (English, French, German, Dutch, Italian and Polish searches, plus title searches): ground mustard seed appears under free licences only in vintage branded tins and pharmacy jars, packaging, or as whole seeds; no photograph of the ground spice itself."],
   [170932, "Hunted 2026-11 (including the Cayenne pepper category and multilingual searches): ground cayenne appears only in branded jars and packets and in multi-powder scenes; every other depiction is the whole fresh or dried pepper, a different form."],
-  [171098, "Hunted 2026-11 (English, German, French, Italian and Spanish searches): turkey breast appears under free licences only cooked, roasted, in sandwiches and wraps, or as packaged retail product — no verifiable photograph of the raw breast meat itself."],
-  [175139, "Hunted 2026-11 (multilingual and category searches): canned sardines appear only as closed branded tins or restaurant servings — no open, unbranded depiction of the fish themselves under a free licence."],
+  [171098, "Hunted 2026-11 (English, German, French, Italian and Spanish searches): turkey breast appears under free licences only cooked, roasted, in sandwiches and wraps, or as packaged retail product, no verifiable photograph of the raw breast meat itself."],
+  [175139, "Hunted 2026-11 (multilingual and category searches): canned sardines appear only as closed branded tins or restaurant servings, no open, unbranded depiction of the fish themselves under a free licence."],
   /* Protein-wave foundation (PW-1): the two generic protein powders.
      Hunted 2026-11-17 — Commons' protein-powder photography is
      branded tubs and product containers almost without exception, and
@@ -239,15 +242,15 @@ const PHOTOLESS = [
      container: packaging, not the food. A scoop of one powder is also
      visually indistinguishable from another, so no photograph could
      truthfully depict either record. */
-  [173177, "Hunted 2026-11-17: whey protein powder isolate appears on Commons only as branded tubs and product containers — packaging is not the food — and an unbranded scoop of powder cannot be told apart from any other protein powder, so no photograph can truthfully depict this record."],
-  [173181, "Hunted 2026-11-17: soy-based protein powder appears on Commons only as branded tubs and product containers — packaging is not the food — and an unbranded scoop of powder cannot be told apart from any other protein powder, so no photograph can truthfully depict this record."],
+  [173177, "Hunted 2026-11-17: whey protein powder isolate appears on Commons only as branded tubs and product containers, packaging is not the food, and an unbranded scoop of powder cannot be told apart from any other protein powder, so no photograph can truthfully depict this record."],
+  [173181, "Hunted 2026-11-17: soy-based protein powder appears on Commons only as branded tubs and product containers, packaging is not the food, and an unbranded scoop of powder cannot be told apart from any other protein powder, so no photograph can truthfully depict this record."],
   /* PF-1 (2026-11-19): the dedicated protein foods that stay
      photo-less, each hunted on Commons and eyeballed. */
-  [2346384, "Hunted 2026-11-19: full-fat cottage cheese appears under free licences only in branded retail tubs (one with a visible barcode), as pressed dry-curd blocks (tvorog — a different texture), or inside composed dishes; the one clean curd photograph is already pinned to the low-fat cottage cheese record and Commons titles cannot repeat in this manifest."],
+  [2346384, "Hunted 2026-11-19: full-fat cottage cheese appears under free licences only in branded retail tubs (one with a visible barcode), as pressed dry-curd blocks (tvorog, a different texture), or inside composed dishes; the one clean curd photograph is already pinned to the low-fat cottage cheese record and Commons titles cannot repeat in this manifest."],
   [172449, "Hunted 2026-11-19: the only clean free-licence photograph of a soft (silken) tofu block is already pinned to the regular tofu record and Commons titles cannot repeat in this manifest; the remaining silken-tofu frames are cooked dishes or a mislabelled meat aspic."],
-  [168147, "Hunted 2026-11-19: vital wheat gluten is sold as a dry powder, but Commons' free-licence frames show only prepared seitan — the cooked product, a different form — never the powder itself unbranded."],
-  [173180, "Hunted 2026-11-19: whey-based protein powder — photo-less by the PW-1 precedent pinned above for the whey isolate and soy powder records: branded tubs are packaging, and an unbranded scoop cannot be told apart from any other protein powder."],
-  [173427, "Hunted 2026-11-19: dried egg white powder — photo-less by the PW-1 powder precedent: no unbranded free-licence photograph of the powder itself, and a scoop of white powder cannot truthfully depict this record over any other."],
+  [168147, "Hunted 2026-11-19: vital wheat gluten is sold as a dry powder, but Commons' free-licence frames show only prepared seitan, the cooked product, a different form, never the powder itself unbranded."],
+  [173180, "Hunted 2026-11-19: whey-based protein powder, photo-less by the PW-1 precedent pinned above for the whey isolate and soy powder records: branded tubs are packaging, and an unbranded scoop cannot be told apart from any other protein powder."],
+  [173427, "Hunted 2026-11-19: dried egg white powder, photo-less by the PW-1 powder precedent: no unbranded free-licence photograph of the powder itself, and a scoop of white powder cannot truthfully depict this record over any other."],
 ];
 
 /* ------------------------------ Commons API ------------------------------ */
@@ -386,7 +389,7 @@ async function referenceFoods() {
 
 function assertCoverage(foods) {
   const pinned = new Set([...PINS, ...EXTRA_PINS].map(([fdc]) => fdc));
-  const photoless = new Set([...PHOTOLESS, ...EXTRA_PHOTOLESS].map(([fdc]) => fdc));
+  const photoless = new Set(ALL_PHOTOLESS.map(([fdc]) => fdc));
   const allPins = [...PINS, ...EXTRA_PINS];
   if (pinned.size !== allPins.length) throw new Error("duplicate pin key in PINS/EXTRA_PINS");
   if (new Set(allPins.map(([, , slug]) => slug)).size !== allPins.length)
@@ -425,13 +428,38 @@ const EXTRA_PINS = [
 const EXTRA_PHOTOLESS = [
   [
     "afcd-F005249",
-    "Hunted 2026-11-24: Commons offers lupin only as brined whole lupini beans in bowls (a prepared snack form, skins on) or as botanical specimens of dried pods — neither depicts the dry dehulled splits this record ships, so no photograph is pinned.",
+    "Hunted 2026-11-24: Commons offers lupin only as brined whole lupini beans in bowls (a prepared snack form, skins on) or as botanical specimens of dried pods, neither depicts the dry dehulled splits this record ships, so no photograph is pinned.",
   ],
   [
     "afcd-F000061",
-    "Hunted 2026-11-24: Commons offers the amaranth grain only under a microscope on a ruler, as unthreshed mixed seed with chaff, or as a black-seeded variety in a jar — the AFCD row describes light sandy/beige grains, and no photograph verifiably depicts that cleaned grain, so no photograph is pinned.",
+    "Hunted 2026-11-24: Commons offers the amaranth grain only under a microscope on a ruler, as unthreshed mixed seed with chaff, or as a black-seeded variety in a jar, the AFCD row describes light sandy/beige grains, and no photograph verifiably depicts that cleaned grain, so no photograph is pinned.",
   ],
 ];
+
+/* W7 (M-273, 2026-11-29): the 1,000-food wave ships photo-less.
+   Bloom's rule is a REAL Commons photograph, viewed and verified
+   per food, or none — a thousand photographs were not hunted and
+   reviewed for this wave, so every wave food carries this honest
+   record instead of an unverified image. The wave's pin list is
+   imported from the USDA generator's pins module so the two can
+   never drift apart; assertCoverage fails loudly if a wave food
+   ever gains a pin without leaving this list. */
+const W7_PHOTOLESS_REASON =
+  "Added in the W7 food wave (M-273, 2026-11-29) from USDA FoodData Central; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
+const W7_PHOTOLESS = W7_PICKS.map(({ fdcId }) => [fdcId, W7_PHOTOLESS_REASON]);
+
+/* M-282 (2026-12-02): the Canadian wave ships photo-less, by the W7
+   rule — a real Commons photograph, hunted and reviewed per food, or
+   none. The wave's pick list is imported from the CNF generator's
+   pins module so the two can never drift apart. */
+const CNF_PHOTOLESS_REASON =
+  "Added in the Canadian food wave (M-282, 2026-12-02) from Health Canada's Canadian Nutrient File; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
+const CNF_PHOTOLESS = CNF_WAVE_PICKS.map(({ code }) => [`cnf-${code}`, CNF_PHOTOLESS_REASON]);
+/* M-286 (2026-12-02): wave 2 ships photo-less by the same rule. */
+const CNF_WAVE2_PHOTOLESS_REASON =
+  "Added in the Canadian food wave 2 (M-286, 2026-12-02) from Health Canada's Canadian Nutrient File; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
+const CNF_WAVE2_PHOTOLESS = CNF_WAVE2_PICKS.map(({ code }) => [`cnf-${code}`, CNF_WAVE2_PHOTOLESS_REASON]);
+const ALL_PHOTOLESS = [...PHOTOLESS, ...EXTRA_PHOTOLESS, ...W7_PHOTOLESS, ...CNF_PHOTOLESS, ...CNF_WAVE2_PHOTOLESS];
 
 const ident = (slug) => slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
@@ -439,7 +467,7 @@ async function generate() {
   const foods = await referenceFoods();
   assertCoverage(foods);
   const pinByFdc = new Map([...PINS, ...EXTRA_PINS].map(([fdc, title, slug]) => [fdc, { title, slug }]));
-  const photolessByFdc = new Map([...PHOTOLESS, ...EXTRA_PHOTOLESS].map(([fdc, reason]) => [fdc, reason]));
+  const photolessByFdc = new Map(ALL_PHOTOLESS.map(([fdc, reason]) => [fdc, reason]));
 
   const info = await fetchImageInfo([...PINS, ...EXTRA_PINS].map(([, title]) => title));
 
@@ -619,12 +647,12 @@ async function check() {
   const foods = await referenceFoods();
   assertCoverage(foods);
   const pinByFdc = new Map([...PINS, ...EXTRA_PINS].map(([fdc, title, slug]) => [fdc, { title, slug }]));
-  const photolessByFdc = new Map([...PHOTOLESS, ...EXTRA_PHOTOLESS].map(([fdc, reason]) => [fdc, reason]));
+  const photolessByFdc = new Map(ALL_PHOTOLESS.map(([fdc, reason]) => [fdc, reason]));
 
   if (photos.length !== PINS.length + EXTRA_PINS.length)
     fail(`manifest holds ${photos.length} photos, the pin lists have ${PINS.length + EXTRA_PINS.length}`);
-  if (photoless.length !== PHOTOLESS.length + EXTRA_PHOTOLESS.length)
-    fail(`manifest holds ${photoless.length} photo-less records, the tables have ${PHOTOLESS.length + EXTRA_PHOTOLESS.length}`);
+  if (photoless.length !== ALL_PHOTOLESS.length)
+    fail(`manifest holds ${photoless.length} photo-less records, the tables have ${ALL_PHOTOLESS.length}`);
 
   const seenAssets = new Set();
   for (const photo of photos) {

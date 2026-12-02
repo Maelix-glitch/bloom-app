@@ -208,7 +208,7 @@ describe("the AFCD reference set (M-230)", () => {
     expect(AFCD_REFERENCE_VERSION.releases).toBe("Release 3");
     expect(AFCD_REFERENCE_VERSION.retrievedOn).toBe(AFCD_REFERENCE_RETRIEVED_ON);
     expect(AFCD_REFERENCE_VERSION.fingerprint).toBe(AFCD_REFERENCE_FINGERPRINT);
-    expect(afcdDatasetVersionLine()).toContain("fingerprint 2ba36cb3");
+    expect(afcdDatasetVersionLine()).toContain("fingerprint 3786c57f");
   });
 
   it("passes the licence gate through the registry, honestly derived", () => {
@@ -224,12 +224,25 @@ describe("the AFCD reference set (M-230)", () => {
   });
 
   it("joins the combined library without touching the USDA set", () => {
-    expect(USDA_REFERENCE_FOODS.length).toBe(158);
+    /* W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158 with the
+       1,000-food wave; this set is unchanged. M-282 (2026-12-02): the
+       CNF set grew 3 → 43; M-286 (2026-12-02) grows it 43 → 253, so
+       the combined library is 1,418. */
+    expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     expect(USDA_REFERENCE_FOODS.every((f) => f.provenance.kind === "usda")).toBe(true);
-    expect(REFERENCE_FOODS.length).toBe(168);
+    expect(REFERENCE_FOODS.length).toBe(1418);
     expect(findReferenceFood("afcd-F005249")?.provenance.kind).toBe("afcd");
-    expect(searchReferenceFoods("chia")[0]?.id).toBe("afcd-F008209");
-    expect(searchReferenceFoods("lupin")[0]?.id).toBe("afcd-F005249");
+    /* W7 (M-273): the wave added USDA's own chia (usda-2710819,
+       "Chia seeds, dry, raw"), whose name starts with the query and
+       so ranks first; the AFCD chia is the next hit — both are real,
+       honestly sourced chia records and both stay findable. */
+    expect(searchReferenceFoods("chia")[0]?.id).toBe("usda-2710819");
+    expect(searchReferenceFoods("chia")[1]?.id).toBe("afcd-F008209");
+    /* Same story for lupin: USDA's "Lupins, mature seeds, raw"
+       (usda-172423) now ranks first on the name match; the AFCD
+       dehulled lupin splits are the next hit. */
+    expect(searchReferenceFoods("lupin")[0]?.id).toBe("usda-172423");
+    expect(searchReferenceFoods("lupin")[1]?.id).toBe("afcd-F005249");
     /* The stamp dispatch keeps each set's own name on its own foods. */
     const chia = findAfcdReference("afcd-F008209")!;
     expect(referenceDataStamp(chia)).toBe(afcdDataStamp(chia));
