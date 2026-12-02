@@ -206,8 +206,11 @@ describe("NutritionPage — search & add flow", () => {
     expect(usdaDatasetVersionLine()).toContain("USDA FoodData Central reference set");
     /* Fingerprint of the 158-food set since M-244 (2026-11-25)
        regenerated it with the sugar field (was 305140fd since PF-1
-       added the dedicated protein foods on 2026-11-19). */
-    expect(usdaDatasetVersionLine()).toContain("fingerprint 162c66b3");
+       added the dedicated protein foods on 2026-11-19). W7
+       (M-273, 2026-11-29): the set is now 1,158 foods — the
+       fingerprint below is the wave's, re-derived by
+       seed:usda:check. */
+    expect(usdaDatasetVersionLine()).toContain("fingerprint d843510d");
   });
 
   it("preselects a default portion, so logging never needs an amount decision first", () => {

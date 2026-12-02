@@ -161,7 +161,7 @@ describe("the CNF reference set (M-230)", () => {
     expect(CNF_REFERENCE_VERSION.releases).toBe("2026 files (open.canada.ca)");
     expect(CNF_REFERENCE_VERSION.retrievedOn).toBe(CNF_REFERENCE_RETRIEVED_ON);
     expect(CNF_REFERENCE_VERSION.fingerprint).toBe(CNF_REFERENCE_FINGERPRINT);
-    expect(cnfDatasetVersionLine()).toContain("fingerprint fa89aefd");
+    expect(cnfDatasetVersionLine()).toContain("fingerprint fe729ba0");
   });
 
   it("passes the licence gate through the registry, honestly derived", () => {
@@ -177,9 +177,12 @@ describe("the CNF reference set (M-230)", () => {
   });
 
   it("joins the combined library without touching the USDA set", () => {
-    expect(USDA_REFERENCE_FOODS.length).toBe(158);
+    /* W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158 with the
+       1,000-food wave; this set is unchanged, so the combined library
+       is 1,168. */
+    expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     expect(USDA_REFERENCE_FOODS.every((f) => f.provenance.kind === "usda")).toBe(true);
-    expect(REFERENCE_FOODS.length).toBe(168);
+    expect(REFERENCE_FOODS.length).toBe(1168);
     expect(findReferenceFood("cnf-6995")?.provenance.kind).toBe("cnf");
     expect(searchReferenceFoods("quark")[0]?.id).toBe("cnf-6995");
     expect(searchReferenceFoods("kefir")[0]?.id).toBe("cnf-6999");

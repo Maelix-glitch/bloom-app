@@ -121,7 +121,8 @@ describe("NutritionPlanSection", () => {
     expect(screen.queryByRole("button", { name: /Create my plan/ })).toBeNull();
   });
 
-  it("creates a plan on the explicit tap and logs a suggestion as a plan entry", async () => {
+  /* Method 18: explicit timeout — see the goal-chips note below. */
+  it("creates a plan on the explicit tap and logs a suggestion as a plan entry", { timeout: 30_000 }, async () => {
     seedAssessment(COMPLETE);
     render(<NutritionPlanSection />);
 
@@ -232,8 +233,17 @@ describe("NutritionPlanSection", () => {
 
     const plan = readPlan();
     if (!plan) throw new Error("expected a stored plan");
+    /* Method 18: a snack occasion's row is labelled by its
+       occasion (the section's own words), not the bare slot. */
+    const OCCASION_LABEL: Record<string, string> = {
+      mid_morning: "Mid-morning snack",
+      evening: "Evening snack",
+      pre_sleep: "Before bed",
+    };
     for (const meal of plan.meals) {
-      const row = screen.getByLabelText(`${MEAL_LABEL[meal.meal]} plan`);
+      const row = screen.getByLabelText(
+        `${meal.occasion ? OCCASION_LABEL[meal.occasion] : MEAL_LABEL[meal.meal]} plan`,
+      );
       const meta = row.querySelector("[data-meta]")?.textContent ?? "";
       const composed =
         meal.suggestions.reduce((sum, s) => sum + s.nutrients.kcal, 0) +
@@ -262,7 +272,7 @@ describe("NutritionPlanSection", () => {
     const profile = toHealthProfile(state, "user-1");
     const safety = classifySafety(toSafetyInput(profile));
     /* The fixture's composition is fixed by an explicit day string —
-       the 2026-11-18 rotation, whose fruit shortfall note is the one
+       the 2026-11-16 rotation, whose fruit shortfall note is the one
        that collides with the targets line (both end a clause in
        "across the day"). Only the day label is re-stamped to today so
        the section shows it as today's plan; the inputs snapshot
@@ -270,15 +280,21 @@ describe("NutritionPlanSection", () => {
        from 2026-11-16 at module 06: that rotation no longer misses
        the milk floor — the basis pass changed the servable pool, so
        its day notes are the group-span and energy ones now. The fruit
-       note on the 18th carries the same colliding phrase.) */
+       note on the 18th carries the same colliding phrase.)
+       Method 21 re-pin (M-275): the day moves back to 2026-11-16.
+       The plan-quality guard's fuller iteration meets the fruit
+       floor on the 18th (and the 17th); on the 16th the layered
+       day still misses it honestly — 30 g served against the
+       100 g guideline — and the same colliding note fires.
+       Probed across 2026-11-16…22 at the re-pin. */
     const outcome = generatePlan({
       profile,
       safety,
-      gatedOutcome: targetsFor(profile, safety, "2026-11-18"),
+      gatedOutcome: targetsFor(profile, safety, "2026-11-16"),
       fallbackTargets: null,
       foods: USDA_REFERENCE_FOODS,
-      day: "2026-11-18",
-      now: "2026-11-18T03:00:00.000Z",
+      day: "2026-11-16",
+      now: "2026-11-16T03:00:00.000Z",
       id: "plan-mix-fixture",
     });
     if (!outcome.ok) throw new Error("expected a plan");
@@ -463,7 +479,10 @@ describe("NutritionPlanSection, food photographs (P3-R)", () => {
 });
 
 describe("NutritionPlanSection. N-UI plan panel", () => {
-  it("goal chips write the goal the engine reads, the plan goes stale, never silently rebuilt", async () => {
+  /* Method 18: generation is heavier (more meals, the composition
+     judge in every pick), so this multi-compose test carries an
+     explicit timeout rather than the 5 s default. */
+  it("goal chips write the goal the engine reads, the plan goes stale, never silently rebuilt", { timeout: 30_000 }, async () => {
     seedAssessment(COMPLETE);
     render(<NutritionPlanSection />);
     await createPlanAndAwait();
@@ -499,7 +518,9 @@ describe("NutritionPlanSection. N-UI plan panel", () => {
        plus its food suggestions (through the plan path). */
     const expected = firstMeal.suggestions.length + firstMeal.dishes.length;
     expect(expected).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: "Log meal" })).toHaveLength(4);
+    /* Method 18: one Log meal button per meal row — the snack
+       slot's occasions are rows of their own now. */
+    expect(screen.getAllByRole("button", { name: "Log meal" })).toHaveLength(plan.meals.length);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Log meal" })[0]!);
 
@@ -512,6 +533,8 @@ describe("NutritionPlanSection. N-UI plan panel", () => {
        word "Logged" too (the solid layer's key), so the badge is
        asserted by count, as the sibling test above already does. */
     expect(screen.getAllByText("Logged").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button", { name: "Log meal" })).toHaveLength(3);
+    /* Method 18: the logged meal's button flips to "Logged"; the
+       rest of the day's rows (occasions included) keep theirs. */
+    expect(screen.getAllByRole("button", { name: "Log meal" })).toHaveLength(plan.meals.length - 1);
   });
 });

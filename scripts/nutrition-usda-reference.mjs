@@ -83,15 +83,23 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { W7_PICKS, W7_CLASSIFICATION, W7_PREPARATION, W7_CURATION } from "./nutrition-usda-w7-pins.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/usdaReferenceData.ts");
 const CHECK = process.argv.includes("--check");
+const SCAN = process.argv.includes("--scan");
 
 /** Import a TypeScript module by repository-relative path (type stripping). */
 function load(relativePath) {
   return import(pathToFileURL(resolve(root, relativePath)).href);
 }
+
+/* The W7 curation derivation (spec §2/§5): shelves and hunger-bridge
+ * eligibility are computed from each food's own published values by the
+ * ONE implementation the app also uses — the generator imports it, so
+ * a pinned tag can never drift from the values it describes. */
+const { deriveShelves, bridgeEligible } = await load("src/lib/nutrition/curation.ts");
 
 /* ------------------------------ the pick list ----------------------------- */
 
@@ -582,6 +590,188 @@ const PREPARATION = {
   173427: "as_purchased", 173180: "as_purchased", 170148: "as_purchased",
 };
 
+/* --------------------- W7 (M-273): the food-system wave -------------------- */
+
+/* The 1,000-food wave's pins live in nutrition-usda-w7-pins.mjs (see
+ * that file's header for how they were produced and reviewed); they
+ * merge into the same three tables, so every check below covers the
+ * full 1,158-food list exactly as it covered the original 158. */
+PICKS.push(...W7_PICKS);
+Object.assign(CLASSIFICATION, W7_CLASSIFICATION);
+Object.assign(PREPARATION, W7_PREPARATION);
+
+/**
+ * The curation pins (W7 spec §3): kind, moments and comboRoles per FDC
+ * id — identity judgements, pinned like classification. Shelves are
+ * NOT pinned: the generator derives them from the food's published
+ * values (deriveShelves) and --check re-derives them, so a shelf can
+ * never disagree with the numbers on the food. This first block is the
+ * retro-tag wave for the original 158, produced by the same moment /
+ * role derivation the --scan pass applies to new picks; the wave's own
+ * pins merge in from the W7 module.
+ */
+const CURATION = {
+  2512381: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor"] },
+  2512380: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor"] },
+  2710825: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor"] },
+  2346396: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  2346397: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  2512379: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  2710842: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  2512378: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  168874: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  170284: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  168893: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  168936: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  168867: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  168886: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  2644283: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source"] },
+  174284: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source"] },
+  2644282: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  173734: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  175193: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  173745: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  175199: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  174270: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  172436: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  174256: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  174259: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  170419: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","vitamin_c_source"] },
+  322892: { kind: "drink", moments: ["morning","mid_morning","post_lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  322559: { kind: "drink", moments: ["morning","mid_morning","post_lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  2259793: { kind: "food", moments: ["morning","lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  330137: { kind: "shake", moments: ["morning","pre_activity","evening","hunger_bridge"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  328637: { kind: "food", moments: ["morning","lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  329370: { kind: "food", moments: ["morning","lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  325036: { kind: "food", moments: ["morning","lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  328841: { kind: "food", moments: ["morning","lunch","evening","pre_activity"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  323444: { kind: "food", moments: ["morning","lunch","evening","pre_activity","hunger_bridge"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  173410: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  171314: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  171287: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_d_source"] },
+  172183: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_d_source"] },
+  172184: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source","vitamin_d_source"] },
+  2646170: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2646171: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  168608: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2514745: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2646168: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  174370: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2514747: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2684441: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","vitamin_d_source"] },
+  2684444: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2684442: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  333374: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  334194: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  175179: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  171413: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  330458: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  172336: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  171411: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  171410: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  171025: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  171016: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  2346401: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  2346404: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  790646: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  170457: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  2258586: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  321900: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  2685573: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  2346407: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source","leafy_green"] },
+  2346406: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  2710826: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  168462: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","leafy_green"] },
+  170427: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  170108: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  1750347: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  2346400: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  1104647: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  169231: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  2685577: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor"] },
+  173944: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: [] },
+  171688: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: [] },
+  746771: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  169910: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  327699: { kind: "food", moments: ["morning","mid_morning","lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  174683: { kind: "food", moments: ["morning","mid_morning","lunch","evening"], comboRoles: [] },
+  171705: { kind: "food", moments: ["morning","mid_morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  167746: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  167765: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  169124: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: ["vitamin_c_source"] },
+  746773: { kind: "food", moments: ["morning","mid_morning","lunch","evening","hunger_bridge"], comboRoles: [] },
+  2346393: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source","fat_carrier"] },
+  2346394: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","fat_carrier"] },
+  2515374: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","fat_carrier"] },
+  172430: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","fat_carrier"] },
+  2515381: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source","fat_carrier"] },
+  2515380: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","fat_carrier"] },
+  169640: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: [] },
+  173468: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: [] },
+  334247: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: [] },
+  173469: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: [] },
+  172231: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170923: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170922: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","calcium_source"] },
+  170929: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170932: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","calcium_source"] },
+  171319: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170924: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  171324: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170919: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","calcium_source"] },
+  171321: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  171320: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170917: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","calcium_source"] },
+  171323: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","calcium_source"] },
+  170931: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  171330: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  169997: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  173475: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  170497: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  170106: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  169260: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  168393: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  174288: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source"] },
+  169714: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor"] },
+  168933: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor"] },
+  173758: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  170150: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source","fat_carrier"] },
+  170169: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["iron_source","fat_carrier"] },
+  167763: { kind: "food", moments: ["morning","mid_morning","lunch","evening"], comboRoles: ["iron_source"] },
+  172337: { kind: "food", moments: ["lunch","evening"], comboRoles: ["fat_carrier"] },
+  169985: { kind: "food", moments: ["lunch","evening"], comboRoles: ["vitamin_c_source"] },
+  2710818: { kind: "food", moments: ["lunch","evening"], comboRoles: [] },
+  174687: { kind: "food", moments: ["morning","mid_morning","lunch","evening"], comboRoles: ["protein_anchor"] },
+  170172: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["fat_carrier"] },
+  169308: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  170069: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  170483: { kind: "food", moments: ["lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","vitamin_c_source"] },
+  168416: { kind: "food", moments: ["lunch","evening"], comboRoles: ["protein_anchor","iron_source","vitamin_c_source","calcium_source"] },
+  172448: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["pulse","protein_anchor","calcium_source"] },
+  174272: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  168410: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["pulse","protein_anchor","iron_source"] },
+  171098: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  175139: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor","iron_source","calcium_source","vitamin_d_source"] },
+  175119: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","vitamin_d_source"] },
+  173177: { kind: "shake", moments: ["morning","pre_activity","evening"], comboRoles: ["protein_anchor","vitamin_c_source","calcium_source"] },
+  173181: { kind: "shake", moments: ["morning","pre_activity","evening"], comboRoles: ["protein_anchor","iron_source","calcium_source"] },
+  2346384: { kind: "food", moments: ["morning","lunch","evening","pre_activity"], comboRoles: ["protein_anchor","slow_protein"] },
+  170903: { kind: "shake", moments: ["morning","pre_activity","evening","hunger_bridge"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  172195: { kind: "shake", moments: ["morning","pre_activity","evening","hunger_bridge"], comboRoles: ["protein_anchor","calcium_source","slow_protein"] },
+  173424: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["protein_anchor","vitamin_d_source"] },
+  173427: { kind: "shake", moments: ["morning","pre_activity","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  173180: { kind: "shake", moments: ["morning","pre_activity","evening","hunger_bridge"], comboRoles: ["protein_anchor","calcium_source"] },
+  168147: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["cereal","protein_anchor","iron_source","calcium_source"] },
+  174268: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  174290: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["pulse","protein_anchor","iron_source","calcium_source"] },
+  172449: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["pulse","protein_anchor","calcium_source"] },
+  168411: { kind: "food", moments: ["morning","lunch","evening"], comboRoles: ["pulse","protein_anchor","iron_source"] },
+  170148: { kind: "food", moments: ["morning","pre_activity","mid_morning","evening"], comboRoles: ["protein_anchor","iron_source","fat_carrier"] },
+  171477: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+  171496: { kind: "food", moments: ["morning","lunch","evening","hunger_bridge"], comboRoles: ["protein_anchor"] },
+};
+Object.assign(CURATION, W7_CURATION);
+
 /* ------------------------------ source data ------------------------------- */
 
 const DATASETS = [
@@ -763,6 +953,11 @@ function extractFood(pick, tables) {
   if (row.data_type !== expectedType) {
     throw new Error(`pick ${pick.fdcId}: data_type is "${row.data_type}", expected "${expectedType}"`);
   }
+  if (row.description.length > 120) {
+    throw new Error(
+      `pick ${pick.fdcId}: description is ${row.description.length} chars — the N1 parser caps food names at 120 and shipped data must parse whole`,
+    );
+  }
   if (row.description !== pick.expect) {
     throw new Error(
       `pick ${pick.fdcId}: description changed upstream.\n  expected: ${pick.expect}\n  found:    ${row.description}`,
@@ -802,6 +997,16 @@ function extractFood(pick, tables) {
     per100g[key] = value;
   }
   const classification = CLASSIFICATION[pick.fdcId];
+  if (
+    classification &&
+    !["containsEgg", "containsDairy", "isFlesh", "isFish"].every(
+      (flag) => typeof classification[flag] === "boolean",
+    )
+  ) {
+    throw new Error(
+      `pick ${pick.fdcId} (${pick.expect}): pinned classification lacks the four boolean flags the parser requires — build it with cls()`,
+    );
+  }
   if (!classification) {
     throw new Error(
       `pick ${pick.fdcId} (${pick.expect}): no pinned classification — classify it in CLASSIFICATION before shipping`,
@@ -813,11 +1018,34 @@ function extractFood(pick, tables) {
       `pick ${pick.fdcId} (${pick.expect}): no pinned preparation basis — pin it in PREPARATION before shipping`,
     );
   }
+  const curationPin = CURATION[pick.fdcId];
+  if (!curationPin) {
+    throw new Error(
+      `pick ${pick.fdcId} (${pick.expect}): no pinned curation — pin it in CURATION before shipping`,
+    );
+  }
+  const servings = buildServings(portions.get(String(pick.fdcId)) ?? [], units);
+  /* Shelves and bridge eligibility are DERIVED from the values above —
+   * never read from the pin (W7 spec §2/§5). A pinned hunger_bridge
+   * moment on a food that fails the bridge test stops generation: the
+   * tag would be a claim the food's own numbers do not support. */
+  const curationInput = { per100g, servings, group: classification.group, kind: curationPin.kind };
+  if (curationPin.moments.includes("hunger_bridge") && !bridgeEligible(curationInput)) {
+    throw new Error(
+      `pick ${pick.fdcId} (${pick.expect}): pinned for the hunger bridge but fails the bridge test on its own values`,
+    );
+  }
+  const curation = {
+    shelves: deriveShelves(curationInput),
+    kind: curationPin.kind,
+    moments: curationPin.moments,
+    comboRoles: curationPin.comboRoles,
+  };
   return {
     id: `usda-${pick.fdcId}`,
     name: row.description,
     per100g,
-    servings: buildServings(portions.get(String(pick.fdcId)) ?? [], units),
+    servings,
     provenance: {
       kind: "usda",
       sourceId: String(pick.fdcId),
@@ -826,6 +1054,7 @@ function extractFood(pick, tables) {
     },
     classification,
     preparation: { state: preparationState },
+    curation,
   };
 }
 
@@ -883,6 +1112,10 @@ async function generate() {
     " * food, not values read from USDA's tables.",
     " * Each entry also carries its preparation basis (the state its values",
     " * describe), pinned per FDC id in the generator the same way.",
+    " * Each entry also carries a W7 curation block: goal shelves DERIVED",
+    " * from its own published values by the shared derivation in",
+    " * src/lib/nutrition/curation.ts, plus pinned kind / moments /",
+    " * comboRoles (the generator's CURATION table).",
     " */",
     "",
     `export const USDA_REFERENCE_RETRIEVED_ON = ${JSON.stringify(retrievedOn)};`,
@@ -972,6 +1205,52 @@ async function check() {
       process.exit(1);
     }
   }
+  // The curation table must cover exactly the pick list; every shipped
+  // food's kind / moments / comboRoles must equal its pin; and its
+  // shelves must equal the shelves re-derived from its own published
+  // values — the W7 anti-drift rule, enforced exactly like preparation.
+  for (const id of pickIds) {
+    if (!CURATION[Number(id)]) {
+      console.error(`check failed: pick ${id} has no pinned curation`);
+      process.exit(1);
+    }
+  }
+  for (const id of Object.keys(CURATION)) {
+    if (!pickIds.has(id)) {
+      console.error(`check failed: curation pinned for ${id}, which is not a pick`);
+      process.exit(1);
+    }
+  }
+  for (const food of raw) {
+    const fdcId = food.id.replace(/^usda-/, "");
+    const pin = CURATION[Number(fdcId)];
+    const c = food.curation;
+    if (
+      !c || c.kind !== pin.kind ||
+      JSON.stringify(c.moments) !== JSON.stringify(pin.moments) ||
+      JSON.stringify(c.comboRoles) !== JSON.stringify(pin.comboRoles)
+    ) {
+      console.error(`check failed: ${food.id} ships with curation that disagrees with its pin`);
+      process.exit(1);
+    }
+    const input = {
+      per100g: food.per100g,
+      servings: food.servings,
+      group: food.classification.group,
+      kind: c.kind,
+    };
+    const derived = deriveShelves(input);
+    if (JSON.stringify(c.shelves) !== JSON.stringify(derived)) {
+      console.error(
+        `check failed: ${food.id} shelves ${JSON.stringify(c.shelves)} disagree with the shelves derived from its values ${JSON.stringify(derived)}`,
+      );
+      process.exit(1);
+    }
+    if (c.moments.includes("hunger_bridge") && !bridgeEligible(input)) {
+      console.error(`check failed: ${food.id} is tagged hunger_bridge but fails the bridge test on its own values`);
+      process.exit(1);
+    }
+  }
   const fingerprint = createHash("sha256").update(canonicalise(raw), "utf8").digest("hex");
   if (fingerprint !== data.USDA_REFERENCE_FINGERPRINT) {
     console.error("check failed: fingerprint mismatch — the data file was edited or is stale.");
@@ -1013,5 +1292,93 @@ async function check() {
   );
 }
 
+/**
+ * --scan: the W7 candidate census (spec §7 step 2). Walks both bulk
+ * datasets, applies the pipeline's completeness gates and the review
+ * exclusions, derives each surviving record's classification and
+ * shelves from its own values, and prints the per-category shortlist
+ * counts a human reviews before any pick is pinned. The full
+ * selection pass (family dedup, stream quotas, moment/role pins) is
+ * run from this census; its output becomes the literal pins in
+ * nutrition-usda-w7-pins.mjs. Scan asserts nothing and writes nothing.
+ */
+async function scan() {
+  const cacheRoot = process.env.USDA_FDC_CACHE ?? join(tmpdir(), "bloom-fdc-cache");
+  const shipped = new Set(PICKS.map((p) => p.fdcId));
+  const EXCLUDED_CATEGORIES = new Set([3, 7, 19, 21, 22, 24, 25, 27, 28]);
+  const CATEGORY_GROUP = {
+    1: "dairy", 2: "other", 4: "fats_oils", 5: "other", 6: "other",
+    8: "cereals_grains", 9: "fruits", 10: "other", 11: "vegetables",
+    12: "nuts_seeds", 13: "other", 14: "other", 15: "other",
+    16: "pulses_legumes", 17: "other", 18: "cereals_grains",
+    20: "cereals_grains", 23: "other",
+  };
+  const totals = { seen: 0, passed: 0 };
+  const byCategory = new Map();
+  for (const dataset of DATASETS) {
+    const dir = await ensureDataset(cacheRoot, dataset);
+    const categories = new Map(
+      parseCsv(readFileSync(join(dir, "food_category.csv"), "utf8")).map((c) => [c.id, c.description]),
+    );
+    const nutrients = new Map();
+    for (const r of parseCsv(readFileSync(join(dir, "food_nutrient.csv"), "utf8"))) {
+      if (r.amount === "") continue;
+      if (!nutrients.has(r.fdc_id)) nutrients.set(r.fdc_id, new Map());
+      const byNutrient = nutrients.get(r.fdc_id);
+      const nutrientId = Number(r.nutrient_id);
+      if (!byNutrient.has(nutrientId)) byNutrient.set(nutrientId, Number(r.amount));
+    }
+    const units = new Map(
+      parseCsv(readFileSync(join(dir, "measure_unit.csv"), "utf8")).map((u) => [u.id, u.name]),
+    );
+    const portions = new Map();
+    for (const p of parseCsv(readFileSync(join(dir, "food_portion.csv"), "utf8"))) {
+      if (!portions.has(p.fdc_id)) portions.set(p.fdc_id, []);
+      portions.get(p.fdc_id).push(p);
+    }
+    for (const row of parseCsv(readFileSync(join(dir, "food.csv"), "utf8"))) {
+      if (row.data_type !== dataset.dataType) continue;
+      totals.seen++;
+      const fdcId = Number(row.fdc_id);
+      const catId = Number(row.food_category_id);
+      const desc = row.description.replace(/\s+/g, " ").trim();
+      if (shipped.has(fdcId) || EXCLUDED_CATEGORIES.has(catId)) continue;
+      if (/candy|alcohol|wine|beer|liqueur|infant|baby food|coconut/i.test(desc)) continue;
+      const values = nutrients.get(row.fdc_id) ?? new Map();
+      const energyId = ENERGY_IDS.find((id) => values.has(id));
+      if (energyId === undefined) continue;
+      const per100g = {
+        kcal: values.get(energyId),
+        proteinG: values.get(NUTRIENT_IDS.proteinG),
+        carbsG: values.get(NUTRIENT_IDS.carbsG),
+        fatG: values.get(NUTRIENT_IDS.fatG),
+      };
+      if (Object.values(per100g).some((v) => v === undefined)) continue;
+      for (const [key, cap] of Object.entries(OPTIONAL_RANGES)) {
+        const id = key === "sugarG" ? SUGAR_IDS.find((i) => values.has(i)) : NUTRIENT_IDS[key];
+        if (id !== undefined && values.has(id)) per100g[key] = values.get(id);
+      }
+      if (!(per100g.kcal > 0) || per100g.kcal > 900) continue;
+      if (per100g.proteinG + per100g.carbsG + per100g.fatG > 100) continue;
+      const group = CATEGORY_GROUP[catId] ?? null;
+      const shelves = deriveShelves({
+        per100g,
+        servings: buildServings(portions.get(row.fdc_id) ?? [], units),
+        group,
+        kind: "food",
+      });
+      if (shelves.length === 0) continue;
+      totals.passed++;
+      const label = `${dataset.label} · ${categories.get(row.food_category_id) ?? catId}`;
+      byCategory.set(label, (byCategory.get(label) ?? 0) + 1);
+    }
+  }
+  console.log(`scan: ${totals.seen} records seen, ${totals.passed} pass the gates with at least one derived shelf`);
+  for (const [label, count] of [...byCategory.entries()].sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${label}: ${count}`);
+  }
+}
+
 if (CHECK) await check();
+else if (SCAN) await scan();
 else await generate();

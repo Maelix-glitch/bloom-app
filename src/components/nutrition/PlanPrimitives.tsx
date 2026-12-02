@@ -155,6 +155,7 @@ export function SegmentedGoalControl({
 const SNACK_SEG_OPTIONS: readonly { value: SnackPlacement; label: string }[] = [
   { value: "widest_gap", label: "In the longest gap" },
   { value: "morning", label: "In the morning" },
+  { value: "before_training", label: "Before training" },
 ];
 
 /**
@@ -447,7 +448,10 @@ export function DayPath({
             ) : null}
             <span className="day-path__body">
               {stop.meal ? (
-                <a className="day-path__label" href={`#meal-${stop.meal}`}>
+                /* Method 18: the row's id is the stop's KEY (slot +
+                   occasion), not the bare slot — three snack stops
+                   link to three different rows. */
+                <a className="day-path__label" href={`#meal-${stop.key}`}>
                   {stop.label}
                 </a>
               ) : (

@@ -221,6 +221,83 @@ const PREPARATION = {
   F008210: "as_purchased",
 };
 
+const CURATION = {
+  F005249: {
+    kind: "food",
+    moments: ["morning", "lunch", "evening"],
+    comboRoles: ["pulse", "protein_anchor", "iron_source"],
+  },
+  F000416: {
+    kind: "food",
+    moments: ["morning", "lunch", "evening"],
+    comboRoles: ["pulse", "protein_anchor", "iron_source", "calcium_source"],
+  },
+  F006543: {
+    kind: "food",
+    moments: ["morning", "lunch", "evening"],
+    comboRoles: ["pulse", "protein_anchor", "iron_source"],
+  },
+  F000061: {
+    kind: "food",
+    moments: ["morning", "lunch", "evening"],
+    comboRoles: ["cereal", "iron_source", "calcium_source"],
+  },
+  F008209: {
+    kind: "food",
+    moments: ["morning", "pre_activity", "mid_morning", "evening"],
+    comboRoles: ["protein_anchor", "iron_source", "calcium_source", "fat_carrier"],
+  },
+  F008210: {
+    kind: "food",
+    moments: ["morning", "pre_activity", "mid_morning", "evening"],
+    comboRoles: ["iron_source", "calcium_source", "fat_carrier"],
+  },
+};
+
+/* W7 (M-273, 2026-11-29): the curation pins — kind, moments and
+   combo roles per pick, assigned by the same mechanical rules the
+   USDA wave's scan applied (moments by kind/group; roles by the
+   food's own values and group). The goal SHELVES are never pinned:
+   they are derived from the food's published values by the one
+   shared derivation (src/lib/nutrition/curation.ts) at generation
+   time and re-derived by --check, so a tag can never drift from
+   the values it describes. */
+const { deriveShelves, bridgeEligible } = await load("src/lib/nutrition/curation.ts");
+
+function curationFor(code, per100g, servings, classification) {
+  const pin = CURATION[code];
+  if (!pin) throw new Error(`pick ${code} has no pinned curation`);
+  const input = { per100g, servings, group: classification.group, kind: pin.kind };
+  if (pin.moments.includes("hunger_bridge") && !bridgeEligible(input)) {
+    throw new Error(`pick ${code} is pinned to the hunger bridge but its own values do not pass the bridge rule`);
+  }
+  return {
+    shelves: deriveShelves(input),
+    kind: pin.kind,
+    moments: pin.moments,
+    comboRoles: pin.comboRoles,
+  };
+}
+
+function checkCuration(fail, food, code) {
+  const pin = CURATION[code];
+  if (!pin) fail(`${food.id} has no pinned curation`);
+  const expected = {
+    shelves: deriveShelves({
+      per100g: food.per100g,
+      servings: food.servings ?? [],
+      group: food.classification?.group ?? null,
+      kind: pin.kind,
+    }),
+    kind: pin.kind,
+    moments: pin.moments,
+    comboRoles: pin.comboRoles,
+  };
+  if (JSON.stringify(food.curation) !== JSON.stringify(expected)) {
+    fail(`${food.id} curation differs from its pin/derivation: ships ${JSON.stringify(food.curation)}, expected ${JSON.stringify(expected)}`);
+  }
+}
+
 /** Workbook column header (whitespace-normalised) → shipped field. */
 const FIELD_SOURCES = [
   { header: "Energy with dietary fibre, equated (kJ)", field: "energyKj" },
@@ -449,6 +526,7 @@ function extractFood(pick, rows) {
     },
     classification,
     preparation: { state: preparationState },
+    curation: curationFor(pick.code, per100g, [], classification),
   };
 }
 
@@ -566,6 +644,7 @@ async function check() {
     if (food.preparation?.state !== PREPARATION[pick.code]) {
       fail(`${food.id} ships with preparation basis "${food.preparation?.state}", pinned as "${PREPARATION[pick.code]}"`);
     }
+    checkCuration(fail, food, pick.code);
   }
   const fingerprint = createHash("sha256").update(canonicalise(raw), "utf8").digest("hex");
   if (fingerprint !== data.AFCD_REFERENCE_FINGERPRINT) {

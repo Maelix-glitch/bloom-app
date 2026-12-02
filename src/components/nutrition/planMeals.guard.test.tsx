@@ -93,6 +93,7 @@ import {
   type DailyPlan,
   type Dish,
   type PlanDish,
+  type PlanMeal,
 } from "@/lib/nutrition";
 import { displayDishName } from "@/lib/nutrition/displayName";
 import { buildPlanView } from "@/lib/nutrition/planView";
@@ -211,8 +212,26 @@ function planSection(container: HTMLElement): HTMLElement {
 }
 
 function mealRow(container: HTMLElement, slot: string): HTMLElement {
-  const row = planSection(container).querySelector<HTMLElement>(`#meal-${slot}`);
+  const row = planSection(container).querySelector<HTMLElement>(`[id="meal-${slot}"]`);
   if (!row) throw new Error(`meal row #meal-${slot} did not render`);
+  return row;
+}
+
+/** Method 18: a meal's row identity is its slot + its snack
+ *  occasion — the snack slot holds up to three rows now. The
+ *  occasion words are the section's own (pinned here). */
+const rowKeyOf = (m: PlanMeal): string => (m.occasion ? `${m.meal}:${m.occasion}` : m.meal);
+const OCCASION_LABEL: Record<string, string> = {
+  mid_morning: "Mid-morning snack",
+  evening: "Evening snack",
+  pre_sleep: "Before bed",
+};
+function mealRowOf(container: HTMLElement, meal: PlanMeal): HTMLElement {
+  return mealRow(container, rowKeyOf(meal));
+}
+function firstRowOfSlot(container: HTMLElement, slot: string): HTMLElement {
+  const row = planSection(container).querySelector<HTMLElement>(`.meal-row[data-meal="${slot}"]`);
+  if (!row) throw new Error(`meal row for slot ${slot} did not render`);
   return row;
 }
 
@@ -273,14 +292,16 @@ describe("N3 — one panel, meals as rows in planView order", () => {
     expect(section.querySelectorAll(".nut-card.meal")).toHaveLength(0);
 
     const rows = [...panel.querySelectorAll(".meal-row")];
-    const expected = sortMeals(plan.meals).map((m) => m.meal);
+    const expectedMeals = sortMeals(plan.meals);
+    const expected = expectedMeals.map((m) => m.meal);
     expect(rows.map((r) => r.getAttribute("data-meal"))).toEqual(expected);
     /* The canonical order puts the snack before dinner (M-159). */
     expect(expected.indexOf("snack")).toBeLessThan(expected.indexOf("dinner"));
-    for (const row of rows) {
-      expect(row.id).toBe(`meal-${row.getAttribute("data-meal")}`);
+    for (const [i, row] of rows.entries()) {
+      const meal = expectedMeals[i]!;
+      expect(row.id).toBe(`meal-${rowKeyOf(meal)}`);
       expect(row.getAttribute("aria-label")).toBe(
-        `${MEAL_LABEL[row.getAttribute("data-meal") as keyof typeof MEAL_LABEL]} plan`,
+        `${meal.occasion ? OCCASION_LABEL[meal.occasion] : MEAL_LABEL[meal.meal]} plan`,
       );
     }
     /* Rows are separated by hairlines inside the one panel. */
@@ -292,7 +313,7 @@ describe("N3 — one panel, meals as rows in planView order", () => {
 
 describe("N3 — the day path replaces the timeline", () => {
   it("DayPath is mounted with the view's rail; the timeline list and its dashes are gone", () => {
-    makePlan();
+    const plan = makePlan();
     const { container } = render(<NutritionPlanSection />);
     const section = planSection(container);
 
@@ -300,10 +321,12 @@ describe("N3 — the day path replaces the timeline", () => {
     expect(path, "the day path renders in the plan section").not.toBeNull();
     expect(section.querySelector(".nut-timeline")).toBeNull();
     expect(path!.textContent).not.toContain("—");
-    /* Meal stops link to the rows that now exist. */
-    for (const slot of ["breakfast", "lunch", "snack", "dinner"]) {
-      const stop = path!.querySelector(`.day-path__stop[data-key="${slot}"] a`);
-      expect(stop?.getAttribute("href")).toBe(`#meal-${slot}`);
+    /* Meal stops link to the rows that now exist — one per meal,
+       snack occasions included (method 18). */
+    for (const meal of sortMeals(plan.meals)) {
+      const key = rowKeyOf(meal);
+      const stop = path!.querySelector(`.day-path__stop[data-key="${key}"] a`);
+      expect(stop?.getAttribute("href")).toBe(`#meal-${key}`);
     }
     /* No row head states a time as a dash either. */
     for (const head of section.querySelectorAll(".meal-row__head")) {
@@ -323,7 +346,7 @@ describe("N3 — each meal's numbers are said once", () => {
     const section = planSection(container);
 
     for (const meal of sortMeals(plan.meals)) {
-      const row = mealRow(container, meal.meal);
+      const row = mealRowOf(container, meal);
       const meta = row.querySelector("[data-meta]");
       expect(meta, `${meal.meal} meta line`).not.toBeNull();
       const totals = mealTotals(meal);
@@ -353,9 +376,9 @@ describe("N3 — each meal's numbers are said once", () => {
 /* ------------------------- (d) clock primary ----------------------- */
 
 describe("N3 — the gold Log meal follows the clock", () => {
-  function goldRowAt(hour: number): { gold: HTMLElement[]; section: HTMLElement } {
+  function goldRowAt(hour: number): { gold: HTMLElement[]; section: HTMLElement; mealCount: number } {
     const today = todayLocal();
-    makePlan();
+    const plan = makePlan();
     vi.useFakeTimers();
     vi.setSystemTime(new Date(`${today}T${String(hour).padStart(2, "0")}:00:00`));
     const { container } = render(<NutritionPlanSection />);
@@ -363,17 +386,18 @@ describe("N3 — the gold Log meal follows the clock", () => {
     const gold = [...section.querySelectorAll<HTMLElement>(".nut-btn-gold")].filter(
       (b) => b.textContent === "Log meal",
     );
-    return { gold, section };
+    return { gold, section, mealCount: plan.meals.length };
   }
 
   it("at 19:00 the one gold Log meal sits on dinner, never on breakfast by default", () => {
-    const { gold, section } = goldRowAt(19);
+    const { gold, section, mealCount } = goldRowAt(19);
     expect(gold).toHaveLength(1);
     expect(gold[0]!.closest(".meal-row")!.id).toBe("meal-dinner");
-    /* Every unlogged meal still offers its (ghost) Log meal. */
+    /* Every unlogged meal still offers its (ghost) Log meal —
+       one per meal row, snack occasions included (method 18). */
     expect(
       [...section.querySelectorAll("button")].filter((b) => b.textContent === "Log meal"),
-    ).toHaveLength(4);
+    ).toHaveLength(mealCount);
   });
 
   it("at 08:00 the one gold Log meal sits on breakfast", () => {
@@ -431,7 +455,7 @@ describe("N3 — the cooking badge (M-139, display only)", () => {
   it("a no-cook dish under the same answers wears a plain badge, no conflict", () => {
     badgeFixture();
     const { container } = render(<NutritionPlanSection />);
-    const snack = mealRow(container, "snack");
+    const snack = firstRowOfSlot(container, "snack");
     const badge = snack.querySelector(".meal-row__meta [data-cooking-badge]");
     expect(badge).not.toBeNull();
     expect(badge!.textContent).toContain("No cooking");
@@ -533,10 +557,10 @@ describe("N3 — photos from the reviewed set only (M-150)", () => {
     for (const meal of plan.meals) {
       const anchor = meal.dishes.find((d) => d.role === "anchor") ?? meal.dishes[0];
       const expected = anchor ? dishPhotoFor(anchor.dishId) : null;
-      const row = mealRow(container, meal.meal);
+      const row = mealRowOf(container, meal);
       const rowImg = row.querySelector<HTMLImageElement>(".meal-row__thumb");
       const stop = section.querySelector(
-        `.day-path__stop[data-key="${meal.meal}"] .day-path__thumb`,
+        `.day-path__stop[data-key="${rowKeyOf(meal)}"] .day-path__thumb`,
       ) as HTMLImageElement | null;
       if (expected) {
         expect(rowImg, `${meal.meal} row thumb`).not.toBeNull();
@@ -657,7 +681,15 @@ describe("N6 — add-on rows carry the included marker (M-147)", () => {
     expect(labels).not.toContain("To complete the meal");
     const entries = [...row.querySelectorAll<HTMLElement>(".nut-entry")];
     const topupEntries = entries.filter((li) => li.querySelector("[data-included]"));
-    expect(topupEntries).toHaveLength(1);
+    /* M-268: the expected count is the fixture plan's own top-up
+       count, not a pinned 1 — at the raised lose guide (2.2 g/kg)
+       the generated breakfast carries a composer top-up of its own
+       beside the one this test injects (measured: 2 marked rows).
+       The contract is unchanged: every top-up row is marked,
+       nothing else is. */
+    const fixtureTopups = breakfast.suggestions.filter((s) => s.layer === "topup").length;
+    expect(fixtureTopups).toBeGreaterThan(0);
+    expect(topupEntries).toHaveLength(fixtureTopups);
     const marker = topupEntries[0]!.querySelector("[data-included]");
     expect(marker, "the top-up row carries the included marker").not.toBeNull();
     expect(marker!.textContent).toBe("Included in total");
@@ -672,10 +704,10 @@ describe("N6 — add-on rows carry the included marker (M-147)", () => {
     }
     expect(topupEntries[0]!.closest("ul")).toBe(otherEntries[0]!.closest("ul"));
 
-    /* Exactly one marker on this meal, and the row's one stated
-       total is mealTotals — which sums the top-up's 37 kcal in
+    /* Exactly one marker per top-up on this meal, and the row's one
+       stated total is mealTotals — which sums the top-ups' kcal in
        (the lib pin for the sum itself is planView.test, M-147). */
-    expect(row.querySelectorAll("[data-included]")).toHaveLength(1);
+    expect(row.querySelectorAll("[data-included]")).toHaveLength(fixtureTopups);
     const meta = row.querySelector("[data-meta]");
     expect(meta!.textContent).toContain(
       `${fmtInt(Math.round(mealTotals(breakfast).kcal))} kcal`,

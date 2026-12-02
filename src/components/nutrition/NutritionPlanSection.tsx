@@ -82,8 +82,10 @@ import {
   diagnosisCopy,
   planChecksCopy,
   reasonDetail,
+  trendProposalCopy,
   type AdjustmentCopy,
 } from "@/lib/reasons";
+import { completeLoggedDayTotals } from "@/lib/nutrition/loggedDays";
 import { diagnosisFor } from "@/lib/nutrition/diagnosis";
 import {
   EMPTY_MODES_VALUE,
@@ -108,6 +110,7 @@ import {
   displayDishName,
   displayNameForFoodId,
   estimateExpenditure,
+  trendProposalFor,
   findDish,
   findUsdaReference,
   foodDisplayName,
@@ -119,6 +122,7 @@ import {
   type PlanDish,
   type PlanMeal,
   type PlanSuggestion,
+  type SnackOccasion,
   type SuggestionLayer,
 } from "@/lib/nutrition";
 import type { PlanRailStop, PlanViewMeal, PlanViewMeter } from "@/lib/nutrition/planView";
@@ -225,6 +229,14 @@ function MealThumb({ dishId }: { dishId: string }) {
  * snack by its items, and a meal with no items gets no title at all
  * (its note renders instead).
  */
+/** The snack occasions' names (method 18) — the same words the
+ *  plan's timeline seats them under (plan.ts dayTimelineFor). */
+const OCCASION_LABEL: Record<SnackOccasion, string> = {
+  mid_morning: "Mid-morning snack",
+  evening: "Evening snack",
+  pre_sleep: "Before bed",
+};
+
 function dishTitleFor(meal: PlanMeal): string | null {
   if (meal.suggestions.length === 0) return null;
   const nameOf = (s: PlanSuggestion) => displayNameForFoodId(s.foodId, s.name).en;
@@ -361,6 +373,7 @@ export function NutritionPlanSection() {
     currentGoal,
     setGoal,
     engineTdeeKcal,
+    expectedRateKgPerWeek,
     targetAdjustment,
     snackPlacement,
     setSnackPlacement,
@@ -440,6 +453,10 @@ export function NutritionPlanSection() {
      stores nothing; the card simply stays away while the estimate
      behind it is unchanged. */
   const [dismissedProposal, setDismissedProposal] = useState<string | null>(null);
+  /* M-268: the same for the trend proposal — its own fingerprint,
+     because the two proposals are different readings of the record
+     and dismissing one says nothing about the other. */
+  const [dismissedTrend, setDismissedTrend] = useState<string | null>(null);
   /* P5: which plan dish's ingredients are unfolded, and which dish's
      full recipe sheet is open (with the plan meal it belongs to, so
      the sheet's Log button files it into the plan's meal). */
@@ -447,7 +464,7 @@ export function NutritionPlanSection() {
   /* Brief v7 N3: which meal row is expanded. Until the person taps
      a row (`openTouched`), the expanded row is the clock's primary
      meal — the day opens where the day has arrived. */
-  const [openMeal, setOpenMeal] = useState<Meal | null>(null);
+  const [openMeal, setOpenMeal] = useState<string | null>(null);
   const [openTouched, setOpenTouched] = useState(false);
   const [selectedDish, setSelectedDish] = useState<{ dish: Dish; meal: PlanMeal } | null>(null);
 
@@ -728,6 +745,74 @@ export function NutritionPlanSection() {
         ? `rose by ${estimate.weightChangeKg} kg`
         : `fell by ${Math.abs(estimate.weightChangeKg)} kg`;
 
+  /* M-268: the trend proposal — the second source for the SAME
+     adjustment machinery (trendAdjustment.ts). It speaks only
+     when the expenditure proposal cannot: that one rests on
+     logged intake and leads when it can. The trend source reads
+     weigh-ins alone, so a person who weighs in but logs loosely
+     still gets a re-anchored target. Lose/gain only — recomp and
+     maintain have no pace to miss. Confirm-first through the same
+     strict path; the stored basis keeps the machinery's invariant
+     (kcalDelta = maintenanceKcal − engineTdeeKcal) by recording
+     the maintenance the step implies, with the window's complete
+     logged days counted as record context. */
+  const trend = trendProposalFor({
+    weighIns: body.weighIns,
+    goal: body.profile.goal,
+    expectedRateKgPerWeek,
+    today: plan.day,
+  });
+  const trendKey =
+    trend !== null
+      ? `trend:${trend.fromDate}:${trend.toDate}:${trend.proposedDeltaKcal}`
+      : null;
+  const trendNewTargetKcal = trend !== null ? engineTargetKcal + trend.proposedDeltaKcal : null;
+  const trendApplicable =
+    trend !== null &&
+    engineTdeeKcal !== null &&
+    adjustedTargets(
+      { kcal: engineTargetKcal, proteinG: plan.targets.proteinG },
+      trend.proposedDeltaKcal,
+      body.profile.sex,
+    ) !== null;
+  const showTrend =
+    adaptationAllowed &&
+    !showProposal &&
+    trend !== null &&
+    trendApplicable &&
+    targetAdjustment?.kcalDelta !== trend.proposedDeltaKcal &&
+    dismissedTrend !== trendKey;
+  const trendCopy =
+    showTrend && trend !== null && trendNewTargetKcal !== null
+      ? trendProposalCopy({
+          spanDays: trend.spanDays,
+          fromDate: trend.fromDate,
+          toDate: trend.toDate,
+          weightChangeKg: trend.weightChangeKg,
+          actualKgPerWeek: trend.actualKgPerWeek,
+          expectedKgPerWeek: trend.expectedKgPerWeek,
+          proposedDeltaKcal: trend.proposedDeltaKcal,
+          newTargetKcal: trendNewTargetKcal,
+        })
+      : null;
+  const confirmTrend = () => {
+    if (!trend || engineTdeeKcal === null) return;
+    const loggedInWindow = [...completeLoggedDayTotals(nutrition.entries).keys()].filter(
+      (day) => day >= trend.fromDate && day <= trend.toDate,
+    ).length;
+    confirmTargetAdjustment({
+      kcalDelta: trend.proposedDeltaKcal,
+      confirmedAt: new Date().toISOString(),
+      basedOn: {
+        maintenanceKcal: engineTdeeKcal + trend.proposedDeltaKcal,
+        engineTdeeKcal,
+        loggedDays: loggedInWindow,
+        spanDays: trend.spanDays,
+        weightChangeKg: trend.weightChangeKg,
+      },
+    });
+  };
+
   /* The day's dish ideas, picked in meal order with each pick excluded
      from the next (P3): lunch and dinner draw on the same dish
      category and the same day rotation, so independent per-card picks
@@ -818,20 +903,29 @@ export function NutritionPlanSection() {
       null,
   };
 
+  /* Method 18: a meal's row identity is its slot AND its snack
+     occasion — the snack slot holds up to three meals now, and
+     keys, expansion and rail links tell them apart by both. */
+  const rowKeyOf = (m: { meal: Meal; occasion?: SnackOccasion }): string =>
+    m.occasion ? `${m.meal}:${m.occasion}` : m.meal;
+
   /* The expanded meal row: the person's own tap once they make
      one; until then, the clock's primary meal. */
-  const primaryMeal = view.meals.find((m) => m.primary)?.meal ?? null;
-  const expandedMeal = openTouched ? openMeal : primaryMeal;
-  const toggleMeal = (slot: Meal) => {
+  const primaryMeal = view.meals.find((m) => m.primary);
+  const primaryRowKey = primaryMeal ? rowKeyOf(primaryMeal) : null;
+  const expandedMeal = openTouched ? openMeal : primaryRowKey;
+  const toggleMeal = (rowKey: string) => {
     setOpenTouched(true);
-    setOpenMeal(expandedMeal === slot ? null : slot);
+    setOpenMeal(expandedMeal === rowKey ? null : rowKey);
   };
 
   /* The day path's thumbnails: each meal stop wears its anchor
      dish's reviewed photograph, when the manifest holds one. */
   const thumbFor = (stop: PlanRailStop): string | null => {
     if (!stop.meal) return null;
-    const vm = view.meals.find((m) => m.meal === stop.meal);
+    const vm = view.meals.find(
+      (m) => m.meal === stop.meal && (m.occasion ?? undefined) === (stop.occasion ?? undefined),
+    );
     const anchor = vm?.source.dishes.find((d) => d.role === "anchor") ?? vm?.source.dishes[0];
     return anchor ? (dishPhotoFor(anchor.dishId)?.src ?? null) : null;
   };
@@ -1037,9 +1131,17 @@ export function NutritionPlanSection() {
        carries its structured reason (brief v4); plans stored before
        reasons existed fall back to the stored string. */
     const mealNoteText = meal.noteReason ? reasonDetail(meal.noteReason) : meal.note;
-    const open = expandedMeal === meal.meal;
-    const bodyId = `meal-body-${meal.meal}`;
-    const stop = view.rail.find((s) => s.meal === meal.meal);
+    /* Method 18: the row's identity is slot + occasion (see
+       rowKeyOf) — three snack rows share the slot, never the key. */
+    const rowKey = rowKeyOf(meal);
+    const open = expandedMeal === rowKey;
+    const bodyId = `meal-body-${rowKey}`;
+    const stop = view.rail.find(
+      (s) => s.meal === meal.meal && (s.occasion ?? undefined) === (meal.occasion ?? undefined),
+    );
+    /* A snack occasion's eyebrow names the occasion — the same
+       words the timeline seats it under. */
+    const mealWord = meal.occasion ? OCCASION_LABEL[meal.occasion] : MEAL_LABEL[meal.meal];
     /* The title: a dish-composed meal is titled by its anchor dish
        under its curated display name (M-148); a dish the library no
        longer holds falls back to the plan's stored name, with no
@@ -1054,7 +1156,7 @@ export function NutritionPlanSection() {
     const titleHindi = dishComposed ? anchorDisplay!.hindi : null;
     const eyebrow = (
       <>
-        {MEAL_LABEL[meal.meal]}
+        {mealWord}
         {stop ? (
           <>
             {" · "}
@@ -1065,12 +1167,12 @@ export function NutritionPlanSection() {
     );
     return (
       <article
-        key={meal.meal}
-        id={`meal-${meal.meal}`}
+        key={rowKey}
+        id={`meal-${rowKey}`}
         className="meal-row"
         data-meal={meal.meal}
         data-logged={allLogged || undefined}
-        aria-label={`${MEAL_LABEL[meal.meal]} plan`}
+        aria-label={`${mealWord} plan`}
       >
         <div className="meal-row__head">
           {empty ? (
@@ -1085,7 +1187,7 @@ export function NutritionPlanSection() {
                 className="meal-row__toggle"
                 aria-expanded={open}
                 aria-controls={bodyId}
-                onClick={() => toggleMeal(meal.meal)}
+                onClick={() => toggleMeal(rowKey)}
               >
                 {anchorPd ? <MealThumb dishId={anchorPd.dishId} /> : null}
                 <span className="meal-row__main">
@@ -1519,6 +1621,37 @@ export function NutritionPlanSection() {
               type="button"
               className="nut-btn nut-btn-ghost nut-btn-sm"
               onClick={() => setDismissedProposal(proposalKey)}
+            >
+              Not now
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {showTrend && trendCopy ? (
+        <div className="nut-proposal" role="status">
+          <p className="nut-group-label">{trendCopy.label}</p>
+          {trendCopy.lines.map((line) => (
+            <p
+              key={line}
+              className="mt-2 text-[length:var(--text-body)] leading-[var(--leading-body)] text-foreground"
+            >
+              {line}
+            </p>
+          ))}
+          <p className="nut-note">{trendCopy.note}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="nut-btn nut-btn-ghost nut-btn-sm"
+              onClick={confirmTrend}
+            >
+              Confirm new target
+            </button>
+            <button
+              type="button"
+              className="nut-btn nut-btn-ghost nut-btn-sm"
+              onClick={() => setDismissedTrend(trendKey)}
             >
               Not now
             </button>
