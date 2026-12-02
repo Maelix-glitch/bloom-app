@@ -39,6 +39,15 @@ import { USDA_REFERENCE_FOODS, referenceProvenanceGate, registrySourceGate } fro
  * This suite pins each entry to the cited source with the same rigour
  * the USDA and CoFID suites pin theirs: exact values, fingerprint,
  * licence gate — and the wave's bar, tested.
+ *
+ * M-282 (2026-12-02): the Canadian food wave extends the set from 3
+ * to 43 foods — the full defensible curated SNAP-CAN set (the census
+ * and gates are recorded in scripts/nutrition-cnf-wave-pins.mjs).
+ * The M-230 assertions below stay scoped to the original three: the
+ * high-protein bar was that wave's scope, and the wave foods are
+ * pinned on their own terms — complete panels, exact values on a
+ * per-family sample, honest classification (the turkey set IS flesh,
+ * and says so).
  */
 
 const EXPECTED: Record<
@@ -74,14 +83,17 @@ const EXPECTED: Record<
   },
 };
 
-describe("the CNF reference set (M-230)", () => {
-  it("ships three foods, parsed whole by the strict N1 parser", () => {
-    expect(CNF_REFERENCE_FOODS_RAW.length).toBe(3);
+describe("the CNF reference set (M-230, extended M-282)", () => {
+  it("ships 43 foods, parsed whole by the strict N1 parser", () => {
+    expect(CNF_REFERENCE_FOODS_RAW.length).toBe(43);
     expect(CNF_REFERENCE_FOODS.length).toBe(CNF_REFERENCE_FOODS_RAW.length);
-    expect(CNF_REFERENCE_FOODS.map((f) => f.id).sort()).toEqual(Object.keys(EXPECTED).sort());
+    /* The M-230 three are all still here, unchanged. */
+    for (const id of Object.keys(EXPECTED)) {
+      expect(findCnfReference(id), id).not.toBeNull();
+    }
   });
 
-  it("carries the CNF's exact published values for every pick, per 100 g", () => {
+  it("carries the CNF's exact published values for every M-230 pick, per 100 g", () => {
     for (const [id, expected] of Object.entries(EXPECTED)) {
       const food = findCnfReference(id)!;
       expect(food.name, id).toBe(expected.name);
@@ -92,8 +104,9 @@ describe("the CNF reference set (M-230)", () => {
     }
   });
 
-  it("clears the M-230 bar: high protein, whole foods, nothing sweetened", () => {
-    for (const food of CNF_REFERENCE_FOODS) {
+  it("clears the M-230 bar, scoped to the M-230 three: high protein, whole foods, nothing sweetened", () => {
+    for (const id of Object.keys(EXPECTED)) {
+      const food = findCnfReference(id)!;
       const { proteinG, kcal } = food.per100g;
       const proteinShare = (proteinG * 4) / kcal;
       /* Quark clears the 10 g line outright. Kefir and the soy beverage
@@ -104,6 +117,64 @@ describe("the CNF reference set (M-230)", () => {
       expect(food.classification.isFlesh, food.id).toBe(false);
     }
     expect(findCnfReference("cnf-6330")!.name).toContain("unsweetened");
+  });
+
+  /* M-282: the Canadian wave's own pins. The generator pins every
+     wave value against the CNF's CSVs and the fingerprint below pins
+     the whole set; this block pins the wave's shape — 40 foods, each
+     with a complete 11-nutrient panel — plus exact values for one
+     food per family and the classification facts that matter. */
+  it("the M-282 wave: 40 foods, each with a complete CNF panel and no invented servings", () => {
+    const wave = CNF_REFERENCE_FOODS.filter((f) => !(f.id in EXPECTED));
+    expect(wave.length).toBe(40);
+    const fields = [
+      "kcal", "proteinG", "carbsG", "fatG", "fibreG", "sodiumMg",
+      "potassiumMg", "magnesiumMg", "calciumMg", "ironMg", "vitaminCMg",
+    ];
+    for (const food of wave) {
+      for (const field of fields) {
+        expect(typeof food.per100g[field as keyof typeof food.per100g], `${food.id} ${field}`).toBe("number");
+      }
+      expect(food.servings, food.id).toEqual([]);
+      expect(food.provenance.kind, food.id).toBe("cnf");
+      expect(food.curation!.shelves.length, food.id).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("the M-282 wave: exact published values, one food per family", () => {
+    const samples: Record<string, Record<string, number>> = {
+      "cnf-28": { kcal: 310, proteinG: 6.59, carbsG: 8.3, fatG: 28.461, fibreG: 0, sodiumMg: 422, potassiumMg: 237, magnesiumMg: 16, calciumMg: 131, ironMg: 0.19, vitaminCMg: 0 },
+      "cnf-715": { kcal: 172, proteinG: 31.105, carbsG: 0, fatG: 4.361, fibreG: 0, sodiumMg: 48.151, potassiumMg: 347.932, magnesiumMg: 20.077, calciumMg: 6.243, ironMg: 0.338, vitaminCMg: 0 },
+      "cnf-4446": { kcal: 368, proteinG: 9.461, carbsG: 74.79, fatG: 2.549, fibreG: 2.964, sodiumMg: 0.494, potassiumMg: 130.39, magnesiumMg: 26.364, calciumMg: 20.75, ironMg: 5.155, vitaminCMg: 0 },
+      "cnf-464": { kcal: 849, proteinG: 0, carbsG: 0, fatG: 96, fibreG: 0, sodiumMg: 0, potassiumMg: 0, magnesiumMg: 0, calciumMg: 0, ironMg: 0, vitaminCMg: 0 },
+      "cnf-72": { kcal: 56, proteinG: 3.22, carbsG: 4, fatG: 3.092, fibreG: 0, sodiumMg: 32, potassiumMg: 179, magnesiumMg: 12, calciumMg: 91, ironMg: 0.21, vitaminCMg: 1.3 },
+    };
+    for (const [id, per100g] of Object.entries(samples)) {
+      expect(findCnfReference(id)!.per100g, id).toEqual(per100g);
+    }
+  });
+
+  it("the M-282 wave: classification and preparation state the facts", () => {
+    /* The turkey set is flesh and says so — a vegetarian pattern
+       must be able to exclude it. */
+    for (const id of ["cnf-688", "cnf-690", "cnf-715", "cnf-6873"]) {
+      const food = findCnfReference(id)!;
+      expect(food.classification.isFlesh, id).toBe(true);
+      expect(food.classification.isFish, id).toBe(false);
+      expect(food.classification.containsDairy, id).toBe(false);
+    }
+    expect(findCnfReference("cnf-715")!.preparation).toEqual({ state: "roasted" });
+    expect(findCnfReference("cnf-690")!.preparation).toEqual({ state: "as_purchased" });
+    /* Cake flour is a dry staple: the raw basis, like every flour. */
+    expect(findCnfReference("cnf-4446")!.preparation).toEqual({ state: "raw" });
+    expect(findCnfReference("cnf-4446")!.classification.group).toBe("cereals_grains");
+    /* Soy yogurt groups with the pulses, like the soy beverage;
+       coconut and hemp beverages with the nuts and seeds. */
+    expect(findCnfReference("cnf-6987")!.classification.group).toBe("pulses_legumes");
+    expect(findCnfReference("cnf-6987")!.classification.containsDairy).toBe(false);
+    expect(findCnfReference("cnf-7479")!.classification.group).toBe("nuts_seeds");
+    expect(findCnfReference("cnf-7807")!.classification.group).toBe("nuts_seeds");
+    expect(findCnfReference("cnf-72")!.classification.group).toBe("dairy");
   });
 
   it("is labelled with its real source — the word USDA appears nowhere on these foods", () => {
@@ -161,7 +232,7 @@ describe("the CNF reference set (M-230)", () => {
     expect(CNF_REFERENCE_VERSION.releases).toBe("2026 files (open.canada.ca)");
     expect(CNF_REFERENCE_VERSION.retrievedOn).toBe(CNF_REFERENCE_RETRIEVED_ON);
     expect(CNF_REFERENCE_VERSION.fingerprint).toBe(CNF_REFERENCE_FINGERPRINT);
-    expect(cnfDatasetVersionLine()).toContain("fingerprint fa89aefd");
+    expect(cnfDatasetVersionLine()).toContain("fingerprint f0f23db7");
   });
 
   it("passes the licence gate through the registry, honestly derived", () => {
@@ -177,12 +248,17 @@ describe("the CNF reference set (M-230)", () => {
   });
 
   it("joins the combined library without touching the USDA set", () => {
-    expect(USDA_REFERENCE_FOODS.length).toBe(158);
+    /* W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158 with the
+       1,000-food wave; M-282 (2026-12-02) grows this set 3 → 43, so
+       the combined library is 1,208. */
+    expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     expect(USDA_REFERENCE_FOODS.every((f) => f.provenance.kind === "usda")).toBe(true);
-    expect(REFERENCE_FOODS.length).toBe(168);
+    expect(REFERENCE_FOODS.length).toBe(1208);
     expect(findReferenceFood("cnf-6995")?.provenance.kind).toBe("cnf");
+    expect(findReferenceFood("cnf-7743")?.provenance.kind).toBe("cnf");
     expect(searchReferenceFoods("quark")[0]?.id).toBe("cnf-6995");
     expect(searchReferenceFoods("kefir")[0]?.id).toBe("cnf-6999");
+    expect(searchReferenceFoods("bocconcini")[0]?.id).toBe("cnf-7743");
     /* The stamp dispatch keeps each set's own name on its own foods. */
     const quark = findCnfReference("cnf-6995")!;
     expect(referenceDataStamp(quark)).toBe(cnfDataStamp(quark));
