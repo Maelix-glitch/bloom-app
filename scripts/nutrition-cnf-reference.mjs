@@ -43,12 +43,39 @@
  * The CNF ships as CSV files; they are parsed with a small quoted-CSV
  * reader below. The downloads are cached under the OS temp dir (override
  * with CNF_CACHE).
+ *
+ * M-282 (2026-12-02): the Canadian food wave extends this set beyond
+ * M-230's high-protein scope to the full defensible curated SNAP-CAN
+ * set (see scripts/nutrition-cnf-wave-pins.mjs for the census and the
+ * gates). The licence was re-verified for the wave against Health
+ * Canada's official pages: the CNF is published under the Open
+ * Government Licence – Canada v2.0 (open.canada.ca/en/open-government-
+ * licence-canada), which grants a worldwide, royalty-free, perpetual,
+ * non-exclusive licence to copy, modify, publish and distribute the
+ * data, commercially included. Its conditions are met here: the
+ * source is acknowledged (the version stamp below and the in-app
+ * dataset line name the Canadian Nutrient File, Health Canada, and
+ * the licence), nothing suggests official status or endorsement, no
+ * official symbols are used, and nutrient values are shipped
+ * unmodified, exactly as pinned. Health Canada's CNF copyright
+ * guidelines (canada.ca, "Copyright Guidelines for the Canadian
+ * Nutrient File") add the same points for this dataset: values not
+ * modified, Health Canada identified as the source, the file not
+ * represented as an official version.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import {
+  CNF_WAVE_CLASSIFICATION,
+  CNF_WAVE_CURATION,
+  CNF_WAVE_PICKS,
+  CNF_WAVE_PREPARATION,
+  CNF_WAVE_VALUES,
+} from "./nutrition-cnf-wave-pins.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/cnfReferenceData.ts");
@@ -177,6 +204,23 @@ const CURATION = {
     comboRoles: ["pulse", "protein_anchor", "calcium_source"],
   },
 };
+
+/* ---------------- Canadian wave (M-282): the full SNAP-CAN wave --------- */
+
+/* The wave's 40 pins live in nutrition-cnf-wave-pins.mjs (see that
+ * file's header for the census and the gates); they merge into the
+ * same four tables, so every check below covers the full 43-food set
+ * exactly as it covered the original 3. */
+PICKS.push(
+  ...CNF_WAVE_PICKS.map((pick) => ({
+    code: pick.code,
+    expect: pick.expect,
+    values: CNF_WAVE_VALUES[pick.code],
+  })),
+);
+Object.assign(CLASSIFICATION, CNF_WAVE_CLASSIFICATION);
+Object.assign(PREPARATION, CNF_WAVE_PREPARATION);
+Object.assign(CURATION, CNF_WAVE_CURATION);
 
 /* W7 (M-273, 2026-11-29): the curation pins — kind, moments and
    combo roles per pick, assigned by the same mechanical rules the
@@ -449,6 +493,18 @@ async function check() {
   const raw = data.CNF_REFERENCE_FOODS_RAW;
   if (raw.length !== PICKS.length) {
     fail(`data file holds ${raw.length} foods, the pick list has ${PICKS.length}`);
+  }
+  /* No orphan pins: every table entry must belong to a pick, exactly
+     as the USDA generator's --check enforces. */
+  const pickCodes = new Set(PICKS.map((p) => p.code));
+  for (const [table, pins] of [
+    ["CLASSIFICATION", CLASSIFICATION],
+    ["PREPARATION", PREPARATION],
+    ["CURATION", CURATION],
+  ]) {
+    for (const code of Object.keys(pins)) {
+      if (!pickCodes.has(Number(code))) fail(`${table} pins code ${code}, which is not a pick`);
+    }
   }
   for (const pick of PICKS) {
     const food = raw.find((f) => f.id === `cnf-${pick.code}`);
