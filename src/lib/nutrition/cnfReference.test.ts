@@ -48,6 +48,14 @@ import { USDA_REFERENCE_FOODS, referenceProvenanceGate, registrySourceGate } fro
  * pinned on their own terms — complete panels, exact values on a
  * per-family sample, honest classification (the turkey set IS flesh,
  * and says so).
+ *
+ * M-286 (2026-12-02): wave 2 extends the set from 43 to 253 foods
+ * (the census of every CNF Food Source Code and the gates are
+ * recorded in scripts/nutrition-cnf-wave2-pins.mjs). The source
+ * scope widened only to codes whose values Health Canada itself
+ * produced (23/24/20 alongside 37); USDA-derived codes stay out,
+ * and every wave-2 food passed the duplicate law against the whole
+ * library by name and by values.
  */
 
 const EXPECTED: Record<
@@ -83,9 +91,9 @@ const EXPECTED: Record<
   },
 };
 
-describe("the CNF reference set (M-230, extended M-282)", () => {
-  it("ships 43 foods, parsed whole by the strict N1 parser", () => {
-    expect(CNF_REFERENCE_FOODS_RAW.length).toBe(43);
+describe("the CNF reference set (M-230, extended M-282, M-286)", () => {
+  it("ships 253 foods, parsed whole by the strict N1 parser", () => {
+    expect(CNF_REFERENCE_FOODS_RAW.length).toBe(253);
     expect(CNF_REFERENCE_FOODS.length).toBe(CNF_REFERENCE_FOODS_RAW.length);
     /* The M-230 three are all still here, unchanged. */
     for (const id of Object.keys(EXPECTED)) {
@@ -119,14 +127,15 @@ describe("the CNF reference set (M-230, extended M-282)", () => {
     expect(findCnfReference("cnf-6330")!.name).toContain("unsweetened");
   });
 
-  /* M-282: the Canadian wave's own pins. The generator pins every
-     wave value against the CNF's CSVs and the fingerprint below pins
-     the whole set; this block pins the wave's shape — 40 foods, each
-     with a complete 11-nutrient panel — plus exact values for one
-     food per family and the classification facts that matter. */
-  it("the M-282 wave: 40 foods, each with a complete CNF panel and no invented servings", () => {
+  /* M-282 + M-286: the Canadian waves' own pins. The generator pins
+     every wave value against the CNF's CSVs and the fingerprint
+     below pins the whole set; this block pins the waves' shape —
+     250 foods, each with a complete 11-nutrient panel — plus exact
+     values for one food per family and the classification facts
+     that matter. */
+  it("the M-282 + M-286 waves: 250 foods, each with a complete CNF panel and no invented servings", () => {
     const wave = CNF_REFERENCE_FOODS.filter((f) => !(f.id in EXPECTED));
-    expect(wave.length).toBe(40);
+    expect(wave.length).toBe(250);
     const fields = [
       "kcal", "proteinG", "carbsG", "fatG", "fibreG", "sodiumMg",
       "potassiumMg", "magnesiumMg", "calciumMg", "ironMg", "vitaminCMg",
@@ -175,6 +184,47 @@ describe("the CNF reference set (M-230, extended M-282)", () => {
     expect(findCnfReference("cnf-7479")!.classification.group).toBe("nuts_seeds");
     expect(findCnfReference("cnf-7807")!.classification.group).toBe("nuts_seeds");
     expect(findCnfReference("cnf-72")!.classification.group).toBe("dairy");
+  });
+
+  it("the M-286 wave: exact published values, one food per family", () => {
+    const samples: Record<string, Record<string, number>> = {
+      "cnf-6068": { kcal: 163, proteinG: 22.3, carbsG: 0, fatG: 7.71, fibreG: 0, sodiumMg: 55.61, potassiumMg: 323.5, magnesiumMg: 25.6, calciumMg: 6.26, ironMg: 2.31, vitaminCMg: 0 },
+      "cnf-1893": { kcal: 244, proteinG: 19.1, carbsG: 0, fatG: 18, fibreG: 0, sodiumMg: 99.8, potassiumMg: 249, magnesiumMg: 19.6, calciumMg: 29.2, ironMg: 0.82, vitaminCMg: 0 },
+      "cnf-3432": { kcal: 113, proteinG: 21.802, carbsG: 0, fatG: 2.699, fibreG: 0, sodiumMg: 68.333, potassiumMg: 357.778, magnesiumMg: 27, calciumMg: 7.111, ironMg: 1.333, vitaminCMg: 0 },
+      "cnf-3656": { kcal: 231, proteinG: 19.147, carbsG: 0, fatG: 16.519, fibreG: 0, sodiumMg: 70, potassiumMg: 335.67, magnesiumMg: 18.51, calciumMg: 30.33, ironMg: 1.75, vitaminCMg: 0 },
+      "cnf-3900": { kcal: 235.153536542, proteinG: 9.410310206, carbsG: 44.91857393, fatG: 1.982, fibreG: 2.683600698, sodiumMg: 314.443090035, potassiumMg: 120.186194308, magnesiumMg: 27.831994965, calciumMg: 130.065359882, ironMg: 3.345446386, vitaminCMg: 0 },
+      "cnf-138": { kcal: 328, proteinG: 2.08941, carbsG: 2.84583, fatG: 35, fibreG: 0, sodiumMg: 36, potassiumMg: 82.22496, magnesiumMg: 7, calciumMg: 66.31363, ironMg: 0.03, vitaminCMg: 0.58985 },
+      "cnf-6867": { kcal: 119, proteinG: 19.466, carbsG: 0, fatG: 3.933, fibreG: 0, sodiumMg: 71.671, potassiumMg: 295.421, magnesiumMg: 13.931, calciumMg: 5.904, ironMg: 0.676, vitaminCMg: 0 },
+      "cnf-3645": { kcal: 113, proteinG: 23.8, carbsG: 0, fatG: 1.3, fibreG: 0, sodiumMg: 47, potassiumMg: 298.5, magnesiumMg: 18.5, calciumMg: 22.5, ironMg: 20.3, vitaminCMg: 0.525 },
+    };
+    for (const [id, per100g] of Object.entries(samples)) {
+      expect(findCnfReference(id)!.per100g, id).toEqual(per100g);
+    }
+  });
+
+  it("the M-286 wave: classification and preparation state the facts", () => {
+    /* The meat grids are flesh and say so. */
+    for (const id of ["cnf-6068", "cnf-1893", "cnf-3432", "cnf-3656", "cnf-3645"]) {
+      const food = findCnfReference(id)!;
+      expect(food.classification.isFlesh, id).toBe(true);
+      expect(food.classification.isFish, id).toBe(false);
+      expect(food.classification.containsDairy, id).toBe(false);
+    }
+    /* Breads group with the cereals; creams are dairy; dulse and
+       napa cabbage are vegetables. */
+    expect(findCnfReference("cnf-3900")!.classification.group).toBe("cereals_grains");
+    expect(findCnfReference("cnf-138")!.classification.group).toBe("dairy");
+    expect(findCnfReference("cnf-138")!.classification.containsDairy).toBe(true);
+    expect(findCnfReference("cnf-2499")!.classification.group).toBe("vegetables");
+    expect(findCnfReference("cnf-6304")!.classification.group).toBe("vegetables");
+    /* Preparation follows the library's own convention: roasted is
+       roasted, pan-fried is fried, broiled is cooked_unspecified,
+       fresh meat is as_purchased, the boiled potato is boiled. */
+    expect(findCnfReference("cnf-715")!.preparation).toEqual({ state: "roasted" });
+    expect(findCnfReference("cnf-3521")!.preparation).toEqual({ state: "fried" });
+    expect(findCnfReference("cnf-6069")!.preparation).toEqual({ state: "cooked_unspecified" });
+    expect(findCnfReference("cnf-6867")!.preparation).toEqual({ state: "as_purchased" });
+    expect(findCnfReference("cnf-2506")!.preparation).toEqual({ state: "boiled" });
   });
 
   it("is labelled with its real source — the word USDA appears nowhere on these foods", () => {
@@ -232,7 +282,7 @@ describe("the CNF reference set (M-230, extended M-282)", () => {
     expect(CNF_REFERENCE_VERSION.releases).toBe("2026 files (open.canada.ca)");
     expect(CNF_REFERENCE_VERSION.retrievedOn).toBe(CNF_REFERENCE_RETRIEVED_ON);
     expect(CNF_REFERENCE_VERSION.fingerprint).toBe(CNF_REFERENCE_FINGERPRINT);
-    expect(cnfDatasetVersionLine()).toContain("fingerprint f0f23db7");
+    expect(cnfDatasetVersionLine()).toContain("fingerprint 518586d4");
   });
 
   it("passes the licence gate through the registry, honestly derived", () => {
@@ -249,11 +299,12 @@ describe("the CNF reference set (M-230, extended M-282)", () => {
 
   it("joins the combined library without touching the USDA set", () => {
     /* W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158 with the
-       1,000-food wave; M-282 (2026-12-02) grows this set 3 → 43, so
-       the combined library is 1,208. */
+       1,000-food wave; M-282 (2026-12-02) grows this set 3 → 43 and
+       M-286 (2026-12-02) grows it 43 → 253, so the combined library
+       is 1,418. */
     expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     expect(USDA_REFERENCE_FOODS.every((f) => f.provenance.kind === "usda")).toBe(true);
-    expect(REFERENCE_FOODS.length).toBe(1208);
+    expect(REFERENCE_FOODS.length).toBe(1418);
     expect(findReferenceFood("cnf-6995")?.provenance.kind).toBe("cnf");
     expect(findReferenceFood("cnf-7743")?.provenance.kind).toBe("cnf");
     expect(searchReferenceFoods("quark")[0]?.id).toBe("cnf-6995");

@@ -226,10 +226,11 @@ describe("the AFCD reference set (M-230)", () => {
   it("joins the combined library without touching the USDA set", () => {
     /* W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158 with the
        1,000-food wave; this set is unchanged. M-282 (2026-12-02): the
-       CNF set grew 3 → 43, so the combined library is 1,208. */
+       CNF set grew 3 → 43; M-286 (2026-12-02) grows it 43 → 253, so
+       the combined library is 1,418. */
     expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     expect(USDA_REFERENCE_FOODS.every((f) => f.provenance.kind === "usda")).toBe(true);
-    expect(REFERENCE_FOODS.length).toBe(1208);
+    expect(REFERENCE_FOODS.length).toBe(1418);
     expect(findReferenceFood("afcd-F005249")?.provenance.kind).toBe("afcd");
     /* W7 (M-273): the wave added USDA's own chia (usda-2710819,
        "Chia seeds, dry, raw"), whose name starts with the query and

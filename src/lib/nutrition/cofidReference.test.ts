@@ -154,8 +154,9 @@ describe("the CoFID reference set (M-229)", () => {
        sets to the combined pool — the CoFID set itself is unchanged.
        W7 (M-273, 2026-11-29): the USDA set grew 158 → 1,158, so the
        combined library was 1,168; M-282 (2026-12-02) grows the CNF
-       set 3 → 43, so it is 1,208. */
-    expect(REFERENCE_FOODS.length).toBe(1208);
+       set 3 → 43 and M-286 (2026-12-02) grows it 43 → 253, so it is
+       1,418. */
+    expect(REFERENCE_FOODS.length).toBe(1418);
     expect(findReferenceFood(PANEER_ID)?.provenance.kind).toBe("cofid");
     expect(searchReferenceFoods("paneer")[0]?.id).toBe(PANEER_ID);
     /* The stamp dispatch keeps each set's own name on its own foods. */

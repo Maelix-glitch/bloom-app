@@ -12,7 +12,9 @@ import { bridgeEligible, curationInputOf, deriveShelves } from "./curation";
    chosen by the generator's measured scan, plus the original 168
    retro-tagged by the SAME derivation. M-282 (2026-12-02): the
    Canadian wave adds 40 CNF foods, curated and derived by the same
-   rules — 1,208 in total. The law this file holds:
+   rules — 1,208 in total. M-286 (2026-12-02): Canadian wave 2 adds
+   210 more CNF foods under the same derivation — 1,418 in total.
+   The law this file holds:
    a food's goal shelves are a function of its own published
    per-100 g values (src/lib/nutrition/curation.ts), re-derived
    here for every food — a tag that drifts from the values fails.
@@ -20,8 +22,8 @@ import { bridgeEligible, curationInputOf, deriveShelves } from "./curation";
    spec's floors as the binding assertions. */
 
 describe("W7 curation · the library", () => {
-  it("holds 1,208 reference foods — 1,168 plus the 40-food Canadian wave", () => {
-    expect(REFERENCE_FOODS.length).toBe(1208);
+  it("holds 1,418 reference foods — 1,208 plus the 210-food Canadian wave 2", () => {
+    expect(REFERENCE_FOODS.length).toBe(1418);
     expect(USDA_REFERENCE_FOODS.length).toBe(1158);
   });
 
@@ -63,7 +65,9 @@ describe("W7 curation · the library", () => {
     /* Measured 2026-11-29 on the shipped 1,168: lose 625,
        gain 491, muscle 784, general_health 1,065. Re-measured
        2026-12-02 on the shipped 1,208 (M-282): lose 638,
-       gain 515, muscle 814, general_health 1,094. */
+       gain 515, muscle 814, general_health 1,094. Re-measured
+       2026-12-02 on the shipped 1,418 (M-286): lose 697,
+       gain 663, muscle 1,006, general_health 1,269. */
     const count = (shelf: string) =>
       REFERENCE_FOODS.filter((f) => f.curation!.shelves.includes(shelf as never)).length;
     expect(count("muscle")).toBeGreaterThanOrEqual(350);
@@ -73,9 +77,9 @@ describe("W7 curation · the library", () => {
   });
 
   it("drinks, shakes and combo roles are real shelves, not tokens", () => {
-    /* Measured: 68 drinks, 12 shake bases, 1,111 foods carrying
-       at least one combo role (2026-12-02, after M-282; before it:
-       63 drinks and 1,071 combo-role foods). Ready-to-drink shakes exist in
+    /* Measured: 68 drinks, 12 shake bases, 1,320 foods carrying
+       at least one combo role (2026-12-02, after M-286; after M-282:
+       68 drinks and 1,111 combo-role foods). Ready-to-drink shakes exist in
        FDC only as branded products, which the pipeline excludes
        by founding rule — shake variety lives in the dish layer;
        the food-level shake shelf is bases (powders, dry milk,
