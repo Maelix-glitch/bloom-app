@@ -44,6 +44,14 @@ import type { Food } from "./types";
  * no "Morning snack" string in the engine; the preference's name
  * is the person's ("in the morning"), the label stays the
  * timeline's own word for the hour it lands at.
+ *
+ * Method 18 (M-270) note: the snack is now TWO occasions
+ * (mid-morning + evening), so the method-14 pins below read the
+ * occasions: the default's evening occasion sits exactly where
+ * the single snack sat (17:15 on this frame), and the morning
+ * preference seats both occasions inside the breakfast→lunch
+ * gap. A third placement, "before_training", joins the parser
+ * pins; its seating is pinned in planSnackOccasions.test.ts.
  */
 
 const NOW = "2026-11-20T03:00:00.000Z";
@@ -102,14 +110,22 @@ function gen(
 /** The owner's frame: up at 07:00, asleep at 23:00. */
 const OWNER_FRAME = { wakeTime: "07:00", bedTime: "23:00" } as const;
 
-const snackItem = (plan: DailyPlan) => plan.timeline!.items.find((i) => i.meal === "snack")!;
+const occasionItem = (plan: DailyPlan, occasion: string) =>
+  plan.timeline!.items.find((i) => i.meal === "snack" && i.occasion === occasion)!;
 
 describe("method 14 · the snack on the owner's frame (07:00–23:00)", () => {
-  it("the default is the widest gap, unchanged: 17:15, an evening snack", () => {
+  it("the default seats the two occasions (method 18): mid-morning 10:55, evening at the widest gap's 17:15", () => {
     const plan = gen(OWNER_FRAME);
-    const snack = snackItem(plan);
-    expect(snack.time).toBe("17:15");
-    expect(snack.label).toBe("Evening snack");
+    /* Method 18 serves the snack as two occasions. The evening
+       occasion lands exactly where the single snack always sat —
+       the widest gap's midpoint, 17:15 — and the mid-morning
+       occasion takes the breakfast→lunch gap's midpoint. */
+    const mid = occasionItem(plan, "mid_morning");
+    expect(mid.time).toBe("10:55");
+    expect(mid.label).toBe("Mid-morning snack");
+    const evening = occasionItem(plan, "evening");
+    expect(evening.time).toBe("17:15");
+    expect(evening.label).toBe("Evening snack");
     expect(plan.inputs.snackPlacement).toBe("widest_gap");
   });
 
@@ -119,16 +135,21 @@ describe("method 14 · the snack on the owner's frame (07:00–23:00)", () => {
     expect(explicit.timeline).toEqual(implicit.timeline);
   });
 
-  it("morning puts the snack between breakfast and lunch, named for its hour", () => {
+  it("morning seats both occasions in the breakfast→lunch gap, at its third points", () => {
     const plan = gen({ ...OWNER_FRAME, snackPlacement: "morning" });
     const items = plan.timeline!.items;
-    const snack = snackItem(plan);
-    /* The breakfast→lunch gap on this frame is 07:45 → 14:00;
-       its midpoint is 10:52.5, which the timeline's five-minute
-       grain rounds to 10:55 — comfortably ≥90 minutes from both
-       neighbours. */
-    expect(snack.time).toBe("10:55");
-    expect(snack.label).toBe("Mid-morning snack");
+    /* Method 18: with both occasions present, the morning
+       preference seats them together in the breakfast→lunch gap
+       (07:45 → 14:00, 375 minutes) at its third points — 09:50
+       and 11:55 on the timeline's five-minute grain, each a
+       third (125 minutes) from its neighbours, inside the
+       90-minute rule. Labels name the hour they land at. */
+    const mid = occasionItem(plan, "mid_morning");
+    expect(mid.time).toBe("09:50");
+    expect(mid.label).toBe("Mid-morning snack");
+    const evening = occasionItem(plan, "evening");
+    expect(evening.time).toBe("11:55");
+    expect(evening.label).toBe("Mid-morning snack");
     const idx = (meal: string) => items.findIndex((i) => i.meal === meal);
     expect(idx("breakfast")).toBeLessThan(idx("snack"));
     expect(idx("snack")).toBeLessThan(idx("lunch"));
@@ -145,21 +166,20 @@ describe("method 14 · the snack on the owner's frame (07:00–23:00)", () => {
 
   it("morning falls back to the widest gap when the day has no breakfast→lunch gap", () => {
     /* A two-meal day composes lunch and dinner (the slot
-       priority's first two) plus the added snack — there is no
-       breakfast, so there is no morning gap to sit in. (On an
-       anchored day with both meals placed, the gap always
-       holds: the anchor refuses windows under nine hours, and
-       at nine hours the gap is already 195 minutes.) The
-       morning plan must then be the widest-gap plan, bit-for-bit:
-       lunch on a breakfast-less day sits at 12:05, dinner at
-       20:30, and the snack at that gap's midpoint, 16:20 — an
-       afternoon snack. */
+       priority's first two) plus the added snack occasions —
+       there is no breakfast, so there is no morning gap to share.
+       The morning plan must then be the widest-gap plan,
+       bit-for-bit: lunch on a breakfast-less day sits at 12:05,
+       dinner at 20:30, the mid-morning occasion in the morning's
+       widest holding segment (09:55) and the evening occasion at
+       the lunch→dinner gap's midpoint, 16:20 — an afternoon
+       snack, exactly where the single snack always sat. */
     const morning = gen({ ...OWNER_FRAME, snackPlacement: "morning", mealsPerDay: 2 });
     const byDefault = gen({ ...OWNER_FRAME, mealsPerDay: 2 });
     expect(morning.timeline).toEqual(byDefault.timeline);
-    const snack = snackItem(morning);
-    expect(snack.time).toBe("16:20");
-    expect(snack.label).toBe("Afternoon snack");
+    const evening = occasionItem(morning, "evening");
+    expect(evening.time).toBe("16:20");
+    expect(evening.label).toBe("Afternoon snack");
   });
 });
 
@@ -168,9 +188,10 @@ describe("method 14 · the preference itself", () => {
     expect(DEFAULT_SNACK_PLACEMENT).toBe("widest_gap");
   });
 
-  it("the parser accepts exactly the two placements", () => {
+  it("the parser accepts exactly the three placements", () => {
     expect(parseSnackPlacement("widest_gap")).toBe("widest_gap");
     expect(parseSnackPlacement("morning")).toBe("morning");
+    expect(parseSnackPlacement("before_training")).toBe("before_training");
     expect(parseSnackPlacement("teatime")).toBeNull();
     expect(parseSnackPlacement("")).toBeNull();
     expect(parseSnackPlacement(null)).toBeNull();

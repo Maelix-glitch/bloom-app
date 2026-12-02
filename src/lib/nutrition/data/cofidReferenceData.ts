@@ -15,10 +15,10 @@
  * identity facts about the curated food, not values read from CoFID.
  */
 
-export const COFID_REFERENCE_RETRIEVED_ON = "2026-11-23";
+export const COFID_REFERENCE_RETRIEVED_ON = "2026-11-29";
 
 /** SHA-256 over the canonicalised foods array (see the generator). */
-export const COFID_REFERENCE_FINGERPRINT = "3db8ba0e155bb09698b88bc3782b3e77d3f875da50c597c666f67d3179aa22e0";
+export const COFID_REFERENCE_FINGERPRINT = "5f26957379ad64a6789e53545a3df5e0fde6e047eabcbcaa77077b19c0f82a57";
 
 /** The dataset version stamp (audit #29): which dataset this set came
  *  from, under what licence, when Bloom retrieved it, and the fingerprint
@@ -28,12 +28,12 @@ export const COFID_REFERENCE_VERSION = {
   dataset: "McCance and Widdowson's Composition of Foods Integrated Dataset (CoFID)",
   licence: "Open Government Licence v3.0",
   releases: "2021 update (19 March 2021)",
-  retrievedOn: "2026-11-23",
-  fingerprint: "3db8ba0e155bb09698b88bc3782b3e77d3f875da50c597c666f67d3179aa22e0",
+  retrievedOn: "2026-11-29",
+  fingerprint: "5f26957379ad64a6789e53545a3df5e0fde6e047eabcbcaa77077b19c0f82a57",
 } as const;
 
 /** The reference foods, raw — read them through `../cofidReference`,
  *  which parses every entry with the strict N1 parser. */
 export const COFID_REFERENCE_FOODS_RAW: readonly unknown[] = [
-  {"id":"cofid-12-495","name":"Cheese, Paneer","per100g":{"kcal":328,"proteinG":26,"carbsG":0.9,"fatG":24.5,"fibreG":0,"sodiumMg":19,"potassiumMg":69,"magnesiumMg":23,"calciumMg":537},"servings":[],"provenance":{"kind":"cofid","sourceId":"12-495","label":"UK CoFID (McCance and Widdowson)"},"classification":{"group":"dairy","containsEgg":false,"containsDairy":true,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"}},
+  {"id":"cofid-12-495","name":"Cheese, Paneer","per100g":{"kcal":328,"proteinG":26,"carbsG":0.9,"fatG":24.5,"fibreG":0,"sodiumMg":19,"potassiumMg":69,"magnesiumMg":23,"calciumMg":537},"servings":[],"provenance":{"kind":"cofid","sourceId":"12-495","label":"UK CoFID (McCance and Widdowson)"},"classification":{"group":"dairy","containsEgg":false,"containsDairy":true,"isFlesh":false,"isFish":false},"preparation":{"state":"as_purchased"},"curation":{"shelves":["gain","muscle","general_health"],"kind":"food","moments":["morning","pre_activity","lunch","evening"],"comboRoles":["protein_anchor","calcium_source","slow_protein"]}},
 ];

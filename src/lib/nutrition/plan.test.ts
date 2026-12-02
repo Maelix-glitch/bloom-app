@@ -116,10 +116,13 @@ describe("plan · golden cases per goal", () => {
   /* Fixture: female, 30, 175 cm, 82 kg, light activity.
      BMR 1603, TDEE 2204 (the body engine's own numbers). Protein is
      dosed on the healthy-ceiling reference weight at this BMI —
-     22.9 × 1.75² = 70.1 kg (M-219, audit F-05). */
+     22.9 × 1.75² = 70.1 kg (M-219, audit F-05).
+     M-268 re-pin: the lose band is 2.2 (was 1.8), the gain band
+     1.8 (was 1.6), and the gain surplus is +15% of maintenance
+     (2204 × 1.15 = 2535), not the pace-derived +550. */
   const cases = [
-    { goal: "lose", kcal: 2204 - 550, proteinG: Math.round(70.1 * 1.8), profile: "lose" },
-    { goal: "gain", kcal: 2204 + 550, proteinG: Math.round(70.1 * 1.6), profile: "gain" },
+    { goal: "lose", kcal: 2204 - 550, proteinG: Math.round(70.1 * 2.2), profile: "lose" },
+    { goal: "gain", kcal: 2535, proteinG: Math.round(70.1 * 1.8), profile: "gain" },
     { goal: "maintain", kcal: 2204, proteinG: Math.round(70.1 * 1.4), profile: "maintain" },
     { goal: "recomp", kcal: 2204, proteinG: Math.round(70.1 * 2.2), profile: "recomp" },
     { goal: "general_health", kcal: 2204, proteinG: Math.round(70.1 * 1.4), profile: "maintain" },
@@ -146,11 +149,14 @@ describe("plan · golden cases per goal", () => {
     });
   }
 
-  it("gives recomposition the highest protein target of the four goals", () => {
+  it("gives recomposition a jointly highest protein target of the four goals", () => {
     const protein = (goal: HealthProfile["goal"]) =>
       expectPlan(generate(profile({ goal }))).targets.proteinG;
     const recomp = protein("recomp");
-    expect(recomp).toBeGreaterThan(protein("lose"));
+    /* M-268 re-pin: lose rose to the same 2.2 band (a deficit is
+       as protein-demanding as recomp), so recomp is JOINTLY
+       highest now, not solely. */
+    expect(recomp).toBe(protein("lose"));
     expect(recomp).toBeGreaterThan(protein("gain"));
     expect(recomp).toBeGreaterThan(protein("maintain"));
     /* …at maintenance energy, identical to the maintain plan's kcal. */
@@ -224,8 +230,11 @@ describe("plan · meal splits reconcile exactly", () => {
     }
     expect(evenings.reduce((s, m) => s + m.kcal, 0)).toBe(2000);
     expect(evenings.reduce((s, m) => s + Math.round(m.proteinG * 10), 0)).toBe(1000);
-    /* Protein tilts with energy — the hungry slot's share of both. */
-    expect(dinner(evenings).proteinG).toBeGreaterThan(dinner(base).proteinG);
+    /* M-268: protein no longer tilts with energy — it splits on
+       its own even shares (25 g a slot on this fixture) whatever
+       the hunger pattern does to the calories. */
+    expect(dinner(evenings).proteinG).toBe(dinner(base).proteinG);
+    for (const m of base) expect(m.proteinG).toBe(25);
   });
 
   it("steady, absent and slot-less hunger patterns change nothing (P10)", () => {

@@ -118,9 +118,11 @@ function cloneDish(over: Partial<Dish> & { id: string }): Dish {
 /* ------------------------------ the record ------------------------------ */
 
 describe("P10 · method and record", () => {
-  it("plans carry method version 16", () => {
-    expect(PLAN_METHOD_VERSION).toBe(16);
-    expect(gen(profileWith({})).methodVersion).toBe(16);
+  it("plans carry method version 20", () => {
+    /* M-274: method 20 is the Grand Phase drinks pass (W8) — the
+       drinks layer seated beside the meals. */
+    expect(PLAN_METHOD_VERSION).toBe(21);
+    expect(gen(profileWith({})).methodVersion).toBe(21);
   });
 
   it("the snapshot records the behavioural answers, outside the fingerprint", () => {
@@ -474,9 +476,13 @@ describe("P10 · pick shaping", () => {
        counts — the pool's fits still lead.
        M-219 re-measurement (gated guide 2,740 kcal / 102 g, four
        stated meals): 12 of 34 serves long-method for a confident
-       cook, 5 of 34 for a basic one. Direction and margin hold. */
+       cook, 5 of 34 for a basic one. Direction and margin hold.
+       M-268 re-measurement (method 17: even protein split and the
+       0.40 per-meal aim reshape the week's picks for everyone):
+       19 of 34 confident, 8 of 34 basic — the steering margin is
+       wider than at M-219, not narrower. Probed, not assumed. */
     expect(basic).toBeLessThan(confident);
-    expect(basic).toBeLessThanOrEqual(6);
+    expect(basic).toBeLessThanOrEqual(8);
   }, 60_000);
 
   it("the hunger pattern moves the dinner split, not the day (plan-level)", () => {
@@ -529,18 +535,90 @@ describe("P10 · snack craving", () => {
   ];
 
   it("a sweet craving makes the snack's flexible item a fruit, once the fruit floor is met", () => {
-    /* Fixture construction (2026-11-16, this pool): the snack's first
-       item is a banana whose portion alone passes the day's 100 g
-       fruit floor, so the floor clause is spent and the second item
-       is the flexible one. Without a craving it is the soup (the
-       rotation's next snack food); with a stated sweet craving it is
-       the apple — the craving is answered with a whole food. */
-    const opts = { day: MONDAY, foods: FOODS, dishes: [] as Dish[], fallbackTargets: { kcal: 2000, proteinG: 80 } };
+    /* Fixture construction (this pool): the snack's first item is a
+       fruit whose portion alone passes the day's 100 g fruit floor,
+       so the floor clause is spent and the second item is the
+       flexible one. Without a craving it is the soup (the rotation's
+       next snack food); with a stated sweet craving it is a fruit —
+       the craving is answered with a whole food.
+       M-270 re-pin: the snack is two occasions now, and the first
+       occasion's first portion is sized on ~5% of the day, so the
+       banana's portion no longer passes the floor on its own (the
+       floor clause fires and both plans serve fruit — no
+       discrimination). On 2026-12-07 the rotation opens the first
+       occasion with the apple, whose portion does pass the floor:
+       plain serves the soup second, the craving serves the banana.
+       Probed and verified at the re-pin, not assumed. */
+    const opts = { day: "2026-12-07", foods: FOODS, dishes: [] as Dish[], fallbackTargets: { kcal: 2000, proteinG: 80 } };
     const plain = gen(profileWith({}), opts);
     const craving = gen(profileWith({ cravingKinds: ["sweet"] }), opts);
     const snackIds = (p: DailyPlan) =>
       p.meals.find((m) => m.meal === "snack")!.suggestions.map((s) => s.foodId);
-    expect(snackIds(plain)).toEqual(["user-banana", "user-soup"]);
-    expect(snackIds(craving)).toEqual(["user-banana", "user-apple"]);
+    expect(snackIds(plain)).toEqual(["user-apple", "user-soup"]);
+    expect(snackIds(craving)).toEqual(["user-apple", "user-banana"]);
+  });
+});
+
+/* ------------------------- W8 · the drinks layer ------------------------ */
+
+describe("W8 · the drinks layer in a generated plan (method 20)", () => {
+  const composedKcal = (plan: DailyPlan): number =>
+    plan.meals.reduce(
+      (sum, m) =>
+        sum +
+        m.dishes.reduce((a, d) => a + d.nutrients.kcal, 0) +
+        m.suggestions.reduce((a, s) => a + s.nutrients.kcal, 0),
+      0,
+    );
+
+  it("seated drinks spend only what the composed day leaves unspent", () => {
+    for (const goal of ["lose", "gain", "maintain", "recomp"] as const) {
+      const profile = { ...profileWith({}), goal } as HealthProfile;
+      const plan = gen(profile);
+      const remaining = plan.targets.kcal - composedKcal(plan);
+      const spent = (plan.drinks ?? []).reduce((a, d) => a + d.nutrients.kcal, 0);
+      expect(spent, goal).toBeLessThanOrEqual(Math.max(0, remaining) + 0.001);
+      /* The meals themselves are untouched by the layer: the split
+         invariant still holds exactly. */
+      expect(plan.meals.reduce((s, m) => s + m.kcal, 0)).toBe(Math.round(plan.targets.kcal));
+    }
+  });
+
+  it("every seated drink is named by exactly one drink reason carrying its panel", () => {
+    const plan = gen(profileWith({}));
+    const drinkReasons = plan.reasons.filter((r) => r.kind.startsWith("drink-"));
+    expect(drinkReasons.length).toBe((plan.drinks ?? []).length);
+    for (const [i, slot] of (plan.drinks ?? []).entries()) {
+      const reason = drinkReasons[i]!;
+      if (
+        reason.kind === "drink-morning" ||
+        reason.kind === "drink-post-activity" ||
+        reason.kind === "drink-evening" ||
+        reason.kind === "drink-bridge"
+      ) {
+        expect(reason.name).toBe(slot.name);
+        expect(reason.kcal).toBe(Math.round(slot.nutrients.kcal));
+      } else {
+        throw new Error(`unexpected drink reason ${reason.kind}`);
+      }
+    }
+  });
+
+  it("the stored plan round-trips with its drinks intact", () => {
+    const plan = gen(profileWith({}));
+    const back = parsePlanValue(planValueOf(plan));
+    expect(back).not.toBeNull();
+    expect(back!.drinks).toEqual(plan.drinks);
+    expect(back!.reasons).toEqual(plan.reasons);
+  });
+
+  it("a tampered drink panel refuses the stored plan", () => {
+    const plan = gen(profileWith({}));
+    if (!plan.drinks || plan.drinks.length === 0) return;
+    const value = JSON.parse(JSON.stringify(planValueOf(plan))) as {
+      plan: { drinks: { nutrients: { kcal: number } }[] };
+    };
+    value.plan.drinks[0]!.nutrients.kcal = 99999;
+    expect(parsePlanValue(value)).toBeNull();
   });
 });
