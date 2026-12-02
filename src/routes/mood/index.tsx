@@ -7,6 +7,7 @@ import { todayKey } from "@/lib/cycle/predict";
 import { useRailIdentity } from "@/hooks/useRailIdentity";
 import type { MoodEntry } from "@/lib/mood/types";
 import { Composer } from "@/components/mood/Composer";
+import { MoodUndo } from "@/components/mood/MoodUndo";
 import { MoodPage } from "@/components/mood/page/MoodPage";
 
 export const Route = createFileRoute("/mood/")({
@@ -67,8 +68,14 @@ function MoodRoute() {
         initial={editing}
         onClose={() => setComposerOpen(false)}
         onSave={system.saveEntry}
-        onDelete={(entry) => system.removeEntry(entry.id)}
+        onDelete={(entry) => system.removeEntryWithUndo(entry)}
         usual={usual}
+      />
+
+      <MoodUndo
+        undoable={system.undoable}
+        onUndo={system.undoRemove}
+        onDismiss={system.dismissUndo}
       />
     </div>
   );

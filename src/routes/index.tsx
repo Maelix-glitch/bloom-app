@@ -28,6 +28,7 @@ import {
 import { MetricsEntryModal } from "@/components/tk/MetricsEntryModal";
 import { NudgeCard } from "@/components/behaviour/NudgeCard";
 import { Composer } from "@/components/mood/Composer";
+import { MoodUndo } from "@/components/mood/MoodUndo";
 import { AddHabitModal } from "@/components/tk/AddHabitModal";
 
 import { useTrackers } from "@/hooks/useTrackers";
@@ -660,7 +661,7 @@ function TodayPage() {
         initial={moodEntry}
         onClose={() => setMoodOpen(false)}
         onSave={mood.saveEntry}
-        onDelete={(entry) => mood.removeEntry(entry.id)}
+        onDelete={(entry) => mood.removeEntryWithUndo(entry)}
         firstMoment={mood.entries.length === 0 && !moodEntry}
         usual={moodUsual}
       />
@@ -675,6 +676,7 @@ function TodayPage() {
         suggestReminder={habitUsualReminder}
       />
       <HabitUndo undoable={habits.undoable} onUndo={habits.undo} onDismiss={habits.dismissUndo} />
+      <MoodUndo undoable={mood.undoable} onUndo={mood.undoRemove} onDismiss={mood.dismissUndo} />
 
       {/* No global "Loading" pill: the trackers store hydrates from a local
           read on mount, so the pill could only ever flash on arrival — and

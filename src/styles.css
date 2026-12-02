@@ -534,6 +534,12 @@
     overflow-x: hidden;
   }
 
+  /* Display headlines balance their lines instead of leaving a widow
+     word on the last line; single-line heads are unaffected. */
+  h1, h2 {
+    text-wrap: balance;
+  }
+
   ::selection {
     background: rgba(220, 192, 143, 0.3);
     color: var(--foreground);

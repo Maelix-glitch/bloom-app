@@ -18,6 +18,7 @@ import { Distribution } from "@/components/mood/Distribution";
 import { Insights } from "@/components/mood/Insights";
 import { History } from "@/components/mood/History";
 import { Composer } from "@/components/mood/Composer";
+import { MoodUndo } from "@/components/mood/MoodUndo";
 import { ChapterMark } from "@/components/ui/ChapterMark";
 import { Reveal } from "@/components/mood/primitives";
 
@@ -199,7 +200,12 @@ function MoodIntelligencePage() {
               <History
                 entries={entries}
                 onEdit={openEdit}
-                onDelete={system.removeEntry}
+                onDelete={(id) => {
+                  // History hands over only the id; the undo needs the
+                  // whole entry, looked up from the same record.
+                  const entry = entries.find((e) => e.id === id);
+                  if (entry) system.removeEntryWithUndo(entry);
+                }}
                 onShareStory={shareStory}
               />
             </Reveal>
@@ -222,8 +228,14 @@ function MoodIntelligencePage() {
         initial={editing}
         onClose={() => setComposerOpen(false)}
         onSave={system.saveEntry}
-        onDelete={(entry) => system.removeEntry(entry.id)}
+        onDelete={(entry) => system.removeEntryWithUndo(entry)}
         usual={usual}
+      />
+
+      <MoodUndo
+        undoable={system.undoable}
+        onUndo={system.undoRemove}
+        onDismiss={system.dismissUndo}
       />
     </div>
   );

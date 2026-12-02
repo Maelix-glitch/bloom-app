@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dayjs from "dayjs";
 
 import { moodRecord } from "@/lib/mood/record";
+import { UNDO_WINDOW_MS, type Undoable } from "@/lib/undo";
 import {
   aggregateDays,
   buildHeatmap,
@@ -91,6 +92,38 @@ export function useMoodSystem() {
   const removeEntry = useCallback((id: string) => moodRecord.remove(id), []);
   const resetAll = useCallback(() => moodRecord.reset(), []);
   const retrySync = useCallback(() => moodRecord.retry(), []);
+
+  /* ------------------------------- undo ---------------------------------- */
+
+  const [undoable, setUndoable] = useState<(Undoable & { entry: MoodEntry }) | null>(null);
+  const undoSeq = useRef(0);
+
+  /* The undo snapshot dies with its window, like every Bloom undo. */
+  useEffect(() => {
+    if (!undoable) return;
+    const ms = Math.max(0, undoable.until - Date.now());
+    const t = window.setTimeout(
+      () => setUndoable((u) => (u && u.id === undoable.id ? null : u)),
+      ms,
+    );
+    return () => window.clearTimeout(t);
+  }, [undoable]);
+
+  const removeEntryWithUndo = useCallback((entry: MoodEntry) => {
+    const id = ++undoSeq.current;
+    void moodRecord.remove(entry.id);
+    setUndoable({ id, message: "Entry removed.", until: Date.now() + UNDO_WINDOW_MS, entry });
+  }, []);
+
+  const undoRemove = useCallback(() => {
+    if (!undoable) return;
+    // Saving the snapshot again is the restore at every layer: the outbox
+    // un-queues the pending removal of this id (see lib/mood/pending).
+    void moodRecord.save(undoable.entry);
+    setUndoable(null);
+  }, [undoable]);
+
+  const dismissUndo = useCallback(() => setUndoable(null), []);
 
   // Work that only depends on the record (not the range) is memoised on its
   // own, so switching 7D -> 30D -> 90D never re-runs the all-time passes.
@@ -204,6 +237,10 @@ export function useMoodSystem() {
 
     saveEntry,
     removeEntry,
+    removeEntryWithUndo,
+    undoable,
+    undoRemove,
+    dismissUndo,
     resetAll,
     retrySync,
   };

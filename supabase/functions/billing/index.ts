@@ -282,6 +282,125 @@ async function authedUser(req: Request): Promise<{ id: string; email: string | n
   return { id: user.id, email: user.email ?? null };
 }
 
+/* ------------------------------------------------------------------ */
+/* Idempotency — one intent, one provider object                      */
+/*                                                                    */
+/* The client mints one key per purchase intent and sends it with   */
+/* every retry of that intent (see billing_idempotency_keys in the  */
+/* 20261202 migration). The wrapper below claims the key for the    */
+/* signed-in user BEFORE the handler runs:                        */
+/*   · a completed claim replays its stored response verbatim —    */
+/*     the handler (and the provider) never runs again;             */
+/*   · an in-flight claim (row present, response_status NULL)      */
+/*     answers 409 { state: "in_progress" };                        */
+/*   · a fresh claim runs the handler, then completes the row      */
+/*     with the response when its status is under 500, or DELETES  */
+/*     the row on a 5xx so a transient failure never poisons the   */
+/*     key.                                                         */
+/* A request WITHOUT a key runs exactly as it always has. When the */
+/* claim store is unavailable (no service-role client, or the      */
+/* migration not yet applied) the handler runs bare, logged —      */
+/* today's behaviour, never a fabricated replay. All of this is    */
+/* local to this file on purpose: nothing new is imported from     */
+/* billing-core.                                                    */
+/* ------------------------------------------------------------------ */
+
+function parseIdempotencyKey(body: Record<string, unknown>): string | null {
+  const key = body["idempotency_key"];
+  if (typeof key !== "string") return null;
+  if (key.length < 8 || key.length > 128) return null;
+  if (!/^[A-Za-z0-9_-]+$/.test(key)) return null;
+  return key;
+}
+
+async function withIdempotency(
+  req: Request,
+  body: Record<string, unknown>,
+  action: string,
+  run: () => Promise<Response>,
+): Promise<Response> {
+  const key = parseIdempotencyKey(body);
+  if (!key) return await run();
+
+  const authed = await authedUser(req);
+  if (authed instanceof Response) return authed;
+  const user = authed;
+
+  const admin = adminClient();
+  if (!admin) {
+    console.error("billing idempotency: no service-role client; running without a claim");
+    return await run();
+  }
+
+  const lookup = async () => {
+    const { data, error } = await admin
+      .from("billing_idempotency_keys")
+      .select("response_status, response_body")
+      .eq("user_id", user.id)
+      .eq("idempotency_key", key)
+      .maybeSingle();
+    if (error) return { row: null, failed: true as const };
+    return { row: data as { response_status: number | null; response_body: unknown } | null, failed: false as const };
+  };
+  const replayOrInFlight = (row: { response_status: number | null; response_body: unknown }): Response =>
+    row.response_status !== null
+      ? json(row.response_body, row.response_status)
+      : json({ state: "in_progress" }, 409);
+
+  const first = await lookup();
+  if (first.failed) {
+    console.error("billing idempotency: claim lookup failed; running without a claim");
+    return await run();
+  }
+  if (first.row) return replayOrInFlight(first.row);
+
+  const { error: claimError } = await admin.from("billing_idempotency_keys").insert({
+    user_id: user.id,
+    idempotency_key: key,
+    action,
+  });
+  if (claimError) {
+    if ((claimError as { code?: string }).code === "23505") {
+      /* A concurrent first attempt won the claim between our lookup
+         and our insert. Re-read once and follow the same rules. */
+      const second = await lookup();
+      if (!second.failed && second.row) return replayOrInFlight(second.row);
+      return json({ state: "in_progress" }, 409);
+    }
+    console.error(`billing idempotency: claim insert failed: ${claimError.message}`);
+    return await run();
+  }
+
+  const response = await run();
+
+  let responseBody: unknown = null;
+  try {
+    responseBody = await response.clone().json();
+  } catch {
+    responseBody = null;
+  }
+  if (response.status < 500) {
+    const { error: completeError } = await admin
+      .from("billing_idempotency_keys")
+      .update({ response_status: response.status, response_body: responseBody })
+      .eq("user_id", user.id)
+      .eq("idempotency_key", key);
+    if (completeError) {
+      console.error(`billing idempotency: claim completion failed: ${completeError.message}`);
+    }
+  } else {
+    const { error: releaseError } = await admin
+      .from("billing_idempotency_keys")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("idempotency_key", key);
+    if (releaseError) {
+      console.error(`billing idempotency: claim release failed: ${releaseError.message}`);
+    }
+  }
+  return response;
+}
+
 async function handleCreateCheckout(req: Request, body: Record<string, unknown>): Promise<Response> {
   const authed = await authedUser(req);
   if (authed instanceof Response) return authed;
@@ -715,16 +834,20 @@ Deno.serve(async (req: Request) => {
   }
 
   if (body["action"] === "create_checkout") {
-    return await handleCreateCheckout(req, body);
+    return await withIdempotency(req, body, "create_checkout", () => handleCreateCheckout(req, body));
   }
   if (body["action"] === "create_subscription") {
-    return await handleCreateSubscription(req, body);
+    return await withIdempotency(req, body, "create_subscription", () =>
+      handleCreateSubscription(req, body),
+    );
   }
   if (body["action"] === "cancel_subscription") {
-    return await handleCancelSubscription(req);
+    return await withIdempotency(req, body, "cancel_subscription", () =>
+      handleCancelSubscription(req),
+    );
   }
   if (body["action"] === "create_order") {
-    return await handleCreateOrder(req, body);
+    return await withIdempotency(req, body, "create_order", () => handleCreateOrder(req, body));
   }
   if (body["action"] === "verify_payment") {
     return await handleVerifyPayment(req, body);

@@ -88,7 +88,13 @@ describe("createSubscription — the function's states, mapped honestly", () => 
       keyId: "rzp_live_x",
     });
     expect(invokeMock.invoke).toHaveBeenCalledWith("billing", {
-      body: { action: "create_subscription", tier: "premium", period: "yearly" },
+      body: {
+        action: "create_subscription",
+        tier: "premium",
+        period: "yearly",
+        /* M-290: every create/cancel intent now carries its idempotency key. */
+        idempotency_key: expect.any(String),
+      },
     });
   });
 
@@ -172,7 +178,7 @@ describe("cancelAutoRenew — the function's honest answers", () => {
       periodEnd: "2026-12-23T00:00:00.000Z",
     });
     expect(invokeMock.invoke).toHaveBeenCalledWith("billing", {
-      body: { action: "cancel_subscription" },
+      body: { action: "cancel_subscription", idempotency_key: expect.any(String) },
     });
   });
 
