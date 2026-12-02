@@ -200,6 +200,20 @@
   transform: translate(-50%, 0);
   background: color-mix(in oklab, var(--foreground) 28%, transparent);
 }
+/*
+ * Swipe-to-dismiss starts on this handle, so its touch box is taller than
+ * the bar you see: an invisible ::before gives ~24px of grab height
+ * centred on the 5px bar, without changing the bar's visible size.
+ */
+.bsheet-grab::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
 
 .bsheet-scroll {
   min-height: 0;

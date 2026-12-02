@@ -314,6 +314,7 @@
   min-width: 0;
 }
 .shop-progress-count {
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -401,6 +402,7 @@
   color: var(--background);
 }
 .shop-tab-count {
+  font-variant-numeric: tabular-nums;
   padding: 0.28rem var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--surface-3);
@@ -489,6 +491,7 @@
   margin-top: 0;
 }
 .shop-sticky-count {
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-caption);
   font-weight: 700;
   letter-spacing: 0.16em;

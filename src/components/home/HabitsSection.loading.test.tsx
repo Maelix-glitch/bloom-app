@@ -7,9 +7,16 @@
  * section shows the skeleton instead of flashing them as real rows.
  * Signed out, the mirror IS the record and rows render instantly, even
  * while loading is still settling.
+ *
+ * RE-CONTRACT (skeleton-delay slice): the rows are still hidden from
+ * t=0, but the loading VISUAL itself now waits ~300ms (useDelayedShow)
+ * so a fast load never flashes a spinner. The signed-in loading cases
+ * therefore assert in two beats: at t=0 rows hidden AND loading text
+ * not yet shown; after 300ms the loading text is shown — and the rows
+ * are still hidden.
  */
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
 
 import type { HabitToday } from "@/hooks/useHabits";
 import { HabitsSection } from "./HabitsSection";
@@ -59,12 +66,33 @@ const renderSection = (props: { habits: HabitToday[]; loading: boolean; signedIn
   );
 
 describe("HabitsSection — signed-in loading shows the skeleton, not stale rows", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const advancePastDelay = () => {
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+  };
+
   it("hides mirror rows behind the skeleton while signed in and loading", () => {
     renderSection({
       habits: [habit({ id: "h1", name: "Stale mirror habit" })],
       loading: true,
       signedIn: true,
     });
+    /* t=0: the stale rows are already hidden, and the loading visual
+       has NOT appeared yet — it waits out the 300ms skeleton delay. */
+    expect(screen.queryByText("Stale mirror habit")).toBeNull();
+    expect(screen.queryByTestId("home-habit-h1")).toBeNull();
+    expect(screen.queryByText("Loading your habits…")).toBeNull();
+    /* After the delay the loading line shows — rows still hidden. */
+    advancePastDelay();
     expect(screen.getByText("Loading your habits…")).toBeTruthy();
     expect(screen.queryByText("Stale mirror habit")).toBeNull();
     expect(screen.queryByTestId("home-habit-h1")).toBeNull();
@@ -72,6 +100,9 @@ describe("HabitsSection — signed-in loading shows the skeleton, not stale rows
 
   it("still shows the skeleton with no rows while signed in and loading", () => {
     renderSection({ habits: [], loading: true, signedIn: true });
+    expect(screen.queryByText("No habits yet.")).toBeNull();
+    expect(screen.queryByText("Loading your habits…")).toBeNull();
+    advancePastDelay();
     expect(screen.getByText("Loading your habits…")).toBeTruthy();
     expect(screen.queryByText("No habits yet.")).toBeNull();
   });

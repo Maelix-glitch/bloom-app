@@ -31,6 +31,7 @@
  */
 
 import { hasSupabaseConfig, supabase } from "@/lib/supabase";
+import { clearIntentKey, intentKeyFor } from "@/lib/billing/idempotency";
 import type { BillingPeriod, PlanTier } from "@/lib/billing/plans";
 
 export type CheckoutResult =
@@ -44,15 +45,20 @@ export async function startCheckout(
   period: BillingPeriod,
 ): Promise<CheckoutResult> {
   if (!hasSupabaseConfig) return { state: "failed" };
+  const scope = `create_checkout:${tier}:${period}`;
   try {
     const { data, error } = await supabase.functions.invoke("billing", {
-      body: { action: "create_checkout", tier, period },
+      body: { action: "create_checkout", tier, period, idempotency_key: intentKeyFor(scope) },
     });
     if (error) return { state: "failed" };
     const d = (data ?? {}) as Record<string, unknown>;
-    if (d["state"] === "payments_not_configured") return { state: "payments_not_configured" };
+    if (d["state"] === "payments_not_configured") {
+      clearIntentKey(scope);
+      return { state: "payments_not_configured" };
+    }
     if (d["state"] === "provider_error") return { state: "provider_error" };
     if (d["state"] === "ready") {
+      clearIntentKey(scope);
       return {
         state: "ready",
         shortUrl: typeof d["short_url"] === "string" ? d["short_url"] : null,
@@ -80,13 +86,17 @@ export async function createOrder(
   period: BillingPeriod,
 ): Promise<OrderResult> {
   if (!hasSupabaseConfig) return { state: "failed" };
+  const scope = `create_order:${tier}:${period}`;
   try {
     const { data, error } = await supabase.functions.invoke("billing", {
-      body: { action: "create_order", tier, period },
+      body: { action: "create_order", tier, period, idempotency_key: intentKeyFor(scope) },
     });
     if (error) return { state: "failed" };
     const d = (data ?? {}) as Record<string, unknown>;
-    if (d["state"] === "payments_not_configured") return { state: "payments_not_configured" };
+    if (d["state"] === "payments_not_configured") {
+      clearIntentKey(scope);
+      return { state: "payments_not_configured" };
+    }
     if (d["state"] === "provider_error") return { state: "provider_error" };
     if (
       d["state"] === "ready" &&
@@ -94,6 +104,7 @@ export async function createOrder(
       typeof d["key_id"] === "string" &&
       typeof d["amount"] === "number"
     ) {
+      clearIntentKey(scope);
       return {
         state: "ready",
         orderId: d["order_id"],
@@ -301,19 +312,24 @@ export async function createSubscription(
   period: BillingPeriod,
 ): Promise<SubscriptionResult> {
   if (!hasSupabaseConfig) return { state: "failed" };
+  const scope = `create_subscription:${tier}:${period}`;
   try {
     const { data, error } = await supabase.functions.invoke("billing", {
-      body: { action: "create_subscription", tier, period },
+      body: { action: "create_subscription", tier, period, idempotency_key: intentKeyFor(scope) },
     });
     if (error) return { state: "failed" };
     const d = (data ?? {}) as Record<string, unknown>;
-    if (d["state"] === "payments_not_configured") return { state: "payments_not_configured" };
+    if (d["state"] === "payments_not_configured") {
+      clearIntentKey(scope);
+      return { state: "payments_not_configured" };
+    }
     if (d["state"] === "provider_error") return { state: "provider_error" };
     if (
       d["state"] === "ready" &&
       typeof d["subscription_id"] === "string" &&
       typeof d["key_id"] === "string"
     ) {
+      clearIntentKey(scope);
       return { state: "ready", subscriptionId: d["subscription_id"], keyId: d["key_id"] };
     }
     return { state: "failed" };
@@ -405,20 +421,28 @@ export type CancelAutoRenewResult =
  *  to cancel. */
 export async function cancelAutoRenew(): Promise<CancelAutoRenewResult> {
   if (!hasSupabaseConfig) return { state: "failed" };
+  const scope = "cancel_subscription";
   try {
     const { data, error } = await supabase.functions.invoke("billing", {
-      body: { action: "cancel_subscription" },
+      body: { action: "cancel_subscription", idempotency_key: intentKeyFor(scope) },
     });
     if (error) return { state: "failed" };
     const d = (data ?? {}) as Record<string, unknown>;
     if (d["state"] === "cancel_scheduled") {
+      clearIntentKey(scope);
       return {
         state: "cancel_scheduled",
         periodEnd: typeof d["period_end"] === "string" ? d["period_end"] : null,
       };
     }
-    if (d["state"] === "no_active_subscription") return { state: "no_active_subscription" };
-    if (d["state"] === "payments_not_configured") return { state: "payments_not_configured" };
+    if (d["state"] === "no_active_subscription") {
+      clearIntentKey(scope);
+      return { state: "no_active_subscription" };
+    }
+    if (d["state"] === "payments_not_configured") {
+      clearIntentKey(scope);
+      return { state: "payments_not_configured" };
+    }
     if (d["state"] === "provider_error") return { state: "provider_error" };
     return { state: "failed" };
   } catch {

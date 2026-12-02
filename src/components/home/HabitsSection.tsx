@@ -34,6 +34,8 @@ import { STREAK_KEPT } from "@/lib/voice/copy";
 import { pick } from "@/lib/voice/messages";
 import { BloomIcon } from "@/components/icons/BloomIcon";
 import { SectionHead } from "@/components/ui/SectionHead";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDelayedShow } from "@/hooks/useDelayedShow";
 import { resolveHabitIcon } from "@/components/icons/habitIcons";
 import { habitImageFailed, useHabitImage } from "@/components/icons/habitImage";
 import { cn } from "@/lib/utils";
@@ -142,6 +144,11 @@ export function HabitsSection({
      if stale rows are sitting in state. (The hook holds the list empty on a
      signed-in cold load; this is the second line of defence.) */
   const showSkeleton = loading && (due === 0 || signedIn);
+  /* The rows stay hidden from t=0 (the anti-stale-flash rule above), but
+     the loading VISUAL waits ~300ms (useDelayedShow): a load that settles
+     faster than that never flashes a spinner at all. Until the delay
+     elapses the body is a quiet empty region. */
+  const showLoadingVisual = useDelayedShow(showSkeleton);
 
   /* Milestone celebrations: watch the streaks, celebrate only a crossing that
      happened here (previous streaks captured on mount, never toasted), once
@@ -237,9 +244,29 @@ export function HabitsSection({
       </header>
 
       {showSkeleton ? (
-        <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-3.5 animate-spin" /> Loading your habits…
-        </p>
+        showLoadingVisual ? (
+          <div>
+            <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="size-3.5 animate-spin" /> Loading your habits…
+            </p>
+            {/* Three rows shaped like habit rows — round tile, two bars —
+                so the list's arrival is a fill-in, not a jump. */}
+            <ul className="mt-2 divide-y divide-white/[0.05]" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <li key={i} className="flex items-center gap-3 py-3.5">
+                  <Skeleton className="size-10 shrink-0 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-3.5 w-2/5" />
+                    <Skeleton className="h-3 w-3/5" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          /* Inside the 300ms grace window: hold the space, show nothing. */
+          <div className="min-h-40" aria-hidden="true" />
+        )
       ) : due === 0 ? (
         <div className="mt-6 flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
