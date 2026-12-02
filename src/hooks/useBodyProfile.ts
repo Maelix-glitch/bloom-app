@@ -18,6 +18,7 @@ import {
   type BodyProfile,
   type WeighIn,
 } from "@/lib/health/body";
+import { clearBodyData } from "@/lib/health/clearBody";
 
 export interface BodyStore {
   profile: BodyProfile;
@@ -60,9 +61,12 @@ export function useBodyProfile(): BodyStore {
     [weighIns, save],
   );
 
+  /* The whole clear lives at the data layer (lib/health/clearBody):
+     the body values also live in the Assessment's answers and its
+     deltas, and every target resolves from there — resetting only
+     this pref and the weigh-ins left them all standing (M-279). */
   const clear = useCallback(() => {
-    setPref(BODY_KEY, DEFAULT_BODY);
-    setPref(WEIGHINS_KEY, []);
+    clearBodyData();
   }, []);
 
   const targets = useMemo(() => bodyTargetsOf(profile, today), [profile, today]);
