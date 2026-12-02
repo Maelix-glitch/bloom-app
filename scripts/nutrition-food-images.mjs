@@ -42,6 +42,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { W7_PICKS } from "./nutrition-usda-w7-pins.mjs";
+import { CNF_WAVE_PICKS } from "./nutrition-cnf-wave-pins.mjs";
+import { CNF_WAVE2_PICKS } from "./nutrition-cnf-wave2-pins.mjs";
+import { CNF_PINS, CNF_HUNTED_REASONS } from "./nutrition-cnf-photo-hunt.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/foodImagesData.ts");
@@ -3032,14 +3035,65 @@ const WAVE2_HUNTED_PHOTOLESS = [
 const W7_PIN_FDC_IDS = new Set(W7_PINS.map(([fdcId]) => fdcId));
 const WAVE2_PIN_FDC_IDS = new Set(WAVE2_PINS.map(([fdcId]) => fdcId));
 const WAVE2_HUNTED_REASONS = new Map(WAVE2_HUNTED_PHOTOLESS);
-const ALL_PINS = [...PINS, ...EXTRA_PINS, ...W7_PINS, ...WAVE2_PINS];
+
+/* M-288 (2026-12-02): the CNF photo hunt joins the union pin list.
+   CNF_PINS and CNF_HUNTED_REASONS are the hunt's own record, imported
+   from nutrition-cnf-photo-hunt.mjs; the photo-less constructions are
+   the hunt tree's own. Three of the 35 hunt wins are held out of the
+   union pin list, honestly and by name:
+     - cnf-7250 (chapati, whole wheat) and cnf-7915 (pita, Greek
+       style): their one truthful Commons photograph is already
+       pinned to the USDA record of the same bread in the wave pins,
+       and one Commons title pins to one food only - these records
+       carry a photo-less reason (CNF_UNION_PHOTOLESS) instead of
+       sharing the image.
+     - cnf-7754 (feta, light): its photograph (File:Feta Cheese.jpg)
+       cannot take the feta filename, which belongs to the USDA feta
+       photograph (File:Feta Greece 2.jpg); the pin activates when
+       the renamed asset (feta-light.webp) lands.
+   CNF_PINNED_IDS keeps all 35 hunt pins for the photo-less filters,
+   so the three held-out records fall out of the generic lists and
+   are carried by CNF_UNION_PHOTOLESS with their union reasons. */
+const CNF_PINNED_IDS = new Set(CNF_PINS.map(([id]) => id));
+const CNF_UNION_EXCLUDED = new Set(["cnf-7250", "cnf-7915", "cnf-7754"]);
+const CNF_PINS_LANDED = CNF_PINS.filter(([id]) => !CNF_UNION_EXCLUDED.has(id));
+const CNF_PHOTOLESS_REASON =
+  "Added in the Canadian food wave (M-282, 2026-12-02) from Health Canada's Canadian Nutrient File; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
+const CNF_PHOTOLESS = CNF_WAVE_PICKS.filter(({ code }) => !CNF_PINNED_IDS.has(`cnf-${code}`)).map(
+  ({ code }) => [`cnf-${code}`, CNF_HUNTED_REASONS[`cnf-${code}`] ?? CNF_PHOTOLESS_REASON],
+);
+const CNF_WAVE2_PHOTOLESS_REASON =
+  "Added in the Canadian food wave 2 (M-286, 2026-12-02) from Health Canada's Canadian Nutrient File; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
+const CNF_WAVE2_PHOTOLESS = CNF_WAVE2_PICKS.filter(
+  ({ code }) => !CNF_PINNED_IDS.has(`cnf-${code}`),
+).map(({ code }) => [
+  `cnf-${code}`,
+  CNF_HUNTED_REASONS[`cnf-${code}`] ?? CNF_WAVE2_PHOTOLESS_REASON,
+]);
+const CNF_UNION_PHOTOLESS = [
+  [
+    "cnf-7250",
+    "Hunted 2026-12-02 (M-288): the one truthful Commons photograph of a plain chapati (File:Chapati-1.jpg) is already pinned to the USDA record of the same bread, and one Commons title pins to one food only, so this whole-wheat record ships photo-less rather than sharing or substituting an image.",
+  ],
+  [
+    "cnf-7915",
+    "Hunted 2026-12-02 (M-288): the one truthful Commons photograph of a white pita (File:Pita (bread).JPG) is already pinned to the USDA record of the same bread, and one Commons title pins to one food only, so this Greek-style record ships photo-less rather than sharing or substituting an image.",
+  ],
+  [
+    "cnf-7754",
+    "Hunted 2026-12-02 (M-288): a reviewed Commons photograph of feta (File:Feta Cheese.jpg) is pinned in the hunt record, but its asset cannot take the feta filename — that name belongs to the USDA feta photograph (File:Feta Greece 2.jpg) — so this light record ships photo-less until the renamed asset (feta-light.webp) lands.",
+  ],
+];
+
+const ALL_PINS = [...PINS, ...EXTRA_PINS, ...W7_PINS, ...WAVE2_PINS, ...CNF_PINS_LANDED];
 const W7_HUNTED_REASONS = new Map(W7_HUNTED_PHOTOLESS);
 const W7_PHOTOLESS = W7_PICKS.filter(
   ({ fdcId }) => !W7_PIN_FDC_IDS.has(fdcId) && !WAVE2_PIN_FDC_IDS.has(fdcId),
 ).map(({ fdcId }) => [fdcId, W7_HUNTED_REASONS.get(fdcId) ?? W7_PHOTOLESS_REASON]);
-const ALL_PHOTOLESS = [...PHOTOLESS, ...EXTRA_PHOTOLESS, ...W7_PHOTOLESS]
+const BASE_PHOTOLESS = [...PHOTOLESS, ...EXTRA_PHOTOLESS, ...W7_PHOTOLESS]
   .filter(([fdc]) => !WAVE2_PIN_FDC_IDS.has(fdc))
   .map(([fdc, reason]) => [fdc, WAVE2_HUNTED_REASONS.get(fdc) ?? reason]);
+const ALL_PHOTOLESS = [...BASE_PHOTOLESS, ...CNF_PHOTOLESS, ...CNF_WAVE2_PHOTOLESS, ...CNF_UNION_PHOTOLESS];
 
 const ident = (slug) => slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
