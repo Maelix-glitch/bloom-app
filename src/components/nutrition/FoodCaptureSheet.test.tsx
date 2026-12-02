@@ -17,6 +17,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 const mockDoc = new Map<string, unknown>();
 
 vi.mock("@/lib/prefs", () => ({
+  PREFS_CHANGED: "bloom:prefs-changed",
   getPref: (key: string, parse: (raw: unknown) => unknown, fallback: unknown) => {
     if (!mockDoc.has(key)) return fallback;
     const parsed = parse(mockDoc.get(key));
@@ -35,7 +36,14 @@ vi.mock("@/lib/capture/analyse", () => ({
   analyseCapturePhoto: (...args: unknown[]) => analyseMock(...args),
 }));
 
+import {
+  ASSESSMENT_KEY,
+  emptyAssessmentState,
+  recordConsents,
+} from "@/lib/assessment/state";
 import { readFoodLog } from "@/lib/nutrition/store";
+import { resetPrefCache } from "@/lib/prefsStore";
+import { consentDecision, type ConsentRecord } from "@/lib/vitalis/domain/consent";
 
 import { FoodCaptureSheet } from "./FoodCaptureSheet";
 
@@ -59,10 +67,35 @@ async function analyseToEstimate() {
   await screen.findByDisplayValue(ESTIMATE.name);
 }
 
+const AT = "2026-03-04T09:15:00.000Z";
+
+/** Seat the consent records the gate reads, in the real Assessment
+ *  document, through the mocked prefs seam. */
+function seedConsents(...records: ConsentRecord[]) {
+  mockDoc.set(ASSESSMENT_KEY, recordConsents(emptyAssessmentState(AT), records, AT));
+  resetPrefCache();
+}
+
 beforeEach(() => {
   mockDoc.clear();
+  /* The standing user of the existing pins has the AI permission on;
+     the gate describe below re-seeds its own states before rendering. */
+  seedConsents(consentDecision("ai_assistance", true, AT));
   analyseMock.mockReset();
   analyseMock.mockResolvedValue({ ok: true, estimate: ESTIMATE });
+  /* BloomSheet (the consent ask) reads matchMedia; jsdom has none —
+     the same stub CoachPage's suite installs. */
+  window.matchMedia = ((query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList) as typeof window.matchMedia;
   URL.createObjectURL = vi.fn(() => "blob:preview");
   URL.revokeObjectURL = vi.fn();
 });
@@ -136,5 +169,52 @@ describe("FoodCaptureSheet", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await screen.findByDisplayValue(ESTIMATE.name);
     expect(readFoodLog()).toEqual([]);
+  });
+});
+
+describe("FoodCaptureSheet, the AI consent gate (M-232)", () => {
+  it("a withdrawn AI permission blocks the analysis before anything is sent", async () => {
+    seedConsents(
+      consentDecision("ai_assistance", true, AT),
+      consentDecision("ai_assistance", false, AT),
+    );
+    render(<FoodCaptureSheet open onClose={() => {}} day={DAY} />);
+    choosePhoto();
+    fireEvent.click(screen.getByRole("button", { name: /Analyse photo/ }));
+
+    /* The refusal is explained, the ask never opens for a decision
+       already made, and the photo never reaches the analysis call. */
+    expect(await screen.findByText(/Nothing was sent/)).toBeTruthy();
+    expect(screen.queryByTestId("ai-consent-sheet")).toBeNull();
+    expect(analyseMock).not.toHaveBeenCalled();
+    expect(readFoodLog()).toEqual([]);
+  });
+
+  it("never asked: the first analysis opens the ask; Not now sends nothing", async () => {
+    seedConsents();
+    render(<FoodCaptureSheet open onClose={() => {}} day={DAY} />);
+    choosePhoto();
+    fireEvent.click(screen.getByRole("button", { name: /Analyse photo/ }));
+
+    expect(await screen.findByTestId("ai-consent-sheet")).toBeTruthy();
+    expect(analyseMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect(await screen.findByText(/Nothing was sent/)).toBeTruthy();
+    expect(analyseMock).not.toHaveBeenCalled();
+    expect(readFoodLog()).toEqual([]);
+  });
+
+  it("Allow at the ask records the permission and the analysis proceeds", async () => {
+    seedConsents();
+    render(<FoodCaptureSheet open onClose={() => {}} day={DAY} />);
+    choosePhoto();
+    fireEvent.click(screen.getByRole("button", { name: /Analyse photo/ }));
+
+    expect(await screen.findByTestId("ai-consent-sheet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+
+    await screen.findByDisplayValue(ESTIMATE.name);
+    expect(analyseMock).toHaveBeenCalledTimes(1);
   });
 });
