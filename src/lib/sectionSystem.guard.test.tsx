@@ -255,14 +255,31 @@ function expectShelled(container: HTMLElement, label: string, hero = false): HTM
 
 describe("section system — Nutrition page render", () => {
   it("every top-level section is shelled with a real H2; the mix block is Today's balance now", () => {
-    /* The plan-section test's fixture: a rotation day whose fruit
-       shortfall is a guideline (balance) note. Composed by the
-       real engine and written to storage, so the page reads a ready
-       plan — the same fixture NutritionPlanSection.test pins.
+    /* The plan-section test's fixture: a rotation day carrying a
+       guideline (balance) note. Composed by the real engine and
+       written to storage, so the page reads a ready plan — the
+       same fixture NutritionPlanSection.test pins.
        M-219: the day moved 2026-11-18 → 2026-11-19, the same move
        balance.test's ROTATION fixture made — at the corrected
        targets the 18th's composition meets the fruit floor, and
-       the 19th still exercises the shortfall note. */
+       the 19th still exercises the shortfall note.
+       M-270 (method 18): the fruit floor is now priced DURING
+       solving, and this fixture's fruit meets it on every probed
+       day (113 g on the 19th) — the fruit shortfall note no longer
+       fires here at all. The guideline note this fixture still
+       exercises is the dairy one, pinned below; the fruit goal
+       meter's own pins further down are unchanged (the meter
+       renders the goal either way).
+       Method 21 re-pin (M-275): the vehicle changes back to the
+       fruit note, and the day moves to 2026-11-21. The plan-
+       quality guard's fuller iteration (plus the drinks layer)
+       now meets the milk-and-curd floor on EVERY day of this
+       fixture's week on the dish path — the dairy note no longer
+       fires here at all (probed 2026-11-16…22). On the 21st the
+       dish day serves 98 g of fruit against the 100 g guideline
+       and the fruit shortfall note fires; the balance block this
+       guard exists to shell renders from it exactly as it did
+       from the dairy note. */
     const answers = {
       ageYears: 30,
       heightCm: 175,
@@ -290,12 +307,12 @@ describe("section system — Nutrition page render", () => {
     const outcome = generatePlan({
       profile,
       safety,
-      gatedOutcome: targetsFor(profile, safety, "2026-11-19"),
+      gatedOutcome: targetsFor(profile, safety, "2026-11-21"),
       fallbackTargets: null,
       foods: USDA_REFERENCE_FOODS,
       dishes: DISH_LIBRARY,
-      day: "2026-11-19",
-      now: "2026-11-19T03:00:00.000Z",
+      day: "2026-11-21",
+      now: "2026-11-21T03:00:00.000Z",
       id: "plan-section-guard",
     });
     if (!outcome.ok) throw new Error("expected a plan");

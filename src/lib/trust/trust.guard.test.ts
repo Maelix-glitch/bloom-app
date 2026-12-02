@@ -182,6 +182,7 @@ describe("every health prefs key is covered by export and erasure", () => {
     "health.snackPlacement.v1",
     "health.targetAdjustment.v1",
     "health.trainer.v1",
+    "health.waterHeat.v1",
     "health.weighins.v1",
   ];
 

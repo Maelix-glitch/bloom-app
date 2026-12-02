@@ -163,6 +163,53 @@ export interface PreparationProfile {
   ediblePortionShare?: number;
 }
 
+/**
+ * Curation (W7, M-273): what a reference food is FOR — the goal shelves
+ * it sits on, the functional kind it is eaten as, the day-moments it may
+ * be placed at, and the pairing roles it can play in a combination.
+ * Shelves are DERIVED by rule from the food's own published per-100 g
+ * values (see curation.ts — Regulation (EC) No 1924/2006 protein/fibre
+ * bars, Rolls energy-density bands, WHO free-sugars screen); kind,
+ * moments and roles are identity facts pinned per food in the source
+ * generators, like the classification and preparation. Present on
+ * reference foods only: Bloom does not claim shelf or moment facts
+ * about a food it did not curate.
+ */
+export type GoalShelf = "lose" | "gain" | "muscle" | "general_health";
+export type FoodKind = "food" | "drink" | "shake";
+export type DayMoment =
+  | "morning"
+  | "pre_activity"
+  | "mid_morning"
+  | "lunch"
+  | "post_lunch"
+  | "evening"
+  | "hunger_bridge";
+export type ComboRole =
+  | "cereal"
+  | "pulse"
+  | "protein_anchor"
+  | "iron_source"
+  | "vitamin_c_source"
+  | "calcium_source"
+  | "vitamin_d_source"
+  | "fat_carrier"
+  | "leafy_green"
+  | "slow_protein";
+
+export interface FoodCuration {
+  /** Derived by the shelf tests in curation.ts from per100g at
+   *  generation time and re-derived by test — never hand-asserted. */
+  shelves: GoalShelf[];
+  /** Pinned: what the food is, as eaten. */
+  kind: FoodKind;
+  /** Pinned: the moments this food may be placed at. */
+  moments: DayMoment[];
+  /** Pinned: pairing roles for the combination rules (pairings.ts).
+   *  Empty is honest. */
+  comboRoles: ComboRole[];
+}
+
 export interface Food {
   id: string;
   name: string;
@@ -184,6 +231,13 @@ export interface Food {
    * did not curate.
    */
   preparation?: PreparationProfile;
+  /**
+   * Curation (W7): shelves, kind, moments and pairing roles. Present
+   * on reference foods, pinned per source id in the generators like
+   * the classification and preparation (shelves derived there by the
+   * curation.ts tests); absent on user-entered foods.
+   */
+  curation?: FoodCuration;
 }
 
 /**
