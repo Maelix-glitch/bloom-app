@@ -559,7 +559,7 @@ async function handleCancelSubscription(req: Request): Promise<Response> {
       {
         method: "POST",
         headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ cancel_at_cycle_end: 1 }),
+        body: JSON.stringify({ cancel_at_cycle_end: true }),
         signal: AbortSignal.timeout(15_000),
       },
     );
@@ -590,7 +590,10 @@ async function handleCancelSubscription(req: Request): Promise<Response> {
     .from("billing_subscriptions")
     .update({ cancel_requested_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq("provider_subscription_id", subscriptionId);
-  if (trackError) console.error(`billing tracking: cancel mark failed: ${trackError.message}`);
+  if (trackError) {
+    console.error(`billing tracking: cancel mark failed: ${trackError.message}`);
+    return json({ error: "write_failed" }, 500);
+  }
   return json({ state: "cancel_scheduled", period_end: periodEnd }, 200);
 }
 
