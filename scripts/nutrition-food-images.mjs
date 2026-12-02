@@ -42,6 +42,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { W7_PICKS } from "./nutrition-usda-w7-pins.mjs";
+import { CNF_WAVE_PICKS } from "./nutrition-cnf-wave-pins.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/foodImagesData.ts");
@@ -445,7 +446,15 @@ const EXTRA_PHOTOLESS = [
 const W7_PHOTOLESS_REASON =
   "Added in the W7 food wave (M-273, 2026-11-29) from USDA FoodData Central; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
 const W7_PHOTOLESS = W7_PICKS.map(({ fdcId }) => [fdcId, W7_PHOTOLESS_REASON]);
-const ALL_PHOTOLESS = [...PHOTOLESS, ...EXTRA_PHOTOLESS, ...W7_PHOTOLESS];
+
+/* M-282 (2026-12-02): the Canadian wave ships photo-less, by the W7
+   rule — a real Commons photograph, hunted and reviewed per food, or
+   none. The wave's pick list is imported from the CNF generator's
+   pins module so the two can never drift apart. */
+const CNF_PHOTOLESS_REASON =
+  "Added in the Canadian food wave (M-282, 2026-12-02) from Health Canada's Canadian Nutrient File; no Wikimedia Commons photograph has been hunted and reviewed for this food yet, so it ships photo-less rather than with an unverified image.";
+const CNF_PHOTOLESS = CNF_WAVE_PICKS.map(({ code }) => [`cnf-${code}`, CNF_PHOTOLESS_REASON]);
+const ALL_PHOTOLESS = [...PHOTOLESS, ...EXTRA_PHOTOLESS, ...W7_PHOTOLESS, ...CNF_PHOTOLESS];
 
 const ident = (slug) => slug.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
