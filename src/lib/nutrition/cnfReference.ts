@@ -28,13 +28,13 @@ import {
   CNF_REFERENCE_RETRIEVED_ON,
   CNF_REFERENCE_VERSION,
 } from "./data/cnfReferenceData";
-import { parseFoodList } from "./parse";
+import { parseReferenceFoodList } from "./parse";
 import type { Food } from "./types";
 
 export { CNF_REFERENCE_FINGERPRINT, CNF_REFERENCE_RETRIEVED_ON, CNF_REFERENCE_VERSION };
 
 /** The CNF reference foods, parsed. Stable order: the generator's curation. */
-export const CNF_REFERENCE_FOODS: readonly Food[] = parseFoodList(CNF_REFERENCE_FOODS_RAW);
+export const CNF_REFERENCE_FOODS: readonly Food[] = parseReferenceFoodList(CNF_REFERENCE_FOODS_RAW);
 
 export function findCnfReference(id: string): Food | null {
   return CNF_REFERENCE_FOODS.find((f) => f.id === id) ?? null;

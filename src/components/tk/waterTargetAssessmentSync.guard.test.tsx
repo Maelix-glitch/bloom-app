@@ -90,8 +90,8 @@ const ASSESSMENT_STATE: AssessmentState = {
 };
 
 /** The plan figure for this Assessment, composed exactly the way
- *  usePlan wires generatePlan (Assessment profile, gated outcome,
- *  body-profile fallback — which is empty here, as on the account). */
+ *  usePlan wires generatePlan (Assessment profile, gated outcome;
+ *  M-267: no water input — the gated outcome carries the figure). */
 function composedPlanWaterMl(): number {
   const today = todayKey();
   const base = toHealthProfile(ASSESSMENT_STATE, "local");
@@ -105,7 +105,6 @@ function composedPlanWaterMl(): number {
     fallbackTargets: nutritionTargetsFromBodyTargets(bodyTargets),
     foods: USDA_REFERENCE_FOODS,
     dishes: DISH_LIBRARY,
-    waterMl: bodyTargets?.waterMl ?? null,
     day: today,
     now: `${today}T03:00:00.000Z`,
     id: "plan-assessment-water-sync",

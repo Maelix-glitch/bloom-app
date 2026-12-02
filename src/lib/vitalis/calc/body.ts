@@ -42,16 +42,40 @@ export const BODY_TARGETS_METHOD = "bloom-body-targets";
    total-water AI instead of 35 ml/kg; BMI bands and the healthy
    range follow the Indian consensus (23 / 25 / 22.9); the timeline
    runs on the effective (floor-bound) rate. Every number a target
-   carries can differ from 1.1.0 for the same profile. */
-export const BODY_TARGETS_METHOD_VERSION = "1.2.0";
+   carries can differ from 1.1.0 for the same profile.
+   1.3.0 (M-268, Grand Phase targets pass): protein bands re-set
+   (lose 2.2, gain 1.8 g/kg — the basis is unchanged); the loss pace
+   is also capped at 1% of body weight per week; the deficit rails
+   land (never over 40% of estimated needs); the gain surplus is
+   +15% of maintenance instead of a flat pace-derived add; water
+   gains the user-switched +500 ml hot-day allowance after the
+   clamp. The outcome also carries the delivered (expected) rate
+   the trend proposal judges against. */
+export const BODY_TARGETS_METHOD_VERSION = "1.3.0";
 
-const LEGACY_ACTIVITY: Record<ActivityLevel, LegacyActivityLevel> = {
+export const LEGACY_ACTIVITY: Record<ActivityLevel, LegacyActivityLevel> = {
   sedentary: "sedentary",
   light: "light",
   moderate: "moderate",
   active: "active",
   very_active: "very-active",
 };
+
+const DOMAIN_ACTIVITY: Record<LegacyActivityLevel, ActivityLevel> = {
+  sedentary: "sedentary",
+  light: "light",
+  moderate: "moderate",
+  active: "active",
+  "very-active": "very_active",
+};
+
+/** The legacy (body-doc) activity spelling as a domain activity —
+ *  the reverse of LEGACY_ACTIVITY (M-267: the two records spell
+ *  "very active" differently, and every boundary between them
+ *  translates through these two maps and no other). */
+export function domainActivity(level: LegacyActivityLevel): ActivityLevel {
+  return DOMAIN_ACTIVITY[level];
+}
 
 /**
  * `general_health` has no legacy goal and maps to `maintain`, which is the
@@ -73,8 +97,15 @@ export interface VitalisBodyTargets {
   readonly calorieTargetKcal: number;
   readonly calorieDelta: number;
   readonly floorApplied: boolean;
+  /** M-268: the 40%-of-needs deficit rail is what set the target. */
+  readonly deficitCapApplied: boolean;
   readonly proteinG: number;
   readonly waterMl: number;
+  /** M-268: the pace the floored target actually delivers, kg per
+   *  week (null for maintain/recomp, or when the floor leaves no
+   *  delivered pace) — the expectation the trend proposal compares
+   *  the person's weigh-ins against. */
+  readonly expectedRateKgPerWeek: number | null;
   readonly weeksToGoal: number | null;
   readonly goalDate: string | null;
   readonly targetWeightKg: number | null;
@@ -138,6 +169,7 @@ export function targetsFor(
   profile: HealthProfile,
   safety: SafetyAssessment,
   today: string = new Date().toISOString().slice(0, 10),
+  opts?: { heatAllowance?: boolean },
 ): BodyTargetsOutcome {
   if (safety.blocking) {
     return {
@@ -154,12 +186,17 @@ export function targetsFor(
     return { ok: false, reason: "profile_incomplete", missing: missing.length > 0 ? missing : ["height", "weight"] };
   }
 
-  const targets = bodyTargetsOf(legacy, today);
+  const targets = bodyTargetsOf(legacy, today, opts);
   if (targets === null) {
     return { ok: false, reason: "profile_incomplete", missing: ["height", "weight", "ageYears"] };
   }
 
-  const usedRate = clampRate(profile.rateKgPerWeek);
+  /* The rate the target arithmetic actually used (body.ts's own
+     figure: the domain clamp, and for loss the body-weight cap on
+     top of it, M-268) — reported from the computation, not
+     re-derived here, so the outcome can never name a pace the
+     target was not built from. */
+  const usedRate = targets.rateKgPerWeek;
 
   /* M-219 (audit F-05): the plausibility gate runs on EVERY gated
      resolution — the assert warns in the console exactly as designed,
@@ -185,8 +222,10 @@ export function targetsFor(
       calorieTargetKcal: targets.calories,
       calorieDelta: targets.calorieDelta,
       floorApplied: targets.floorApplied,
+      deficitCapApplied: targets.deficitCapApplied,
       proteinG: targets.proteinG,
       waterMl: targets.waterMl,
+      expectedRateKgPerWeek: targets.expectedRateKgPerWeek,
       weeksToGoal: targets.weeksToGoal,
       goalDate: targets.goalDate,
       targetWeightKg: targets.targetWeightKg,

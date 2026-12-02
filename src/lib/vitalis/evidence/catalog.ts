@@ -415,14 +415,15 @@ export const CATALOG: EvidenceRegistry = {
     },
     {
       id: "rate-cap-0-75kg-per-week",
-      statement: "Bloom caps planned weight change at 0.75 kg per week.",
+      statement:
+        "Bloom caps planned weight change at 0.75 kg per week and, for weight loss, at no more than 1% of the person's body weight per week, whichever is slower. (Extended at version 2, M-268: the flat cap alone let a lighter person plan faster than 1% of themselves.)",
       topic: "weight_change_rate",
       grade: "insufficient",
       confidence: 0,
       population: "Anyone using Bloom's body-target calculator",
       uncertainty: [
         "The M-219 engine evidence audit (2026-11-22) set this cap against the published ranges it verified. CDC's 1-2 lb per week and the AHA/ACC/TOS 500-750 kcal/day prescription the old 1 kg/week cap exceeded. Those sources are not yet registered in this catalogue, so the claim stays a draft: TO VERIFY, TO REGISTER.",
-        "How the ceiling should differ by body size remains unresolved.",
+        "The Grand Phase evidence pass (2026-11-28) read the body-size question in full text: Helms et al. 2014 put loss at 0.5 to 1% of body weight per week, and Garthe et al. 2011 found athletes at 1.4% per week gained no lean mass where 0.7% gained both fat loss and lean mass. The 1% ceiling is the top of that supported band. Sources TO REGISTER.",
       ],
       limitations: [
         "Deliberately recorded with no citation rather than attaching a plausible-looking reference to a number nobody checked.",
@@ -433,7 +434,7 @@ export const CATALOG: EvidenceRegistry = {
       ],
       sources: [],
       reviewStatus: "draft",
-      version: 1,
+      version: 2,
       reviewedOn: null,
       reviewIntervalMonths: 12,
       supersededBy: null,
@@ -529,13 +530,14 @@ export const CATALOG: EvidenceRegistry = {
     {
       id: "protein-recomp-2-2",
       statement:
-        "For body recomposition, fat loss and muscle gain at the same weight. Bloom sets the protein target at 2.2 g per kg of body weight, the highest of its four goal bands.",
+        "For body recomposition, fat loss and muscle gain at the same weight, Bloom sets the protein target at 2.2 g per kg of its protein-basis weight (the healthy-ceiling reference weight above a BMI of 23, current body weight at or below it), jointly the highest of its four goal bands. Recomposition energy is maintenance: no deficit, no surplus, and no weekly weight target; progress is judged over about 12-week windows by waist and strength. (Statement corrected at version 2, M-268: it previously said per kg of body weight, which stopped being the dosing basis at M-219.)",
       topic: "protein",
       grade: "insufficient",
       confidence: 0,
       population: "Adults with a recomposition goal who pass Bloom's safety screening",
       uncertainty: [
         "The figure's citations are recorded in the code comment (src/lib/health/body.ts) as Morton et al.'s 2018 meta-analysis of protein and lean mass (BJSM) and the ISSN position stand's range for maximising lean mass; they have not yet been verified against those publications, so no source is linked.",
+        "The Grand Phase evidence pass (2026-11-28) read the recomposition literature in full text: Barakat et al. 2020 place effective recomposition protein in a 1.6 to 2.4 g/kg band, and Longland et al. 2016 used 2.4 g/kg under deficit conditions. 2.2 sits inside the band. Sources TO REGISTER.",
       ],
       limitations: [
         "The code describes 2.2 g/kg as the upper confidence bound in the cited meta-analysis, the top of a range, chosen deliberately for the most protein-demanding goal, not a typical requirement.",
@@ -545,7 +547,7 @@ export const CATALOG: EvidenceRegistry = {
       ],
       sources: [],
       reviewStatus: "draft",
-      version: 1,
+      version: 2,
       reviewedOn: null,
       reviewIntervalMonths: 12,
       supersededBy: null,
@@ -553,13 +555,14 @@ export const CATALOG: EvidenceRegistry = {
     {
       id: "protein-bands-by-goal",
       statement:
-        "Bloom's other protein bands are 1.8 g per kg for weight loss, 1.6 g per kg for weight gain and 1.4 g per kg for maintenance. Above a BMI of 23 the bands multiply a reference weight, the healthy-ceiling weight for the person's height (22.9 × height²), instead of current body weight; at or below it they apply to current body weight. (Corrected at version 2, M-219: the statement previously said the bands apply to current body weight throughout, which stopped being true when the dosing basis changed.)",
+        "Bloom's other protein bands are 2.2 g per kg for weight loss, 1.8 g per kg for weight gain and 1.4 g per kg for maintenance. Above a BMI of 23 the bands multiply a reference weight, the healthy-ceiling weight for the person's height (22.9 × height²), instead of current body weight; at or below it they apply to current body weight. (Bands re-set at version 3, M-268: loss rose from 1.8 and gain from 1.6; the basis is unchanged since the version 2 correction, M-219.)",
       topic: "protein",
       grade: "insufficient",
       confidence: 0,
       population: "Adults using Bloom's body targets who pass Bloom's safety screening",
       uncertainty: [
         "No source is stated in the code for these three bands (src/lib/health/body.ts, bodyTargetsOf); recorded as TO VERIFY.",
+        "The Grand Phase evidence pass (2026-11-28) read the band sources in full text: the ISSN position stand (Jäger et al. 2017) puts hypocaloric retention at 2.3 to 3.1 g/kg of fat-free mass for resistance-trained dieters, and Morton et al. 2018 (49 studies) put the fat-free-mass breakpoint near 1.62 g/kg with the interval reaching about 2.2; Iraki et al. 2019 recommend 1.6 to 2.2 for gaining. Loss at 2.2 on the basis weight is the defensible middle for general users; gain at 1.8 centres its band. Sources TO REGISTER.",
       ],
       limitations: [
         "Per-kilogram bands scale linearly with body weight, which overstates needs at high body weights; since M-219 the engine doses on the healthy-ceiling reference weight above a BMI of 23, but that reference is a BMI ceiling, not a measured lean-mass figure.",
@@ -569,7 +572,7 @@ export const CATALOG: EvidenceRegistry = {
       ],
       sources: [],
       reviewStatus: "draft",
-      version: 2,
+      version: 3,
       reviewedOn: null,
       reviewIntervalMonths: 12,
       supersededBy: null,
@@ -577,7 +580,7 @@ export const CATALOG: EvidenceRegistry = {
     {
       id: "energy-per-kg-7700",
       statement:
-        "Bloom's energy-balance maths treats a kilogram of body-mass change as about 7,700 kcal, in the goal delta (rate × 7,700 ÷ 7) and in the expenditure estimate that learns from a person's own weigh-ins and logged days.",
+        "Bloom's energy-balance maths treats a kilogram of body-mass change as about 7,700 kcal, in the LOSS goal delta (rate × 7,700 ÷ 7), in the expenditure estimate that learns from a person's own weigh-ins and logged days, and in the weight-trend proposal's implied error. (Scoped at version 2, M-268: the GAIN delta no longer uses the constant; the surplus is a percentage of maintenance, see gain-surplus-15-percent.)",
       topic: "energy_balance",
       grade: "insufficient",
       confidence: 0,
@@ -594,7 +597,7 @@ export const CATALOG: EvidenceRegistry = {
       ],
       sources: [],
       reviewStatus: "draft",
-      version: 1,
+      version: 2,
       reviewedOn: null,
       reviewIntervalMonths: 12,
       supersededBy: null,
@@ -602,13 +605,14 @@ export const CATALOG: EvidenceRegistry = {
     {
       id: "calorie-floors",
       statement:
-        "Bloom never sets a daily calorie target below a floor: 1,500 kcal for men, 1,200 kcal for women and 1,350 kcal when sex is not stated. When the floor is what sets the target, the app says so.",
+        "Bloom never sets a daily calorie target below a floor: 1,500 kcal for men, 1,200 kcal for women and 1,350 kcal when sex is not stated. When the floor is what sets the target, the app says so. A weight-loss deficit is also railed (M-268): it may not exceed 40% of estimated daily needs, and because the floors are 1,200 to 1,500, no target ever falls below 1,000 kcal a day.",
       topic: "energy_requirement",
       grade: "insufficient",
       confidence: 0,
       population: "Adults using Bloom's body targets and plan generation",
       uncertainty: [
         "The code describes these as commonly used minimums (src/lib/health/body.ts, calorieFloor) with no source stated; recorded as TO VERIFY.",
+        "The Grand Phase evidence pass (2026-11-28) read the deficit rails in ICMR-NIN's Dietary Guidelines for Indians 2024: a reducing diet's deficit stays within about 40% of daily energy needs, beyond which higher protein can no longer protect muscle, and intake does not go below 1,000 kcal a day. Source TO REGISTER.",
       ],
       limitations: [
         "A floor is a guardrail, not a finding that the resulting target is right for a given person.",
@@ -618,7 +622,7 @@ export const CATALOG: EvidenceRegistry = {
       ],
       sources: [],
       reviewStatus: "draft",
-      version: 1,
+      version: 2,
       reviewedOn: null,
       reviewIntervalMonths: 12,
       supersededBy: null,
@@ -701,7 +705,7 @@ export const CATALOG: EvidenceRegistry = {
     {
       id: "water-efsa-drinking-share",
       statement:
-        "Bloom's daily water target is a drinking-water figure: a base of 1,900 ml for men, 1,500 ml for women and 1,700 ml when sex is unstated, plus an activity allowance of 0 to 700 ml, clamped between 1,200 and 3,000 ml. The base is set at roughly three quarters of EFSA's total-water adequate intake (2.5 L a day for men, 2.0 L for women), the share ordinarily drunk rather than taken in food.",
+        "Bloom's daily water target is a drinking-water figure: a base of 1,900 ml for men, 1,500 ml for women and 1,700 ml when sex is unstated, plus an activity allowance of 0 to 700 ml, clamped between 1,200 and 3,000 ml. The base is set at roughly three quarters of EFSA's total-water adequate intake (2.5 L a day for men, 2.0 L for women), the share ordinarily drunk rather than taken in food. A person can switch on a hot-day allowance of 500 ml (the health.waterHeat.v1 preference), added after the clamp, so the effective ceiling with it on is 3,500 ml; it is presented as a guide for hot days, not a measurement. (Extended at version 2, M-268.)",
       topic: "hydration",
       grade: "insufficient",
       confidence: 0,
@@ -709,6 +713,7 @@ export const CATALOG: EvidenceRegistry = {
       uncertainty: [
         "The EFSA adequate-intake basis was verified by the M-219 engine evidence audit (2026-11-22) against EFSA's 2010 opinion; the source is not yet registered in this catalogue, so the claim stays a draft: TO VERIFY, TO REGISTER.",
         "The roughly-three-quarters drinking share is an estimate of how total water ordinarily splits between drink and food moisture, not an EFSA figure.",
+        "No authority publishes a fixed heat figure: EFSA's adequate intake is scoped to moderate temperature and physical activity, and ICMR-NIN 2024 confirms the need rises in very hot weather without naming a number (both read in the Grand Phase evidence pass, 2026-11-28). The 500 ml allowance is a user-switched guide, sized by judgement, not a sourced dose. Sources TO REGISTER.",
       ],
       limitations: [
         "EFSA's adequate intake assumes a temperate climate; heat, illness and medication can move real needs well past any fixed figure.",
@@ -718,7 +723,7 @@ export const CATALOG: EvidenceRegistry = {
       ],
       sources: [],
       reviewStatus: "draft",
-      version: 1,
+      version: 2,
       reviewedOn: null,
       reviewIntervalMonths: 12,
       supersededBy: null,
@@ -867,6 +872,82 @@ export const CATALOG: EvidenceRegistry = {
       reviewIntervalMonths: 12,
       supersededBy: null,
     },
+    {
+      id: "protein-per-meal-distribution",
+      statement:
+        "Bloom splits a day's protein target across the meals present on protein's own even shares, one equal share per meal, rather than in proportion to the meals' calorie shares; and the per-meal protein aim the composer prefers at each main meal is 0.40 g per kg of the protein-basis weight for gain and recomposition goals, with 0.25 g per kg kept as the aim for loss and maintenance. (Registered at M-268, Grand Phase targets pass; the aim itself was introduced at M-244 at a flat 0.25.)",
+      topic: "protein",
+      grade: "insufficient",
+      confidence: 0,
+      population: "Adults receiving a generated meal plan",
+      uncertainty: [
+        "The Grand Phase evidence pass (2026-11-28) read the distribution literature in full text: Mamerow et al. 2014 found an even split gave about 25% higher 24-hour muscle protein synthesis than a dinner-skewed one at the same daily total; Schoenfeld and Aragon 2018 argue for even distribution across at least four meals; Iraki et al. 2019 put the per-meal figure at 0.40 to 0.55 g/kg and Helms et al. 2014 at 0.4 to 0.5 for recomposition; the ISSN position stand's 0.25 (Jäger et al. 2017) is a floor, not the optimum. Sources TO REGISTER.",
+        "The per-meal studies are small and short; the effect is on synthesis rates, not yet on long-term outcomes a person can feel.",
+      ],
+      limitations: [
+        "Even shares are the slot targets the composer aims at; the served day is judged by the day's own protein-spread cost, and a two-meal day cannot honour both an even split and the spread bounds at once, so the aim guides picks rather than guaranteeing the split.",
+      ],
+      contraindications: [
+        "A distribution preference never overrides the safety classifier or a condition mode; it re-orders credible dishes, nothing more.",
+      ],
+      sources: [],
+      reviewStatus: "draft",
+      version: 1,
+      reviewedOn: null,
+      reviewIntervalMonths: 12,
+      supersededBy: null,
+    },
+    {
+      id: "gain-surplus-15-percent",
+      statement:
+        "Bloom's weight-gain surplus is 15% of estimated maintenance energy, not a flat calorie add: the same percentage scales the surplus to the body it feeds. (Registered at M-268, Grand Phase targets pass; the gain delta was previously the pace times the 7,700 kcal constant.)",
+      topic: "energy_requirement",
+      grade: "insufficient",
+      confidence: 0,
+      population: "Adults with a weight-gain goal who pass Bloom's safety screening",
+      uncertainty: [
+        "The Grand Phase evidence pass (2026-11-28) read the surplus literature in full text: Iraki et al. 2019 put the off-season surplus at 10 to 20% of maintenance for novice and intermediate lifters and 5 to 10% for advanced; Slater et al. 2019 found larger surpluses mainly add fat mass. 15% is the middle of the novice/intermediate band, taken for all gain users because Bloom does not assess training advancement. Sources TO REGISTER.",
+      ],
+      limitations: [
+        "A percentage of an estimated maintenance inherits the estimate's error; the weight-trend proposal exists to correct the target against the person's own record.",
+      ],
+      contraindications: [
+        "Not a clinical refeeding prescription; the safety classifier directs anyone whose gain needs supervision to professional assessment instead.",
+      ],
+      sources: [],
+      reviewStatus: "draft",
+      version: 1,
+      reviewedOn: null,
+      reviewIntervalMonths: 12,
+      supersededBy: null,
+    },
+    {
+      id: "weight-trend-target-proposals",
+      statement:
+        "When a person's weigh-ins span at least 14 days with at least 4 entries, Bloom compares the actual weekly weight trend with the pace the current target was built to deliver (loss and gain goals only) and, if the gap implies the calorie target is off by more than 75 kcal a day, proposes an adjustment toward closing it, capped at 200 kcal per proposal. The implied error is (expected minus actual kg per week) times 1,100 kcal. Nothing applies without the person's confirmation, through the same stored adjustment record the expenditure proposal uses. (Registered at M-268, Grand Phase targets pass.)",
+      topic: "energy_balance",
+      grade: "insufficient",
+      confidence: 0,
+      population: "Adults with loss or gain goals who weigh in regularly",
+      uncertainty: [
+        "The Grand Phase evidence pass (2026-11-28) read the dynamics literature in full text: Hall et al. 2011 (Lancet) showed static arithmetic over-promises because expenditure adapts as weight changes, and Leibel et al. 1995 (NEJM) measured expenditure falling beyond prediction after a 10% loss. The proposal is therefore framed to the person as an estimate that re-checks, never a measurement or a promise. Sources TO REGISTER.",
+        "The trigger numbers (14 days, 4 entries, 75 kcal a day, the 200 kcal step cap) are engineering judgement, chosen conservatively against noise; no trial validates those exact thresholds.",
+        "The trend is read first-to-last over the window, the engine's house method, not a fitted regression; a single outlying weigh-in moves it.",
+      ],
+      limitations: [
+        "Weigh-ins alone cannot say whether a gap is expenditure, intake the log never saw, or water; the proposal names the trend and the step, and the person decides.",
+        "Recomposition and maintenance never receive a trend proposal: neither carries a weekly pace to judge against.",
+      ],
+      contraindications: [
+        "A proposal must never be worded as the person failing their pace; it is the target being corrected against the record.",
+      ],
+      sources: [],
+      reviewStatus: "draft",
+      version: 1,
+      reviewedOn: null,
+      reviewIntervalMonths: 12,
+      supersededBy: null,
+    },
   ],
 
   recommendations: [
@@ -910,7 +991,7 @@ export const CATALOG: EvidenceRegistry = {
       recommendationId: "vitalis.body.protein-bands",
       claimIds: ["protein-bands-by-goal"],
       rationale:
-        "Implemented in src/lib/health/body.ts, bodyTargetsOf proteinPerKg: 1.8 (lose), 1.6 (gain), 1.4 (maintain).",
+        "Implemented in src/lib/health/body.ts, bodyTargetsOf proteinPerKg: 2.2 (lose), 1.8 (gain), 1.4 (maintain), dosed on the protein-basis weight (M-219; bands re-set at M-268).",
     },
     {
       recommendationId: "vitalis.body.energy-per-kg",
@@ -940,7 +1021,7 @@ export const CATALOG: EvidenceRegistry = {
       recommendationId: "vitalis.body.hydration-target",
       claimIds: ["water-efsa-drinking-share"],
       rationale:
-        "Implemented in src/lib/health/body.ts, bodyTargetsOf computes waterMl as weightKg × 35 plus the activity bonus, clamped to [1500, 4500] and rounded to 50 ml.",
+        "Implemented in src/lib/health/body.ts, bodyTargetsOf computes waterMl as the sex-based drinking base (1900 / 1500 / 1700 ml) plus the activity bonus (0 to 700 ml), clamped to [1200, 3000] and rounded to 50 ml, with the switched-on hot-day allowance (HEAT_ALLOWANCE_ML = 500, health.waterHeat.v1) added after the clamp (M-219 formula; M-268 allowance). This rationale previously described the retired 35 ml/kg formula and is corrected with the claim's version 2.",
     },
     {
       recommendationId: "vitalis.guidance.healthy-diet-principles",
@@ -977,6 +1058,24 @@ export const CATALOG: EvidenceRegistry = {
       claimIds: ["adaptation-ratios"],
       rationale:
         "Implemented in src/lib/nutrition/planAdaptation.ts, planAdaptationFor applies PROTEIN_SHORTFALL_RATIO = 0.85 and ENERGY_OVERSHOOT_RATIO = 1.1 over the last two to three logged days; targets are read, never written.",
+    },
+    {
+      recommendationId: "vitalis.plan.protein-distribution",
+      claimIds: ["protein-per-meal-distribution"],
+      rationale:
+        "Implemented in src/lib/nutrition/plan.ts: splitTargets splits protein on even shares across the slots present (calories keep MEAL_SHARE), and PER_MEAL_PROTEIN_AIM_G_PER_KG is per-goal (0.40 gain/recomp, 0.25 lose/maintain) in perMealProteinAimG (M-268).",
+    },
+    {
+      recommendationId: "vitalis.body.gain-surplus",
+      claimIds: ["gain-surplus-15-percent"],
+      rationale:
+        "Implemented in src/lib/health/body.ts, bodyTargetsOf applies GAIN_SURPLUS_SHARE = 0.15 of the estimated maintenance (tdee) as the gain delta (M-268).",
+    },
+    {
+      recommendationId: "vitalis.plan.trend-proposal",
+      claimIds: ["weight-trend-target-proposals"],
+      rationale:
+        "Implemented in src/lib/nutrition/trendAdjustment.ts, trendProposalFor applies TREND_MIN_POINTS = 4, TREND_MIN_SPAN_DAYS = 14, TREND_TOLERANCE_KCAL_PER_DAY = 75 and TREND_MAX_STEP_KCAL = 200, and the confirmed step lands through targetAdjustment.ts's confirmTargetAdjustment, the same record the expenditure proposal uses (M-268).",
     },
   ],
 
@@ -1223,6 +1322,87 @@ export const CATALOG: EvidenceRegistry = {
       changedBy: "vitalis-evidence-registry",
       summary:
         "Statement corrected (M-219, audit F-09): magnesium is the ICMR-NIN RDA 2020 (440 mg men / 370 mg women), not the EAR figures previously recorded, and vitamin C is sex-specific (80 mg men / 65 mg women). The OPEN OWNER DECISION limitation is unchanged.",
+    },
+    {
+      entityType: "claim",
+      entityId: "protein-bands-by-goal",
+      version: 3,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Bands re-set (M-268, Grand Phase targets pass): loss 1.8 to 2.2 g/kg and gain 1.6 to 1.8 g/kg on the unchanged M-219 basis weight, against ISSN 2017, Morton et al. 2018 and Iraki et al. 2019 read in full text during the phase's evidence pass. Sources remain TO REGISTER; the claim stays a draft.",
+    },
+    {
+      entityType: "claim",
+      entityId: "protein-recomp-2-2",
+      version: 2,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Statement corrected (M-268): the band is dosed on the protein-basis weight, not body weight (the M-219 basis, misstated here since), and the claim now records that recomposition is maintenance energy with no weekly weight target, judged over about 12-week windows. The 2.2 figure is unchanged, confirmed inside Barakat et al. 2020's 1.6 to 2.4 band.",
+    },
+    {
+      entityType: "claim",
+      entityId: "rate-cap-0-75kg-per-week",
+      version: 2,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Extended (M-268): loss pace is also capped at 1% of body weight per week (Helms et al. 2014; Garthe et al. 2011), closing the question version 1 left open about how the ceiling should differ by body size.",
+    },
+    {
+      entityType: "claim",
+      entityId: "calorie-floors",
+      version: 2,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Extended (M-268): the statement now records the deficit rails shipped with the floors, a deficit of at most 40% of estimated needs (ICMR-NIN 2024) and no target below 1,000 kcal a day, which the 1,200 to 1,500 floors already guarantee.",
+    },
+    {
+      entityType: "claim",
+      entityId: "water-efsa-drinking-share",
+      version: 2,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Extended (M-268): the user-switched hot-day allowance (+500 ml after the clamp, health.waterHeat.v1) is recorded, with its standing stated honestly: no authority publishes a fixed heat figure, so it is a guide, not a dose. The linked recommendation's rationale, which still described the retired 35 ml/kg formula, is corrected in the same pass.",
+    },
+    {
+      entityType: "claim",
+      entityId: "energy-per-kg-7700",
+      version: 2,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Scoped (M-268): the gain goal delta no longer uses the constant (the surplus is a percentage of maintenance, gain-surplus-15-percent); the constant still drives the loss delta, the expenditure estimate and the trend proposal's implied error.",
+    },
+    {
+      entityType: "claim",
+      entityId: "protein-per-meal-distribution",
+      version: 1,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Registered (M-268): protein splits on its own even shares across the day's meals, and the per-meal aim is 0.40 g/kg for gain and recomp with the 0.25 floor kept for loss and maintenance. Draft: Mamerow et al. 2014, Schoenfeld and Aragon 2018, Iraki et al. 2019 and Helms et al. 2014 were read in the phase's evidence pass but are TO REGISTER as sources.",
+    },
+    {
+      entityType: "claim",
+      entityId: "gain-surplus-15-percent",
+      version: 1,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Registered (M-268): the gain surplus is +15% of estimated maintenance, the middle of Iraki et al. 2019's 10 to 20% novice/intermediate band; Slater et al. 2019 bounds the top. Draft, sources TO REGISTER.",
+    },
+    {
+      entityType: "claim",
+      entityId: "weight-trend-target-proposals",
+      version: 1,
+      changedOn: "2026-11-28",
+      changedBy: "vitalis-evidence-registry",
+      summary:
+        "Registered (M-268): the confirm-first trend proposal (at least 14 days and 4 weigh-ins, an implied error over 75 kcal a day, a step capped at 200 kcal) extending the existing target-adjustment machinery. Draft: Hall et al. 2011 and Leibel et al. 1995 ground the framing; the thresholds are recorded as engineering judgement.",
     },
   ],
 };

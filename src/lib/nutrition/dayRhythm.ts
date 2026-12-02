@@ -168,12 +168,22 @@ export interface DayCaretaker {
    *  the plan holds no meal with any energy at all. */
   largestMeal: DayCaretakerMeal | null;
   /** The day's final eating item on the plan's own clock, or null
-   *  when the timeline carries no clock times. */
+   *  when the timeline carries no clock times. The planned
+   *  pre-sleep serving is NOT this meal (see preSleep): the
+   *  last-meal line judges the day's regular meals, and the
+   *  plan's one deliberate exception is carried separately, on
+   *  its own field, never folded into the judgement. */
   lastMeal: DayCaretakerMeal | null;
   /** Whether the last meal sits inside the two hours before bed.
    *  Null when there is no clock to judge by — the section then
    *  states the rule against the bedtime alone. */
   lastMealInsideWindow: boolean | null;
+  /** The plan's pre-sleep serving (method 18, gain and recomp
+   *  days): the slow-protein occasion the plan deliberately
+   *  seats inside the last two hours before bed. Null on every
+   *  other plan — the exception exists only where the plan
+   *  states it. */
+  preSleep: DayCaretakerMeal | null;
 }
 
 function timelineMealItems(timeline: PlanTimeline | null | undefined): readonly PlanTimelineItem[] {
@@ -212,9 +222,19 @@ export function dayCaretakerOf(input: DayCaretakerInput): DayCaretaker {
 
   /* The last meal on the plan's own clock: the final meal item the
      timeline gives a time to (the timeline is laid out in day
-     order). No timed meal item — no last-meal time, honestly. */
+     order). No timed meal item — no last-meal time, honestly.
+     Method 18: the pre-sleep item is skipped here — it is the
+     plan's stated exception to this very rule (a slow-protein
+     serving on gain and recomp days), so the judgement falls on
+     the last REGULAR meal, and the serving itself is reported
+     on its own field below. */
   const timed = items.filter((i): i is PlanTimelineItem & { time: string } => i.time !== null);
-  const lastItem = timed[timed.length - 1];
+  const preSleepItem = timed.find((i) => i.preSleep === true);
+  const preSleep: DayCaretakerMeal | null = preSleepItem
+    ? { meal: preSleepItem.meal!, label: preSleepItem.label, time: preSleepItem.time }
+    : null;
+  const regularTimed = timed.filter((i) => i.preSleep !== true);
+  const lastItem = regularTimed[regularTimed.length - 1];
   const lastMeal: DayCaretakerMeal | null = lastItem
     ? { meal: lastItem.meal!, label: lastItem.label, time: lastItem.time }
     : null;
@@ -244,5 +264,6 @@ export function dayCaretakerOf(input: DayCaretakerInput): DayCaretaker {
     largestMeal: largest,
     lastMeal,
     lastMealInsideWindow,
+    preSleep,
   };
 }

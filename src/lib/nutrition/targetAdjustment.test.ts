@@ -149,8 +149,10 @@ const PROVENANCE = { source: "user_reported", recordedAt: "2026-06-01T07:00:00Z"
  *  alone (the body-profile fallback this fixture once rode is
  *  retired): male, 178 cm, 100 kg, moderate, gain at 0.25 kg/wk →
  *  BMR 1,968, TDEE 3,050, +275 surplus = 3,325 kcal; protein dosed
- *  on the healthy-ceiling reference weight (72.6 kg × 1.6) = 116 g. */
-const ENGINE_TARGETS = { kcal: 3325, proteinG: 116 };
+ *  on the healthy-ceiling reference weight (72.6 kg × 1.6) = 116 g.
+ *  M-268: the surplus is +15% of maintenance (3,050 + 458 = 3,508)
+ *  and the gain band is 1.8 g/kg (72.6 × 1.8 = 131 g). */
+const ENGINE_TARGETS = { kcal: 3508, proteinG: 131 };
 
 function ownerProfile(): HealthProfile {
   return {
@@ -192,9 +194,9 @@ function gen(targetAdjustmentKcal?: number): DailyPlan {
 describe("generatePlan with a confirmed adjustment", () => {
   it("the delta lands inside the targets and the inputs snapshot", () => {
     const plan = gen(-233);
-    expect(plan.targets).toEqual({ kcal: 3092, proteinG: 116 });
-    expect(plan.inputs.targetsKcal).toBe(3092);
-    expect(plan.inputs.targetsProteinG).toBe(116);
+    expect(plan.targets).toEqual({ kcal: 3275, proteinG: 131 });
+    expect(plan.inputs.targetsKcal).toBe(3275);
+    expect(plan.inputs.targetsProteinG).toBe(131);
   });
 
   it("confirming one makes the unadjusted plan stale by name: your targets", () => {
@@ -205,21 +207,26 @@ describe("generatePlan with a confirmed adjustment", () => {
     expect(planStaleness(plan, adjusted.inputs).changed).toContain("your targets");
     /* And the snapshot the adjusted plan carries is exactly the one
        the same stored inputs reproduce. */
-    expect(planInputsSnapshotOf(profile, safety, { kcal: 3092, proteinG: 116 })).toEqual(
+    expect(planInputsSnapshotOf(profile, safety, { kcal: 3275, proteinG: 131 })).toEqual(
       adjusted.inputs,
     );
   });
 
   it("an out-of-band result leaves the engine's targets standing", () => {
-    /* 3,325 − 2,600 would land under the band: refused, not clamped.
+    /* 3,508 − 2,800 would land under the band: refused, not clamped.
        (The stored delta can never be this large — the parser caps it
-       at 750 — but the engine's apply rule refuses regardless.) */
-    expect(gen(-2600).targets).toEqual(ENGINE_TARGETS);
+       at 750 — but the engine's apply rule refuses regardless.
+       M-268: the delta is re-based for the raised guide — at the
+       old −2,600 the result (908) would sit inside the band and
+       the refusal would be the floor's, not the band's.) */
+    expect(gen(-2800).targets).toEqual(ENGINE_TARGETS);
   });
 
   it("a result below the calorie floor leaves the engine's targets standing (M-219, F-01)", () => {
-    /* The male floor is 1,500: a −1,900 delta would land at 1,425 —
-       inside the old 800–6,000 band, under the floor. Refused. */
-    expect(gen(-1900).targets).toEqual(ENGINE_TARGETS);
+    /* The male floor is 1,500: a −2,100 delta would land at 1,408 —
+       inside the 800–6,000 band, under the floor. Refused. (M-268:
+       the delta is re-based for the raised guide — the old −1,900
+       now lands at 1,608, above the floor, and would apply.) */
+    expect(gen(-2100).targets).toEqual(ENGINE_TARGETS);
   });
 });

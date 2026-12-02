@@ -7,6 +7,8 @@ import { useCallback, useMemo } from "react";
 
 import { getPref, setPref } from "@/lib/prefs";
 import { usePrefValue } from "@/lib/prefsStore";
+import { WATER_HEAT_KEY, parseWaterHeatAllowance } from "@/lib/trackers/waterHeat";
+import { patchAssessmentAnswers } from "@/lib/assessment/resolveProfile";
 import { todayLocal } from "@/lib/localDay";
 import {
   BODY_KEY,
@@ -33,6 +35,10 @@ export interface BodyStore {
 export function useBodyProfile(): BodyStore {
   const profile = usePrefValue(BODY_KEY, parseBodyProfile, DEFAULT_BODY);
   const weighIns = usePrefValue(WEIGHINS_KEY, parseWeighIns, []);
+  /* M-268: the hot-day water switch is an input to this hook's own
+     targets too — the HealthTools water card hosts the toggle, and
+     its figure must move with it, exactly as the plan's does. */
+  const waterHeatAllowance = usePrefValue(WATER_HEAT_KEY, parseWaterHeatAllowance, false);
   const today = todayLocal();
 
   const save = useCallback((patch: Partial<BodyProfile>) => {
@@ -57,6 +63,12 @@ export function useBodyProfile(): BodyStore {
       }].sort((a, b) => (a.date < b.date ? -1 : 1));
       setPref(WEIGHINS_KEY, next.slice(-365));
       save({ weightKg: rounded });
+      /* M-267: a weigh-in is a measurement of the one record, so it
+         writes through to the Assessment's weight answer too — the
+         plan sees a weigh-in without waiting for a retake. The
+         patch's mirror writes the same weight back here, so the
+         two records cannot split on the number a scale just gave. */
+      patchAssessmentAnswers({ weightKg: rounded });
     },
     [weighIns, save],
   );
@@ -69,7 +81,10 @@ export function useBodyProfile(): BodyStore {
     clearBodyData();
   }, []);
 
-  const targets = useMemo(() => bodyTargetsOf(profile, today), [profile, today]);
+  const targets = useMemo(
+    () => bodyTargetsOf(profile, today, { heatAllowance: waterHeatAllowance }),
+    [profile, today, waterHeatAllowance],
+  );
 
   return { profile, weighIns, targets, today, save, logWeight, clear };
 }

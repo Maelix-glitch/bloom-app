@@ -32,13 +32,13 @@ import {
   AFCD_REFERENCE_RETRIEVED_ON,
   AFCD_REFERENCE_VERSION,
 } from "./data/afcdReferenceData";
-import { parseFoodList } from "./parse";
+import { parseReferenceFoodList } from "./parse";
 import type { Food } from "./types";
 
 export { AFCD_REFERENCE_FINGERPRINT, AFCD_REFERENCE_RETRIEVED_ON, AFCD_REFERENCE_VERSION };
 
 /** The AFCD reference foods, parsed. Stable order: the generator's curation. */
-export const AFCD_REFERENCE_FOODS: readonly Food[] = parseFoodList(AFCD_REFERENCE_FOODS_RAW);
+export const AFCD_REFERENCE_FOODS: readonly Food[] = parseReferenceFoodList(AFCD_REFERENCE_FOODS_RAW);
 
 export function findAfcdReference(id: string): Food | null {
   return AFCD_REFERENCE_FOODS.find((f) => f.id === id) ?? null;

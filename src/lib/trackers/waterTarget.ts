@@ -4,14 +4,17 @@
  * Trackers stay synced).
  *
  * The figure is the body guide's: `bodyTargetsOf` in lib/health/body.ts
- * (35 ml/kg + an activity allowance, clamped and rounded to the 50 ml
- * grid). That is not a new formula and not a copy of one — it is the
+ * (a drinking-water share of EFSA's total-water adequate intake, plus
+ * an activity allowance, clamped and rounded to the 50 ml grid — and,
+ * since M-268, the person's switched-on hot-day allowance after the
+ * clamp). That is not a new formula and not a copy of one — it is the
  * exact function the plan composer consults for the day's hydration
- * schedule, both through `targetsFor` (the gated outcome wraps it) and
- * through usePlan's fallback input (`body.targets.waterMl`). A plan's
+ * schedule, through `targetsFor` (the gated outcome wraps it). A plan's
  * `hydration.targetMl` and this resolver are the same number from the
  * same computation; the tests in waterTarget.test.ts prove it through
- * the real generator.
+ * the real generator. (M-267 deleted the composer's old body-document
+ * backstop input — the gated outcome is the plan's only water source
+ * now, exactly as it is its only calorie source.)
  *
  * What this module adds is the single call site every non-composer
  * surface reads, so the Trackers tile, the flower and the Targets list
@@ -27,45 +30,51 @@
  * so the resolver returned null there and Trackers fell back to the
  * manual 2,200 ml while Nutrition's plan, resolved from the
  * Assessment, showed the real guide figure. `planWaterTargetMlOf`
- * below assembles the profile EXACTLY as `usePlan` assembles it and
- * applies `generatePlan`'s own source order, so the figure Trackers
- * shows is the plan's figure by construction, not by coincidence.
+ * below resolves the profile through the shared resolver
+ * (`resolveProfile`, M-267 — the one assembly `usePlan` itself uses)
+ * and applies `generatePlan`'s own source order, so the figure
+ * Trackers shows is the plan's figure by construction, not by
+ * coincidence.
  */
 
 import { bodyTargetsOf, type BodyProfile } from "@/lib/health/body";
-import {
-  toHealthProfile,
-  type AssessmentState,
-} from "@/lib/assessment/state";
-import { toSafetyInput } from "@/lib/vitalis/domain/profile";
-import { classifySafety } from "@/lib/vitalis/safety/classify";
-import { targetsFor } from "@/lib/vitalis/calc/body";
+import { type AssessmentState } from "@/lib/assessment/state";
+import { resolveProfile } from "@/lib/assessment/resolveProfile";
 import { nutritionTargetsFromOutcome } from "@/lib/nutrition/targets";
 
 import type { Goals } from "./core";
 
 /** The guide's water target for this body profile, or null when the
- *  profile cannot produce targets (no height/weight/age yet). */
-export function waterTargetMlOf(profile: BodyProfile, today: string): number | null {
-  return bodyTargetsOf(profile, today)?.waterMl ?? null;
+ *  profile cannot produce targets (no height/weight/age yet). The
+ *  hot-day switch (M-268) is an input, exactly as it is on the gated
+ *  leg, so the two legs can never disagree by the allowance. */
+export function waterTargetMlOf(
+  profile: BodyProfile,
+  today: string,
+  waterHeatAllowance = false,
+): number | null {
+  return bodyTargetsOf(profile, today, { heatAllowance: waterHeatAllowance })?.waterMl ?? null;
 }
 
 /**
  * The day's water target from the SAME resolved profile the plan
  * uses — single source in fact.
  *
- * The assembly mirrors `usePlan` step for step: the Assessment's
- * profile (`toHealthProfile`), with the goal filled from the body
- * profile when the Assessment never stated one; safety classified;
- * targets from the gated outcome. The choice between the two
- * candidate figures then follows `generatePlan`'s own order: when
- * the gated targets are the plan's targets, the gated water figure
- * stands (the body figure is its backup); when they are refused or
- * invalid, the body-profile figure leads and the gated one backs it
- * up. Either way the number is the body engine's, from the person's
+ * The assembly is `resolveProfile` (M-267): the one assembly
+ * `usePlan` itself calls, no longer restated here. The choice
+ * between the two candidate figures then follows `generatePlan`'s
+ * own order: when the gated targets are the plan's targets, the
+ * gated water figure stands (the body figure is its backup); when
+ * they are refused or invalid, the body-profile figure leads and
+ * the gated one backs it up. The body leg survives for the
+ * body-document-only account, whose numbers the gated path cannot
+ * resolve until they are stated in the Assessment — and since
+ * M-267 the body document is a mirror of that same record, so the
+ * two legs can no longer disagree about a person both describe.
+ * Either way the number is the body engine's, from the person's
  * own metrics — no formula lives here.
  *
- * `toHealthProfile`'s userId only stamps `HealthProfile.userId`; it
+ * `resolveProfile`'s userId only stamps `HealthProfile.userId`; it
  * never reaches the safety classifier or the targets arithmetic
  * (neither reads it), so the resolver passes "local" — the same
  * fallback value `usePlan` itself uses when no session has answered.
@@ -74,14 +83,19 @@ export function planWaterTargetMlOf(args: {
   assessmentState: AssessmentState;
   bodyProfile: BodyProfile;
   today: string;
+  /** M-268: the person's hot-day switch, read by the caller that
+   *  owns the prefs (useTrackers) and passed in as data. */
+  waterHeatAllowance?: boolean;
 }): number | null {
-  const base = toHealthProfile(args.assessmentState, "local");
-  const profile =
-    base.goal === null ? { ...base, goal: args.bodyProfile.goal } : base;
-  const safety = classifySafety(toSafetyInput(profile));
-  const gated = targetsFor(profile, safety, args.today);
+  const { gatedOutcome: gated } = resolveProfile({
+    assessmentState: args.assessmentState,
+    bodyProfile: args.bodyProfile,
+    userId: "local",
+    today: args.today,
+    waterHeatAllowance: args.waterHeatAllowance === true,
+  });
   const gatedWaterMl = gated.ok ? gated.targets.waterMl : null;
-  const bodyWaterMl = waterTargetMlOf(args.bodyProfile, args.today);
+  const bodyWaterMl = waterTargetMlOf(args.bodyProfile, args.today, args.waterHeatAllowance === true);
   const gatedStands = gated.ok && nutritionTargetsFromOutcome(gated) !== null;
   return gatedStands
     ? (gatedWaterMl ?? bodyWaterMl)

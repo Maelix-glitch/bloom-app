@@ -282,6 +282,77 @@
   text-decoration: underline;
 }
 
+/* The hot-day water switch (M-268): a full-width row inside the
+   water card — label + guide line on the left, the switch on the
+   right. Only the knob animates (transform, house feel tokens);
+   the track colours are state, not motion. */
+.bt-switch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.7rem;
+  padding: 0.35rem 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bt-switch-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+}
+
+.bt-switch-row__label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.bt-switch-row__line {
+  font-size: var(--text-caption);
+  line-height: var(--leading-support);
+  color: var(--muted-foreground);
+}
+
+.bt-switch {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.bt-switch[data-on="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.bt-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  /* The pill token, not a 50% literal: on a square knob it rounds
+     to the same circle, and the file's radius census (M-206) stays
+     inside its ceiling. */
+  border-radius: var(--radius-pill);
+  background: var(--background);
+  transition: transform var(--motion-standard) var(--ease-out-expo);
+}
+
+.bt-switch[data-on="true"] .bt-switch-knob {
+  transform: translateX(16px);
+}
+
 /* --------------------------------- goal ---------------------------------- */
 
 .bt-goal,

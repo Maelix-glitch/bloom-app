@@ -30,11 +30,14 @@ import { useNutrition } from "@/hooks/useNutrition";
 import { useSession } from "@/hooks/useSession";
 import { todayLocal } from "@/lib/localDay";
 import { shadowCheckPlan } from "@/lib/nutrition/engineShadow";
-import { ASSESSMENT_KEY, parseAssessmentState, toHealthProfile } from "@/lib/assessment/state";
-import { toSafetyInput, type HealthProfile, type VitalisGoal } from "@/lib/vitalis/domain/profile";
-import { classifySafety } from "@/lib/vitalis/safety/classify";
-import { targetsFor, type BodyTargetsOutcome } from "@/lib/vitalis/calc/body";
-import type { SafetyAssessment } from "@/lib/vitalis/domain/safety";
+import { ASSESSMENT_KEY, parseAssessmentState } from "@/lib/assessment/state";
+import {
+  resolveProfile,
+  writeAssessmentState,
+  type ResolvedProfile,
+} from "@/lib/assessment/resolveProfile";
+import { WATER_HEAT_KEY, parseWaterHeatAllowance } from "@/lib/trackers/waterHeat";
+import { type VitalisGoal } from "@/lib/vitalis/domain/profile";
 import {
   DEFAULT_SNACK_PLACEMENT,
   DISH_LIBRARY,
@@ -115,6 +118,12 @@ export interface PlanStore {
    *  when the engine cannot speak. The expenditure proposal derives
    *  its delta against this number, never against the goal target. */
   engineTdeeKcal: number | null;
+  /** M-268: the pace the current targets were built to deliver, kg
+   *  per week — the gated outcome's delivered rate, or the body
+   *  profile's — or null for maintain/recomp or a floor-bound
+   *  target with no delivered pace. The trend proposal judges the
+   *  weigh-in record against this, never against the stated pace. */
+  expectedRateKgPerWeek: number | null;
   /** The user-confirmed target adjustment currently in force, or
    *  null. Its delta is already inside the plan's targets. */
   targetAdjustment: TargetAdjustment | null;
@@ -131,11 +140,7 @@ export interface PlanStore {
   setSnackPlacement: (placement: SnackPlacement) => void;
 }
 
-interface AssembledInputs {
-  profile: HealthProfile;
-  safety: SafetyAssessment;
-  gatedOutcome: BodyTargetsOutcome;
-}
+type AssembledInputs = ResolvedProfile;
 
 export function usePlan(): PlanStore {
   const assessment = useAssessment();
@@ -151,24 +156,28 @@ export function usePlan(): PlanStore {
     DEFAULT_SNACK_PLACEMENT,
   );
   const modes = usePrefValue(MODES_KEY, parseModesValue, EMPTY_MODES_VALUE);
+  /* M-268: the hot-day water switch rides into the resolver as an
+     input — the plan's hydration schedule and Trackers' water card
+     read the same flag, so they can never split by the allowance. */
+  const waterHeatAllowance = usePrefValue(WATER_HEAT_KEY, parseWaterHeatAllowance, false);
   const today = todayLocal();
 
-  const assembled = useMemo<AssembledInputs>(() => {
-    const base = toHealthProfile(assessment.state, session.userId ?? "local");
-    /* The goal is the one input both forms can state: the Assessment
-       seeds its goal from the body profile when it begins, and the plan
-       reads it the same way — a person who only ever set their goal on
-       Trackers has still told Bloom their goal. The fill happens BEFORE
-       classification, so safety judges the effective goal too (the
-       underweight-loss rule depends on it). */
-    const profile = base.goal === null ? { ...base, goal: body.profile.goal } : base;
-    const safety = classifySafety(toSafetyInput(profile));
-    return {
-      profile,
-      safety,
-      gatedOutcome: targetsFor(profile, safety, today),
-    };
-  }, [assessment.state, session.userId, body.profile.goal, body.targets, today]);
+  /* M-267: the assembly is the shared resolver — the ONE resolved
+     profile every target surface computes from (see
+     lib/assessment/resolveProfile). It used to be inlined here, and
+     re-assembled step for step by Trackers' water resolver and the
+     server engine; now all three call the same function. */
+  const assembled = useMemo<AssembledInputs>(
+    () =>
+      resolveProfile({
+        assessmentState: assessment.state,
+        bodyProfile: body.profile,
+        userId: session.userId ?? "local",
+        today,
+        waterHeatAllowance,
+      }),
+    [assessment.state, session.userId, body.profile, today, waterHeatAllowance],
+  );
 
   const buildInput = useCallback(
     (now: string): PlanGenerationInput => ({
@@ -187,6 +196,12 @@ export function usePlan(): PlanStore {
          and a confirmed target adjustment shifts the resolved
          targets inside the engine, never around it. */
       storedPlan: plan,
+      /* Method 21 (W9): the stored plan is also the window's head —
+         the one prior day the app holds — so the quality judge's
+         window dimension and the skip/swap learning read it as a
+         recent plan too. A fuller history joins here when a plan
+         history exists; the engine caps the window at two days. */
+      ...(plan ? { recentPlans: [plan] } : {}),
       ...(targetAdjustment ? { targetAdjustmentKcal: targetAdjustment.kcalDelta } : {}),
       /* System 14: the person's switched-on Condition Modes ride
        * along — the dish pool judges them beside pattern + budget. */
@@ -201,10 +216,11 @@ export function usePlan(): PlanStore {
         const active = effectiveModes(modes.active, assembled.profile.constraints.conditions);
         return active.length > 0 ? { activeModes: active } : {};
       })(),
-      /* P11: the body profile's water target rides along as a
-         backstop for the plan's hydration schedule — the gated
-         outcome carries its own figure and outranks it. */
-      waterMl: body.targets?.waterMl ?? null,
+      /* M-267: no water input rides along any more. The plan's
+         hydration figure comes from the gated outcome — the same
+         resolved targets as its calories — and the body-document
+         backstop leg is deleted: it could only ever disagree with
+         the gated figure, never correct it. */
       /* P12: the timeline's clock anchor — the person's usual wake
          and bed times, the median window the trackers compute from
          their own logged nights (usualDay: at least four nights,
@@ -292,7 +308,9 @@ export function usePlan(): PlanStore {
          consents and every other answer exactly. */
       const current = getPref(ASSESSMENT_KEY, parseAssessmentState, null);
       if (current && (current.startedAt !== null || current.answers.goal !== null)) {
-        setPref(ASSESSMENT_KEY, {
+        /* writeAssessmentState also projects the goal into the body
+           mirror (M-267), so the two records move together. */
+        writeAssessmentState({
           ...current,
           answers: { ...current.answers, goal },
           updatedAt: new Date().toISOString(),
@@ -350,6 +368,10 @@ export function usePlan(): PlanStore {
     ? assembled.gatedOutcome.targets.tdeeKcal
     : (body.targets?.tdee ?? null);
 
+  const expectedRateKgPerWeek = assembled.gatedOutcome.ok
+    ? assembled.gatedOutcome.targets.expectedRateKgPerWeek
+    : (body.targets?.expectedRateKgPerWeek ?? null);
+
   return {
     today,
     state,
@@ -361,6 +383,7 @@ export function usePlan(): PlanStore {
     suggestionLogged,
     logMeal,
     engineTdeeKcal,
+    expectedRateKgPerWeek,
     targetAdjustment,
     clearTargetAdjustment,
     snackPlacement,

@@ -88,7 +88,9 @@ describe("the evidence catalogue", () => {
     const report = traceability(CATALOG, AS_OF);
     expect(report.complete).toBe(false);
     // Every engine rule whose citation is unverified is on this list: the
-    // rate cap, plus the fifteen drafts Evidence Registry v1 recorded.
+    // rate cap, plus the fifteen drafts Evidence Registry v1 recorded,
+    // plus the three M-268 drafts (Grand Phase targets pass) — read in
+    // the phase's evidence pass, TO REGISTER like the rest.
     expect(report.untraceableClaims).toEqual([
       "rate-cap-1kg-per-week",
       "rate-cap-0-75kg-per-week",
@@ -108,6 +110,9 @@ describe("the evidence catalogue", () => {
       "dish-region-markers",
       "micro-gap-threshold",
       "adaptation-ratios",
+      "protein-per-meal-distribution",
+      "gain-surplus-15-percent",
+      "weight-trend-target-proposals",
     ]);
     expect(report.licenseBlockedClaims).toEqual([
       "fao-energy-requirement-components",
@@ -130,6 +135,9 @@ describe("the evidence catalogue", () => {
       "vitalis.plan.dish-regions",
       "vitalis.plan.micro-gap-bias",
       "vitalis.plan.log-adaptation",
+      "vitalis.plan.protein-distribution",
+      "vitalis.body.gain-surplus",
+      "vitalis.plan.trend-proposal",
     ]);
   });
 

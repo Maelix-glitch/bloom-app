@@ -217,7 +217,7 @@ describe("plan · dietary patterns", () => {
 /* --------------------------------- layers ---------------------------------- */
 
 describe("plan · layered composition", () => {
-  it("every main meal carries protein + ≥2 vegetables + a finishing layer, and names its missing grain base", () => {
+  it("every main meal carries protein + ≥2 vegetables + a finishing layer; any grain base is a cooked-basis one", () => {
     /* Module 06 (spec §4.4) changed this pin's shape: every classified
        cereal in the reference set is a raw/dry-basis record, so the
        layered composer has no grain base it may honestly serve. The
@@ -226,20 +226,29 @@ describe("plan · layered composition", () => {
        the meal is a raw-basis food. What the layer cake still
        guarantees: protein, at least two vegetables, and a finishing
        layer carrying a measured fat. */
+    /* W7 (M-273) update: the wave added cooked-basis cereals
+       (cooked grains, breads, plain cereals), so the composer may
+       serve a grain base again. The invariant Module 06 exists for
+       survives in its true form: a base is only ever a cooked-basis
+       food, never a dry staple served as-is; where no base is
+       served the meal's note still names the missing grain base;
+       and no suggestion anywhere is a raw-basis food. */
     const plan = gen(fullProfile("eggetarian"));
     /* P11: the plan now always carries a snack meal; its layer shape
        is the snacks pin below. This pin judges the MAIN meals, as its
        title says. */
     for (const meal of plan.meals.filter((m) => m.meal !== "snack")) {
       const layers = meal.suggestions.map((s) => s.layer);
-      expect(layers).not.toContain("base");
       expect(layers).toContain("protein");
       expect(layers.filter((l) => l === "vegetables").length).toBeGreaterThanOrEqual(2);
       expect(layers).toContain("finishing");
       expect(
         meal.suggestions.some((s) => s.layer === "finishing" && groupOf(s) === "fats_oils"),
       ).toBe(true);
-      expect(meal.note).toContain("a grain base");
+      const bases = meal.suggestions.filter((s) => s.layer === "base");
+      if (bases.length === 0) {
+        expect(meal.note).toContain("a grain base");
+      }
       for (const s of meal.suggestions) {
         expect(isRawBasisFood(BY_ID.get(s.foodId)!)).toBe(false);
       }
@@ -330,9 +339,11 @@ function expectCapsHold(plan: DailyPlan, targetProteinG: number) {
 
 describe("plan · portion caps", () => {
   /* The gated engine's targets for the owner fixture (M-219):
-     3,325 kcal / 116 g protein. */
+     3,325 kcal / 116 g protein. M-268: 3,508 kcal / 131 g — the
+     gain surplus is +15% of maintenance now, and the gain band
+     is 1.8 g/kg on the same reference weight. */
   it("caps hold at ordinary targets", () => {
-    expectCapsHold(gen(ownerProfile(), { fallbackTargets: { kcal: 3288, proteinG: 220 } }), 116);
+    expectCapsHold(gen(ownerProfile(), { fallbackTargets: { kcal: 3288, proteinG: 220 } }), 131);
   });
 
   it("caps hold at the engine's own targets, no caller-supplied figure can break a cap", () => {
@@ -344,8 +355,8 @@ describe("plan · portion caps", () => {
        plan carries the engine's targets, and the caps hold
        against them. */
     const plan = gen(ownerProfile(), { fallbackTargets: { kcal: 9000, proteinG: 600 } });
-    expect(plan.targets).toEqual({ kcal: 3325, proteinG: 116 });
-    expectCapsHold(plan, 116);
+    expect(plan.targets).toEqual({ kcal: 3508, proteinG: 131 });
+    expectCapsHold(plan, 131);
   });
 
   it("the dominance trim fires when one food would carry the day", () => {
@@ -374,9 +385,10 @@ describe("plan · portion caps", () => {
       .filter((s) => s.foodId === chicken.id)
       .reduce((sum, s) => sum + s.nutrients.proteinG, 0);
     expect(chickenProtein).toBeGreaterThan(0);
-    /* M-219: the guide is the gated 116 g now, not the injected
-       120 g — the dominance bound follows the plan's own target. */
-    expect(chickenProtein).toBeLessThanOrEqual(0.4 * 116 + 1);
+    /* M-219: the guide is the gated figure, not the injected
+       120 g — the dominance bound follows the plan's own target.
+       M-268: the gated guide is 131 g now (gain band 1.8). */
+    expect(chickenProtein).toBeLessThanOrEqual(0.4 * 131 + 1);
   });
 });
 
@@ -431,10 +443,82 @@ describe("plan · day floors", () => {
        protein still overshoots and is named at its new true
        figure (156 g). The 7-group span is unchanged and still
        named. Probed and verified at the re-pin, not assumed. */
+    /* M-268 re-pin (Grand Phase targets pass): the guide itself
+       moved — 3,508 kcal (+15% surplus) / 131 g (gain band 1.8) —
+       so the composed day re-measures against it: protein still
+       overshoots and is named at its new true figure (173 g),
+       and the energy miss honestly returns (3,327 kcal against
+       the higher guide, the caps binding first). The floors
+       below still hold; the 7-group span is unchanged. Probed
+       and verified at the re-pin, not assumed. */
+    /* M-270 re-pin (Grand Phase composition pass): the snack is
+       occasions now — a gain day carries three, so the structure
+       note counts 6 sittings (its payload carries the real count
+       since method 18). The energy miss closes again (the day
+       lands inside the band), protein names at 172 g, and the
+       day's fat share — 61% of energy on this high-guide day —
+       is named by the new composition judge: the pool could not
+       compose this day inside the 30% line, and it says so with
+       its figure rather than hiding it. The floors below still
+       hold; the 7-group span is unchanged. Probed and verified
+       at the re-pin, not assumed. */
+    /* W7 re-pin (M-273, 2026-11-29): the 1,000-food wave widened
+       this day's pool again. Two honest gains: the day now spans
+       all 8 food groups (the span note is gone) and protein lands
+       inside its naming band (the overshoot note is gone); fat
+       improves from 61% to 44% of energy. One honest cost: sodium
+       is named at 2,907 mg — the wave's salted cooked pulses and
+       cheeses carry sodium the composition judge could not fully
+       compose out of this high-guide day, and it says so rather
+       than hiding it. The floors below still hold. Probed and
+       verified at the re-pin, not assumed. */
+    /* W7 pairing pass (M-273): the finished day is also judged
+       for the pairings it landed, and this day lands four — the
+       mains pair cereal with dal (bread/millet + beans), a meal
+       pairs plant iron with vitamin C, calcium and vitamin D
+       share the day (dairy + egg), and fat sits with the
+       vegetables. The four notes follow the judge's own. */
+    /* W8 re-pin (M-274, 2026-11-29): the drinks layer seats on
+       this day too. The composed day lands close enough to its
+       guide that no gain or general-health drink fits the
+       remainder, so the layer's last-resort leg seats the light
+       drinks the remainder can afford — a methi jeera water in
+       the morning (18 kcal), a ginger tea in the evening (8 kcal,
+       caffeine-free), and a chia lemon water as the day's hunger
+       bridge (46 kcal) — each named by its own reason, after the
+       pairing notes. The floors below still hold. Probed and
+       verified at the re-pin, not assumed. */
+    /* Method 21 re-pin (M-275, W9 stage 2): the dosing fix
+       re-stacks this day's layered meals — fixed layers first,
+       flexible layers dosed from each meal's remaining energy —
+       and the day re-measures: it lands at 3,430 of 3,508 kcal
+       with protein at 144 g, inside the 110% ceiling (the
+       protein note stays gone), fat names at 45% and sodium
+       improves to 2,696 mg. The drinks reseat to the same three
+       light drinks. The floors below still hold. Probed and
+       verified at the re-pin, not assumed. */
+    /* Method 21 re-pin (M-275, W9 stage 3): the layered guard
+       now iterates this day against the plan-quality judge and
+       keeps its improving moves — the fat share falls to 41%
+       (a protein-layer re-pick traded a fatty anchor for a
+       leaner one), sodium re-measures at 2,713 mg, and the
+       changed remainder reseats the drinks: a sattu in skimmed
+       milk opens the day (148 kcal) and a mint lemon water
+       bridges (4 kcal), the ginger tea unchanged. The day
+       lands at 3,346 kcal (inside the unnamed band) with a
+       stored quality score of 89.1. The floors below still
+       hold. Probed and verified at the re-pin, not assumed. */
     expect(plan.notes).toEqual([
-      "You listed 3 meals a day; a snack spreads today across 4 sittings.",
-      "Today's suggestions span 7 food groups, the ICMR-NIN guideline aims for foods from at least 8 groups a day.",
-      "Today's suggestions reach about 156 g of protein, above your 116 g protein guide. The day's protein foods add up past it.",
+      "You listed 3 meals a day; a snack spreads today across 6 sittings.",
+      "Fat comes to about 41% of today's energy, over the 30% guideline share for the day.",
+      "Sodium reaches about 2,713 mg, over the 2,000 mg daily ceiling.",
+      "Cereal and dal together complete each other's protein. The day's mains pair them, as ICMR's plate guidance suggests.",
+      "Vitamin C alongside the meal's plant iron helps that iron absorb. Citrus, tomato or peppers with dal and greens.",
+      "Calcium and vitamin D land on the same day. Vitamin D is what lets the calcium absorb properly.",
+      "A little fat sits with the vegetables. The vitamin A family in them absorbs far better with fat in the same meal.",
+      "Sattu in skimmed milk opens the day at 148 kcal, inside the day's budget.",
+      "Ginger tea closes the day at 8 kcal, with no caffeine to trouble sleep.",
+      "Mint lemon water is the day's planned answer to between-meal hunger, at 4 kcal from the day's budget.",
     ]);
     const veg = allSuggestions(plan)
       .filter((s) => groupOf(s) === "vegetables")
@@ -447,8 +531,10 @@ describe("plan · day floors", () => {
     const groups = new Set(allSuggestions(plan).map((s) => groupOf(s)));
     /* 7, not 8, since method 13 — see the note history above: the
        powder that used to stand in for the eighth group no longer
-       closes this day. */
-    expect(groups.size).toBe(7);
+       closes this day. W7 (M-273): the wave's wider pool restores
+       the eighth group honestly — the day's real foods now span
+       all 8 groups (see the W7 re-pin note above). */
+    expect(groups.size).toBe(8);
     const proteinSources = new Set(
       plan.meals.flatMap((m) =>
         m.suggestions.filter((s) => s.layer === "protein").map((s) => s.foodId),
@@ -517,8 +603,9 @@ describe("plan · rotation", () => {
 
     for (const plan of [d15, d16, d17]) {
       /* M-219: protein is dosed on the healthy-ceiling reference
-         weight (70.1 kg × 1.8 = 126 g), not actual weight (148 g). */
-      expect(plan.targets).toEqual({ kcal: 1654, proteinG: 126 });
+         weight, not actual weight. M-268 re-pin: the lose band is
+         2.2 now (70.1 kg × 2.2 = 154 g), not 1.8 (126 g). */
+      expect(plan.targets).toEqual({ kcal: 1654, proteinG: 154 });
     }
     const ids = (p: DailyPlan) =>
       allSuggestions(p)
@@ -546,12 +633,69 @@ describe("plan · rotation", () => {
        protein note the method-15 pin carried is honestly gone.
        The day meets its floors and its energy band (1,631 of
        1,654 kcal) and spans 8 groups, so it carries no notes.
-       Probed and verified at the re-pin, not assumed. */
-    expect(d15.notes).toEqual([]);
+       Probed and verified at the re-pin, not assumed.
+       M-270 re-pin: the composition judge names what it could
+       not compose away on the 15th — fruit lands at 85 g of the
+       100 g floor, fat at 38% of energy against the 30% line,
+       and fibre is only partly reported (at least 19.9 g of
+       25 g). Three honest notes replace the silence; the day
+       still meets its energy band and spans its groups, and her
+       targets still never rotate. */
+    /* W7 re-pin (M-273, 2026-11-29): the 1,000-food wave changed
+       this lose day's arithmetic, and not for the better — probed
+       and recorded plainly rather than smoothed over. The wave's
+       cooked-basis cereals let the composer serve a grain base at
+       every meal (the old pool served none), and the layer dosing
+       does not yet shrink the other layers to make room: the day
+       lands at ~1,927 kcal against the ~1,650 guide and says so.
+       Fruit is crowded out entirely (0 g, named), the span falls
+       to 6 groups, fat improves to 32%, fibre is named at 14.4 g.
+       Every miss is stated with its figure; the base-layer dosing
+       fix is solver work, recorded in the M-273 registry row as a
+       W6 follow-up — this pin holds the current truth so any
+       further drift fails loudly. */
+    /* W7 pairing pass (M-273): the day also lands three pairings
+       (vitamin C with plant iron, calcium with vitamin D, fat
+       with the vegetables), named after the judge's notes. */
+    /* Method 21 re-pin (M-275, W9 stage 2 — the §2 acceptance):
+       the dosing fix lands all three of her days inside the ±5%
+       energy band with no kcal-off-guide note: the 15th at
+       1,669 kcal, the 16th at 1,733, the 17th at 1,666, against
+       the 1,654 guide, protein inside its band on all three
+       (162 / 160 / 158 g against 154). The layers are dosed from
+       each meal's remaining energy now, so the base the W7 wave
+       restored no longer stacks on top of undiminished layers.
+       What remains is named with its figure: fruit still crowded
+       out on the 15th (0 g) but served on the other two days,
+       fat at 34 / 46 / 40%, fibre partly reported, sodium on
+       the 16th and 17th. Probed and verified, not assumed. */
+    expect(d15.notes).toEqual([
+      "Today's suggestions reach 0 g of fruit, the ICMR-NIN guideline aims for at least 100 g across the day.",
+      "Today's suggestions span 6 food groups, the ICMR-NIN guideline aims for foods from at least 8 groups a day.",
+      "Fat comes to about 34% of today's energy, over the 30% guideline share for the day.",
+      "Fibre reaches at least 13.1 g of the 25 g daily guideline on today's foods.",
+      "Vitamin C alongside the meal's plant iron helps that iron absorb. Citrus, tomato or peppers with dal and greens.",
+      "A little fat sits with the vegetables. The vitamin A family in them absorbs far better with fat in the same meal.",
+    ]);
     /* 2026-11-16 rotates to a mix that spans 5 food groups; the
-       span is named. */
+       span is named. M-270: the composition judge adds its own
+       honest names on this day — fruit at 80 g of the floor, fat
+       at 43% of energy, fibre only partly reported (at least
+       10.1 g of 25 g). */
+    /* W7 re-pin (M-273, 2026-11-29): same wave arithmetic as the
+       15th (see its note) — the day lands over its guide and names
+       it, fruit reaches only 30 g, milk and curd 250 g of the
+       300 g floor, the span improves to 7 groups, and sodium is
+       named at 2,228 mg (the wave's salted cooked records). All
+       figures probed, none assumed. */
     expect(d16.notes).toEqual([
-      "Today's suggestions span 5 food groups, the ICMR-NIN guideline aims for foods from at least 8 groups a day.",
+      "Today's suggestions reach 30 g of fruit, the ICMR-NIN guideline aims for at least 100 g across the day.",
+      "Today's suggestions span 7 food groups, the ICMR-NIN guideline aims for foods from at least 8 groups a day.",
+      "Fat comes to about 46% of today's energy, over the 30% guideline share for the day.",
+      "Fibre reaches at least 15.8 g of the 25 g daily guideline on today's foods.",
+      "Sodium reaches about 2,184 mg, over the 2,000 mg daily ceiling.",
+      "Vitamin C alongside the meal's plant iron helps that iron absorb. Citrus, tomato or peppers with dal and greens.",
+      "A little fat sits with the vegetables. The vitamin A family in them absorbs far better with fat in the same meal.",
     ]);
     /* 2026-11-17 reaches every gram floor and the energy band; only
        the group-span aim is missed, and named. (P12 note: an early
@@ -570,8 +714,27 @@ describe("plan · rotation", () => {
        and roasted turkey breast as protein layers — spanning all 8
        food groups, so the group-span shortfall the note named is
        genuinely met, and every gram floor and the energy band were
-       already met. Probed and verified at the re-pin, not assumed.) */
-    expect(d17.notes).toEqual([]);
+       already met. Probed and verified at the re-pin, not assumed.)
+       (M-270 note: the day still spans all 8 groups and meets every
+       gram floor and the energy band — but the composition judge
+       names two things the older notes never measured: fat at 41%
+       of energy, and fibre only partly reported (at least 12.3 g
+       of 25 g). Both are stated with their figures.) */
+    /* W7 re-pin (M-273, 2026-11-29): the wave's base-serving
+       arithmetic reaches this day too — it lands over its guide
+       and names it, the span falls to 7 groups, and sodium is
+       named at 3,940 mg, the week's worst (salted canned
+       vegetables and cheeses rotate in together). Fat improves
+       to 38% and fibre to 15.9 g. Probed, not assumed; the
+       dosing follow-up is recorded with the 15th's note. */
+    expect(d17.notes).toEqual([
+      "Today's suggestions span 7 food groups, the ICMR-NIN guideline aims for foods from at least 8 groups a day.",
+      "Fat comes to about 40% of today's energy, over the 30% guideline share for the day.",
+      "Fibre reaches at least 15 g of the 25 g daily guideline on today's foods.",
+      "Sodium reaches about 3,695 mg, over the 2,000 mg daily ceiling.",
+      "Calcium and vitamin D land on the same day. Vitamin D is what lets the calcium absorb properly.",
+      "A little fat sits with the vegetables. The vitamin A family in them absorbs far better with fat in the same meal.",
+    ]);
   });
 });
 
@@ -611,12 +774,13 @@ describe("plan · method version", () => {
 /* ------------------------------ owner's day -------------------------------- */
 
 describe("plan · the owner's day (worked example)", () => {
-  it("gain · 3,325 kcal · 116 g protein · eggetarian, balanced layers, eggs in, flesh out", () => {
+  it("gain · 3,508 kcal · 131 g protein · eggetarian, balanced layers, eggs in, flesh out", () => {
     const plan = gen(ownerProfile(), { fallbackTargets: { kcal: 3288, proteinG: 220 } });
     /* M-219: targets come from the gated engine (source
-       "assessment"); the fallback pair passed above is ignored. */
+       "assessment"); the fallback pair passed above is ignored.
+       M-268: the pair is 3,508 / 131 now (+15% surplus; band 1.8). */
     expect(plan.targetsSource).toBe("assessment");
-    expect(plan.targets).toEqual({ kcal: 3325, proteinG: 116 });
+    expect(plan.targets).toEqual({ kcal: 3508, proteinG: 131 });
     const suggestions = allSuggestions(plan);
     /* "Eggs in" is a pattern property, not a daily guarantee: with the
        soy anchors in the 142-food pool, this day's rotation runs on
@@ -635,20 +799,27 @@ describe("plan · the owner's day (worked example)", () => {
        The protein depth and the two-vegetable rule are unchanged.
        P11: the layer counts judge the MAIN meals — the plan's snack
        carries snack-layered items by design (the snacks pin). */
+    /* W7 (M-273): cooked-basis cereals exist now, so a meal may
+       carry a base again — the Module 06 invariant in its true
+       form: any base served is a cooked-basis food, never a dry
+       staple. The protein depth and two-vegetable rule stand. */
     for (const meal of plan.meals.filter((m) => m.meal !== "snack")) {
-      expect(meal.suggestions.some((s) => s.layer === "base")).toBe(false);
+      for (const s of meal.suggestions.filter((x) => x.layer === "base")) {
+        expect(isRawBasisFood(BY_ID.get(s.foodId)!)).toBe(false);
+      }
       /* M-219: the two-protein-layer depth was calibrated to the
-         220 g guide. At the gated 116 g guide one protein layer
-         per main meal carries the meal, with protein depth riding
-         in the finishing and top-up layers (this day's breakfast:
-         edamame + peanuts + milk ≈ 31 g protein). The floor that
-         survives is a protein layer in every main meal. */
+         220 g guide. At the gated guide (131 g since M-268) one
+         protein layer per main meal carries the meal, with
+         protein depth riding in the finishing and top-up layers
+         (this day's breakfast: edamame + peanuts + milk ≈ 31 g
+         protein). The floor that survives is a protein layer in
+         every main meal. */
       expect(meal.suggestions.filter((s) => s.layer === "protein").length).toBeGreaterThanOrEqual(
         1,
       );
       expect(meal.suggestions.filter((s) => s.layer === "vegetables").length).toBe(2);
     }
-    expectCapsHold(plan, 116);
+    expectCapsHold(plan, 131);
   });
 });
 
@@ -689,7 +860,8 @@ describe("plan · P3 maturity (owner week 2026-11-16 → 2026-11-22)", () => {
        suite composes from foods alone.) */
     for (const { day, plan } of week) {
       const { kcal } = totals(plan);
-      if (Math.abs(kcal - 3325) <= 0.05 * 3325) continue;
+      /* M-268: the guide is the gated 3,508 kcal (+15% surplus). */
+      if (Math.abs(kcal - 3508) <= 0.05 * 3508) continue;
       const note = plan.notes.find((n) => n.includes("kcal guide"));
       expect(note, `${day}: ${Math.round(kcal)} kcal and no energy note`).toBeDefined();
       /* The true figure, in the house format (grouped — "2,747"). */
@@ -700,11 +872,11 @@ describe("plan · P3 maturity (owner week 2026-11-16 → 2026-11-22)", () => {
   it("protein reaches 95% of the guide, or the shortfall is named with its true figure", () => {
     for (const { day, plan } of week) {
       const { proteinG } = totals(plan);
-      /* M-219: the guide is the gated 116 g. */
-      if (proteinG >= 0.95 * 116) continue;
+      /* M-219: the guide is the gated figure. M-268: 131 g. */
+      if (proteinG >= 0.95 * 131) continue;
       const note = plan.notes.find((n) => n.includes("protein guide"));
       expect(note, `${day}: ${proteinG.toFixed(1)} g and no protein note`).toBeDefined();
-      expect(note).toContain(`about ${Math.round(proteinG)} g of your 116 g protein guide`);
+      expect(note).toContain(`about ${Math.round(proteinG)} g of your 131 g protein guide`);
     }
   });
 
@@ -781,7 +953,8 @@ describe("plan · P4 soy-form portion caps", () => {
     /* The owner's 2026-11-15: under the dry-pulse cap tempeh stopped
        at 60 g (half a serving, ~12 g protein); portioned as the cooked
        food it is, a meal carries the full 120 g.
-       M-219: at the 116 g guide one full serving covers the day's
+       M-219: at the gated guide (131 g since M-268) one full
+       serving covers the day's
        soy-form need (the pin once counted two, at the 220 g guide);
        what is pinned is unchanged — a full 120 g serving is served,
        as a protein layer, never capped back to 60 g. At method 15
@@ -796,9 +969,34 @@ describe("plan · P4 soy-form portion caps", () => {
        at a full serving far above the 60 g dry-pulse cap — here
        the full 120 g. The form census above and the cap test
        below pin the rule itself for every form, tempeh included. */
-    const plan = gen(ownerProfile(), {
+    /* W7 re-pin (M-273, 2026-11-29): the wave widened the protein
+       pool ~7-fold, and on the eggetarian owner's own day the
+       rotation now seats other proteins all week (probed: the only
+       cooked soy form in his week is edamame at 110 g on the 19th).
+       The property this test exists to hold — a cooked soy form
+       served as a protein layer at a full 120 g serving, never
+       capped back to 60 g — is alive on the vegan rotation of the
+       same owner shape, where soy carries more of the protein:
+       2026-11-16 serves firm tofu AND soft tofu at 120 g each.
+       The pin moves to that day; the census and cap tests above
+       and below pin the rule itself for every form. */
+    const veganOwner: HealthProfile = {
+      ...fullProfile("vegan"),
+      weight: observation(quantity(100, "kg"), PROVENANCE),
+      goal: "gain",
+      rateKgPerWeek: 0.25,
+    };
+    /* Method 21 re-pin (M-275, W9 stage 3): the layered guard
+       re-picks the 16th's weakest protein layer toward the
+       judge and the day's soy leaves with it (the day still
+       lands its floors; its score is 78.6 on a 220 g guide the
+       vegan pool cannot fill). The pinned property is alive the
+       next day: 2026-11-17 serves tempeh at the full 120 g as a
+       protein layer. The pin moves to that day, as it moved
+       before; the census and cap tests pin the rule itself. */
+    const plan = gen(veganOwner, {
       fallbackTargets: { kcal: 3288, proteinG: 220 },
-      day: "2026-11-15",
+      day: "2026-11-17",
     });
     const soyForms = allSuggestions(plan).filter((s) => COOKED_SOY_FORM_IDS.has(s.foodId));
     expect(soyForms.length).toBeGreaterThanOrEqual(1);

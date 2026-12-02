@@ -22,13 +22,13 @@ import {
   COFID_REFERENCE_RETRIEVED_ON,
   COFID_REFERENCE_VERSION,
 } from "./data/cofidReferenceData";
-import { parseFoodList } from "./parse";
+import { parseReferenceFoodList } from "./parse";
 import type { Food } from "./types";
 
 export { COFID_REFERENCE_FINGERPRINT, COFID_REFERENCE_RETRIEVED_ON, COFID_REFERENCE_VERSION };
 
 /** The CoFID reference foods, parsed. Stable order: the generator's curation. */
-export const COFID_REFERENCE_FOODS: readonly Food[] = parseFoodList(COFID_REFERENCE_FOODS_RAW);
+export const COFID_REFERENCE_FOODS: readonly Food[] = parseReferenceFoodList(COFID_REFERENCE_FOODS_RAW);
 
 export function findCofidReference(id: string): Food | null {
   return COFID_REFERENCE_FOODS.find((f) => f.id === id) ?? null;

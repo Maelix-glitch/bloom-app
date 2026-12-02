@@ -7,6 +7,12 @@
  * resolved targets as proteinG ÷ goal band. These tests pin the
  * derivation, including against bodyTargetsOf itself, so a future
  * change to either side fails loudly instead of drifting.
+ *
+ * M-268 (Grand Phase targets pass): the aim is per-goal — 0.40
+ * g/kg for gain and recomp (the even-distribution literature's
+ * working figure), the ISSN 0.25 floor kept for lose and
+ * maintain — and the bands it divides by moved with body.ts
+ * (lose 2.2, gain 1.8).
  */
 import { describe, expect, it } from "vitest";
 import { bodyTargetsOf, type BodyProfile } from "../health/body";
@@ -28,21 +34,32 @@ function bodyProfile(over: Partial<BodyProfile>): BodyProfile {
   };
 }
 
-describe("M-244 · per-meal protein aim (0.25 g/kg on the engine's basis)", () => {
-  it("the constant is the ISSN per-meal figure", () => {
-    expect(PER_MEAL_PROTEIN_AIM_G_PER_KG).toBe(0.25);
+describe("M-244 · per-meal protein aim (per-goal g/kg on the engine's basis)", () => {
+  it("the aims are per-goal: 0.40 for the muscle goals, the ISSN floor for the rest", () => {
+    expect(PER_MEAL_PROTEIN_AIM_G_PER_KG).toEqual({
+      lose: 0.25,
+      gain: 0.4,
+      maintain: 0.25,
+      recomp: 0.4,
+    });
   });
 
-  it("owner-shaped targets: 112 g on the lose band reads a 62.2 kg basis, aim 15.6 g", () => {
-    /* 112 / 1.8 = 62.2 kg (the healthy-ceiling weight for 165 cm);
-       62.2 × 0.25 = 15.6 g per main meal. */
-    expect(perMealProteinAimG({ kcal: 1350, proteinG: 112 }, "lose")).toBe(15.6);
+  it("owner-shaped targets: 137 g on the lose band reads a 62.3 kg basis, aim 15.6 g", () => {
+    /* M-268 re-pin: the lose band is 2.2 now, so the owner's
+       165 cm basis (62.3 kg) carries 137 g, not 112 g.
+       137 / 2.2 = 62.3 kg; 62.3 × 0.25 = 15.6 g per main meal —
+       the lose AIM is unchanged, because its per-kg figure and
+       the basis both held; only the band moved. */
+    expect(perMealProteinAimG({ kcal: 1350, proteinG: 137 }, "lose")).toBe(15.6);
   });
 
   it("each goal band recovers its own basis", () => {
     expect(perMealProteinAimG({ kcal: 2000, proteinG: 140 }, "maintain")).toBe(25);
-    expect(perMealProteinAimG({ kcal: 2600, proteinG: 128 }, "gain")).toBe(20);
-    expect(perMealProteinAimG({ kcal: 2200, proteinG: 176 }, "recomp")).toBe(20);
+    /* M-268 re-pin: gain's band is 1.8 and its aim 0.40 —
+       144 / 1.8 = 80 kg basis; 80 × 0.40 = 32 g. */
+    expect(perMealProteinAimG({ kcal: 2600, proteinG: 144 }, "gain")).toBe(32);
+    /* Recomp: 176 / 2.2 = 80 kg basis; 80 × 0.40 = 32 g. */
+    expect(perMealProteinAimG({ kcal: 2200, proteinG: 176 }, "recomp")).toBe(32);
   });
 
   it("agrees with bodyTargetsOf for an overweight profile (reference-weight basis)", () => {
