@@ -46,6 +46,18 @@
  * derivation (b) — are untouched, and (a) gains the rhythm
  * legend's pins: every named moment with its clock, up first and
  * in bed last.
+ *
+ * M-276 re-contract (presentation only, disclosed): M-198 retired
+ * the M-196 ribbon — legend and all — for the Day Arc the owner
+ * approved, and rebuilt the figures without the data-care hooks
+ * M-164 had pinned, so (a)/(b)/(d) failed at the first figure
+ * read while every value on the page stayed correct. The hooks
+ * are restored on the very figures that state the values, and
+ * (a)'s legend pins now read the same moments with the same
+ * clocks on the arc's medallion nodes, in day order; the walk
+ * pin reads the walk node's "After {meal}" caption. No value
+ * assertion is changed, added, or removed in strictness — the
+ * pins moved house, nothing more.
  */
 
 import { readFileSync } from "node:fs";
@@ -249,22 +261,23 @@ describe("whole-day guard, the plan as caretaker (M-162)", () => {
     expect(figureText(whole, "sleep-duration")).toContain("8 hours");
     expect(figureText(whole, "movement-target")).toContain("30 minutes");
 
-    /* The rhythm legend decodes the line: up first, in bed last,
-       every named moment between with its own clock. */
-    const legend = whole.querySelector<HTMLElement>(".nut-care-rhythm__legend");
-    expect(legend, "the rhythm legend renders").not.toBeNull();
-    const legendText = legend!.textContent ?? "";
-    expect(legendText).toContain("Caffeine ends");
-    expect(legendText).toContain("2:30 PM");
-    expect(legendText).toContain("Last meal by");
-    expect(legendText).toContain("8:30 PM");
-    expect(legendText).toContain("Wind-down");
-    expect(legendText).toContain("9:30 PM");
-    const legendItems = [...legend!.querySelectorAll("li")];
-    expect(legendItems[0]?.textContent).toContain("Up");
-    expect(legendItems[0]?.textContent).toContain("6:30 AM");
-    expect(legendItems[legendItems.length - 1]?.textContent).toContain("In bed");
-    expect(legendItems[legendItems.length - 1]?.textContent).toContain("10:30 PM");
+    /* The day's moments ride the arc: up first, in bed last,
+       every named moment between with its own clock — the M-276
+       re-contract of the M-164 legend pins, read on the arc's
+       medallion nodes at the same strictness. */
+    const nodes = [...whole.querySelectorAll<HTMLElement>(".nut-care-node")];
+    expect(nodes.length, "the arc carries the day's moments").toBe(6);
+    const nodesText = nodes.map((n) => n.textContent ?? "").join(" ");
+    expect(nodesText).toContain("Caffeine ends");
+    expect(nodesText).toContain("2:30 PM");
+    expect(nodesText).toContain("Last meal by");
+    expect(nodesText).toContain("8:30 PM");
+    expect(nodesText).toContain("Wind-down");
+    expect(nodesText).toContain("9:30 PM");
+    expect(nodes[0]?.textContent).toContain("Up");
+    expect(nodes[0]?.textContent).toContain("6:30 AM");
+    expect(nodes[nodes.length - 1]?.textContent).toContain("In bed");
+    expect(nodes[nodes.length - 1]?.textContent).toContain("10:30 PM");
     expect(text).toContain("From 9:30 PM, screens dim, then off.");
     expect(text).toContain("Your screen target for the day is 3 hours.");
     expect(text).toContain("Caffeine after 2:30 PM.");
@@ -274,8 +287,12 @@ describe("whole-day guard, the plan as caretaker (M-162)", () => {
     const largest = stored.meals.reduce((a, b) => (b.kcal > a.kcal ? b : a));
     const item = stored.timeline?.items.find((i) => i.kind === "meal" && i.meal === largest.meal);
     expect(text).toContain(`The day’s largest meal is ${item?.label ?? largest.meal}`);
-    /* …and the same meal stands on the rhythm line, walk and all. */
-    expect(legendText).toContain(`${item?.label ?? largest.meal} · walk after`);
+    /* …and the same meal carries the arc's walk node, captioned
+       by its order after the meal. */
+    const walkNode = whole.querySelector<HTMLElement>('[data-arc-node="walk"]');
+    expect(walkNode, "the walk node rides the arc").not.toBeNull();
+    expect(walkNode!.textContent).toContain(`After ${item?.label ?? largest.meal}`);
+    expect(walkNode!.textContent).toContain("Walk · 30 min");
 
     /* No energy figure is stated anywhere in the section. */
     expect(text).not.toMatch(/kcal/);

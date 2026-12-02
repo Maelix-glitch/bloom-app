@@ -462,7 +462,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
 
       {/* The walk line, tied to the arc — the movement sentences,
           verbatim. */}
-      <p className="nut-care-walk">
+      <p className="nut-care-walk" data-care="movement-target">
         Your movement target is {durationText(care.movementMinutes)} in the day.
         {care.largestMeal ? (
           <>
@@ -480,7 +480,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
           <IconMoon className="nut-care-kicker-icon" /> Sleep
         </p>
         <p className="nut-care-figures">
-          <span className="nut-care-fig nut-care-fig-bed">
+          <span className="nut-care-fig nut-care-fig-bed" data-care="bedtime">
             <span className="nut-care-fig-label">In bed by</span>{" "}
             <span className="nut-care-fig-value">{clock(care.bedTime)}</span>
           </span>
@@ -488,7 +488,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
             {" "}
             ·{" "}
           </span>
-          <span className="nut-care-fig nut-care-fig-up">
+          <span className="nut-care-fig nut-care-fig-up" data-care="wake">
             <span className="nut-care-fig-label">Up at</span>{" "}
             <span className="nut-care-fig-value">{clock(care.wakeTime)}</span>
           </span>
@@ -496,7 +496,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
             {" "}
             ·{" "}
           </span>
-          <span className="nut-care-fig nut-care-fig-hero">
+          <span className="nut-care-fig nut-care-fig-hero" data-care="sleep-duration">
             <span className="nut-care-fig-value">{durationText(care.sleepMinutes)}.</span>
           </span>
         </p>
