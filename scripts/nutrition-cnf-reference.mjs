@@ -62,6 +62,13 @@
  * Nutrient File") add the same points for this dataset: values not
  * modified, Health Canada identified as the source, the file not
  * represented as an official version.
+ *
+ * M-286 (2026-12-02): wave 2 extends the set from 43 to 253 foods
+ * (see scripts/nutrition-cnf-wave2-pins.mjs for the census of every
+ * Food Source Code and the gates). The licence is the same OGL
+ * Canada v2.0 over the same dataset; the source-code scope widened
+ * only to codes whose values Health Canada itself produced
+ * (23/24/20 alongside 37), each pinned per pick.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -76,6 +83,13 @@ import {
   CNF_WAVE_PREPARATION,
   CNF_WAVE_VALUES,
 } from "./nutrition-cnf-wave-pins.mjs";
+import {
+  CNF_WAVE2_CLASSIFICATION,
+  CNF_WAVE2_CURATION,
+  CNF_WAVE2_PICKS,
+  CNF_WAVE2_PREPARATION,
+  CNF_WAVE2_VALUES,
+} from "./nutrition-cnf-wave2-pins.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/cnfReferenceData.ts");
@@ -221,6 +235,27 @@ PICKS.push(
 Object.assign(CLASSIFICATION, CNF_WAVE_CLASSIFICATION);
 Object.assign(PREPARATION, CNF_WAVE_PREPARATION);
 Object.assign(CURATION, CNF_WAVE_CURATION);
+
+/* Wave 2 (M-286): 210 more foods (see scripts/nutrition-cnf-wave2-pins.mjs
+ * for the full census). Wave 2 re-opened the source-code scope under
+ * the same honesty law: a pick ships only from a code whose values
+ * Health Canada itself produced — 37 (SNAP-CAN), 23 (major nutrients
+ * analyzed in the Canadian product), 24 (major nutrients calculated
+ * in the Canadian product), 20 (Nutrition Canada Survey). Each wave-2
+ * pick pins its own source code, and extraction fails if the CNF row
+ * carries any other code — the USDA-derived codes (0/1/3/4/6/10/11/12)
+ * stay out exactly as before. */
+PICKS.push(
+  ...CNF_WAVE2_PICKS.map((pick) => ({
+    code: pick.code,
+    source: pick.source,
+    expect: pick.expect,
+    values: CNF_WAVE2_VALUES[pick.code],
+  })),
+);
+Object.assign(CLASSIFICATION, CNF_WAVE2_CLASSIFICATION);
+Object.assign(PREPARATION, CNF_WAVE2_PREPARATION);
+Object.assign(CURATION, CNF_WAVE2_CURATION);
 
 /* W7 (M-273, 2026-11-29): the curation pins — kind, moments and
    combo roles per pick, assigned by the same mechanical rules the
@@ -369,9 +404,10 @@ function extractFood(pick, foodNames, amountsByFood) {
       `pick ${pick.code}: CNF names it ${JSON.stringify(named.name)}, pinned as ${JSON.stringify(pick.expect)} — the source row has moved; a human must re-check this pick`,
     );
   }
-  if (named.source !== PINNED_FOOD_SOURCE) {
+  const pinnedSource = String(pick.source ?? PINNED_FOOD_SOURCE);
+  if (named.source !== pinnedSource) {
     throw new Error(
-      `pick ${pick.code}: CNF Food Source Code is ${JSON.stringify(named.source)}, pinned as "${PINNED_FOOD_SOURCE}" (SNAP-CAN, Health Canada's own analysis) — a row re-sourced to another database (code 0 is USDA data under a CNF label) must never ship as a Canadian food`,
+      `pick ${pick.code}: CNF Food Source Code is ${JSON.stringify(named.source)}, pinned as "${pinnedSource}" — a row re-sourced to another database (code 0 is USDA data under a CNF label) must never ship as a Canadian food`,
     );
   }
   const amounts = amountsByFood.get(pick.code) ?? new Map();
@@ -440,9 +476,13 @@ async function generate() {
     " * Canada's open data portal. Licence: Open Government Licence –",
     " * Canada v2.0 (evidence catalogue source `ca-cnf-2026`). Every",
     " * nutrient value below is a value the CNF published for that food,",
-    " * per 100 g, and every food carries CNF Food Source Code 37 — Health",
-    " * Canada's own CNF Sampling and Analysis Program (SNAP-CAN). Rows the",
-    " * CNF republishes from the USDA (its source code 0) are never shipped",
+    " * per 100 g, and every food carries a CNF Food Source Code whose",
+    " * values Health Canada itself produced: 37 (its Sampling and",
+    " * Analysis Program, SNAP-CAN), 23 (major nutrients analyzed in the",
+    " * Canadian product), 24 (major nutrients calculated in the Canadian",
+    " * product) or 20 (the Nutrition Canada Survey) — pinned per food in",
+    " * the generators. Rows the CNF republishes from the USDA (its",
+    " * source code 0 and the other USDA-derived codes) are never shipped",
     " * from this set: a USDA value under a Canadian label would be a",
     " * mislabelled value. Nutrients the CNF does not report for a food",
     " * appear nowhere below — absent means not reported, never zero.",
