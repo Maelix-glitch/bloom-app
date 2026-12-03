@@ -3359,11 +3359,10 @@ html.bloom-navigated .mood-page .mm-hero-copy > * {
   }
 }
 
-/* Reduced motion: no movement at all — the states (gold, glow) still
+/* Reduced motion: no movement at all — the states (gold, grow) still
    read, they just arrive instantly. */
 @media (prefers-reduced-motion: reduce) {
-  .app-nav-glyph,
-  .app-nav-glyph::before {
+  .app-nav-glyph {
     transition: none;
     transform: none;
   }
