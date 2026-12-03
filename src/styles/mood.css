@@ -51,13 +51,6 @@
   position: relative;
   padding: 30px 26px var(--space-2);
 }
-.bmood-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--foreground) 52%, transparent);
-}
 .bmood-title {
   margin-top: 10px;
   font-family: var(--font-display);
@@ -65,11 +58,6 @@
   line-height: 1.14;
   letter-spacing: var(--tracking-heading);
   color: var(--foreground);
-}
-.bmood-title em {
-  font-style: italic;
-  color: var(--bmood-accent);
-  transition: color var(--motion-page) var(--ease-out-expo);
 }
 .bmood-sub {
   margin-top: 10px;

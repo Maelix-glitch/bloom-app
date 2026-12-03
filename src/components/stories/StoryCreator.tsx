@@ -525,7 +525,7 @@ export function StoryCreator({
           {/* backgrounds */}
           {backgroundsOpen ? (
             <section className="mt-6" aria-label="Choose a background">
-              <p className="eyebrow mb-2.5">Start with a background</p>
+              <p className="type-label mb-2.5">Start with a background</p>
               <div className="grid grid-cols-5 gap-2">
                 {STORY_BACKGROUNDS.map((b) => (
                   <button
@@ -552,7 +552,7 @@ export function StoryCreator({
           {/* templates */}
           <section className="mt-6" aria-label="Story templates">
             <div className="mb-2.5 flex items-baseline justify-between">
-              <p className="eyebrow">Templates</p>
+              <p className="type-label">Templates</p>
               <button
                 type="button"
                 onClick={() => setBrowseOpen(true)}
@@ -596,7 +596,7 @@ export function StoryCreator({
 
           {/* from bloom */}
           <section className="mt-6" aria-label="From your Bloom">
-            <p className="eyebrow mb-2.5">From your Bloom</p>
+            <p className="type-label mb-2.5">From your Bloom</p>
             <div className="flex flex-col gap-2">
               {moodEntries.length > 0 ? (
                 <FromBloomRow

@@ -95,7 +95,7 @@ export function CycleModeCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="ci-eyebrow">Expecting periods?</p>
+          <p className="type-label">Expecting periods?</p>
           <p className="mt-1.5 text-[14px] font-medium" data-testid="cycle-mode-status">
             {status}
           </p>

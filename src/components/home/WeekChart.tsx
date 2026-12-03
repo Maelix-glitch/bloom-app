@@ -36,7 +36,6 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
       aria-busy={!ready}
     >
       <SectionHead
-        kicker="Overview · last 7 days"
         title="Your week in ticks"
         titleId="home-week-title"
         right={

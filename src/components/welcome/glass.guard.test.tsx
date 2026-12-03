@@ -201,7 +201,7 @@ describe("glass guard: the material is defined once, to spec", () => {
 });
 
 describe("glass guard: the Welcome wears it, structured so glass cannot stack", () => {
-  it("the first screen is words on the scene over the mesh — no glass panel — with a solid gold CTA", () => {
+  it("the first screen is words on bare ink — no glass panel, no mesh — with a solid gold CTA", () => {
     setup();
     /* The preview wraps the words in nothing: no glass panel anywhere,
        and the title sits in no glass element at all. */
@@ -210,10 +210,10 @@ describe("glass guard: the Welcome wears it, structured so glass cannot stack", 
     expect(
       title.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta"),
     ).toBeNull();
-    /* The mesh is the preview's four pools. */
-    const mesh = document.querySelector(".wl-mesh");
-    expect(mesh, "the mesh scene must be mounted").toBeTruthy();
-    expect(mesh!.querySelectorAll("i").length).toBe(4);
+    /* M-284 re-contract (owner order 2026-12-02): the preview's mesh
+       scene was removed — the first screen is words on solid ink, and
+       the mesh must not return. */
+    expect(document.querySelector(".wl-mesh")).toBeNull();
     /* The hero flower rides above the words, as previewed. */
     expect(document.querySelector(".wl-flower")).toBeTruthy();
     /* Begin wears the preview's solid gold CTA state. */
@@ -301,8 +301,9 @@ describe("glass guard: the Welcome's geometry is the preview's (M-170)", () => {
     expect(summary.body).toContain("border-radius: var(--wl-radius-recap)");
     expect(welcome).toContain("--wl-recap-bg: #0d0f13");
     expect(welcome).toContain("--wl-radius-recap: 22px");
-    /* The mesh pools blur at the preview's 46px. */
-    expect(welcome).toContain("blur(46px)");
+    /* M-284 re-contract: the mesh pools and their 46px blur were
+       removed on the owner's order — the blur must not return. */
+    expect(welcome).not.toContain("blur(46px)");
   });
 });
 

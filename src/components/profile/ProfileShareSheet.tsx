@@ -15,7 +15,7 @@
  */
 
 import { useCallback, useMemo, useState } from "react";
-import { Check, Copy, Eye, Link2, Share2, Sparkles } from "lucide-react";
+import { Check, Copy, Eye, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { BloomIcon } from "@/components/icons/BloomIcon";
@@ -116,10 +116,9 @@ export function ProfileShareSheet({
         <BloomIcon name="close" size={16} />
       </button>
       <SheetBody className="pb-6">
-        {/* eyebrow + title */}
+        {/* title */}
         <SheetItem className="px-5 pr-14 pt-1 sm:px-6 sm:pr-16">
           <p className="mono flex items-center gap-1.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-caps)] text-faint-strong">
-            <Sparkles className="size-3" aria-hidden />
             Share your space
           </p>
           <h2 className="display mt-2 text-[length:var(--text-title)] leading-tight tracking-tight">

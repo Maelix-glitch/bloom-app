@@ -98,7 +98,7 @@ export function ModesSection() {
 
   return (
     <section className="nut-card nut-rise section" aria-label="Condition modes">
-      <SectionHead kicker="Condition modes" title="Guardrails you choose for your plan" />
+      <SectionHead title="Guardrails you choose for your plan" />
 
       {/* The safety sentence is the most important text on this card,
           so it renders as a note (registry M-69): full-contrast text

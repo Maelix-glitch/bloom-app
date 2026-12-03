@@ -19,8 +19,8 @@
  *   · it never blocks anything: navigation and every feature stay
  *     open, and "Explore freely" folds the path away for the session.
  *
- * Presentation is the house system only — one home-panel, the eyebrow
- * and band-title classes, the meter, token text sizes — so a surface
+ * Presentation is the house system only — one home-panel, the
+ * band-title classes, the meter, token text sizes — so a surface
  * pass can restyle it centrally. Desktop never sees it (lg:hidden);
  * the desktop stack is untouched.
  */
@@ -28,13 +28,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
+  Brain,
   Check,
   ClipboardList,
   Droplets,
   Heart,
   ListChecks,
   MoonStar,
-  Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
 
@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 const STEP_ICON: Record<JourneyStepId, typeof Droplets> = {
   water: Droplets,
   habit: ListChecks,
-  vitalis: Sparkles,
+  vitalis: Brain,
   dish: UtensilsCrossed,
   sleep: MoonStar,
   mood: Heart,
@@ -227,7 +227,6 @@ export function FirstBloomJourney({
       aria-labelledby="first-bloom-title"
     >
       <SectionHead
-        kicker="First Bloom"
         title="One step at a time"
         titleId="first-bloom-title"
         subline={

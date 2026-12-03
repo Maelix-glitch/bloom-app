@@ -110,7 +110,7 @@ export function StorySettings({ userId, onClose }: { userId: string | null; onCl
         />
 
         <div className="mt-1">
-          <p className="eyebrow mb-2">New public stories are visible to</p>
+          <p className="type-label mb-2">New public stories are visible to</p>
           <div
             className="grid grid-cols-2 gap-2"
             role="radiogroup"

@@ -18,8 +18,8 @@
  */
 
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWallet } from "@/hooks/useWallet";
 import { formatPoints } from "@/lib/progression/format";
@@ -68,7 +68,7 @@ export function RailPointsCard() {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2">
-          <Sparkles className="size-3.5 text-primary" strokeWidth={1.8} aria-hidden />
+          <BloomIcon name="rewards" size={14} className="text-primary" />
           <span className="text-[length:var(--text-body)] font-semibold tabular-nums leading-[var(--leading-tight)] text-foreground">
             {wallet.loading ? (
               <Skeleton className="inline-block h-[0.95em] w-14 align-[-0.12em]" aria-hidden />

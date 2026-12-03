@@ -52,7 +52,6 @@ export function DoctorSummaryPage() {
       </div>
 
       <header>
-        <p className="ci-eyebrow">Bloom · Cycle summary</p>
         <h1 className="ci-display mt-1 text-[26px]">For your doctor</h1>
         <p className="mt-1.5 text-[13px] ci-soft">
           {summary.fromLabel} - {summary.toLabel} · Prepared {formatDate(today)} from the record

@@ -72,7 +72,6 @@ export function MoodCard({
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <SectionHead
-            kicker="Check-in"
             title={
               selected ? `Feeling ${MOOD_LABELS[selected].toLowerCase()}.` : "How does today feel?"
             }

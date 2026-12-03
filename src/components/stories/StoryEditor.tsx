@@ -21,9 +21,9 @@ import {
   LayoutTemplate,
   Music2,
   Paintbrush,
+  Palette,
   Redo2,
   SlidersHorizontal,
-  Sparkles,
   Sticker,
   Trash2,
   Type,
@@ -1050,7 +1050,7 @@ export function StoryEditor({
 
         <div className="mx-auto flex w-full max-w-[400px] flex-col gap-3 px-5 py-4 pb-[max(18px,env(safe-area-inset-bottom))]">
           <div>
-            <p className="eyebrow mb-2 !text-white/50">Visible to</p>
+            <p className="type-label mb-2 !text-white/50">Visible to</p>
             <div
               className="grid grid-cols-2 gap-2"
               role="radiogroup"
@@ -1196,7 +1196,7 @@ export function StoryEditor({
     { id: "layers", label: "Layers", icon: Layers },
     { id: "interactive", label: "Polls", icon: SlidersHorizontal },
     { id: "draw", label: "Draw", icon: Wand2 },
-    { id: "filter", label: "Look", icon: Sparkles },
+    { id: "filter", label: "Look", icon: Palette },
     { id: "music", label: "Music", icon: Music2 },
     { id: "gif", label: "GIFs", icon: ImagePlay },
     { id: "caption", label: "Note", icon: AtSign },
@@ -1797,7 +1797,7 @@ function CaptionSheet({
     <StorySheet title="Note" subtitle="Words that travel with the story." onClose={onClose}>
       <div className="flex flex-col gap-4 pb-2">
         <label className="flex flex-col gap-1.5">
-          <span className="eyebrow">Headline (optional)</span>
+          <span className="type-label">Headline (optional)</span>
           <input
             value={t}
             onChange={(e) => setT(e.target.value.slice(0, 120))}
@@ -1807,7 +1807,7 @@ function CaptionSheet({
           />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="eyebrow">A few words (optional)</span>
+          <span className="type-label">A few words (optional)</span>
           <textarea
             value={b}
             onChange={(e) => setB(e.target.value.slice(0, 2000))}
@@ -1819,7 +1819,7 @@ function CaptionSheet({
         </label>
         {hasMedia ? (
           <label className="flex flex-col gap-1.5">
-            <span className="eyebrow">Alt text (optional)</span>
+            <span className="type-label">Alt text (optional)</span>
             <input
               value={a}
               onChange={(e) => setA(e.target.value.slice(0, 300))}

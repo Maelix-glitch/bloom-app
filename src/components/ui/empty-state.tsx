@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
  */
 
 export interface EmptyStateProps {
-  /** Fraunces headline — a ReactNode so callers can italicise a keyword with .display-em. */
+  /** Fraunces headline — a ReactNode so callers can compose the title. */
   title: React.ReactNode;
   /** One supporting line, set in the support size at body leading. */
   description?: React.ReactNode;

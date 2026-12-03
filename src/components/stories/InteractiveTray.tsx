@@ -47,7 +47,7 @@ const inputCls =
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="eyebrow">{label}</span>
+      <span className="type-label">{label}</span>
       {children}
     </label>
   );
@@ -146,7 +146,7 @@ function PollBuilder({ onAdd }: { onAdd: (el: StoryElement) => void }) {
         />
       </Row>
       <div className="flex flex-col gap-2">
-        <span className="eyebrow">Options ({options.filter((o) => o.trim()).length}/4)</span>
+        <span className="type-label">Options ({options.filter((o) => o.trim()).length}/4)</span>
         {options.map((opt, i) => (
           <div key={i} className="flex gap-2">
             <input
@@ -228,7 +228,7 @@ function SliderBuilder({ onAdd }: { onAdd: (el: StoryElement) => void }) {
         />
       </Row>
       <div className="flex flex-col gap-1.5">
-        <span className="eyebrow">Knob</span>
+        <span className="type-label">Knob</span>
         <div className="flex gap-1.5" role="radiogroup" aria-label="Slider emoji">
           {SLIDER_EMOJI.map((e) => (
             <button
@@ -325,7 +325,7 @@ function DateBuilder({ onAdd }: { onAdd: (el: StoryElement) => void }) {
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <span className="eyebrow">Style</span>
+        <span className="type-label">Style</span>
         <div className="flex gap-2" role="radiogroup" aria-label="Date style">
           {(["soft", "mono", "display"] as const).map((s) => (
             <button

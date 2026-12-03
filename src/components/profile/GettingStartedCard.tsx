@@ -96,7 +96,6 @@ export function GettingStartedCard() {
     <div className="pf-card pf-card--pad" data-testid="getting-started-card">
       <div className="pf-section-head">
         <div>
-          <p className="pf-eyebrow">Getting started</p>
           <h2 className="pf-title">Three first steps</h2>
         </div>
         <p className="text-[length:var(--text-caption)] text-faint tabular-nums">

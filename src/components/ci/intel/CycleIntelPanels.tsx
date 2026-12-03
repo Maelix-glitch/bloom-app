@@ -7,7 +7,7 @@
  * to every estimate.
  */
 
-import { ChevronDown, Moon, RefreshCw, Sparkles } from "lucide-react";
+import { ChevronDown, Moon, RefreshCw } from "lucide-react";
 
 import { Button, Card } from "../primitives";
 import { longDay, rangeLabel } from "@/lib/cycle/intel/dates";
@@ -97,7 +97,6 @@ export function CycleOverviewPanel({
     <Card className="ci-overview">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="ci-eyebrow">Cycle overview</p>
           <h2 className="ci-display mt-1.5 text-[24px] leading-tight sm:text-[30px]">{status}</h2>
           <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed ci-soft">
             {phase.key !== null ? `${phase.label} · ` : ""}
@@ -120,7 +119,7 @@ export function CycleOverviewPanel({
 
       <dl className="ci-overview__grid">
         <div>
-          <dt className="ci-eyebrow">Next expected</dt>
+          <dt className="type-label">Next expected</dt>
           <dd className="ci-overview__value">{next}</dd>
           <dd className="ci-overview__sub">
             {forecast.next
@@ -133,7 +132,7 @@ export function CycleOverviewPanel({
           </dd>
         </div>
         <div>
-          <dt className="ci-eyebrow">Confidence</dt>
+          <dt className="type-label">Confidence</dt>
           <dd className="ci-overview__value">
             <span className={`ci-conf ${CONFIDENCE_TONE[confidence.level]}`}>
               {confidence.label}
@@ -146,12 +145,12 @@ export function CycleOverviewPanel({
           </dd>
         </div>
         <div>
-          <dt className="ci-eyebrow">Last updated</dt>
+          <dt className="type-label">Last updated</dt>
           <dd className="ci-overview__value">{longDay(generatedAt.slice(0, 10))}</dd>
           <dd className="ci-overview__sub">model {intel.version}</dd>
         </div>
         <div>
-          <dt className="ci-eyebrow">Your baseline</dt>
+          <dt className="type-label">Your baseline</dt>
           <dd className="ci-overview__value">
             {baseline.median !== null ? `${Math.round(baseline.median)} days` : "-"}
           </dd>
@@ -209,9 +208,7 @@ export function CycleBriefPanel({ intel }: { intel: IntelligenceResult }) {
   return (
     <Card className="ci-brief">
       <div className="flex items-start gap-3">
-        <Sparkles size={16} aria-hidden className="ci-brief__icon" />
         <div className="min-w-0">
-          <p className="ci-eyebrow">Your cycle brief</p>
           <p className="ci-display mt-1.5 text-[length:var(--text-section)] leading-snug sm:text-[22px]">
             {intel.brief.headline}
           </p>
@@ -278,7 +275,6 @@ export function PersonalPatternPanel({ intel }: { intel: IntelligenceResult }) {
     <Card>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="ci-eyebrow">Your personal pattern</p>
           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
             What your record adds up to
           </h2>
@@ -287,7 +283,7 @@ export function PersonalPatternPanel({ intel }: { intel: IntelligenceResult }) {
       <dl className="ci-pattern">
         {cells.map((cell) => (
           <div key={cell.label} className="min-w-0">
-            <dt className="ci-eyebrow">{cell.label}</dt>
+            <dt className="type-label">{cell.label}</dt>
             <dd className="ci-pattern__value">{cell.value}</dd>
             <dd className="ci-pattern__sub">{cell.sub}</dd>
           </div>
@@ -338,7 +334,6 @@ export function WhatChangedPanel({ intel }: { intel: IntelligenceResult }) {
   const changes = intel.changes;
   return (
     <Card>
-      <p className="ci-eyebrow">What changed</p>
       <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
         Against your own earlier record
       </h2>
@@ -382,7 +377,6 @@ export function CycleComparisonPanel({ intel }: { intel: IntelligenceResult }) {
 
   return (
     <Card>
-      <p className="ci-eyebrow">Cycle comparison</p>
       <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
         Your last {rows.length} recorded cycles, side by side
       </h2>
@@ -485,19 +479,16 @@ export function Collapse({
  * screen, the charts and tables behind it wait one tap away.
  */
 export function CollapsibleSection({
-  eyebrow,
   title,
   summary,
   children,
 }: {
-  eyebrow: string;
   title: string;
   summary: string;
   children: React.ReactNode;
 }) {
   return (
     <Card>
-      <p className="ci-eyebrow">{eyebrow}</p>
       <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">{title}</h2>
       <Details summary={summary}>{children}</Details>
     </Card>

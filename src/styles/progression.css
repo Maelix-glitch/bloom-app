@@ -185,25 +185,6 @@
   }
 }
 
-/* --------------------------------- type --------------------------------- */
-
-.pg-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--faint-strong);
-}
-
-.pg-eyebrow-rule {
-  width: 26px;
-  height: 1px;
-  background: var(--pg-line);
-}
-
 .pg-title {
   font-family: var(--font-display);
   font-weight: 500;
@@ -1485,10 +1466,6 @@
   }
 }
 
-.pg-ceremony-eyebrow {
-  animation: pg-rise var(--motion-signature) var(--ease-out-expo) 0.5s both;
-}
-
 .pg-ceremony-title {
   font-family: var(--font-display);
   font-size: clamp(34px, 7vw, 56px);
@@ -2005,11 +1982,9 @@
   .pg-node-pulse {
     animation: none;
   }
-
   .pg-ceremony,
   .pg-ceremony-glow,
   .pg-ceremony-mark,
-  .pg-ceremony-eyebrow,
   .pg-ceremony-title,
   .pg-ceremony-points,
   .pg-ceremony-affirm,
@@ -2692,30 +2667,6 @@
 /* the points number glows faintly, like something struck in metal */
 .pg-rank-points {
   text-shadow: 0 0 26px color-mix(in oklab, var(--gold) 26%, transparent);
-}
-
-/* ------------------------- gilded section headers ------------------------ */
-
-.pg-eyebrow-rule {
-  position: relative;
-  width: 34px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--gold) 65%, transparent),
-    transparent
-  );
-}
-
-.pg-eyebrow-rule::after {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  transform: translateY(-50%) rotate(45deg);
-  background: color-mix(in oklab, var(--gold) 80%, white);
-  box-shadow: 0 0 8px color-mix(in oklab, var(--gold) 55%, transparent);
 }
 
 .pg-section-title {
@@ -3544,11 +3495,6 @@
 
 .pg-plate-gem {
   display: none;
-}
-
-.pg-plate-eyebrow {
-  color: color-mix(in oklab, var(--gold) 55%, var(--faint-strong));
-  letter-spacing: var(--tracking-wide);
 }
 
 /* the rank name — engraved metal, not flat text */

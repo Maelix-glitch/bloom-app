@@ -10,7 +10,7 @@
  */
 
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, Flame, Sparkles, Trophy } from "lucide-react";
+import { CalendarDays, CalendarRange, Flame, Trophy } from "lucide-react";
 
 import { CountUp } from "@/components/mood/primitives";
 import { fmtCount, fmtDate } from "@/lib/format";
@@ -99,7 +99,7 @@ export function RecordNumbers({
       suffix: " of 7",
       label: "Of last 7 days",
       sub: totals ? `${fmtCount(totals.last30)} of the last 30 days` : "",
-      icon: Sparkles,
+      icon: CalendarRange,
       to: "/mood",
     },
     {

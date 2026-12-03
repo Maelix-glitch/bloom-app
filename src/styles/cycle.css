@@ -244,14 +244,6 @@
   font-optical-sizing: auto;
 }
 
-.ci-eyebrow {
-  font-family: var(--ci-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ci-text-mute);
-}
-
 .ci-num {
   font-family: var(--ci-font-mono);
   font-variant-numeric: tabular-nums;
@@ -1453,12 +1445,6 @@ textarea.ci-input {
 
 .ci-btn--primary {
   color: var(--background);
-}
-
-.ci .ci-eyebrow {
-  font-weight: 500;
-  letter-spacing: 0.13em;
-  font-size: 11px;
 }
 
 /* ------------------------------- tabs ------------------------------- */

@@ -43,7 +43,6 @@ export function WeekPanel({
     <section className="nut-card nut-rise nut-week" aria-label="This week" style={{ "--d": "160ms" } as CSSProperties}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="eyebrow">This week</p>
           <h3 className="mt-1.5 font-display text-[22px] text-foreground">Your rhythm</h3>
         </div>
         <Link
@@ -109,7 +108,6 @@ export function Spectrum({
     <section className="nut-card nut-rise nut-spectrum" aria-label="Micronutrient spectrum" style={{ "--d": "200ms" } as CSSProperties}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="eyebrow">Micronutrient spectrum</p>
           <h3 className="mt-1.5 font-display text-[22px] text-foreground">Beyond the macros</h3>
         </div>
         <p className="max-w-[22ch] text-right text-[length:var(--text-caption)] leading-[var(--leading-body)] text-muted-foreground">
@@ -184,9 +182,8 @@ export function PatternLab({ patterns }: { patterns: MoodPattern[] }) {
     <section className="nut-card nut-rise section" aria-label="Pattern lab" style={{ "--d": "240ms" } as CSSProperties}>
       <div className="section-head">
         <div className="section-head__main">
-          <div className="eyebrow">Pattern lab</div>
           <h2 className="section-head__title mt-1.5">
-            How food and mood <em className="nut-gold-text">move together</em>
+            How food and mood move together
           </h2>
         </div>
       </div>

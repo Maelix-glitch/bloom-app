@@ -30,7 +30,6 @@ function DistributionImpl({
   return (
     <Panel className="p-6" glow="gold">
       <SectionHead
-        eyebrow="Shape"
         title="Distribution & stability"
         sub="How your days are spread across mood bands, and how violently they swing."
       />
@@ -80,7 +79,7 @@ function DistributionImpl({
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-[12px] border border-border bg-surface-2/40 p-5">
-              <p className="eyebrow mb-3">Stability index</p>
+              <p className="type-label mb-3">Stability index</p>
               <div className="flex items-end gap-3">
                 <p className="numeric text-[34px] leading-none text-sage">
                   {volatility.stability === null ? "-" : volatility.stability}
@@ -109,7 +108,7 @@ function DistributionImpl({
                   key={m.label}
                   className="rounded-[12px] border border-border bg-surface-2/40 p-4"
                 >
-                  <p className="eyebrow mb-2">{m.label}</p>
+                  <p className="type-label mb-2">{m.label}</p>
                   <p className="numeric text-[length:var(--text-title)] text-foreground">{m.value}</p>
                 </div>
               ))}

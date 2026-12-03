@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, PenLine, Sparkles } from "lucide-react";
+import { ArrowLeft, Loader2, PenLine } from "lucide-react";
 
 import { useMoodSystem } from "@/hooks/useMoodSystem";
 import { usualMood } from "@/lib/smart/usual";
@@ -39,10 +39,6 @@ export const Route = createFileRoute("/mood/intelligence")({
 function EmptyState({ onCompose }: { onCompose: () => void }) {
   return (
     <Reveal delay={120} className="mx-auto max-w-[680px] pt-10 text-center">
-      <p className="eyebrow mb-4 flex items-center justify-center gap-2">
-        <Sparkles className="size-3.5 text-gold" /> Begin the record
-      </p>
-
       <h2 className="display text-[30px] leading-tight sm:text-[40px]">
         The intelligence arrives
         <br />
@@ -121,7 +117,6 @@ function MoodIntelligencePage() {
 
         {authError && entries.length === 0 ? (
           <div className="panel mx-auto mt-12 max-w-[680px] p-7 text-center">
-            <p className="eyebrow mb-3">Mood Intelligence</p>
             <h2 className="display text-[28px]">Your private record is waiting.</h2>
             <p className="mt-3 text-[length:var(--text-callout)] text-muted-foreground">
               {authError}

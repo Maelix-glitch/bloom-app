@@ -12,8 +12,9 @@
  * stats. Section state is a badge, not a sentence.
  */
 
-import { AlertTriangle, Check, Info, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Info } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { cn } from "@/lib/utils";
 import { fmtDate } from "@/lib/format";
 import type { AssessmentSummary } from "@/lib/assessment/summary";
@@ -134,7 +135,7 @@ export function AssessmentSummaryView({ summary }: { summary: AssessmentSummary 
 
       <div className="assess-box border-border bg-surface-2">
         <div className="flex items-center gap-2 text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
-          <Sparkles className="size-3.5 text-gold" aria-hidden />
+          <BloomIcon name="target-bloom" size={14} className="text-gold" />
           For your plan
         </div>
         <p className="mt-1.5 text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground">

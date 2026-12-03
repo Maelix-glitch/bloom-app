@@ -587,13 +587,6 @@ button.pf-number:hover {
   gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-3);
 }
-.pf-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-meta);
-  text-transform: uppercase;
-  color: var(--faint-strong);
-}
 /* A sub-heading INSIDE a profile card (system slice): sentence-case
    sans, never a second mono eyebrow — one eyebrow per card (TY7), and
    serif is for the card title, not its subheads. */

@@ -50,7 +50,6 @@ export function HistoryTable({
   return (
     <Card>
       <SectionHead
-        eyebrow="Your record"
         title="Every entry you've logged"
         note="Lengths marked as not counted stay out of the average, too short or too long to be a real cycle, or a cycle you excluded yourself (illness, travel, stress). Fix the gap, or include the cycle again, and the average corrects itself."
         aside={

@@ -32,7 +32,7 @@ export function CycleContextCard({ context }: { context: CyclePhaseContext }) {
     <Card data-testid="cycle-context-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="ci-eyebrow">Cycle context</p>
+          <p className="type-label">Cycle context</p>
           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
             {context.phaseLabel} · day {context.cycleDay} of your cycle
           </h2>

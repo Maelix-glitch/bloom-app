@@ -81,10 +81,6 @@ export function RankCeremony({
           <span className="pg-ceremony-halo" aria-hidden />
           <RankBadge rank={rank.rank} banner />
         </span>
-        <p className="pg-eyebrow pg-ceremony-eyebrow">
-          <span className="pg-eyebrow-rule" aria-hidden />
-          Rank {rank.rank.tier}
-        </p>
         <h2 id="pg-ceremony-title" className="pg-ceremony-title">
           {rank.rank.name}
         </h2>

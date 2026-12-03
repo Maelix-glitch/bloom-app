@@ -27,7 +27,6 @@ function InsightsImpl({
   return (
     <Panel className="p-6" glow="gold">
       <SectionHead
-        eyebrow="Synthesis"
         title="Insights centre"
         sub="Plain-language statements generated strictly from your recorded data."
         right={
@@ -46,7 +45,7 @@ function InsightsImpl({
               key={i.id}
               className="rounded-[12px] border border-border bg-surface-2/40 p-4 transition-colors hover:border-border-strong"
             >
-              <p className={`eyebrow mb-2 ${kindAccent[i.kind]}`}>{i.kind}</p>
+              <p className={`type-label mb-2 ${kindAccent[i.kind]}`}>{i.kind}</p>
               <p className="text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
                 {i.text}
               </p>
@@ -56,7 +55,7 @@ function InsightsImpl({
       )}
 
       <div className="mt-6">
-        <p className="eyebrow mb-3">Analysis depth</p>
+        <p className="type-label mb-3">Analysis depth</p>
         <div className="flex flex-wrap gap-1.5">
           {tier.tiers.map((t) => (
             <span

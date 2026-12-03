@@ -1370,14 +1370,6 @@
   box-shadow: var(--dbx-specular);
 }
 
-.coach-welcome-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--faint-strong);
-  margin: 0 0 14px;
-}
 
 .coach-welcome-title {
   margin: 0;
@@ -1389,11 +1381,6 @@
   color: var(--foreground);
 }
 
-/* the second line leans into Fraunces italic — the editorial signature
-   of the welcome (OTT creative pass, 2026-11-19) */
-.coach-welcome-title em {
-  font-style: italic;
-}
 
 .coach-welcome-greeting {
   margin: 14px auto 0;
@@ -2510,14 +2497,6 @@
   padding: var(--space-6) var(--space-6) var(--space-4);
 }
 
-.coach-panel-kicker {
-  margin: 0 0 5px;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--coach-gold);
-}
 
 .coach-panel-title {
   margin: 0;
@@ -3221,14 +3200,6 @@
   gap: 14px;
 }
 
-.coach-camera-kicker {
-  margin: 0 0 var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--coach-gold);
-}
 
 .coach-camera-title {
   margin: 0;

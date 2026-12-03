@@ -35,17 +35,6 @@
   gap: var(--space-4);
 }
 
-.bt-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
 
 .bt-title {
   margin: 0.35rem 0 0;

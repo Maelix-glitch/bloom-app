@@ -49,7 +49,6 @@ export function TrainerSection() {
     <div className="pf-card trn-card">
       <div className="pf-section-head">
         <div>
-          <p className="pf-eyebrow">Work with a professional</p>
           <h2 className="pf-title">Trainer &amp; clinician</h2>
         </div>
       </div>
@@ -101,7 +100,7 @@ export function TrainerSection() {
       {/* Trainer-proposed targets */}
       {pending ? (
         <div className="trn-row">
-          <p className="pf-eyebrow">Proposed targets, waiting for you</p>
+          <p className="type-label">Proposed targets, waiting for you</p>
           <p className="mt-1 text-[length:var(--text-callout)] text-[color:var(--text-secondary)]">
             {pending.proposedBy} proposed ~{pending.kcal.toLocaleString("en-IN")} kcal and ~
             {pending.proteinG} g protein a day, on {formatDate(pending.proposedAt)}.
@@ -123,7 +122,7 @@ export function TrainerSection() {
         </div>
       ) : confirmed ? (
         <div className="trn-row">
-          <p className="pf-eyebrow">Trainer-proposed targets</p>
+          <p className="type-label">Trainer-proposed targets</p>
           <p className="mt-1 text-[length:var(--text-callout)] text-[color:var(--text-secondary)]">
             ~{confirmed.kcal.toLocaleString("en-IN")} kcal and ~{confirmed.proteinG} g protein a day, proposed by {confirmed.proposedBy}, confirmed by you on{" "}
             {formatDate(confirmed.confirmedAt)}.

@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AlertCircle, ChevronDown, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { AlertCircle, ChevronDown, Plus, Trash2, X } from "lucide-react";
 
 import { Button, Card } from "./primitives";
 import {
@@ -483,7 +483,6 @@ export function LogPanel({
     <Card>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="ci-eyebrow">{editing ? "Edit entry" : "Log"}</p>
           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
             {editing ? "Change what you logged" : "Add a day"}
           </h2>
@@ -750,9 +749,6 @@ export function LogPanel({
           onClick={() => setOpen((v) => !v)}
           className="ci-adv mt-4"
         >
-          <span className="ci-adv__icon" aria-hidden>
-            <Sparkles size={15} />
-          </span>
           <span className="min-w-0 flex-1 text-left">
             <span className="block text-[13px] font-medium leading-tight">Advanced log</span>
             <span className="block text-[11px] leading-snug ci-muted">
@@ -987,7 +983,7 @@ export function LogPanel({
             {/* fertility signs */}
             <details className="group mt-4 rounded-[var(--ci-radius-md)] border px-3.5 py-2 ci-hair">
               <summary className="cursor-pointer list-none py-1 text-[length:var(--text-support)] font-medium ci-soft [&::-webkit-details-marker]:hidden">
-                <span className="ci-eyebrow">Fertility signs</span>
+                <span className="type-label">Fertility signs</span>
                 <span className="ml-2 ci-muted">temperature · mucus · LH</span>
               </summary>
               <div className="mt-3 grid gap-4 pb-1 sm:grid-cols-3">

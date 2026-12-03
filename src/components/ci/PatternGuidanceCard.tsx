@@ -46,7 +46,6 @@ export function PatternGuidanceCard({
   return (
     <Card data-testid="pattern-guidance">
       <SectionHead
-        eyebrow="Worth knowing"
         title="Patterns in your record"
         note="Bloom reads patterns, it doesn't diagnose. If something here sounds familiar, it's written to take to a doctor, your full history is under History, and you can export it any time to bring along."
       />

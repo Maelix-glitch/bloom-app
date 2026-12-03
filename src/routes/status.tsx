@@ -126,9 +126,6 @@ function StatusRoute() {
         <header className="mt-10 flex items-start gap-4">
           <BloomLogo size={40} />
           <div>
-            <p className="eyebrow">
-              Bloom · status
-            </p>
             <h1 className="mt-1 font-display text-[clamp(26px,5vw,38px)] italic leading-tight">
               {verdict}
             </h1>
@@ -154,7 +151,7 @@ function StatusRoute() {
         </p>
 
         <section className="mt-10">
-          <h2 className="eyebrow">
+          <h2 className="type-label">
             The service
           </h2>
           <div className="mt-4 flex items-center justify-between border-t border-border py-4">
@@ -180,7 +177,7 @@ function StatusRoute() {
         </section>
 
         <section className="mt-8">
-          <h2 className="eyebrow">
+          <h2 className="type-label">
             Page speeds · last 24 hours
           </h2>
           <p className="type-caption mt-2">

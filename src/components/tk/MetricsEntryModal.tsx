@@ -27,7 +27,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { Minus, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 
 import { BloomIcon } from "@/components/icons/BloomIcon";
 import { BloomSheet } from "@/components/ui/bloom-sheet";
@@ -437,7 +437,6 @@ export function MetricsEntryModal({
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[length:var(--text-meta)] font-medium transition-colors ${METRIC_COLOR[def.key].border} ${METRIC_COLOR[def.key].text}`}
                       title={`Fills ${def.label} with what you usually log, ${value} ${def.unit}`}
                     >
-                      <Sparkles className="h-3 w-3" aria-hidden />
                       {def.label} · {strip(value / def.scale)} {def.unit}
                     </button>
                   ))}

@@ -94,10 +94,6 @@ export function AtelierPage() {
             <Link to="/rewards" className="pg-link" style={{ marginBottom: "0.6rem" }}>
               <ArrowLeft width={13} height={13} aria-hidden /> Back to rewards
             </Link>
-            <p className="pg-eyebrow">
-              <span className="pg-eyebrow-rule" aria-hidden />
-              Your Bloom Atelier
-            </p>
             <h1 className="pg-title" style={{ fontSize: "clamp(30px, 4.4vw, 44px)" }}>
               {progress.loading ? "-" : progress.rank.rank.name}
             </h1>

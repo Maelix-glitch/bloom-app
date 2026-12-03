@@ -109,7 +109,6 @@ export function LabReportsSection() {
     <div className="pf-card pf-card--pad">
       <div className="pf-section-head">
         <div>
-          <div className="pf-eyebrow">Health records</div>
           <h2 className="pf-title">Lab reports</h2>
         </div>
       </div>

@@ -498,9 +498,6 @@ function AddHabitDialog({
         {/* HEADER */}
         <div className="modal-head">
           <div>
-            <div className="modal-eyebrow" id="modalEyebrow">
-              {prefill ? "Edit habit" : "New habit"}
-            </div>
             <div className="modal-title" id="modalTitle">
               {prefill ? "Edit this habit" : "Add a habit"}
             </div>

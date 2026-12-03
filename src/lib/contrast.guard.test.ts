@@ -295,14 +295,9 @@ describe("contrast guard — house tokens", () => {
 });
 
 describe("contrast guard — the recipes the 2026-11-18 audit lifted", () => {
-  it("the eyebrow recipe clears AA on its worst ground (glass over surface-2)", () => {
-    const value = ruleColor(stylesCss, "@utility eyebrow");
-    expect(value, "eyebrow color declaration").not.toBeNull();
-    const pct = value!.match(/var\(--foreground\)\s+([\d.]+)%/);
-    expect(pct, "eyebrow must be a foreground percentage mix").not.toBeNull();
-    expect(parseFloat(pct![1] as string)).toBeGreaterThanOrEqual(55);
-    expect(onGround(value!, "house", glass("var(--surface-2)")), "eyebrow on glass(surface-2)").toBeGreaterThanOrEqual(AA);
-  });
+  /* The eyebrow recipe's AA case was removed with the recipe itself
+     (M-284, owner order 2026-12-02): the utility no longer exists, so
+     there is no colour left to hold to AA. Recorded in M-284. */
 
   /* Every quiet-text color-mix the audit raised: the percentage floor AND
      the recomputed ratio on the rule's real ground must both hold. */
@@ -332,7 +327,7 @@ describe("contrast guard — the recipes the 2026-11-18 audit lifted", () => {
     ["styles/progression.css", ".pg-goal-value.is-muted", "house", 53, () => glass("var(--surface)")],
     ["styles/trackers.css", ".tk2-sheet-input::placeholder", "house", 53, () => glass("var(--surface)")],
     // welcome grounds are the bare background, floor 53%
-    ["styles/welcome.css", ".wl-eyebrow", "house", 53, () => C("var(--background)")],
+    // (the .wl-eyebrow row left with the eyebrow itself, M-284)
     ["styles/welcome.css", ".wl-input::placeholder", "house", 53, () => C("var(--background)")],
     // the mood input's own ground: a 4% foreground wash over --surface
     [

@@ -395,7 +395,7 @@ export function CatalogSearchTray({
           </p>
         ) : (
           <>
-            <p className="eyebrow">{heading}</p>
+            <p className="type-label">{heading}</p>
             <div className="grid grid-cols-3 gap-2">
               {items.map((item) => (
                 <button

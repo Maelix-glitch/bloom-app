@@ -104,7 +104,6 @@ function SettingsPage() {
               <div className="mx-auto w-full max-w-[560px] pt-6">
                 <div className="pf-section-head">
                   <div>
-                    <p className="pf-eyebrow">Settings</p>
                     <h1 className="pf-title">Settings</h1>
                   </div>
                 </div>
@@ -125,7 +124,6 @@ function SettingsPage() {
                   profile it used to live under */}
               <div className="pf-section-head">
                 <div>
-                  <p className="pf-eyebrow">Settings</p>
                   <h1 className="pf-title">Settings</h1>
                 </div>
                 <Link to="/profile" className="pf-link">

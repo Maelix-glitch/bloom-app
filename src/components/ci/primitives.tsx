@@ -35,18 +35,12 @@ export function Card({
 
 /* -------------------------------- headings -------------------------------- */
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("ci-eyebrow", className)}>{children}</p>;
-}
-
 export function SectionHead({
-  eyebrow,
   title,
   note,
   aside,
   className,
 }: {
-  eyebrow: string;
   title: string;
   note?: ReactNode | undefined;
   aside?: ReactNode | undefined;
@@ -55,7 +49,6 @@ export function SectionHead({
   return (
     <div className={cn("flex flex-wrap items-end justify-between gap-3", className)}>
       <div>
-        <Eyebrow>{eyebrow}</Eyebrow>
         <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">{title}</h2>
         {note ? (
           <p className="mt-1.5 max-w-[62ch] text-[13px] leading-relaxed ci-soft">{note}</p>
@@ -116,7 +109,7 @@ export function Stat({
 }) {
   return (
     <div className={cn("min-w-0", className)} data-testid={testId}>
-      <p className="ci-eyebrow">{label}</p>
+      <p className="type-label">{label}</p>
       <p
         className={cn(
           "mt-1.5 flex items-baseline gap-1.5",

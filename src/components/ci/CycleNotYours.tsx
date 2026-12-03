@@ -19,7 +19,7 @@
 
 import { useNavigate } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 import { useOnboarding } from "@/hooks/useOnboarding";
 import { useSound } from "@/hooks/useSound";
@@ -53,9 +53,6 @@ export function CycleNotYours() {
         transition={{ duration: 0.6, ease: EASE }}
         className="relative w-full max-w-[420px] text-center"
       >
-        <span className="mx-auto grid size-12 place-items-center rounded-full border border-border bg-surface/60">
-          <Sparkles size={20} strokeWidth={1.6} aria-hidden />
-        </span>
 
         <h1 className="mt-5 font-display text-[28px] leading-tight tracking-tight sm:text-[32px]">
           This part isn't in your Bloom
@@ -75,7 +72,6 @@ export function CycleNotYours() {
               /* No navigation needed — the route re-renders into the real page. */
             }}
           >
-            <Sparkles size={16} aria-hidden />
             Turn it on
           </button>
           <button

@@ -399,10 +399,10 @@ function TodayPage() {
               {firstName ? (
                 <>
                   {greetingFor(now.getHours())},{" "}
-                  <em className="home-text-gradient italic">{firstName}.</em>
+                  {firstName}.
                 </>
               ) : (
-                <em className="home-text-gradient italic">{greetingFor(now.getHours())}.</em>
+                <>{greetingFor(now.getHours())}.</>
               )}
             </h1>
             <p

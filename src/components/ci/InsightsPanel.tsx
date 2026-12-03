@@ -52,7 +52,6 @@ export function InsightsPanel({
   return (
     <Card>
       <SectionHead
-        eyebrow="Insights"
         title="What stands out in your record"
         note={
           flags.length > 0

@@ -723,13 +723,6 @@
     stroke-dashoffset: 0;
   }
 }
-.shop-complete-eyebrow {
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--sage);
-}
 .shop-complete-title {
   margin-top: var(--space-3);
   font-family: var(--font-display);
@@ -1742,12 +1735,6 @@ a.nut-chip {
   );
 }
 
-.nut-gold-text {
-  background-image: var(--gold-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 
 /* ------------------------------- buttons -------------------------------- */
 
@@ -2894,14 +2881,14 @@ a.day-path__label:hover {
   display: grid;
   gap: 2px;
 }
-.meal-row__eyebrow {
+.meal-row__label {
   font-size: var(--text-caption);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--text-secondary);
 }
-.meal-row__eyebrow [data-estimated="true"] {
+.meal-row__label [data-estimated="true"] {
   text-decoration: underline dashed;
   text-underline-offset: 3px;
 }
@@ -3451,18 +3438,7 @@ a.day-path__label:hover {
   padding-top: var(--space-8);
   border-top: 1px solid var(--dbx-hairline);
 }
-.nut-care-kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-meta);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-  margin: 0 0 var(--space-5);
-}
-.nut-care-kicker-icon {
+.nut-care-sleep-icon {
   width: 15px;
   height: 15px;
   color: var(--gold);

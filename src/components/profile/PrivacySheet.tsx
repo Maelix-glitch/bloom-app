@@ -115,7 +115,7 @@ export function PrivacySheet({
             </div>
 
             <div className="mt-6 rounded-xl border border-border bg-surface/50 p-4">
-              <p className="eyebrow mb-2">What stays private regardless</p>
+              <p className="type-label mb-2">What stays private regardless</p>
               <p className="text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
                 Your mood record, trackers, cycle data, reflections, Coach conversations, and
                 rewards stay in your private Bloom space unless you turn something into a story and

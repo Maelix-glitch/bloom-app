@@ -5,12 +5,12 @@
  */
 
 import {
+  BookOpen,
   CalendarCheck,
   CloudSun,
   Flame,
   Gift,
   NotebookPen,
-  Sparkles,
   Star,
   Trophy,
   type LucideIcon,
@@ -26,7 +26,7 @@ const MILESTONE_NODE: Record<string, { icon: LucideIcon; tint: string }> = {
   "days-7": { icon: Flame, tint: "var(--amber)" },
   "days-30": { icon: Trophy, tint: "var(--gold)" },
   "first-reward": { icon: Gift, tint: "var(--rose)" },
-  "first-story": { icon: Sparkles, tint: "var(--rose)" },
+  "first-story": { icon: BookOpen, tint: "var(--rose)" },
   "first-highlight": { icon: Star, tint: "var(--amber)" },
   "checkins-100": { icon: CalendarCheck, tint: "var(--sky)" },
 };
@@ -45,7 +45,7 @@ const ALL_MILESTONES: { id: string; label: string }[] = [
 
 const TONE_ICON: Record<ActivityTone, LucideIcon> = {
   mood: CloudSun,
-  story: Sparkles,
+  story: BookOpen,
   reward: Gift,
   milestone: Star,
   highlight: Star,
@@ -89,7 +89,7 @@ export function JourneyCard({
     <div className="space-y-5">
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <p className="pf-eyebrow">
+          <p className="type-label">
             {earned.length} of {ALL_MILESTONES.length} milestones
           </p>
         </div>
@@ -166,7 +166,7 @@ export function JourneyCard({
 
       {journey.activity.length > 0 ? (
         <div>
-          <p className="pf-eyebrow mb-1">Lately</p>
+          <p className="type-label mb-1">Lately</p>
           <div className="pf-activity">
             {journey.activity.slice(0, 6).map((a) => {
               const Icon = TONE_ICON[a.tone];

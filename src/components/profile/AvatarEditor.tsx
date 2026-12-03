@@ -201,7 +201,7 @@ export function AvatarEditor({
       {img ? (
         <div className="flex w-full max-w-[300px] flex-col gap-3">
           <label className="flex items-center gap-3">
-            <span className="eyebrow shrink-0">Zoom</span>
+            <span className="type-label shrink-0">Zoom</span>
             <input
               type="range"
               min={1}

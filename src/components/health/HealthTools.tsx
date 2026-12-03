@@ -15,7 +15,7 @@
  */
 
 import { useState } from "react";
-import { Activity, ArrowDownRight, ArrowUpRight, Calculator, Droplets, Flame, Pencil, Ruler, Scale, Target, Trash2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Calculator, Droplets, Flame, Pencil, Ruler, Scale, Target, Trash2 } from "lucide-react";
 
 import { useAssessment } from "@/hooks/useAssessment";
 import { useBodyProfile } from "@/hooks/useBodyProfile";
@@ -415,10 +415,6 @@ export function HealthTools({ className }: { className?: string }) {
     <section id="body-tools" className={cn("bt-shell", className)} aria-labelledby="bt-title">
       <header className="bt-head">
         <div>
-          <p className="bt-kicker">
-            <Activity className="size-3.5" strokeWidth={1.8} aria-hidden />
-            Advanced tools
-          </p>
           <h2 id="bt-title" className="bt-title">
             Body &amp; daily targets
           </h2>

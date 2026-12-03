@@ -18,9 +18,9 @@ import {
   MoonStar,
   PersonStanding,
   Smile,
-  Sparkles,
 } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { BloomLogo } from "@/components/BloomLogo";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -238,7 +238,6 @@ export function WeeklyReportPage() {
 
         {report.insight ? (
           <p className="mt-6 flex max-w-2xl items-start gap-3 rounded-2xl border border-primary/25 bg-primary/10 px-5 py-4 text-[length:var(--text-callout)] leading-relaxed text-foreground">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
             {report.insight}
           </p>
         ) : null}
@@ -248,7 +247,7 @@ export function WeeklyReportPage() {
             className="mt-10 max-w-md rounded-2xl border border-dashed border-border py-10"
             title={
               <>
-                A quiet week <span className="display-em">so far</span>.
+                A quiet week so far.
               </>
             }
             description="The report writes itself from whatever you log, a mood, a tick, a night of sleep. Start small and come back on Sunday."
@@ -268,7 +267,7 @@ export function WeeklyReportPage() {
                   caption={report.mood.count === 1 ? "check-in this week" : "check-ins this week"}
                 />
                 <Stat
-                  icon={<Sparkles className="size-4" />}
+                  icon={<BloomIcon name="mood" size={16} />}
                   value={report.mood.avgMood !== null ? `${report.mood.avgMood}` : "-"}
                   caption="average mood / 10"
                 />

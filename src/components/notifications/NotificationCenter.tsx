@@ -15,12 +15,12 @@ import { Link } from "@tanstack/react-router";
 import {
   AlarmClock,
   BellRing,
+  Brain,
   Check,
   ChevronRight,
   Droplet,
   MoonStar,
   NotebookPen,
-  Sparkles,
   Sprout,
   Trash2,
   X,
@@ -105,7 +105,7 @@ const KIND_META: Record<Notice["kind"], { label: string; icon: LucideIcon; tint:
   /* The discreet finish-the-entry reminder keeps a neutral label here too —
      the row's own title/body already say everything, in safe words. */
   "open-entry": { label: "Reminder", icon: NotebookPen, tint: "gold" },
-  insight: { label: "Insight", icon: Sparkles, tint: "gold" },
+  insight: { label: "Insight", icon: Brain, tint: "gold" },
   system: { label: "Bloom", icon: BellRing, tint: "gold" },
 };
 
@@ -249,7 +249,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                 <X className="size-[18px]" strokeWidth={1.75} />
               </button>
             </div>
-            <p className="bsheet-eyebrow ncenter-eyebrow">{longDate(new Date())}</p>
+            <p className="type-label">{longDate(new Date())}</p>
             <h2 className="bsheet-h1 ncenter-title">Notifications</h2>
             <p className="ncenter-sub" data-waiting={waiting > 0}>
               {waiting === 0
@@ -312,14 +312,14 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
             <section aria-labelledby="nc-insights" className="ncenter-section">
               <SectionHead
                 id="nc-insights"
-                icon={Sparkles}
+                icon={Brain}
                 tint="gold"
                 title="Insights"
                 count={insights.length}
               />
               {insights.length === 0 ? (
                 <Empty
-                  icon={Sparkles}
+                  icon={Brain}
                   tint="gold"
                   title="No insights yet"
                   sub="They appear once there's a little more in your record to read."
@@ -330,7 +330,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                     <li key={i.id}>
                       <Link to="/cycle" onClick={close} className="ncenter-row">
                         <span className="ncenter-orb" data-tint="gold" aria-hidden="true">
-                          <Sparkles />
+                          <Brain />
                         </span>
                         <span className="ncenter-row-text">
                           <span className="ncenter-row-title">{i.text}</span>

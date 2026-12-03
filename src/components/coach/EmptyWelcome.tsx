@@ -46,11 +46,10 @@ export function EmptyWelcome({
         <div className="coach-welcome-mark">
           <CoachGlyph size={40} active={thinking} />
         </div>
-        <p className="coach-welcome-kicker">Bloom Coach</p>
         <h1 className="coach-welcome-title">
           A second mind
           <br />
-          <em>for your day.</em>
+          for your day.
         </h1>
         {greeting ? (
           <motion.p

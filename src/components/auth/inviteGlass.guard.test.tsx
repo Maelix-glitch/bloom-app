@@ -3,8 +3,10 @@
  * Invitation glass guards (M-172, 2026-11-21).
  *
  * The owner approved the "Bloom Invitation — Glass Preview" and the
- * real gate now wears it: the mesh scene, the words on the scene with
- * NO panel, the glass flower, one glass field, the solid gold CTA.
+ * real gate now wears it: the words on the scene with NO panel, the
+ * glass flower, one glass field, the solid gold CTA. (The preview's
+ * mesh scene and kicker were removed later, M-284, on the owner's
+ * order — the pins below hold their absence.)
  * These pins hold that structure — and, just as much, that the frozen
  * flow underneath it still behaves: an invalid address is answered
  * locally, an uninvited one gets the gate's own rejection and no link
@@ -118,12 +120,12 @@ async function submitWith(email: string) {
 }
 
 describe("invite glass guard: the gate wears the approved preview", () => {
-  it("entry: mesh scene, flower, words on the scene — no panel — glass field, solid gold CTA", () => {
+  it("entry: flower, words on bare ink — no panel, no mesh — glass field, solid gold CTA", () => {
     setup();
-    /* The mesh is the preview's four pools. */
-    const mesh = document.querySelector(".ig-mesh");
-    expect(mesh, "the mesh scene must be mounted").toBeTruthy();
-    expect(mesh!.querySelectorAll("i").length).toBe(4);
+    /* M-284 re-contract (owner order 2026-12-02): the preview's mesh
+       scene was removed — the gate is words on solid ink, and the
+       mesh must not return. */
+    expect(document.querySelector(".ig-mesh")).toBeNull();
     /* The hero flower rides above the words, as previewed. */
     expect(document.querySelector(".ig-flower")).toBeTruthy();
     /* No panel anywhere: the opaque panel of the old gate is gone,
@@ -133,7 +135,9 @@ describe("invite glass guard: the gate wears the approved preview", () => {
     expect(
       title.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta"),
     ).toBeNull();
-    expect(screen.getByText("Bloom is invite-only")).toBeTruthy();
+    /* M-284: the "Bloom is invite-only" kicker line was removed with
+       the eyebrow system; the invitation headline carries the words. */
+    expect(screen.queryByText("Bloom is invite-only")).toBeNull();
     /* One glass field. */
     const input = screen.getByLabelText(/email/i);
     expect(input.className).toContain("glass-field");
@@ -148,8 +152,9 @@ describe("invite glass guard: the gate wears the approved preview", () => {
     const invite = read("styles/invite.css");
     const scene = blockFor("styles/invite.css", ".ag-scene")!;
     expect(scene.body).toContain("max-width: 410px");
-    /* The mesh pools blur at the preview's 46px. */
-    expect(invite).toContain("blur(46px)");
+    /* M-284 re-contract: the mesh pools and their 46px blur were
+       removed on the owner's order — the blur must not return. */
+    expect(invite).not.toContain("blur(46px)");
     /* The field is the preview's: 56px, a 20px radius, 17px type. */
     const input = blockFor("styles/invite.css", ".ag-input")!;
     expect(input.body).toContain("height: 56px");

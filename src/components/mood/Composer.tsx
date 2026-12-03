@@ -365,10 +365,7 @@ export function Composer({
     >
       <div className="bmood" style={{ ["--bmood-accent" as string]: accentCss }}>
         <header className="bmood-head">
-          <p className="bmood-eyebrow">{editing ? "Mood · edit" : "Mood"}</p>
-          <h2 className="bmood-title">
-            {title.split(" ").slice(0, -1).join(" ")} <em>{title.split(" ").slice(-1)}</em>
-          </h2>
+          <h2 className="bmood-title">{title}</h2>
           <p className="bmood-sub">
             {face
               ? `Feeling ${MOOD_LABELS[face].toLowerCase()} - ${moodLabel(draft.mood).toLowerCase()}.`
