@@ -3250,9 +3250,20 @@ a.nut-chip {
 }
 
 /* — the sticky day strip — */
+/* M-296: the pin offset is the app chrome's own, --app-top-bar — the
+   same offset the sub-nav pins at. The strip used to pin at
+   var(--space-2) (8px): below lg the fixed mobile cluster occupies
+   the top 60px, so the strip slid in UNDER that cluster and was
+   never seen pinned (the post-deploy sweep, 2026-12-03); at lg the
+   token is 0 and the strip pins flush to the viewport top. While
+   the plan section is in view the strip (z 30) takes the pinned
+   line over the sub-nav (z 10) — its sticky range is its own
+   section (the FeelIn shell around the plan), so the sub-nav
+   returns the moment the plan scrolls past. Solid ink, no blur:
+   the surface is --rc-ink-strip, a flat hex. */
 .rc-strip {
   position: sticky;
-  top: var(--space-2);
+  top: var(--app-top-bar);
   z-index: 30;
   display: flex;
   align-items: center;
