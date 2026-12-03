@@ -16,6 +16,7 @@ import { MemberBadges } from "@/components/profile/MemberBadges";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { VerifiedBadge } from "@/components/profile/VerifiedBadge";
 import { BloomLogo } from "@/components/BloomLogo";
+import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
 import { NotificationBell } from "@/components/notifications/NotificationCenter";
 import { PointsChip } from "@/components/system/PointsChip";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,6 +88,24 @@ export function HomeSidebar() {
   return (
     <aside className="app-nav app-sidebar z-[2] hidden w-[220px] shrink-0 flex-col overflow-clip border-r border-border lg:fixed lg:inset-y-0 lg:left-0 lg:flex">
       <div className="relative min-h-0 flex-1 overflow-y-auto">
+        {/* M-297 (owner order 2026-12-03: "I love the liquid glass —
+            implement it on the sidebar"): the rail's scroll region is
+            a Liquid Glass scene whose backdrop is the rail's own art
+            (the equipped theme's sidebar art, the fern photograph as
+            fallback — the same image the footer wears). The
+            destinations and the Profile link are its panes (at most
+            8: seven destinations + Profile, inside the library's 16
+            cap); the brand, the points card and the footer keep
+            their own dress. The rail's own background stays solid
+            (--sidebar, M-223) beneath the scene, and without WebGL
+            the bridge CSS (styles/liquid-glass.css) holds the panes
+            at the rail's existing tint dress — the fallback is the
+            material the rail already had. */}
+        <LiquidGlassScene
+          backdrop={themeArt?.sidebar ?? botanical}
+          dim="0.75"
+          className="sb-scene lg-scene"
+        >
         <Link
           to="/"
           className="mx-[var(--space-4)] flex h-[64px] items-center gap-[var(--space-3)] px-[var(--space-3)] text-foreground"
@@ -105,8 +124,9 @@ export function HomeSidebar() {
               <Link
                 key={item.label}
                 to={item.to}
+                {...glassAttr}
                 aria-current={active ? "page" : undefined}
-                className={`app-nav-link relative flex w-full items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
+                className={`app-nav-link sb-pane relative flex w-full items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
                   active ? "app-nav-link-active" : ""
                 }`}
               >
@@ -118,11 +138,13 @@ export function HomeSidebar() {
                     src/styles.css). */}
                 {active ? <span aria-hidden="true" className="app-nav-tick" /> : null}
                 {/* The glyph rides in .app-nav-glyph: the wrapper carries
-                    the colour, the grow/settle transform and the glow disc,
-                    and data-glyph keys the per-glyph choreography (see
-                    "Sidebar icon motion" in src/styles.css). */}
+                    the colour and the grow/settle transform, and
+                    data-glyph keys the per-glyph choreography (see
+                    "Sidebar icon motion" in src/styles.css). M-297: the
+                    stroke steps up to 2.2 (owner: the icons read too
+                    thin) and the glow disc is gone (owner: no glow). */}
                 <span className="app-nav-glyph" data-glyph={item.icon}>
-                  <BloomIcon name={item.icon} size={17} />
+                  <BloomIcon name={item.icon} size={17} strokeWidth={2.2} />
                 </span>
                 {item.label}
               </Link>
@@ -134,20 +156,22 @@ export function HomeSidebar() {
         </div>
         <Link
           to="/profile"
+          {...glassAttr}
           aria-current={profileActive ? "page" : undefined}
-          className={`app-nav-link relative mx-[var(--space-4)] mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
+          className={`app-nav-link sb-pane relative mx-[var(--space-4)] mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
             profileActive ? "app-nav-link-active" : ""
           }`}
         >
           {profileActive ? <span aria-hidden="true" className="app-nav-tick" /> : null}
           {/* The bespoke profile glyph in the same .app-nav-glyph wrapper
-              as the primary links, so it takes the same colour, glow and
+              as the primary links, so it takes the same colour and
               choreography (it carried a stock Lucide person before). */}
           <span className="app-nav-glyph" data-glyph="profile">
-            <BloomIcon name="profile" size={17} />
+            <BloomIcon name="profile" size={17} strokeWidth={2.2} />
           </span>
           Profile
         </Link>
+        </LiquidGlassScene>
       </div>
 
       {/* Botanical footer: Bloom's own fern photograph, local to the foot
@@ -286,7 +310,7 @@ function RailProfile() {
         title="Settings"
         className="shrink-0 rounded-lg p-[var(--space-2)] text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
       >
-        <Settings className="size-[18px]" strokeWidth={1.5} />
+        <Settings className="size-[18px]" strokeWidth={2} />
       </Link>
     </div>
   );
