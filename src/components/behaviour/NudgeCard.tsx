@@ -85,7 +85,6 @@ export function NudgeCard(props: NudgeCardProps) {
           <BloomIcon name="sprout" size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="home-eyebrow">A gentle nudge</p>
           <h2 id="home-nudge-title" className="home-band-title mt-1">
             {primary.title}
           </h2>

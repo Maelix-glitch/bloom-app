@@ -71,7 +71,7 @@ export function StatsStrip({ analysis }: { analysis: CycleAnalysis }) {
     <dl className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
       {items.map((item) => (
         <div key={item.label} className="min-w-0">
-          <dt className="ci-eyebrow">{item.label}</dt>
+          <dt className="type-label">{item.label}</dt>
           <dd className="ci-num mt-1 text-[18px] leading-none" style={{ color: "var(--ci-text)" }}>
             {item.value}
           </dd>

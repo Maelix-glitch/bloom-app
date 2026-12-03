@@ -22,7 +22,6 @@ function HeatmapImpl({ cells }: { cells: HeatCell[] }) {
   return (
     <Panel className="p-6" glow="sky">
       <SectionHead
-        eyebrow="Rhythm"
         title="Mood by day & time"
         sub="Where in the week your emotional states actually cluster."
         right={

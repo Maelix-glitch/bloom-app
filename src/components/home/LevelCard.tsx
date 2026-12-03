@@ -83,7 +83,6 @@ export function LevelCard() {
       data-testid="home-level-card"
     >
       <SectionHead
-        kicker="Growth"
         title={wallet.loading ? "Your journey" : `${model.nextName} is next`}
         titleId="home-level-title"
       />

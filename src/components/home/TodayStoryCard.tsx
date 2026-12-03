@@ -56,7 +56,6 @@ export function TodayStoryCard({ overview, ready, onAction }: TodayStoryCardProp
       data-testid="today-story"
       aria-labelledby="today-story-title"
     >
-      <p className="home-eyebrow">What matters now</p>
       <p className="mt-2 font-display text-[length:var(--text-lead)] italic leading-[var(--leading-snug)] text-foreground">
         {state.headline}
       </p>

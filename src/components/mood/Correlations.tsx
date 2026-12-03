@@ -9,7 +9,6 @@ function CorrelationsImpl({ correlations }: { correlations: Correlation[] }) {
   return (
     <Panel className="p-6" glow="sky">
       <SectionHead
-        eyebrow="Relationships"
         title="What moves with your mood"
         sub="Pearson correlation across paired daily observations. Strength is gated by sample size, never presented as causation."
       />

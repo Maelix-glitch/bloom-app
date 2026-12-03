@@ -108,7 +108,7 @@ export function HighlightComposer({
 
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             <label className="flex flex-col gap-1.5">
-              <span className="eyebrow">Name</span>
+              <span className="type-label">Name</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value.slice(0, 40))}
@@ -119,7 +119,7 @@ export function HighlightComposer({
             </label>
 
             <div className="mt-4">
-              <p className="eyebrow mb-2">Cover</p>
+              <p className="type-label mb-2">Cover</p>
               <div
                 className="flex flex-wrap gap-2"
                 role="radiogroup"
@@ -152,7 +152,7 @@ export function HighlightComposer({
             </div>
 
             <div className="mt-5">
-              <p className="eyebrow mb-2">Stories {allStories.length === 0 && "None yet"}</p>
+              <p className="type-label mb-2">Stories {allStories.length === 0 && "None yet"}</p>
               {allStories.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-border bg-surface-2/30 px-4 py-5 text-center text-[length:var(--text-support)] text-muted-foreground">
                   Highlights keep stories forever, once you've made a few stories, they'll appear

@@ -39,7 +39,6 @@ function CalendarImpl({ days }: { days: DayAggregate[] }) {
   return (
     <Panel className="p-6" glow="amber">
       <SectionHead
-        eyebrow="Calendar"
         title="Month in colour"
         sub="Every logged day tinted by its average mood. Select a day to inspect it."
         right={
@@ -126,7 +125,7 @@ function CalendarImpl({ days }: { days: DayAggregate[] }) {
         <div className="mt-6 rounded-[12px] border border-border bg-surface-2/60 p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div>
-              <p className="eyebrow mb-1">{dayjs(active.date).format("dddd, MMMM D")}</p>
+              <p className="type-label mb-1">{dayjs(active.date).format("dddd, MMMM D")}</p>
               <p className="display text-[length:var(--text-section)]">
                 {moodLabel(active.mood)} · <span className="numeric">{active.mood.toFixed(2)}</span>
               </p>

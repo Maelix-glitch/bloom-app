@@ -19,7 +19,7 @@
  * percentage here would need numbers it does not hand over.
  */
 
-import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, Sprout } from "lucide-react";
 
 import type { DeltaDirection } from "@/lib/overview/synthesis";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,7 @@ const DIRECTION_ICON = {
   up: ArrowUpRight,
   down: ArrowDownRight,
   flat: Minus,
-  new: Sparkles,
+  new: Sprout,
 } as const;
 
 const DIRECTION_WORD: Record<DeltaDirection, string> = {

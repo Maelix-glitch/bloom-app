@@ -53,7 +53,7 @@ export function CheckIns({
     <section aria-label="Check-ins about your record" data-testid="cycle-checkins">
       <div className="mb-3 flex items-center gap-2">
         <MessageCircleQuestion size={14} aria-hidden style={{ color: "var(--ci-follicular)" }} />
-        <p className="ci-eyebrow">
+        <p className="type-label">
           {checkIns.length === 1 ? "One quick check-in" : "Quick check-ins"}
         </p>
       </div>

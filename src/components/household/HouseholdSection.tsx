@@ -69,7 +69,6 @@ export function HouseholdSection() {
     <div className="pf-card pf-card--pad">
       <div className="pf-section-head">
         <div>
-          <p className="pf-eyebrow">One kitchen</p>
           <h2 className="pf-title">Your household</h2>
         </div>
       </div>
@@ -183,7 +182,7 @@ export function HouseholdSection() {
 
         {/* Cooks for the table — computed live from the dish library. */}
         <div>
-          <p className="pf-eyebrow">{aloneAtTable ? "Cooks for you" : "Cooks for everyone"}</p>
+          <p className="type-label">{aloneAtTable ? "Cooks for you" : "Cooks for everyone"}</p>
           <p className="hh-count" style={{ marginTop: "var(--space-2)" }}>
             {allSuit
               ? `All ${fmtCount(suitability.totalDishes)} dishes`

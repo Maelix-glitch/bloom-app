@@ -273,7 +273,6 @@ export function CoachContextPanel({
       <div className="coach-overlay-stack">
         <div className="coach-panel-head">
           <div>
-            <p className="coach-panel-kicker">Bloom</p>
             <h2 className="coach-panel-title">{title}</h2>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">

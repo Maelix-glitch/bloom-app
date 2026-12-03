@@ -160,7 +160,6 @@ function PromptCardView({
           <ClipboardList className="size-4.5" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="home-eyebrow">Assessment</p>
           <h2 id="home-assessment-title" className="home-band-title mt-1">
             {inProgress
               ? "Your assessment is part-finished"
@@ -308,7 +307,6 @@ function AssessmentSettledCard({
           <ClipboardCheck className="size-4.5" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="home-eyebrow">Assessment</p>
           <h2 id="home-starting-point-title" className="home-band-title mt-1">
             Your starting point
           </h2>
@@ -903,7 +901,6 @@ export function AssessmentProfileCard() {
           status + actions. Neither half sits empty. */}
       <div className="split-card">
         <div>
-          <div className="pf-eyebrow">Assessment</div>
           <h2 className="pf-title">Your starting point</h2>
           {/* The intro is standing copy, so it renders as a note
               (anti-document Slice 5) — a visible component with an

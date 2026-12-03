@@ -50,7 +50,6 @@ export function TipsCard({
 
   return (
     <Card data-phase={phase}>
-      <p className="ci-eyebrow">For this phase</p>
       <h2
         className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]"
         style={{ color: "var(--phase, var(--ci-text))" }}

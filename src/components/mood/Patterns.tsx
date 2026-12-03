@@ -17,7 +17,6 @@ function PatternsImpl({ patterns }: { patterns: DetectedPattern[] }) {
   return (
     <Panel className="p-6" glow="sage">
       <SectionHead
-        eyebrow="Detection"
         title="Recurring patterns"
         sub="Behavioural splits found in your own history, each with the sample it was derived from."
       />
@@ -80,7 +79,6 @@ function AnomaliesImpl({ anomalies }: { anomalies: Anomaly[] }) {
   return (
     <Panel className="p-6" glow="rose">
       <SectionHead
-        eyebrow="Outliers"
         title="Days that broke the pattern"
         sub="Statistical deviations beyond 1.6σ from your baseline, with the context recorded that day."
       />

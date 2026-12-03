@@ -28,7 +28,6 @@ function EmotionsImpl({
   return (
     <Panel className="p-6" glow="rose">
       <SectionHead
-        eyebrow="Composition"
         title="Emotional spectrum"
         sub="Share of check-ins naming each feeling, and the average mood recorded alongside it. A check-in can name more than one feeling, so the shares add to more than 100%."
         right={

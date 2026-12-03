@@ -209,7 +209,7 @@ export function HabitsSection({
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <SectionHead kicker="Today's rituals" title={title} titleId="home-habits-title" />
+          <SectionHead title={title} titleId="home-habits-title" />
           {earnedToday > 0 && !showSkeleton ? (
             <p
               className="mt-1 text-[length:var(--text-support)] tabular-nums text-gold"

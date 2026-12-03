@@ -7,8 +7,8 @@
  * busy form argues against that.
  *
  * Layout (M-172): the gate wears the owner-approved invitation preview's
- * composition — the four-pool mesh scene, the words sitting directly on
- * it in a 410px column, the preview's glass flower over the ask, one
+ * composition — the words sitting directly on
+ * the ink in a 410px column, the preview's glass flower over the ask, one
  * glass field, the solid gold CTA pinned to the foot. The presentation
  * lives in styles/invite.css, layered over access.css (whose text is
  * pinned by ui.guard and contrast.guard and stays untouched). The rules
@@ -106,15 +106,6 @@ export function AccessGate() {
 
   return (
     <div className="ag-root">
-      {/* The preview's mesh: four pools of palette light, each with its
-          own drift, behind the words (styles/invite.css). */}
-      <div className="ig-mesh" aria-hidden>
-        <i className="m1" />
-        <i className="m2" />
-        <i className="m3" />
-        <i className="m4" />
-      </div>
-
       <div className="ag-scene">
         {!sent ? (
           /* The preview's hero flower over the ask: glass petals over a
@@ -142,8 +133,7 @@ export function AccessGate() {
               <span className="ag-done" aria-hidden>
                 <Check className="size-4" />
               </span>
-              <p className="ig-kicker">Bloom is invite-only</p>
-              <h1 className="ag-title">Your Bloom link is on its way.</h1>
+                            <h1 className="ag-title">Your Bloom link is on its way.</h1>
               <p className="ag-copy">
                 Open the email we sent to <span className="ag-email">{state.sentTo}</span> and tap
                 the link to come in.
@@ -178,8 +168,7 @@ export function AccessGate() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
-              <p className="ig-kicker">Bloom is invite-only</p>
-              <h1 className="ag-title">Bloom is by invitation.</h1>
+                            <h1 className="ag-title">Bloom is by invitation.</h1>
               <p className="ag-copy">
                 Enter the email you were invited with. If it's on the list, we'll send you a link to
                 sign in.

@@ -410,11 +410,11 @@ export function PaywallSheet({
         <div className="bill-stack">
           <div className="bill-a-wrap">
             {/* Design A's head — the approved preview's composition
-                and words, verbatim: orb, eyebrow, serif headline.
+                and words, verbatim: orb, serif headline. (The head's
+                eyebrow line was removed later, M-284.)
                 (The invitation's own sub rides below the pill since
                 M-266 — see its note there.) */}
             <InvitationOrb />
-            <p className="bill-a-eyebrow">Bloom Membership</p>
             <h3 className="bill-a-title">
               Bloom, in
               <br />
