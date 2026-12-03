@@ -116,6 +116,9 @@ import { BALANCED_WAVE_A_DISHES, PROTEIN_WAVE_A_DISHES } from "./dishLibraryProt
 import { BALANCED_WAVE_B_DISHES, PROTEIN_WAVE_B_DISHES } from "./dishLibraryProteinWaveB";
 import { BALANCED_WAVE_C_DISHES, PROTEIN_WAVE_C_DISHES } from "./dishLibraryProteinWaveC";
 import { PROOF_DISHES } from "./proofDishes";
+import { WAVE1000_INDIA_DISHES } from "./dishLibraryWave1000India";
+import { WAVE1000_KERALA_DISHES } from "./dishLibraryWave1000Kerala";
+import { WAVE1000_INTL_DISHES } from "./dishLibraryWave1000Intl";
 
 export const DISH_LIBRARY: readonly Dish[] = [
   ...PROOF_DISHES,
@@ -140,6 +143,13 @@ export const DISH_LIBRARY: readonly Dish[] = [
   ...BALANCED_WAVE_B_DISHES,
   ...PROTEIN_WAVE_C_DISHES,
   ...BALANCED_WAVE_C_DISHES,
+  /* Dish wave 3 (2026-12-02): 1,000 dedicated dishes — 420 India,
+     110 Kerala, 470 international — 250 primary dedications to each
+     of weight loss, weight gain, maintain and general health,
+     verified against each dish's computed profile. */
+  ...WAVE1000_INDIA_DISHES,
+  ...WAVE1000_KERALA_DISHES,
+  ...WAVE1000_INTL_DISHES,
 ];
 
 const BY_ID = new Map(DISH_LIBRARY.map((d) => [d.id, d]));

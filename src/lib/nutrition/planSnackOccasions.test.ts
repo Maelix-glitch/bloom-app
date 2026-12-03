@@ -173,8 +173,16 @@ describe("method 18 · the composed occasions", () => {
        re-shapes the day the pass closes, and its pick on this day
        is now a nonfat cheddar serving — the same casein-cheese
        slow-protein class. The trade is unchanged; the pick is
-       pinned as measured. */
-    const plan = gen(profile("recomp", { country: "IN", foodSide: "south_indian" }), "2026-11-21");
+       pinned as measured.
+       Dish wave 3 re-pin (M-288): the wave's Spinach Egg White
+       Bhurji is itself a slow-protein closing, and on 2026-11-21
+       the composer now seats it as the pre-sleep DISH — the day
+       no longer runs short there, so no trade fires. On
+       2026-11-20 the same corner still runs short: the occasion
+       holds no dish, the pass trades in the nonfat cheddar
+       top-up, and the reason fires. The pin moves to that day;
+       the trade and the pick are unchanged. */
+    const plan = gen(profile("recomp", { country: "IN", foodSide: "south_indian" }), "2026-11-20");
     const pre = plan.meals.find((m) => m.occasion === "pre_sleep")!;
     expect(pre.dishes).toEqual([]);
     expect(pre.suggestions).toHaveLength(1);

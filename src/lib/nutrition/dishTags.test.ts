@@ -51,7 +51,7 @@ const dish = (id: string): Dish => {
 
 describe("§10.4 · coverage", () => {
   it("classifies every dish in the library — pinned or counted method-less", () => {
-    expect(DISH_LIBRARY.length).toBe(1551);
+    expect(DISH_LIBRARY.length).toBe(2551);
     const methodLess = DISH_LIBRARY.filter((d) => !Array.isArray(d.method) || d.method.length === 0);
     /* Today the count is zero: every shipped dish carries a method.
        A future method-less dish must stay UNTAGGED (the conservative
@@ -112,15 +112,15 @@ describe("§10.4 · coverage", () => {
        soups and sauces), fridge +7 (the chilled causa, salmorejo,
        shrikhand, tonnato, malfatti, kiev and egg potato salad),
        noCook +2 (the tonnato plate and the kefir smoothie). */
-    expect(count("stove")).toBe(1423);
-    expect(count("pressure_cooker")).toBe(68);
-    expect(count("oven")).toBe(175);
+    expect(count("stove")).toBe(2306);
+    expect(count("pressure_cooker")).toBe(97);
+    expect(count("oven")).toBe(237);
     /* No shipped method uses a microwave. The honest count is zero,
        pinned so a future microwave method is a deliberate addition. */
     expect(count("microwave")).toBe(0);
-    expect(count("mixer_grinder")).toBe(349);
-    expect(count("fridge")).toBe(135);
-    expect(DISH_LIBRARY.filter((d) => d.noCook === true).length).toBe(87);
+    expect(count("mixer_grinder")).toBe(511);
+    expect(count("fridge")).toBe(183);
+    expect(DISH_LIBRARY.filter((d) => d.noCook === true).length).toBe(168);
   });
 
   it("an explicitly empty equipment pin survives the strict parser", () => {
@@ -339,31 +339,36 @@ describe("§10.4 · the kitchen gates, after the pass", () => {
   });
 
   it("a kitchen with only a mixer is served only what a mixer covers", () => {
-    /* Method 13 rewrite (2026-11-19): a mixer-only kitchen can
-       blend shakes but holds no dish that can carry a lunch or
-       dinner at all, so the ladder widens by one equipment item
-       and names it — the same contract as the fridge test above:
-       at most one item beyond the stated kitchen, named in the
-       notes. */
+    /* Method 13 rewrite (2026-11-19): a mixer-only kitchen could
+       blend shakes but held no dish that could carry a lunch or
+       dinner at all, so the ladder widened by one equipment item
+       and named it.
+       Rewritten 2026-12-02 (dish wave 3): the wave's 166 no-cook
+       dishes — salads, raitas, chaats and plates that need NO
+       equipment at all — joined the library, so a mixer-only
+       kitchen is now served entirely within its own kitchen: the
+       day is carried by no-cook dishes and mixer shakes, the ladder
+       never widens, and no kitchen-relaxed reason is raised. The
+       contract pinned is the stronger one (the fridge test above
+       carries the same history from the Bulgarian wave): every
+       served dish needs NOTHING beyond the mixer. */
     const plan = gen({ equipment: ["mixer_grinder"] });
     const served = plan.meals.flatMap((m) => m.dishes);
     expect(served.length).toBeGreaterThan(0);
     for (const s of served) {
       const needs = dishPreparationNeeds(dish(s.dishId));
       const beyond = needs.equipment.filter((item) => item !== "mixer_grinder");
-      expect(beyond.length, s.dishId).toBeLessThanOrEqual(1);
+      expect(beyond.length, s.dishId).toBe(0);
     }
-    /* Brief v4 (Slice 1): as the fridge test above — the naming is
-       the kitchen-relaxed reason; the note is its derived detail. */
     expect(
       plan.reasons?.some(
         (r) => r.kind === "kitchen-relaxed" && r.stages.some((s) => s.stage === "extra-equipment"),
       ),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       plan.notes.some(
         (n) => n.includes("leave almost no real dishes") && n.includes("one more piece of equipment"),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 });

@@ -180,10 +180,15 @@ describe("the milk-and-curd serving tally", () => {
        iteration re-shapes the same day; it now serves 130 g of
        milk and curd (floorTotalsOf measures 130 g on the composed
        day) and the note states 130 g — the tally property is
+       unchanged. Probed and verified at the re-pin.
+       Dish wave 3 re-pin (M-288): with the wave's 1,000 dishes in
+       the pool the same day's composition serves 190 g of milk
+       and curd (the wave's raitas and yogurt dishes join the day)
+       and the note states 190 g — the tally property is
        unchanged. Probed and verified at the re-pin. */
     const milkNotes = outcome.plan.notes.filter((n) => n.includes("g of milk and curd"));
     expect(milkNotes).toEqual([
-      "Today's suggestions reach 130 g of milk and curd, the ICMR-NIN guideline aims for at least 300 g across the day.",
+      "Today's suggestions reach 190 g of milk and curd, the ICMR-NIN guideline aims for at least 300 g across the day.",
     ]);
     expect(outcome.plan.notes.some((n) => n.includes("reach 0 g of milk and curd"))).toBe(false);
   });

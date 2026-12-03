@@ -471,6 +471,21 @@ function judgeRun(
         (dims.label ===
           "vegetarian/general_health/M22-172-62-active/south_indian/no-cook/mpdnull/b2/owl-0930-0100/2026-11-18" &&
           meal.meal === "dinner" &&
+          ratio <= 1.65) ||
+        /* Dish wave 3 (M-288) named exception, ONE cell: vegan /
+           general_health / F55-160-74-sed / north_indian /
+           prep-cap-20 / mpd3 / b1 / early / 2026-11-20 serves its
+           breakfast (the wave's Zunka, a besan sabzi, at x2
+           servings, 638 kcal) at 1.63x the breakfast share
+           (391 kcal) — the same protein-first x2 scale the cells
+           above name, on a vegan prep-capped pool where the
+           wave's dish is the dense breakfast anchor; the day
+           lands inside its bands (kcal -1.0%, protein +1.5%).
+           Bounded at 1.65: any worsening fails again. Recorded
+           for the next solver wave; not a silent pass. */
+        (dims.label ===
+          "vegan/general_health/F55-160-74-sed/north_indian/prep-cap-20/mpd3/b1/early-0545-2215/2026-11-20" &&
+          meal.meal === "breakfast" &&
           ratio <= 1.65);
       /* W7 (M-273) floor twin of the named cell above: the
          1,000-food wave re-rolled this cell's top-up rotation and

@@ -271,13 +271,13 @@ describe("method 18 · the owner's corner (India → South, recomp)", () => {
     const outcome = generatePlan({
       profile,
       safety,
-      gatedOutcome: targetsFor(profile, safety, "2026-11-18"),
+      gatedOutcome: targetsFor(profile, safety, "2026-11-21"),
       fallbackTargets: null,
       foods: REFERENCE_FOODS,
       dishes: DISH_LIBRARY,
       wakeTime: "07:00",
       bedTime: "23:00",
-      day: "2026-11-18",
+      day: "2026-11-21",
       now: "2026-11-20T03:00:00.000Z",
       id: "plan-m270-fatline",
     });
@@ -293,9 +293,15 @@ describe("method 18 · the owner's corner (India → South, recomp)", () => {
        On 2026-11-18 the same corner still cannot compose inside
        the line: fat reaches 32% and the reason fires with its
        figure. The pin moves to that day; the property — a day
-       over the line names it, with its figure — is unchanged. */
+       over the line names it, with its figure — is unchanged.
+       Dish wave 3 re-pin (2026-12-02): the wave's 1,000 dishes
+       brought 2026-11-18 inside the line too (the corner's pool
+       gained lean South-Indian mains and sides). On 2026-11-21
+       the corner still cannot compose inside the line: fat
+       reaches 31% and the reason fires with its figure. The pin
+       moves to that day; the property is unchanged. */
     const reason = outcome.plan.reasons.find((r) => r.kind === "fat-share-over");
     expect(reason).toBeDefined();
-    expect(reason!.kind === "fat-share-over" && reason.actualPct).toBe(32);
+    expect(reason!.kind === "fat-share-over" && reason.actualPct).toBe(31);
   });
 });

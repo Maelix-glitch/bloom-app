@@ -367,9 +367,17 @@ describe("P10 · prep-time cap", () => {
         return category === "main" || category === "rice";
       }),
     ).toBe(true);
+    /* Dish wave 3 (2026-12-02) re-contract: the wave's two
+       10-minute mains (Tarator; Cold Cucumber Soup with Kefir) made
+       the 10-minute band main-capable, so the cap staging itself no
+       longer widens — the band serves, but starves (2 mains), and
+       the kitchen ladder's first stage does the widening to the
+       20-minute band and names it with the ladder's own note. The
+       guarantee pinned is unchanged: nothing served over the
+       widened band, a main served, and the widening named. */
     expect(
       plan.notes.some(
-        (n) => n.includes("aim for about 10 minutes") && n.includes("up to about 20 minutes"),
+        (n) => n.includes("leave almost no real dishes") && n.includes("up to 20 minutes"),
       ),
     ).toBe(true);
   });
@@ -393,9 +401,13 @@ describe("P10 · prep-time cap", () => {
     for (const d of servedDishes(plan)) {
       expect(findDish(d.dishId)?.timeMinutes).toBeLessThanOrEqual(20);
     }
+    /* Dish wave 3 (2026-12-02): as in the test above, the widening
+       to the 20-minute band is now named by the kitchen ladder's
+       note, the 10-minute band having become main-capable but
+       starved (two cold-soup mains). */
     expect(
       plan.notes.some(
-        (n) => n.includes("aim for about 10 minutes") && n.includes("up to about 20 minutes"),
+        (n) => n.includes("leave almost no real dishes") && n.includes("up to 20 minutes"),
       ),
     ).toBe(true);
   });

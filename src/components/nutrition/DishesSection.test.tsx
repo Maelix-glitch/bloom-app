@@ -78,11 +78,13 @@ function cardOf(dish: Dish) {
 }
 
 /* The shelf renders in pages now (component slice §M — the whole
-   1,551-card library no longer mounts at once). Tests that assert a
+   2,551-card library no longer mounts at once). Tests that assert a
    specific dish's card page through "Show more" the way a person
    would, instead of assuming every card is already in the DOM. */
 function revealCard(dish: Dish) {
-  for (let i = 0; i < 40; i += 1) {
+  /* 60 pages of 48 cards cover the whole 2,551-dish shelf (dish
+     wave 3, 2026-12-02, outgrew the old 40-page reach). */
+  for (let i = 0; i < 60; i += 1) {
     const found = screen.queryByRole("button", { name: `${dish.name.en}, view recipe` });
     if (found) return found;
     const more = screen.queryByRole("button", { name: /Show more/ });
@@ -108,7 +110,7 @@ describe("DishesSection, browsing", () => {
 
   it("renders the library with bilingual names and computed per-serving numbers", () => {
     render(<DishesSection day={todayLocal()} />);
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
     const card = revealCard(dal);
     expect(within(card).getByText(/मसूर दाल तड़का/)).toBeTruthy();
     const perServing = dishNutrients(dal).nutrients;
@@ -130,7 +132,7 @@ describe("DishesSection, browsing", () => {
     ).toBeTruthy();
   });
 
-  /* Chip counts pin the integrated library: 1,551 dishes (Indian 411,
+  /* Chip counts pin the integrated library: 2,551 dishes (Indian 411,
      Kerala 130, International 1010) — protein wave C (2026-11-26)
      added 70 dishes (8 Indian, 62 international) to protein wave B's
      1,481 (Indian 403, Kerala 130, International 948) — protein wave B (2026-11-26)
@@ -150,16 +152,16 @@ describe("DishesSection, browsing", () => {
   it("offers cuisine chips with live counts counted from the shelf", () => {
     render(<DishesSection day={todayLocal()} />);
     const group = screen.getByRole("group", { name: "Cuisine" });
-    expect(within(group).getByRole("button", { name: "All · 1551" })).toBeTruthy();
-    expect(within(group).getByRole("button", { name: "Indian · 411" })).toBeTruthy();
-    expect(within(group).getByRole("button", { name: "Kerala · 130" })).toBeTruthy();
-    expect(within(group).getByRole("button", { name: "International · 1010" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "All · 2551" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "Indian · 831" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "Kerala · 240" })).toBeTruthy();
+    expect(within(group).getByRole("button", { name: "International · 1480" })).toBeTruthy();
   });
 
   it("selecting a cuisine shows only that cuisine's dishes", () => {
     render(<DishesSection day={todayLocal()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Kerala · 130" }));
-    expect(screen.getByText(/130 dishes/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Kerala · 240" }));
+    expect(screen.getByText(/240 dishes/)).toBeTruthy();
     expect(screen.getByText(/Kerala dishes only/)).toBeTruthy();
     expect(revealCard(avial)).toBeTruthy();
     /* An Indian dish and an international dish both fall away. */
@@ -173,7 +175,7 @@ describe("DishesSection, browsing", () => {
 
   it("the cuisine filter composes with search, an impossible pairing is honestly empty", () => {
     render(<DishesSection day={todayLocal()} />);
-    fireEvent.click(screen.getByRole("button", { name: "International · 1010" }));
+    fireEvent.click(screen.getByRole("button", { name: "International · 1480" }));
     fireEvent.change(screen.getByLabelText("Search dishes"), {
       target: { value: "masoor" },
     });
@@ -183,19 +185,21 @@ describe("DishesSection, browsing", () => {
     expect(screen.getByText(/No dishes match, try clearing a filter/)).toBeTruthy();
     /* Clearing restores the whole library, cuisine included. */
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "All · 1551" }).getAttribute("aria-pressed"),
+      screen.getByRole("button", { name: "All · 2551" }).getAttribute("aria-pressed"),
     ).toBe("true");
   });
 
   it("the cuisine filter sits under the silent pattern governance", () => {
     seedAnswers({ dietaryPattern: "vegan" });
     render(<DishesSection day={todayLocal()} />);
-    /* The chip counts are counted from the governed shelf: of the 97
-       Kerala dishes, 56 suit a vegan pattern. */
-    fireEvent.click(screen.getByRole("button", { name: "Kerala · 63" }));
-    expect(screen.getByText(/63 dishes/)).toBeTruthy();
+    /* The chip counts are counted from the governed shelf: of the 240
+       Kerala dishes, 119 suit a vegan pattern (dish wave 3,
+       2026-12-02, added 110 Kerala dishes, 56 of them vegan-suiting,
+       to the 130 and 63 of the earlier library). */
+    fireEvent.click(screen.getByRole("button", { name: "Kerala · 119" }));
+    expect(screen.getByText(/119 dishes/)).toBeTruthy();
     expect(screen.getByText(/showing what suits you, Vegan pattern/)).toBeTruthy();
     expect(screen.getByText(/Kerala dishes only/)).toBeTruthy();
     /* Avial carries curd — the pattern keeps it off the shelf even
@@ -216,7 +220,7 @@ describe("DishesSection, browsing", () => {
     expect(screen.getByText(/your pattern is Omnivore, it excludes nothing/)).toBeTruthy();
     expect(screen.queryByText(/non-vegetarian/i)).toBeNull();
     expect(screen.queryByText(/showing what suits you/)).toBeNull();
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
   });
 
   it("searches by Hindi name", () => {
@@ -238,7 +242,7 @@ describe("DishesSection, browsing", () => {
     });
     expect(screen.getByText(/No dishes match, try clearing a filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
   });
 
   it("the shelf follows the person's own pattern, silently, with no pattern or budget controls", () => {
@@ -258,7 +262,7 @@ describe("DishesSection, browsing", () => {
     render(<DishesSection day={todayLocal()} />);
     expect(screen.queryByRole("group", { name: "Pattern" })).toBeNull();
     expect(screen.queryByRole("group", { name: "Budget" })).toBeNull();
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
   });
 
   it("a stated budget keeps dishes above the tier off the shelf", () => {
@@ -272,10 +276,14 @@ describe("DishesSection, browsing", () => {
     seedAnswers({ foodBudget: 1 });
     render(<DishesSection day={todayLocal()} />);
     expect(screen.getByText(/your everyday ₹ budget preferred first/)).toBeTruthy();
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
-    /* The tier-1 dal leads; the tier-3 curry is ON the shelf now,
-       further down the order — reachable, not hidden. */
-    expect(cardOf(dal)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
+    /* The tier-1 dal is on the shelf, ahead of the tier-3 curry;
+       the curry is ON the shelf too, further down the order —
+       reachable, not hidden. (Dish wave 3, 2026-12-02: the shelf
+       outgrew the first page for both, so both are paged to here;
+       the contract — in-budget first, nothing hidden — is what the
+       assertions below and the status lines pin.) */
+    expect(revealCard(dal)).toBeTruthy();
     expect(revealCard(chickenCurry)).toBeTruthy();
   });
 
@@ -290,7 +298,7 @@ describe("DishesSection, browsing", () => {
     const cards = () =>
       screen.getAllByRole("button", { name: /, view recipe$/ });
     /* The status line still counts the whole library… */
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
     /* …but only the first page of cards is in the DOM. */
     expect(cards().length).toBe(48);
     expect(screen.getByRole("button", { name: /Show more/ })).toBeTruthy();
@@ -329,7 +337,7 @@ describe("DishesSection, the country shelf (M-251)", () => {
     seedAnswers({ country: "GR" });
     render(<DishesSection day={todayLocal()} />);
     expect(screen.getByText(/dishes from Greece/)).toBeTruthy();
-    expect(screen.getByText(/55 dishes/)).toBeTruthy();
+    expect(screen.getByText(/70 dishes/)).toBeTruthy();
     const cards = screen.getAllByRole("button", { name: /, view recipe$/ });
     expect(cards.length).toBe(48);
     for (const card of cards) {
@@ -359,13 +367,13 @@ describe("DishesSection, the country shelf (M-251)", () => {
     expect(
       screen.getByText(/no dishes from Iceland yet, showing the whole library/),
     ).toBeTruthy();
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
   });
 
   it("no country stated: no country line, the whole library (backward compatibility)", () => {
     render(<DishesSection day={todayLocal()} />);
     expect(screen.queryByText(/dishes from/)).toBeNull();
-    expect(screen.getByText(/1,551 dishes/)).toBeTruthy();
+    expect(screen.getByText(/2,551 dishes/)).toBeTruthy();
   });
 });
 

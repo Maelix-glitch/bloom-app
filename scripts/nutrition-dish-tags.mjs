@@ -65,6 +65,9 @@ const PARTS = [
   ["src/lib/nutrition/data/dishLibraryProteinWaveB.ts", "BALANCED_WAVE_B_DISHES"],
   ["src/lib/nutrition/data/dishLibraryProteinWaveC.ts", "PROTEIN_WAVE_C_DISHES"],
   ["src/lib/nutrition/data/dishLibraryProteinWaveC.ts", "BALANCED_WAVE_C_DISHES"],
+  ["src/lib/nutrition/data/dishLibraryWave1000India.ts", "WAVE1000_INDIA_DISHES"],
+  ["src/lib/nutrition/data/dishLibraryWave1000Kerala.ts", "WAVE1000_KERALA_DISHES"],
+  ["src/lib/nutrition/data/dishLibraryWave1000Intl.ts", "WAVE1000_INTL_DISHES"],
 ];
 
 const { deriveDishTags } = await load("src/lib/nutrition/dishTags.ts");
