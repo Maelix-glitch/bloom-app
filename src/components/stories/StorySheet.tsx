@@ -82,11 +82,11 @@ export function StorySheet({
       <div className="ssheet-backdrop" onClick={requestClose} aria-hidden />
       <div ref={sheetRef} className="ssheet" data-closing={closing || undefined}>
         <div className="ssheet-grip" aria-hidden />
-        <div className="flex items-start justify-between gap-3 px-5 pb-2 pt-1">
+        <div className="flex items-start justify-between gap-[var(--space-3)] px-[var(--space-4)] pb-[var(--space-2)] pt-[var(--space-1)]">
           <div className="min-w-0">
-            <h2 className="display text-[18px] leading-tight">{title}</h2>
+            <h2 className="display text-[length:var(--text-section)] leading-tight">{title}</h2>
             {subtitle ? (
-              <p className="mt-0.5 text-[length:var(--text-support)] text-muted-foreground">{subtitle}</p>
+              <p className="mt-[var(--space-1)] text-[length:var(--text-support)] text-muted-foreground">{subtitle}</p>
             ) : null}
           </div>
           <button
@@ -95,12 +95,12 @@ export function StorySheet({
             aria-label={`Close ${title}`}
             className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
           >
-            <X className="size-4" />
+            <X className="size-4.5" />
           </button>
         </div>
-        <div className="ssheet-scroll min-h-0 flex-1 px-5">{children}</div>
+        <div className="ssheet-scroll min-h-0 flex-1 px-[var(--space-4)]">{children}</div>
         {footer ? (
-          <div className="border-t border-border px-5 py-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+          <div className="border-t border-border px-[var(--space-4)] py-[var(--space-3)] pb-[max(14px,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         ) : null}

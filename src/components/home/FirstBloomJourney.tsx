@@ -199,7 +199,7 @@ export function FirstBloomJourney({
   if (folded) {
     return (
       <section
-        className="home-panel home-rise flex items-center justify-between gap-3 p-4 lg:hidden"
+        className="home-panel home-rise flex items-center justify-between gap-[var(--space-3)] p-[var(--space-4)] lg:hidden"
         data-testid="first-bloom-journey-folded"
         aria-label="First Bloom path, folded"
       >
@@ -222,7 +222,7 @@ export function FirstBloomJourney({
 
   return (
     <section
-      className="home-panel home-rise p-5 lg:hidden"
+      className="home-panel home-rise p-[var(--space-4)] lg:hidden"
       data-testid="first-bloom-journey"
       aria-labelledby="first-bloom-title"
     >
@@ -246,7 +246,7 @@ export function FirstBloomJourney({
           is ringed, what's ahead is an outline. Pure progress; the
           one action lives below, not on the dots. */}
       <ol
-        className="mt-5 grid"
+        className="mt-[var(--space-4)] grid"
         style={{ gridTemplateColumns: `repeat(${journey.steps.length}, minmax(0, 1fr))` }}
         aria-label="Your First Bloom progress"
       >
@@ -256,7 +256,7 @@ export function FirstBloomJourney({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "absolute right-1/2 top-[9px] h-px w-full",
+                  "absolute right-1/2 top-[var(--space-2)] h-px w-full",
                   step.done ? "bg-gold/50" : "bg-white/10",
                 )}
               />
@@ -272,6 +272,8 @@ export function FirstBloomJourney({
                     : "border border-white/20 bg-transparent",
               )}
             >
+              {/* M-295 exception (#17): the 18px pin does not fit this
+                  19px step circle — the check keeps its designed 12px. */}
               {step.done ? <Check className="size-3" strokeWidth={3} /> : null}
             </span>
             <span className="sr-only">
@@ -284,8 +286,8 @@ export function FirstBloomJourney({
 
       {/* The ONE current step: icon, its line, its single action, and
           the points the progression system itself pays for it. */}
-      <div className="mt-5 border-t border-white/[0.06] pt-4">
-        <div className="flex items-start gap-3">
+      <div className="mt-[var(--space-4)] border-t border-white/[0.06] pt-[var(--space-4)]">
+        <div className="flex items-start gap-[var(--space-3)]">
           <span
             aria-hidden
             className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"
@@ -296,10 +298,10 @@ export function FirstBloomJourney({
             <h3 className="text-[length:var(--text-body)] font-medium text-foreground">
               {current.title}
             </h3>
-            <p className="mt-1 text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+            <p className="mt-[var(--space-1)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
               {current.line}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="mt-[var(--space-3)] flex flex-wrap items-center gap-x-[var(--space-3)] gap-y-[var(--space-2)]">
               {action}
               {current.points !== null ? (
                 <span className="text-[length:var(--text-support)] font-medium text-gold">
@@ -313,13 +315,13 @@ export function FirstBloomJourney({
 
       {/* What's ahead, quietly — titles only, no boxes within the box. */}
       {upcoming.length > 0 ? (
-        <ul className="mt-4 space-y-1.5 border-t border-white/[0.06] pt-3">
+        <ul className="mt-[var(--space-4)] space-y-[var(--space-2)] border-t border-white/[0.06] pt-[var(--space-3)]">
           {upcoming.map((step) => {
             const Icon = STEP_ICON[step.id];
             return (
               <li
                 key={step.id}
-                className="flex items-center gap-2.5 text-[length:var(--text-support)] text-muted-foreground"
+                className="flex items-center gap-[var(--space-3)] text-[length:var(--text-support)] text-muted-foreground"
               >
                 <Icon className="size-3.5 shrink-0" aria-hidden strokeWidth={1.75} />
                 <span>{step.title}</span>
@@ -329,7 +331,7 @@ export function FirstBloomJourney({
         </ul>
       ) : null}
 
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="mt-[var(--space-4)] flex items-center justify-between gap-[var(--space-3)]">
         <p className="text-[length:var(--text-caption)] leading-[var(--leading-body)] text-muted-foreground">
           Bloom is open, every tab works. This path just shows you around.
         </p>

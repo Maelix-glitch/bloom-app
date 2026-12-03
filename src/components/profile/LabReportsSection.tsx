@@ -118,16 +118,16 @@ export function LabReportsSection() {
           a surface-2 ground with a rule — never the smallest, dimmest
           line here (diagnosis finding #15). */}
       <p className="note">
-        <Info className="size-4" aria-hidden />
+        <Info className="size-4.5" aria-hidden />
         <span>{LABS_DISCLAIMER}</span>
       </p>
 
       {groups.length === 0 ? (
         /* The empty state is a row (empty-state slice, diagnosis §C);
            the Add a result button below it is the action. */
-        <div className="empty-row mt-4">
+        <div className="empty-row mt-[var(--space-4)]">
           <span className="empty-row-icon" aria-hidden>
-            <FileText className="size-4" />
+            <FileText className="size-4.5" />
           </span>
           <p className="empty-row-text">
             <strong>No results yet.</strong> Add the values from a printed report and
@@ -136,7 +136,7 @@ export function LabReportsSection() {
           </p>
         </div>
       ) : (
-        <div className="mt-4 grid gap-5">
+        <div className="mt-[var(--space-4)] grid gap-[var(--space-4)]">
           {groups.map((group) => {
             const label = flagLabel(group.latest);
             const latest = group.latest;
@@ -167,27 +167,27 @@ export function LabReportsSection() {
                 {/* Value-first (Slice 5): the latest value is the
                     figure, the test name its label; the date and the
                     factual flag sit opposite as context. */}
-                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div className="flex flex-wrap items-start justify-between gap-x-[var(--space-4)] gap-y-[var(--space-2)]">
                   <div className="vstat">
                     <b>
                       {fmtValue(latest.value)} {latest.unit}
                     </b>
                     <span>{group.testName}</span>
                   </div>
-                  <div className="flex flex-col items-end gap-1.5">
+                  <div className="flex flex-col items-end gap-[var(--space-2)]">
                     <span className="text-[length:var(--text-caption)] text-faint">
                       {fmtDate(latest.reportDate)}
                       {latest.labName ? ` · ${latest.labName}` : ""}
                     </span>
                     {label ? (
-                      <span className="inline-block rounded-full border border-border px-2 py-0.5 text-[length:var(--text-caption)] text-[color:var(--text-secondary)]">
+                      <span className="inline-block rounded-full border border-border px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-caption)] text-[color:var(--text-secondary)]">
                         {label}
                       </span>
                     ) : null}
                   </div>
                 </div>
                 {range ? (
-                  <div className="mt-2.5 flex items-center gap-3">
+                  <div className="mt-[var(--space-3)] flex items-center gap-[var(--space-3)]">
                     <div
                       className="meter flex-1"
                       role="progressbar"
@@ -204,18 +204,18 @@ export function LabReportsSection() {
                   </div>
                 ) : null}
                 {latest.refLow !== undefined || latest.refHigh !== undefined ? (
-                  <div className="mt-1.5 text-[length:var(--text-caption)] text-faint">
+                  <div className="mt-[var(--space-2)] text-[length:var(--text-caption)] text-faint">
                     Range on your report:{" "}
                     {latest.refLow !== undefined ? fmtValue(latest.refLow) : "-"} to{" "}
                     {latest.refHigh !== undefined ? fmtValue(latest.refHigh) : "-"} {latest.unit}
                   </div>
                 ) : null}
                 {group.points.length > 1 ? (
-                  <ul className="mt-2 grid gap-1">
+                  <ul className="mt-[var(--space-2)] grid gap-[var(--space-1)]">
                     {[...group.points].reverse().map((point) => (
                       <li
                         key={point.result.id}
-                        className="flex flex-wrap items-baseline gap-x-2 text-[length:var(--text-caption)] text-[color:var(--text-secondary)]"
+                        className="flex flex-wrap items-baseline gap-x-[var(--space-2)] text-[length:var(--text-caption)] text-[color:var(--text-secondary)]"
                       >
                         <span>{fmtDate(point.result.reportDate)}</span>
                         <span>
@@ -238,7 +238,7 @@ export function LabReportsSection() {
                     ))}
                   </ul>
                 ) : (
-                  <div className="mt-1">
+                  <div className="mt-[var(--space-1)]">
                     <button
                       type="button"
                       className="text-[length:var(--text-caption)] text-faint underline underline-offset-2"
@@ -255,8 +255,8 @@ export function LabReportsSection() {
         </div>
       )}
 
-      <div className="mt-4">
-        <button type="button" className="pf-btn h-10 px-4" onClick={() => setFormOpen(true)}>
+      <div className="mt-[var(--space-4)]">
+        <button type="button" className="pf-btn h-10 px-[var(--space-4)]" onClick={() => setFormOpen(true)}>
           Add a result
         </button>
       </div>
@@ -269,8 +269,8 @@ export function LabReportsSection() {
         saved result earns is still computed only against the range
         entered here, from the person's own report. */}
     <BloomSheet open={formOpen} onClose={closeForm} title="Add a lab result">
-      <div className="bsheet-scroll px-5 pb-6 pt-6 sm:px-7">
-        <div className="flex items-start justify-between gap-4">
+      <div className="bsheet-scroll px-[var(--space-4)] pb-[var(--space-5)] pt-[var(--space-5)] sm:px-[var(--space-6)]">
+        <div className="flex items-start justify-between gap-[var(--space-4)]">
           <h2 className="font-display text-[length:var(--text-title)] leading-tight text-foreground">
             Add a result
           </h2>
@@ -281,17 +281,17 @@ export function LabReportsSection() {
             onClick={closeForm}
             aria-label="Close"
           >
-            <X className="size-4" aria-hidden />
+            <X className="size-4.5" aria-hidden />
           </Button>
         </div>
         <form
-          className="mt-5 grid gap-3"
+          className="mt-[var(--space-4)] grid gap-[var(--space-3)]"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
           }}
         >
-          <div className="grid gap-1.5">
+          <div className="grid gap-[var(--space-2)]">
             <label className={inputLabel} htmlFor="lab-test-name">
               Test name (as printed on the report)
             </label>
@@ -303,8 +303,8 @@ export function LabReportsSection() {
               autoComplete="off"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5">
+          <div className="grid grid-cols-2 gap-[var(--space-3)]">
+            <div className="grid gap-[var(--space-2)]">
               <label className={inputLabel} htmlFor="lab-value">
                 Value
               </label>
@@ -317,7 +317,7 @@ export function LabReportsSection() {
                 placeholder="5.6"
               />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid gap-[var(--space-2)]">
               <label className={inputLabel} htmlFor="lab-unit">
                 Unit (as printed)
               </label>
@@ -330,7 +330,7 @@ export function LabReportsSection() {
               />
             </div>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid gap-[var(--space-2)]">
             <label className={inputLabel} htmlFor="lab-date">
               Date on the report
             </label>
@@ -341,8 +341,8 @@ export function LabReportsSection() {
               onChange={(e) => setReportDate(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="grid gap-1.5">
+          <div className="grid grid-cols-2 gap-[var(--space-3)]">
+            <div className="grid gap-[var(--space-2)]">
               <label className={inputLabel} htmlFor="lab-ref-low">
                 Range on the report, low (optional)
               </label>
@@ -354,7 +354,7 @@ export function LabReportsSection() {
                 onChange={(e) => setRefLow(e.target.value)}
               />
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid gap-[var(--space-2)]">
               <label className={inputLabel} htmlFor="lab-ref-high">
                 Range on the report, high (optional)
               </label>
@@ -367,7 +367,7 @@ export function LabReportsSection() {
               />
             </div>
           </div>
-          <div className="grid gap-1.5">
+          <div className="grid gap-[var(--space-2)]">
             <label className={inputLabel} htmlFor="lab-name">
               Lab name (optional)
             </label>
@@ -383,13 +383,13 @@ export function LabReportsSection() {
               {error}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" className="pf-btn h-10 px-4">
+          <div className="flex flex-wrap gap-[var(--space-2)]">
+            <button type="submit" className="pf-btn h-10 px-[var(--space-4)]">
               Save result
             </button>
             <button
               type="button"
-              className="pf-btn pf-btn--ghost h-10 px-4"
+              className="pf-btn pf-btn--ghost h-10 px-[var(--space-4)]"
               onClick={closeForm}
             >
               Cancel

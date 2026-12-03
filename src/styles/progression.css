@@ -784,8 +784,12 @@
 .pg-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.9rem;
+  gap: var(--space-2);
+  /* M-295 (UI micro-audit #23): pg chips are controls (aria-pressed
+     toggles) — they draw at the 44px floor at every pointer; the B1
+     coarse-pointer-only floor below is retired. */
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--pg-line-soft);
   background: color-mix(in oklab, var(--surface) 45%, transparent);
@@ -816,13 +820,10 @@
   opacity: 0.7;
 }
 
-/* B1: on touch devices every button's hit area is at least 44px tall —
-   the desktop chip keeps the rulebook's 32px spec density. */
-@media (pointer: coarse) {
-  .pg-chip {
-    min-height: 44px;
-  }
-}
+/* B1 — SUPERSEDED by M-295 (UI micro-audit #23): the coarse-pointer-only
+   44px floor that stood here is retired; the chip's base rule now holds
+   min-height: 44px at every pointer (one height per role). The B1
+   rulebook's 32px desktop density no longer applies to these controls. */
 
 .pg-goals-grid {
   display: grid;

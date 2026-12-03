@@ -282,7 +282,7 @@ export function CoachSidebarContent({
             aria-pressed={mode === item.id}
             onClick={() => onModeChange(item.id)}
           >
-            <span className="inline-flex items-center justify-center gap-1.5">
+            <span className="inline-flex items-center justify-center gap-[var(--space-2)]">
               <BloomIcon name={item.glyph} size={14} />
               {item.label}
             </span>

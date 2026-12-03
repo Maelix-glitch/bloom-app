@@ -143,48 +143,48 @@ function PublicProfilePage() {
     >
       <BloomHeader />
       <Atmosphere />
-      <main className="relative mx-auto w-full max-w-[720px] px-5 pb-24 pt-12 sm:px-8">
+      <main className="relative mx-auto w-full max-w-[720px] px-[var(--space-4)] pb-24 pt-[var(--space-10)] sm:px-[var(--space-6)]">
         {state.status === "loading" ? (
-          <div className="flex items-center justify-center gap-3 py-32 text-faint">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
+          <div className="flex items-center justify-center gap-[var(--space-3)] py-32 text-faint">
+            <Loader2 className="size-4.5 animate-spin" aria-hidden />
             <span className="mono text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)]">
               Opening the space…
             </span>
           </div>
         ) : state.status === "error" ? (
-          <div className="panel mx-auto mt-14 max-w-[480px] p-8 text-center">
+          <div className="panel mx-auto mt-[var(--space-12)] max-w-[480px] p-[var(--space-6)] text-center">
             <p className="display text-[length:var(--text-title)]">Something went wrong.</p>
             <button
               type="button"
               onClick={() => setState({ status: "retry" })}
-              className="mono mt-4 rounded-full border border-border px-4 py-2 text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground hover:text-foreground"
+              className="mono mt-[var(--space-4)] rounded-full border border-border px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground hover:text-foreground"
             >
               Try again
             </button>
           </div>
         ) : state.status === "done" && state.payload?.private ? (
-          <div className="mx-auto mt-14 max-w-[480px] rounded-2xl border border-border bg-surface/40 p-[var(--bloom-card-pad)] text-center">
-            <Lock className="mx-auto size-5 text-faint" strokeWidth={1.5} aria-hidden />
-            <h1 className="display mt-5 text-[24px]">This space is private.</h1>
-            <p className="mt-2.5 text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
+          <div className="mx-auto mt-[var(--space-12)] max-w-[480px] rounded-2xl border border-border bg-surface/40 p-[var(--bloom-card-pad)] text-center">
+            <Lock className="mx-auto size-4.5 text-faint" strokeWidth={1.5} aria-hidden />
+            <h1 className="display mt-[var(--space-4)] text-[length:var(--text-page)]">This space is private.</h1>
+            <p className="mt-[var(--space-3)] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
               @{handle} keeps their Bloom to themselves right now, and that's okay.
             </p>
             <Link
               to="/"
-              className="mono mt-6 inline-block rounded-full border border-border px-4 py-2 text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground transition-colors hover:text-foreground"
+              className="mono mt-[var(--space-5)] inline-block rounded-full border border-border px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground transition-colors hover:text-foreground"
             >
               Back to Bloom
             </Link>
           </div>
         ) : !model ? (
-          <div className="mx-auto mt-14 max-w-[480px] text-center">
-            <h1 className="display text-[24px]">No Bloom space here yet.</h1>
-            <p className="mt-2.5 text-[length:var(--text-support)] text-muted-foreground">
+          <div className="mx-auto mt-[var(--space-12)] max-w-[480px] text-center">
+            <h1 className="display text-[length:var(--text-page)]">No Bloom space here yet.</h1>
+            <p className="mt-[var(--space-3)] text-[length:var(--text-support)] text-muted-foreground">
               @{handle} isn't a name in Bloom.
             </p>
             <Link
               to="/"
-              className="mono mt-6 inline-block rounded-full border border-border px-4 py-2 text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground transition-colors hover:text-foreground"
+              className="mono mt-[var(--space-5)] inline-block rounded-full border border-border px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground transition-colors hover:text-foreground"
             >
               Back to Bloom
             </Link>

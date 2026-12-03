@@ -102,7 +102,7 @@ export function QuickPalette({
                 }}
               >
                 <span className="coach-palette-row-icon">
-                  <MessageSquarePlus className="size-4" aria-hidden="true" />
+                  <MessageSquarePlus className="size-4.5" aria-hidden="true" />
                 </span>
                 <span>
                   <strong>New conversation</strong>

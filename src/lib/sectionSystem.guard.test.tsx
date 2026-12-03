@@ -134,12 +134,15 @@ describe("section system — stylesheet pins", () => {
     expect(body).toContain("scroll-margin-top: 80px");
   });
 
-  it(".section-head__title is the serif 24px step; the subtitle is the 14px secondary step", () => {
+  it(".section-head__title is the serif page step; the subtitle is the 14px secondary step", () => {
     const title = rulesFor("styles/nutrition.css", ".section-head__title");
     expect(title.length, ".section-head__title rule exists").toBeGreaterThan(0);
     const titleBody = title.map((b) => b.body).join("\n");
     expect(titleBody).toContain("font-family: var(--font-display)");
-    expect(titleBody).toContain("font-size: 1.5rem");
+    /* M-295 (UI micro-audit #13/#15): the title's 1.5rem (24px) literal
+       joins the house type scale as --text-page (the clamp step,
+       25.6–36px) — the pin keeps its exact-declaration strength. */
+    expect(titleBody).toContain("font-size: var(--text-page)");
     const sub = rulesFor("styles/nutrition.css", ".section-head__sub");
     expect(sub.length, ".section-head__sub rule exists").toBeGreaterThan(0);
     expect(sub.map((b) => b.body).join("\n")).toContain("font-size: var(--text-callout)");

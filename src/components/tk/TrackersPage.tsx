@@ -150,7 +150,7 @@ export function TrackersPage({ theme = "nocturne" }: { theme?: string }) {
           <>
             {/* Chapter signposts (F-42, M-204): the page is a long
                 stack; two quiet markers name its chapters. */}
-            <ChapterMark label="Today" className="mb-6" />
+            <ChapterMark label="Today" className="mb-[var(--space-5)]" />
             {/* ------------------------------ the flower ---------------------------- */}
             <FeelIn as="section" className="at-board">
               <div className="at-flower-col">
@@ -320,7 +320,7 @@ export function TrackersPage({ theme = "nocturne" }: { theme?: string }) {
 
             {hasDays ? (
               <>
-                <ChapterMark label="Your record" className="mt-14" />
+                <ChapterMark label="Your record" className="mt-[var(--space-12)]" />
                 {/* ------------------------------ the route --------------------------- */}
                 {/* The route renders only when a series actually has a
                     logged day — a record of notes alone would otherwise

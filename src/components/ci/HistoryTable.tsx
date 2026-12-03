@@ -54,7 +54,7 @@ export function HistoryTable({
         note="Lengths marked as not counted stay out of the average, too short or too long to be a real cycle, or a cycle you excluded yourself (illness, travel, stress). Fix the gap, or include the cycle again, and the average corrects itself."
         aside={
           onExport || onImport ? (
-            <span className="flex flex-wrap items-center gap-1.5">
+            <span className="flex flex-wrap items-center gap-[var(--space-2)]">
               {onImport ? (
                 <Button
                   variant="ghost"
@@ -84,14 +84,14 @@ export function HistoryTable({
       />
 
       {ordered.length === 0 ? (
-        <p className="mt-5 rounded-[var(--ci-radius-md)] border border-dashed px-4 py-8 text-center text-[13px] ci-muted ci-hair">
+        <p className="mt-[var(--space-4)] rounded-[var(--ci-radius-md)] border border-dashed px-[var(--space-4)] py-[var(--space-6)] text-center text-[length:var(--text-support)] ci-muted ci-hair">
           Nothing logged yet. Add your first period above and this table fills in, the second entry
           is where predictions begin.
         </p>
       ) : (
         <>
           {/* table on wider screens */}
-          <div className="ci-scroll mt-4 hidden overflow-x-auto md:block">
+          <div className="ci-scroll mt-[var(--space-4)] hidden overflow-x-auto md:block">
             <table className="ci-table">
               <thead>
                 <tr>
@@ -115,17 +115,17 @@ export function HistoryTable({
                           {formatDate(entry.start)}
                         </span>
                         {entry.end ? (
-                          <span className="mt-0.5 block text-[length:var(--text-caption)] ci-muted">
+                          <span className="mt-[var(--space-1)] block text-[length:var(--text-caption)] ci-muted">
                             {formatDateShort(entry.start)} - {formatDateShort(entry.end)}
                           </span>
                         ) : (
-                          <span className="mt-0.5 block text-[length:var(--text-caption)] ci-muted">
+                          <span className="mt-[var(--space-1)] block text-[length:var(--text-caption)] ci-muted">
                             no last day logged
                           </span>
                         )}
                         {entry.excluded ? (
                           <span
-                            className="ci-badge mt-1.5"
+                            className="ci-badge mt-[var(--space-2)]"
                             data-testid="cycle-excluded-badge"
                             title="Kept in your history, left out of your averages and predictions. Include it again any time."
                           >
@@ -138,7 +138,7 @@ export function HistoryTable({
                           <span className="ci-muted">first entry</span>
                         ) : gap && !gap.plausible ? (
                           <span
-                            className="inline-flex items-center gap-1.5 text-[length:var(--text-support)]"
+                            className="inline-flex items-center gap-[var(--space-2)] text-[length:var(--text-support)]"
                             style={{ color: "var(--ci-ovulation)" }}
                             title={gap.reason ?? undefined}
                           >
@@ -162,7 +162,7 @@ export function HistoryTable({
                         )}
                       </td>
                       <td>
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="flex items-center justify-end gap-[var(--space-1)]">
                           <Button
                             variant="ghost"
                             size="sm"
@@ -200,7 +200,7 @@ export function HistoryTable({
                             </Button>
                           ) : null}
                           {confirmId === entry.id ? (
-                            <span className="flex items-center gap-1">
+                            <span className="flex items-center gap-[var(--space-1)]">
                               <Button
                                 variant="danger"
                                 size="sm"
@@ -237,27 +237,27 @@ export function HistoryTable({
           </div>
 
           {/* stacked on mobile */}
-          <ul className="mt-4 space-y-2.5 md:hidden">
+          <ul className="mt-[var(--space-4)] space-y-[var(--space-3)] md:hidden">
             {ordered.map((entry) => {
               const gap = gapFor(entry.id);
               return (
                 <li
                   key={entry.id}
-                  className="rounded-[var(--ci-radius-md)] border px-3.5 py-3 ci-hair"
+                  className="rounded-[var(--ci-radius-md)] border px-[var(--space-3)] py-[var(--space-3)] ci-hair"
                   style={
                     gap && !gap.plausible
                       ? { background: "color-mix(in oklab, var(--ci-ovulation) 7%, transparent)" }
                       : undefined
                   }
                 >
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="text-[14px] font-medium">{formatDate(entry.start)}</p>
+                  <div className="flex items-baseline justify-between gap-[var(--space-3)]">
+                    <p className="text-[length:var(--text-callout)] font-medium">{formatDate(entry.start)}</p>
                     {gap ? (
                       gap.plausible ? (
-                        <p className="ci-num text-[12px] ci-soft">{gap.days}d cycle</p>
+                        <p className="ci-num text-[length:var(--text-caption)] ci-soft">{gap.days}d cycle</p>
                       ) : (
                         <p
-                          className="flex items-center gap-1.5 text-[12px]"
+                          className="flex items-center gap-[var(--space-2)] text-[length:var(--text-caption)]"
                           style={{ color: "var(--ci-ovulation)" }}
                         >
                           <TriangleAlert size={12} aria-hidden />
@@ -265,10 +265,10 @@ export function HistoryTable({
                         </p>
                       )
                     ) : (
-                      <p className="text-[12px] ci-muted">first entry</p>
+                      <p className="text-[length:var(--text-caption)] ci-muted">first entry</p>
                     )}
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] ci-muted">
+                  <div className="mt-[var(--space-2)] flex flex-wrap items-center gap-x-[var(--space-3)] gap-y-[var(--space-1)] text-[length:var(--text-caption)] ci-muted">
                     {entry.end ? (
                       <span>
                         {formatDateShort(entry.start)} - {formatDateShort(entry.end)}
@@ -286,7 +286,7 @@ export function HistoryTable({
                       <span className="line-clamp-2 basis-full">{entry.notes}</span>
                     ) : null}
                   </div>
-                  <div className="mt-2.5 flex items-center gap-1">
+                  <div className="mt-[var(--space-3)] flex items-center gap-[var(--space-1)]">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -349,14 +349,14 @@ export function HistoryTable({
       )}
 
       {ordered.length > 0 ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 ci-hair">
+        <div className="mt-[var(--space-4)] flex flex-wrap items-center justify-between gap-[var(--space-3)] border-t pt-[var(--space-4)] ci-hair">
           <p className="text-[length:var(--text-caption)] ci-muted">
             {ordered.length} {ordered.length === 1 ? "entry" : "entries"} ·{" "}
             {storedOn === "account" ? "on your account" : "stored on this device"}
           </p>
           {confirmClear ? (
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] ci-soft">Delete all {ordered.length} entries?</span>
+            <span className="flex flex-wrap items-center gap-[var(--space-2)]">
+              <span className="text-[length:var(--text-caption)] ci-soft">Delete all {ordered.length} entries?</span>
               <Button
                 variant="danger"
                 size="sm"

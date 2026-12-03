@@ -55,13 +55,13 @@ export function ShapeSheet({
       onClose={onClose}
       footer={
         <button type="button" className="se-sheet-btn se-sheet-btn-danger" onClick={onRemove}>
-          <Trash2 className="size-3.5" aria-hidden /> Remove shape
+          <Trash2 className="size-4.5" aria-hidden /> Remove shape
         </button>
       }
     >
       <div className="se-panel">
         {SHAPE_GROUPS.map((g) => (
-          <div key={g.id} className="flex flex-col gap-1.5">
+          <div key={g.id} className="flex flex-col gap-[var(--space-2)]">
             <FieldLabel>{g.label}</FieldLabel>
             <div className="se-shape-grid">
               {SHAPES.filter((s) => s.group === g.id).map((s) => (
@@ -254,10 +254,10 @@ export function LayersSheet({
               </span>
               <span className="se-layer-name">{labelFor(el)}</span>
               {el.locked ? (
-                <Lock className="size-3 shrink-0 opacity-60" aria-label="Locked" />
+                <Lock className="size-4.5 shrink-0 opacity-60" aria-label="Locked" />
               ) : null}
               {el.visible === false ? (
-                <EyeOff className="size-3 shrink-0 opacity-60" aria-label="Hidden" />
+                <EyeOff className="size-4.5 shrink-0 opacity-60" aria-label="Hidden" />
               ) : null}
             </button>
             <span className="se-layer-ops">
@@ -268,7 +268,7 @@ export function LayersSheet({
                 aria-label={`Bring ${labelFor(el)} forward`}
                 className="se-op-btn"
               >
-                <ArrowUpToLine className="size-3.5" aria-hidden />
+                <ArrowUpToLine className="size-4.5" aria-hidden />
               </button>
               <button
                 type="button"
@@ -277,7 +277,7 @@ export function LayersSheet({
                 aria-label={`Send ${labelFor(el)} backward`}
                 className="se-op-btn"
               >
-                <ArrowDownToLine className="size-3.5" aria-hidden />
+                <ArrowDownToLine className="size-4.5" aria-hidden />
               </button>
               <button
                 type="button"
@@ -286,9 +286,9 @@ export function LayersSheet({
                 className="se-op-btn"
               >
                 {el.visible === false ? (
-                  <EyeOff className="size-3.5" aria-hidden />
+                  <EyeOff className="size-4.5" aria-hidden />
                 ) : (
-                  <Eye className="size-3.5" aria-hidden />
+                  <Eye className="size-4.5" aria-hidden />
                 )}
               </button>
               <button
@@ -298,9 +298,9 @@ export function LayersSheet({
                 className="se-op-btn"
               >
                 {el.locked ? (
-                  <Unlock className="size-3.5" aria-hidden />
+                  <Unlock className="size-4.5" aria-hidden />
                 ) : (
-                  <Lock className="size-3.5" aria-hidden />
+                  <Lock className="size-4.5" aria-hidden />
                 )}
               </button>
               <button
@@ -309,7 +309,7 @@ export function LayersSheet({
                 aria-label={`Duplicate ${labelFor(el)}`}
                 className="se-op-btn"
               >
-                <Copy className="size-3.5" aria-hidden />
+                <Copy className="size-4.5" aria-hidden />
               </button>
               <button
                 type="button"
@@ -317,7 +317,7 @@ export function LayersSheet({
                 aria-label={`Delete ${labelFor(el)}`}
                 className="se-op-btn se-op-btn-danger"
               >
-                <Trash2 className="size-3.5" aria-hidden />
+                <Trash2 className="size-4.5" aria-hidden />
               </button>
             </span>
           </li>
@@ -438,7 +438,7 @@ function SelectedDataControls({
     <div className="se-panel">
       <div className="se-divider" aria-hidden />
       <FieldLabel>This widget</FieldLabel>
-      <div className="flex gap-1 overflow-x-auto pb-1" role="radiogroup" aria-label="Widget style">
+      <div className="flex gap-[var(--space-1)] overflow-x-auto pb-[var(--space-1)]" role="radiogroup" aria-label="Widget style">
         {VARIANTS.map((v) => (
           <button
             key={v.id}
@@ -473,7 +473,7 @@ function SelectedDataControls({
       <ColorField label="Accent" value="#EED9A4" onChange={(c) => c && onPatch({ accent: c })} />
       {onRemove ? (
         <button type="button" className="se-sheet-btn se-sheet-btn-danger" onClick={onRemove}>
-          <Trash2 className="size-3.5" aria-hidden /> Remove widget
+          <Trash2 className="size-4.5" aria-hidden /> Remove widget
         </button>
       ) : null}
     </div>

@@ -225,7 +225,9 @@
 
 .coach-mode-chip {
   flex: 1;
-  height: 30px;
+  /* M-295 (UI micro-audit #23): control chips draw at the 44px floor —
+     the M-202 ::after tap-area expansion below is retired for chips. */
+  min-height: 44px;
   border-radius: var(--radius-control);
   border: none;
   color: var(--faint-strong);
@@ -703,8 +705,8 @@
 .coach-palette-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
+  gap: var(--space-2);
+  min-height: 44px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: none;
@@ -732,9 +734,9 @@
 .coach-context-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 13px;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: none;
   background: var(--dbx-tone);
@@ -2541,8 +2543,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 32px;
+  gap: var(--space-2);
+  min-height: 44px;
   border-radius: var(--radius-control);
   border: none;
   background: transparent;
@@ -3652,38 +3654,6 @@
   content: "";
   position: absolute;
   inset: -7px;
-}
-.coach-mode-chip {
-  position: relative;
-}
-.coach-mode-chip::after {
-  content: "";
-  position: absolute;
-  inset: -7px 0;
-}
-.coach-palette-btn {
-  position: relative;
-}
-.coach-palette-btn::after {
-  content: "";
-  position: absolute;
-  inset: -5px 0;
-}
-.coach-context-chip {
-  position: relative;
-}
-.coach-context-chip::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
-}
-.coach-panel-tab {
-  position: relative;
-}
-.coach-panel-tab::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
 }
 /* M-294: the rail fab (36×36) was the one Coach control with no
    floor at all — it takes the same tap-area expansion here. */

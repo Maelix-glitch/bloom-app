@@ -20,7 +20,7 @@ function HeatmapImpl({ cells }: { cells: HeatCell[] }) {
   const bestBand = TIME_BANDS.find((b) => b.key === best?.band);
 
   return (
-    <Panel className="p-6" glow="sky">
+    <Panel className="p-[var(--space-5)]" glow="sky">
       <SectionHead
         title="Mood by day & time"
         sub="Where in the week your emotional states actually cluster."
@@ -28,7 +28,7 @@ function HeatmapImpl({ cells }: { cells: HeatCell[] }) {
           bestBand && populated.length >= 4 ? (
             <p className="mono max-w-[24ch] text-right text-[length:var(--text-meta)] text-muted-foreground">
               Strongest window
-              <span className="ml-2 text-sky">{bestBand.range}</span>
+              <span className="ml-[var(--space-2)] text-sky">{bestBand.range}</span>
             </p>
           ) : null
         }
@@ -40,10 +40,10 @@ function HeatmapImpl({ cells }: { cells: HeatCell[] }) {
         </Insufficient>
       ) : (
         <div className="relative">
-          <div className="grid grid-cols-[64px_repeat(4,1fr)] gap-1.5">
+          <div className="grid grid-cols-[64px_repeat(4,1fr)] gap-[var(--space-2)]">
             <div />
             {TIME_BANDS.map((b) => (
-              <div key={b.key} className="pb-2 text-center">
+              <div key={b.key} className="pb-[var(--space-2)] text-center">
                 <p className="mono text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
                   {b.label}
                 </p>
@@ -102,8 +102,8 @@ function HeatmapImpl({ cells }: { cells: HeatCell[] }) {
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-            <div className="mono flex items-center gap-2 text-[length:var(--text-micro)] text-faint-strong">
+          <div className="mt-[var(--space-4)] flex flex-wrap items-center justify-between gap-[var(--space-4)] border-t border-border pt-[var(--space-4)]">
+            <div className="mono flex items-center gap-[var(--space-2)] text-[length:var(--text-micro)] text-faint-strong">
               <span>low</span>
               <span
                 className="h-1.5 w-28 rounded-full"
@@ -112,7 +112,7 @@ function HeatmapImpl({ cells }: { cells: HeatCell[] }) {
               <span>high</span>
             </div>
             {hover && hover.count > 0 ? (
-              <div className="mono flex flex-wrap gap-4 text-[length:var(--text-meta)]">
+              <div className="mono flex flex-wrap gap-[var(--space-4)] text-[length:var(--text-meta)]">
                 <span className="text-faint">
                   {WEEKDAYS[ORDER.indexOf(hover.weekday)]} ·{" "}
                   {TIME_BANDS.find((b) => b.key === hover.band)?.label}

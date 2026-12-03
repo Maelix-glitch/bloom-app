@@ -31,22 +31,22 @@ export interface EmptyStateProps {
 
 export function EmptyState({ title, description, action, glyph, className }: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center px-6 py-12 text-center", className)}>
+    <div className={cn("flex flex-col items-center px-[var(--space-5)] py-[var(--space-10)] text-center", className)}>
       <div
         aria-hidden
         className="flex h-16 w-16 items-center justify-center rounded-full border border-border-subtle bg-surface-2 text-gold"
       >
         {glyph ?? <BloomIcon name="empty-garden" size={28} />}
       </div>
-      <h3 className="mt-5 font-display text-[length:var(--text-title)] font-medium leading-tight text-foreground">
+      <h3 className="mt-[var(--space-4)] font-display text-[length:var(--text-title)] font-medium leading-tight text-foreground">
         {title}
       </h3>
       {description ? (
-        <p className="mt-2 max-w-[42ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-2)] max-w-[42ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
           {description}
         </p>
       ) : null}
-      {action ? <div className="mt-6">{action}</div> : null}
+      {action ? <div className="mt-[var(--space-5)]">{action}</div> : null}
     </div>
   );
 }

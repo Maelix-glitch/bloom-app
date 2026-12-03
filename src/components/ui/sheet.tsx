@@ -40,7 +40,7 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
 
 const sheetVariants = cva(
-  "fixed z-[2001] gap-4 border-border bg-surface p-6 shadow-dialog transition ease-out-expo data-[state=closed]:duration-[var(--motion-standard)] data-[state=open]:duration-[var(--motion-page)] data-[state=open]:animate-in data-[state=closed]:animate-out",
+  "fixed z-[2001] gap-[var(--space-4)] border-border bg-surface p-[var(--space-5)] shadow-dialog transition ease-out-expo data-[state=closed]:duration-[var(--motion-standard)] data-[state=open]:duration-[var(--motion-page)] data-[state=open]:animate-in data-[state=closed]:animate-out",
   {
     variants: {
       side: {
@@ -79,7 +79,7 @@ const SheetContent = React.forwardRef<
       {...props}
     >
       {showCloseButton ? (
-        <SheetPrimitive.Close className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground cursor-pointer transition-colors duration-[var(--motion-standard)] ease-out-expo hover:bg-surface-3 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none after:absolute after:inset-[-7px] after:rounded-full after:content-['']">
+        <SheetPrimitive.Close className="absolute right-[var(--space-4)] top-[var(--space-4)] rounded-full p-[var(--space-2)] text-muted-foreground cursor-pointer transition-colors duration-[var(--motion-standard)] ease-out-expo hover:bg-surface-3 hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none after:absolute after:inset-[-7px] after:rounded-full after:content-['']">
           <X className="h-[18px] w-[18px]" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
@@ -91,13 +91,13 @@ const SheetContent = React.forwardRef<
 SheetContent.displayName = SheetPrimitive.Content.displayName;
 
 const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...props} />
+  <div className={cn("flex flex-col space-y-[var(--space-2)] text-center sm:text-left", className)} {...props} />
 );
 SheetHeader.displayName = "SheetHeader";
 
 const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
-    className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)}
+    className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-[var(--space-2)]", className)}
     {...props}
   />
 );

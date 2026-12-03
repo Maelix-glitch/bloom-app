@@ -398,7 +398,7 @@ export function GoalsBoard({
             </>
           }
           description="Try a different filter, or just keep doing what you are doing."
-          className="py-8"
+          className="py-[var(--space-6)]"
         />
       ) : null}
 

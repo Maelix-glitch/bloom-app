@@ -410,7 +410,7 @@ function TodayPage() {
                   legitimately differ from the reader's (React #418). The
                   client value wins on hydration; the swap is one word. */}
               <h1
-                className="font-display text-4xl font-light leading-[1.02] tracking-tight sm:text-6xl"
+                className="font-display text-4xl font-light leading-[var(--leading-tight)] tracking-tight sm:text-6xl"
                 suppressHydrationWarning
               >
                 {firstName ? (

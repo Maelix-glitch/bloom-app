@@ -76,7 +76,7 @@
 }
 .section-head__title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-page);
   line-height: var(--leading-section);
   color: var(--foreground);
 }
@@ -1855,6 +1855,11 @@ a.day-path__label:hover {
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--dbx-hairline);
 }
+/* M-224 (owner's Liquid Glass correction, 2026-11-23): the M-221
+   glass block that stood in this stylesheet (the day card, the Twin tiles, the
+   grocery plate + sticky bar, the bought-row wash) is REMOVED —
+   glass belongs to the floating layer only, and these surfaces
+   keep the solid treatments their own rules carry. */
 /* =====================================================================
    M-198 — "Your whole day" as the Day Arc.
    The M-196 ribbon is retired: the owner reviewed a preview of
@@ -2394,14 +2399,290 @@ a.day-path__label:hover {
   }
 }
 
+/* --------------------------- provenance badge --------------------------- */
+
+.nut-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  padding: 0.1rem 0.55rem;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.nut-badge[data-kind="usda"] {
+  border-color: color-mix(in oklab, var(--sage) 35%, transparent);
+  background: color-mix(in oklab, var(--sage) 12%, transparent);
+  color: var(--sage);
+}
+.nut-badge[data-kind="user_entered"] {
+  border-color: color-mix(in oklab, var(--gold) 35%, transparent);
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  color: var(--gold);
+}
+.nut-badge[data-kind="coach_estimate"] {
+  border-color: color-mix(in oklab, var(--rose) 35%, transparent);
+  background: color-mix(in oklab, var(--rose) 12%, transparent);
+  color: var(--rose);
+  font-style: italic;
+}
+/* The source-chip rule (system slice, diagnosis §N): a SOLID outline
+   means measured, a DASHED outline means estimated — on every chip,
+   everywhere. Users learn it once and trust it from then on. */
+.nut-badge[data-estimate="true"] {
+  border-style: dashed;
+}
+.nut-badge[data-kind="recipe"] {
+  border-color: color-mix(in oklab, var(--sky) 35%, transparent);
+  background: color-mix(in oklab, var(--sky) 12%, transparent);
+  color: var(--sky);
+}
+
+/* --------------------- tiles (anti-document brief v3) -------------------- */
+/* The tile system: state first, sentence second. A tile is the unit a
+   display surface is built from — one anchor figure, one status badge,
+   at most one short line of prose. Bloom tokens throughout; the class
+   names are the brief's. Source chips are .nut-badge (above) with the
+   .src-chip marker: the same solid = measured / dashed = estimated
+   rule, keyed off data-estimate like every other chip. */
+
+.src-chip {
+  font-size: var(--text-caption);
+}
+
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  /* Inset block inside the 24px card: a step down the radius ladder. */
+  border-radius: 1rem;
+  min-block-size: 11rem;
+}
+.tile__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tile__head h3 {
+  font-size: var(--text-callout);
+  font-weight: 600;
+  line-height: var(--leading-callout);
+  color: var(--text-secondary);
+}
+.tile__figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+.tile__figure strong {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: var(--leading-tight);
+  font-weight: 400;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+/* The one gold figure per screen (brief v3): the most meaningful
+   ready signal, marked at the usage site with data-gold. */
+.tile__figure[data-gold="true"] strong {
+  color: var(--gold);
+}
+.tile__figure span {
+  font-size: var(--text-callout);
+  color: var(--text-secondary);
+}
+.tile__hint {
+  font-size: var(--text-support);
+  line-height: var(--leading-support);
+  color: var(--text-secondary);
+  margin: 0;
+}
+.tile__foot {
+  margin-block-start: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.tile[data-state="gathering"] {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--border);
+}
+.tile[data-state="gathering"] .tile__figure strong {
+  color: var(--muted-foreground);
+}
+
+/* Status badges on tiles: Ready is a fact (sage, solid), Gathering is
+   an estimate-in-progress (dashed outline, the house rule), No data
+   yet is the dashed empty state. */
+.tile-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  padding: 0.1rem 0.55rem;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.tile-badge--ready {
+  border-color: color-mix(in oklab, var(--sage) 35%, transparent);
+  background: color-mix(in oklab, var(--sage) 12%, transparent);
+  color: var(--sage);
+}
+.tile-badge--gathering,
+.tile-badge--nodata {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+/* Early read (brief v4 Part 3.4 / §22): a conclusion drawn from
+   fewer than 7 logged days is an estimate-in-progress — the dashed
+   signature again, in the neutral muted tone. Never gold (that is
+   the one ready figure's), never success (nothing is proven yet). */
+.tile-badge--early {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+/* Meters: the house .nut-track/.nut-track-fill pair, sized for tiles.
+   Requirement meters stay neutral; only the gold figure's own meter
+   is gold (one gold anchor per screen). */
+.tile-meter {
+  height: 6px;
+}
+.tile-meter .nut-track-fill {
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+.tile-meter--gold .nut-track-fill {
+  background: var(--gold);
+}
+
+/* Requirement meters inside gathering tiles (v2 rulebook §7 .req,
+   Bloom tokens): label, meter, X/Y — never a sentence. Capped per
+   brief v4 Part 3.4 (M-92): the label column is 7rem, the bar at
+   most 20rem (320px) however wide the tile grows, and the count
+   sits in the column immediately beside its bar — left-aligned
+   against it, never floated to the row's far edge. */
+.req {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.req li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 20rem) 3rem;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-support);
+  color: var(--text-secondary);
+}
+.req b {
+  text-align: start;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+/* Value-first mini stats (.vstats/.vstat) moved to src/styles.css in
+   anti-document Slice 5: the atom is cross-surface now (the Twin here,
+   the assessment summary and lab reports on Profile, which never load
+   this route-scoped stylesheet). Single source, in the global sheet
+   beside .note and .empty-row. */
+
+/* Insight cards: a headline conclusion, one supporting line, at
+   most one action. Used by the adjusted section's rows and, since
+   brief v4 Slice 5, the Metabolic Twin's insight strip (the absorbed
+   "What your plan learned" conclusions, capped at two rows). */
+.insight {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+.insight__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  color: var(--gold);
+}
+.insight__icon svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.insight h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  color: var(--foreground);
+}
+.insight p {
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  line-height: var(--leading-callout);
+  max-inline-size: var(--measure);
+  margin: 0;
+}
+
 /* ------------------------------------------------- M-202 touch floor */
-/*
- * Final Audit Slice 1 (F-11): the day-strip chips meet the 44px touch
- * floor at every pointer — the coarse-pointer rule's floor becomes
- * unconditional (this block sits after the later 36px base rule, so
- * it wins the cascade). Pinned in touch.guard (M-202).
- */
 .nut-chip {
+  display: inline-flex;
+  align-items: center;
+  /* M-295 (UI micro-audit #23): the label standard — one height for
+     every label chip (the OTT pass's 36px becomes 32px). */
+  min-height: 32px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-support);
+  line-height: var(--leading-page);
+  transition:
+    border-color var(--motion-standard) var(--ease-out-expo),
+    color var(--motion-standard) var(--ease-out-expo),
+    background-color var(--motion-standard) var(--ease-out-expo);
+}
+.nut-chip[data-selected] {
+  border-color: color-mix(in oklab, var(--gold) 55%, transparent);
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  color: var(--gold);
+}
+/* A chip that is a control (a filter, a goal, a serving, a nav anchor)
+   holds the touch floor; a chip that is only a label (a span: "Logged",
+   a week state, a dish role) keeps the 32px label standard (M-295;
+   the OTT pass's 36px). */
+button.nut-chip,
+a.nut-chip {
   min-height: var(--bloom-touch-min);
 }
 
@@ -2513,6 +2794,31 @@ a.day-path__label:hover {
 .nut-subnav__item:focus-visible {
   outline: 2px solid color-mix(in oklab, var(--gold) 65%, transparent);
   outline-offset: 2px;
+}
+
+.nut-jump {
+  scroll-margin-top: 80px;
+}
+/* M-207: below lg the phone brand bar (60px — the --app-top-bar the
+   sub-nav sticks under) stacks ON TOP of the sub-nav's own ~60px, so
+   the band a jumped-to section must clear is ~120px, not 80px — the
+   Dishes heading landed under the stuck nav. On narrow screens the
+   sub-nav wraps to two rows (~112px) and the band grows to ~172px;
+   the margin grows with it. At lg the bar goes to 0 and the base 80px
+   stands (60px nav + air). */
+@media (max-width: 64rem) {
+  .nut-jump {
+    scroll-margin-top: 136px;
+  }
+}
+@media (max-width: 40rem) {
+  .nut-jump {
+    scroll-margin-top: 188px;
+  }
+}
+.nut-backlink {
+  display: inline-flex;
+  align-items: center;
 
 @media (max-width: 30rem) {
   .nut-page[data-nut-view-active="today"] [data-nut-view]:not([data-nut-view="today"]),

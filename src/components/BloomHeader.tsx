@@ -18,18 +18,18 @@ export function BloomHeader() {
 
   return (
     <header
-      className="flex h-[54px] items-center justify-between border-b px-[22px]"
+      className="flex h-[54px] items-center justify-between border-b px-[var(--space-5)]"
       style={{
         background: "var(--surface)",
         borderColor: "var(--border-subtle)",
       }}
     >
       {/* Bloom brand */}
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 items-center gap-[var(--space-3)]">
         <BloomLogo size={22} />
 
         <span
-          className="text-[16px]"
+          className="text-[length:var(--text-card)]"
           style={{
             color: "var(--foreground)",
             fontFamily: "var(--font-display)",
@@ -39,9 +39,9 @@ export function BloomHeader() {
           Bloom
         </span>
 
-        <span className="mx-1 hidden h-4 w-px sm:block" style={{ background: "var(--border)" }} />
+        <span className="mx-[var(--space-1)] hidden h-4 w-px sm:block" style={{ background: "var(--border)" }} />
 
-        <span className="hidden text-[12px] sm:block" style={{ color: "var(--faint)" }}>
+        <span className="hidden text-[length:var(--text-caption)] sm:block" style={{ color: "var(--faint)" }}>
           {todayActive
             ? "Today"
             : trackersActive
@@ -64,7 +64,7 @@ export function BloomHeader() {
 
       {/* Navigation */}
       <nav
-        className="no-scrollbar flex min-w-0 items-center gap-[2px] overflow-x-auto"
+        className="no-scrollbar flex min-w-0 items-center gap-[var(--space-1)] overflow-x-auto"
         aria-label="Primary"
       >
         <Link
@@ -121,7 +121,7 @@ export function BloomHeader() {
         to="/profile"
         aria-label="Your profile"
         aria-current={profileActive ? "page" : undefined}
-        className={`shrink-0 grid h-[26px] w-[26px] place-items-center rounded-full border text-[11px] transition-colors ${
+        className={`shrink-0 grid h-[26px] w-[26px] place-items-center rounded-full border text-[length:var(--text-meta)] transition-colors ${
           profileActive
             ? "border-[var(--border-strong)] text-[var(--foreground)]"
             : "border-[var(--border)] text-[var(--faint)] hover:border-[var(--border-strong)] hover:text-[var(--text-secondary)]"

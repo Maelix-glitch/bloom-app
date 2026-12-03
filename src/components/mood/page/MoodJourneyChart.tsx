@@ -207,7 +207,7 @@ export function MoodJourneyChart({ data }: { data: JourneyPoint[] }) {
         </div>
       ) : null}
 
-      <div className="relative mt-4 h-4 text-[0.65rem] tracking-wide text-muted-foreground sm:text-xs">
+      <div className="relative mt-[var(--space-4)] h-4 text-[length:var(--text-section)] tracking-wide text-muted-foreground sm:text-xs">
         {pts.map((p) => (
           <span
             key={p.label}

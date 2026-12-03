@@ -98,7 +98,7 @@ export function StoryRail({
               aria-label="Add to your story"
               className="srail-add"
             >
-              <Plus className="size-3.5" strokeWidth={2.6} aria-hidden />
+              <Plus className="size-4.5" strokeWidth={2.6} aria-hidden />
             </button>
           ) : null}
         </span>

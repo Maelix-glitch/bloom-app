@@ -78,13 +78,13 @@ export function FilterTool({
       subtitle="Cinematic, never gimmicky."
       onClose={onClose}
       footer={
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-[var(--space-3)]">
           <button
             type="button"
             onClick={() => setShowAdjust((v) => !v)}
             aria-expanded={showAdjust}
             className={cn(
-              "rounded-full border px-4 py-2 text-[length:var(--text-support)] font-semibold transition-colors",
+              "rounded-full border px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-support)] font-semibold transition-colors",
               showAdjust
                 ? "border-border-strong bg-surface-3 text-foreground"
                 : "border-border text-muted-foreground",
@@ -99,20 +99,20 @@ export function FilterTool({
                 onFilter("none");
                 onAdjustments(DEFAULT_ADJUSTMENTS);
               }}
-              className="inline-flex items-center gap-1.5 text-[length:var(--text-support)] text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex items-center gap-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground transition-colors hover:text-foreground"
             >
-              <RotateCcw className="size-3.5" aria-hidden /> Reset
+              <RotateCcw className="size-4.5" aria-hidden /> Reset
             </button>
           ) : (
             <span />
           )}
-          <button type="button" onClick={onClose} className="bsheet-primary !h-10 px-5 text-[13px]">
+          <button type="button" onClick={onClose} className="bsheet-primary !h-10 px-[var(--space-4)] text-[length:var(--text-support)]">
             Done
           </button>
         </div>
       }
     >
-      <div className="flex gap-3 overflow-x-auto pb-3 pt-1" role="radiogroup" aria-label="Filters">
+      <div className="flex gap-[var(--space-3)] overflow-x-auto pb-[var(--space-3)] pt-[var(--space-1)]" role="radiogroup" aria-label="Filters">
         {STORY_FILTERS.map((f) => (
           <button
             key={f.id}
@@ -125,18 +125,18 @@ export function FilterTool({
             title={f.hint}
           >
             <span className="se-filter-thumb">{thumb(f.css, f.wash)}</span>
-            <span className="text-[11px] font-medium text-muted-foreground">{f.name}</span>
+            <span className="text-[length:var(--text-meta)] font-medium text-muted-foreground">{f.name}</span>
           </button>
         ))}
       </div>
 
       {showAdjust ? (
         <div
-          className="flex flex-col gap-3 border-t border-border pt-4"
+          className="flex flex-col gap-[var(--space-3)] border-t border-border pt-[var(--space-4)]"
           style={{ filter: adjustmentsToCss(adjustments) === "none" ? undefined : undefined }}
         >
           {SLIDERS.map((s) => (
-            <label key={s.id} className="grid grid-cols-[92px_1fr_40px] items-center gap-3">
+            <label key={s.id} className="grid grid-cols-[92px_1fr_40px] items-center gap-[var(--space-3)]">
               <span className="text-[length:var(--text-support)] text-muted-foreground">{s.label}</span>
               <input
                 type="range"
@@ -148,7 +148,7 @@ export function FilterTool({
                 aria-label={s.label}
                 className="w-full accent-[var(--amber)]"
               />
-              <span className="mono text-right text-[11px] text-faint">{adjustments[s.id]}</span>
+              <span className="mono text-right text-[length:var(--text-meta)] text-faint">{adjustments[s.id]}</span>
             </label>
           ))}
           <p className="text-[length:var(--text-caption)] text-faint">

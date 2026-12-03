@@ -49,7 +49,7 @@ function MoodRoute() {
   return (
     <div className="mood-page app-shell relative min-h-screen bg-background text-foreground">
 
-      <main className="min-w-0 pb-28 lg:pb-16">
+      <main className="min-w-0 pb-28 lg:pb-[var(--space-12)]">
         <MoodPage
           system={system}
           identity={{

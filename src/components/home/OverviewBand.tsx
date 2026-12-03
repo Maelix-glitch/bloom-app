@@ -71,7 +71,7 @@ export function StatTiles({
               with the synthesis's next action — so the tiles here
               keep only their numbers on phones. At lg both render
               exactly as they always have. */}
-          <p className="hidden max-w-[62ch] px-1 font-display text-[length:var(--text-body)] italic leading-snug text-muted-foreground lg:block">
+          <p className="hidden max-w-[62ch] px-[var(--space-1)] font-display text-[length:var(--text-body)] italic leading-snug text-muted-foreground lg:block">
             {state.headline}
           </p>
           {state.lines.length > 0 ? (

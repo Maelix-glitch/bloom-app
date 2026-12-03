@@ -102,11 +102,11 @@ export function GettingStartedCard() {
           {doneCount} of {steps.length} done
         </p>
       </div>
-      <ul className="mt-2 divide-y divide-border-subtle">
+      <ul className="mt-[var(--space-2)] divide-y divide-border-subtle">
         {steps.map((step) => {
           const Icon = step.icon;
           return (
-            <li key={step.id} className="flex items-center gap-3 py-3">
+            <li key={step.id} className="flex items-center gap-[var(--space-3)] py-[var(--space-3)]">
               <span
                 aria-hidden
                 className="grid size-8 shrink-0 place-items-center rounded-full"
@@ -119,13 +119,13 @@ export function GettingStartedCard() {
                     : { background: "var(--surface-2)", color: "var(--gold)" }
                 }
               >
-                {step.done ? <Check className="size-4" /> : <Icon className="size-4" />}
+                {step.done ? <Check className="size-4.5" /> : <Icon className="size-4" />}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-[length:var(--text-callout)] font-medium text-foreground">
                   {step.title}
                 </p>
-                <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                   {step.line}
                 </p>
               </div>

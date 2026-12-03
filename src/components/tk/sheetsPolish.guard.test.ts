@@ -90,11 +90,14 @@ describe("M-168 — the log sheet: no stray chrome", () => {
   });
 
   it("the close × sits inside the panel at the family clearance", () => {
-    expect(MODAL).toContain("bsheet-icon absolute right-4 top-4");
+    /* M-295: right-4/top-4 join the spacing tokens (16px -> --space-4 18px). */
+    expect(MODAL).toContain("bsheet-icon absolute right-[var(--space-4)] top-[var(--space-4)]");
     expect(MODAL).not.toContain("bsheet-icon absolute right-0 top-0");
   });
 
   it("the number field keeps its designed size at desktop widths", () => {
-    expect(MODAL).toContain("md:text-[28px]");
+    /* M-295: the 28px desktop size joins the house type scale
+       (--text-page, the clamp step). */
+    expect(MODAL).toContain("md:text-[length:var(--text-page)]");
   });
 });

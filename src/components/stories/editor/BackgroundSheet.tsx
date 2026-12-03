@@ -119,9 +119,9 @@ export function BackgroundSheet({
             ))}
           </div>
           {recents.length > 0 ? (
-            <div className="flex flex-col gap-1.5 pt-1">
+            <div className="flex flex-col gap-[var(--space-2)] pt-[var(--space-1)]">
               <FieldLabel>Recently used</FieldLabel>
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex gap-[var(--space-2)] overflow-x-auto pb-[var(--space-1)]">
                 {recents.slice(0, 8).map((id) => {
                   const g = gradientPresetById(id);
                   if (!g) return null;
@@ -159,7 +159,7 @@ export function BackgroundSheet({
               });
             }}
           />
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-[var(--space-2)] pt-[var(--space-1)]">
             {BLOOM_PALETTE.map((s) => (
               <button
                 key={s.id}
@@ -189,7 +189,7 @@ export function BackgroundSheet({
       {tab === "gradient" ? (
         <div className="se-panel">
           <FieldLabel hint="Two Bloom colours, one angle">Build your own</FieldLabel>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-[var(--space-3)]">
             <span className="se-grad-preview" style={paintStyle(bg.paint)} aria-hidden />
             <div className="flex-1">
               <ColorField
@@ -247,7 +247,7 @@ export function BackgroundSheet({
       {tab === "photo" ? (
         <div className="se-panel">
           <button type="button" className="se-wide-btn" onClick={onUsePhoto}>
-            <ImagePlus className="size-4" aria-hidden />
+            <ImagePlus className="size-4.5" aria-hidden />
             {photo ? "Change photo" : "Use a photo as background"}
           </button>
 
@@ -363,7 +363,7 @@ export function BackgroundSheet({
 
       {tab === "texture" ? (
         <div className="se-panel">
-          <div className="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label="Texture">
+          <div className="flex gap-[var(--space-2)] overflow-x-auto pb-[var(--space-1)]" role="radiogroup" aria-label="Texture">
             {TEXTURES.map((t) => (
               <button
                 key={t.id}
@@ -467,7 +467,7 @@ export function BackgroundSheet({
             className="se-wide-btn se-wide-btn-ghost"
             onClick={() => patch({ ink: readableInk(bg.color) })}
           >
-            <Wand2 className="size-4" aria-hidden /> Suggest text colour
+            <Wand2 className="size-4.5" aria-hidden /> Suggest text colour
           </button>
         </div>
       ) : null}

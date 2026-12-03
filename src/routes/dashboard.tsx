@@ -73,26 +73,26 @@ function DashboardRoute() {
     <>
       <BloomHeader />
       <main className="min-h-dvh bg-background">
-        <div className="page py-10">
+        <div className="page py-[var(--space-8)]">
           {/* Hero — the same greeting shape as Today */}
-          <header className="mb-10 text-center">
+          <header className="mb-[var(--space-8)] text-center">
             <h1 className="font-display text-3xl leading-tight text-foreground sm:text-5xl">
               {dayGreeting(voice)}
             </h1>
-            <p className="mt-2 text-lg text-muted-foreground">
+            <p className="mt-[var(--space-2)] text-lg text-muted-foreground">
               {completion}% of your goals met today
             </p>
           </header>
 
           {/* Stats */}
-          <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mb-[var(--space-6)] grid grid-cols-2 gap-[var(--space-4)] lg:grid-cols-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="home-panel p-5">
+              <div key={stat.label} className="home-panel p-[var(--space-4)]">
                 <stat.icon className="size-5" style={{ color: stat.color }} aria-hidden="true" />
-                <div className="mt-3 text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-caps)] text-muted-foreground">
+                <div className="mt-[var(--space-3)] text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-caps)] text-muted-foreground">
                   {stat.label}
                 </div>
-                <div className="mt-1 font-display text-3xl tabular-nums text-foreground">
+                <div className="mt-[var(--space-1)] font-display text-3xl tabular-nums text-foreground">
                   {stat.value}
                 </div>
               </div>
@@ -100,52 +100,52 @@ function DashboardRoute() {
           </div>
 
           {/* Actions */}
-          <div className="mb-10 flex flex-wrap justify-center gap-3">
+          <div className="mb-[var(--space-8)] flex flex-wrap justify-center gap-[var(--space-3)]">
             <button type="button" onClick={() => setAddHabitOpen(true)} className="home-chip">
-              <Plus className="size-4" aria-hidden="true" />
+              <Plus className="size-4.5" aria-hidden="true" />
               Add a habit
             </button>
             <a href="/trackers" className="home-chip">
-              <TrendingUp className="size-4" aria-hidden="true" />
+              <TrendingUp className="size-4.5" aria-hidden="true" />
               Open the trackers
             </a>
           </div>
 
           {/* Trackers */}
-          <section aria-labelledby="dash-trackers-title" className="mb-10">
+          <section aria-labelledby="dash-trackers-title" className="mb-[var(--space-8)]">
             <h2
               id="dash-trackers-title"
-              className="mb-4 font-display text-xl text-foreground sm:text-2xl"
+              className="mb-[var(--space-4)] font-display text-xl text-foreground sm:text-2xl"
             >
               Your trackers
             </h2>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-[var(--space-4)] md:grid-cols-2 xl:grid-cols-3">
               {TRACKERS.map((def) => {
                 const stat = analysis.trackers[def.id];
                 const progress = Math.min(Math.max(stat.progress * 100, 0), 100);
                 const isMet = stat.met === true;
 
                 return (
-                  <div key={def.id} className="home-panel p-5">
-                    <div className="mb-4 flex items-center justify-between gap-3">
+                  <div key={def.id} className="home-panel p-[var(--space-4)]">
+                    <div className="mb-[var(--space-4)] flex items-center justify-between gap-[var(--space-3)]">
                       <h3 className="text-[length:var(--text-body)] font-medium text-foreground">{def.name}</h3>
                       {isMet ? (
                         <span
-                          className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[length:var(--text-meta)]"
+                          className="inline-flex items-center gap-[var(--space-1)] rounded-full border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-meta)]"
                           style={{
                             borderColor:
                               "color-mix(in oklab, var(--home-movement) 35%, transparent)",
                             color: "var(--home-movement)",
                           }}
                         >
-                          <Check className="size-3" aria-hidden="true" />
+                          <Check className="size-4.5" aria-hidden="true" />
                           Met
                         </span>
                       ) : null}
                     </div>
 
                     <div
-                      className="mb-4 h-1.5 overflow-hidden rounded-full"
+                      className="mb-[var(--space-4)] h-1.5 overflow-hidden rounded-full"
                       style={{
                         background: "color-mix(in oklab, var(--foreground) 10%, transparent)",
                       }}
@@ -160,28 +160,28 @@ function DashboardRoute() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-lg bg-muted/40 px-2 py-2">
+                    <div className="grid grid-cols-3 gap-[var(--space-2)] text-center">
+                      <div className="rounded-lg bg-muted/40 px-[var(--space-2)] py-[var(--space-2)]">
                         <div className="text-sm font-semibold tabular-nums text-foreground">
                           {stat.today === null ? "-" : def.format(Math.round(stat.today))}
                         </div>
-                        <div className="mt-0.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
+                        <div className="mt-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
                           Today
                         </div>
                       </div>
-                      <div className="rounded-lg bg-muted/40 px-2 py-2">
+                      <div className="rounded-lg bg-muted/40 px-[var(--space-2)] py-[var(--space-2)]">
                         <div className="text-sm font-semibold tabular-nums text-foreground">
                           {stat.avg7 === null ? "-" : def.format(Math.round(stat.avg7))}
                         </div>
-                        <div className="mt-0.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
+                        <div className="mt-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
                           7-day avg
                         </div>
                       </div>
-                      <div className="rounded-lg bg-muted/40 px-2 py-2">
+                      <div className="rounded-lg bg-muted/40 px-[var(--space-2)] py-[var(--space-2)]">
                         <div className="text-sm font-semibold tabular-nums text-foreground">
                           {def.format(stat.goal)}
                         </div>
-                        <div className="mt-0.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
+                        <div className="mt-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
                           Target
                         </div>
                       </div>
@@ -194,13 +194,13 @@ function DashboardRoute() {
 
           {/* Insights */}
           {analysis.observations.length > 0 ? (
-            <section className="home-panel p-5 sm:p-7" aria-labelledby="dash-insights-title">
+            <section className="home-panel p-[var(--space-4)] sm:p-[var(--space-6)]" aria-labelledby="dash-insights-title">
               <h2
                 id="dash-insights-title"
-                className="mb-3 flex items-center gap-2 font-display text-xl text-foreground"
+                className="mb-[var(--space-3)] flex items-center gap-[var(--space-2)] font-display text-xl text-foreground"
               >
                 <TrendingUp
-                  className="size-5"
+                  className="size-4.5"
                   style={{ color: "var(--home-mood)" }}
                   aria-hidden="true"
                 />
@@ -210,7 +210,7 @@ function DashboardRoute() {
                 {analysis.observations.slice(0, 3).map((obs, i) => (
                   <li
                     key={i}
-                    className="py-2.5 text-sm leading-relaxed text-muted-foreground odd:border-b odd:border-border/50"
+                    className="py-[var(--space-3)] text-sm leading-relaxed text-muted-foreground odd:border-b odd:border-border/50"
                   >
                     {obs}
                   </li>

@@ -29,11 +29,11 @@ export function HabitUndo({
       <span className="min-w-0 truncate">{undoable.message}</span>
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+        className="inline-flex items-center gap-[var(--space-2)] rounded-full bg-primary px-[var(--space-3)] py-[var(--space-2)] text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
         onClick={onUndo}
         data-testid="home-undo-button"
       >
-        <Undo2 className="size-3.5" aria-hidden />
+        <Undo2 className="size-4.5" aria-hidden />
         Undo
       </button>
       <button
@@ -42,7 +42,7 @@ export function HabitUndo({
         aria-label="Dismiss"
         onClick={onDismiss}
       >
-        <X className="size-3.5" aria-hidden />
+        <X className="size-4.5" aria-hidden />
       </button>
       <span className="home-undo__bar" aria-hidden />
     </div>

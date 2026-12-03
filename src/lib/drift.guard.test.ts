@@ -186,7 +186,7 @@ const RADIUS_TOKEN_LITERALS = new Set(["999px", "9999px", "99px", "24px", "10px"
    note in docs/MISTAKES.md — that is the drift discipline working. */
 const RADIUS_CEILINGS: Record<string, number> = {
   "styles.css": 12,
-  "styles/access.css": 5,
+  "styles/access.css": 6, /* M-295: the .ag-btn collapse folds the invite layer's pill radius into access.css's one definition — one deliberate distinct value, recorded in M-295 */
   "styles/add-habit-modal.css": 7,
   "styles/admin-panel.css": 5,
   "styles/billing.css": 4, /* M-220: design A adds the preview's 18px row radius + 50% circles; the retired G section's --radius-card left — see docs/MISTAKES.md M-220 */

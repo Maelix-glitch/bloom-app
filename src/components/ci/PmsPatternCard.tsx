@@ -36,24 +36,24 @@ export function PmsPatternCard({ logs, days }: { logs: PeriodLog[]; days: DayLog
         The five days before each period, across your last {view.cyclesTotal}{" "}
         {view.cyclesTotal === 1 ? "cycle" : "cycles"}, what keeps showing up there:
       </p>
-      <ul className="mt-2.5 space-y-2">
+      <ul className="mt-[var(--space-3)] space-y-[var(--space-2)]">
         {view.symptoms.map((p) => (
           <li
             key={p.symptom}
-            className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+            className="flex flex-wrap items-baseline justify-between gap-x-[var(--space-3)] gap-y-[var(--space-1)]"
           >
-            <span className="text-[13px] capitalize" style={{ color: "var(--ci-text)" }}>
+            <span className="text-[length:var(--text-support)] capitalize" style={{ color: "var(--ci-text)" }}>
               {p.symptom}
             </span>
-            <span className="text-[12px] ci-muted">{premenstrualLine(p)}</span>
+            <span className="text-[length:var(--text-caption)] ci-muted">{premenstrualLine(p)}</span>
           </li>
         ))}
         {view.lowMoodCycles >= 2 ? (
-          <li className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-            <span className="text-[13px]" style={{ color: "var(--ci-text)" }}>
+          <li className="flex flex-wrap items-baseline justify-between gap-x-[var(--space-3)] gap-y-[var(--space-1)]">
+            <span className="text-[length:var(--text-support)]" style={{ color: "var(--ci-text)" }}>
               Low or rough mood
             </span>
-            <span className="text-[12px] ci-muted">
+            <span className="text-[length:var(--text-caption)] ci-muted">
               In the run-up to {view.lowMoodCycles} of your {view.cyclesTotal} periods
             </span>
           </li>

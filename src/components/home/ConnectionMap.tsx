@@ -83,15 +83,15 @@ function arcBetween(a: number, b: number) {
  */
 export function ConnectionMapSkeleton({ rangeLabel = "Last 30 days" }: { rangeLabel?: string }) {
   return (
-    <section className="home-panel relative overflow-hidden p-5" aria-label="Loading connection map">
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+    <section className="home-panel relative overflow-hidden p-[var(--space-4)]" aria-label="Loading connection map">
+      <header className="flex items-center justify-between gap-[var(--space-3)]">
+        <div className="flex items-center gap-[var(--space-2)]">
           <span className="h-6 w-44 animate-pulse rounded-md bg-surface-3" />
         </div>
         <span className="home-chip animate-pulse text-xs text-transparent">{rangeLabel}</span>
       </header>
 
-      <div className="relative mx-auto mt-4 w-full max-w-[560px]">
+      <div className="relative mx-auto mt-[var(--space-4)] w-full max-w-[560px]">
         <div className="cm-stage" aria-hidden>
           <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 size-full">
             <g className="text-primary/20" fill="none" stroke="currentColor">
@@ -125,7 +125,7 @@ export function ConnectionMapSkeleton({ rangeLabel = "Last 30 days" }: { rangeLa
         </div>
       </div>
 
-      <p className="mt-3 flex min-h-[2.5em] items-center justify-center gap-2 text-center text-[length:var(--text-meta)] text-muted-foreground">
+      <p className="mt-[var(--space-3)] flex min-h-[2.5em] items-center justify-center gap-[var(--space-2)] text-center text-[length:var(--text-meta)] text-muted-foreground">
         <span className="size-3 animate-spin rounded-full border border-border border-t-primary" />
         Reading your record…
       </p>
@@ -186,18 +186,18 @@ export function ConnectionMap({
   const totalDays = loggedDays ?? nodes.reduce((s, n) => s + n.days, 0);
 
   return (
-    <section className="home-panel relative overflow-hidden p-5" aria-labelledby="home-map-title">
-      <header className="flex items-center justify-between gap-3">
-        <h2 id="home-map-title" className="flex items-center gap-2 font-display text-xl">
+    <section className="home-panel relative overflow-hidden p-[var(--space-4)]" aria-labelledby="home-map-title">
+      <header className="flex items-center justify-between gap-[var(--space-3)]">
+        <h2 id="home-map-title" className="flex items-center gap-[var(--space-2)] font-display text-xl">
           Your connection map
           <span title="Node strength is how much of the last 30 days carries that signal. Dashed arcs are correlations found in your own logs.">
-            <Info className="size-3.5 text-muted-foreground" />
+            <Info className="size-4.5 text-muted-foreground" />
           </span>
         </h2>
         <span className="home-chip text-xs text-muted-foreground">{rangeLabel}</span>
       </header>
 
-      <div className="relative mx-auto mt-4 w-full max-w-[560px]">
+      <div className="relative mx-auto mt-[var(--space-4)] w-full max-w-[560px]">
         {/* square stage: SVG + nodes share these exact coordinates. The nodes
             are placed in percentages of this box so they stay welded to the
             drawing at any width (see .cm-stage in styles.css). */}
@@ -345,7 +345,7 @@ export function ConnectionMap({
         {spokes.map((n) => (
           <p
             key={`note-${n.id}`}
-            className="absolute hidden w-[104px] rounded-lg border border-border bg-surface-2/70 px-2 py-1.5 text-[length:var(--text-micro)] leading-snug text-muted-foreground transition-opacity duration-[var(--motion-page)] 2xl:block"
+            className="absolute hidden w-[104px] rounded-lg border border-border bg-surface-2/70 px-[var(--space-2)] py-[var(--space-2)] text-[length:var(--text-micro)] leading-snug text-muted-foreground transition-opacity duration-[var(--motion-page)] 2xl:block"
             style={{
               top: `calc(50% + ${n.dy}px)`,
               [n.side === "left" ? "left" : "right"]: "-6px",
@@ -359,7 +359,7 @@ export function ConnectionMap({
 
       {/* the active relationship or the strongest one, in a sentence */}
       <p
-        className="mt-3 min-h-[2.5em] text-center text-[length:var(--text-meta)] leading-snug text-muted-foreground"
+        className="mt-[var(--space-3)] min-h-[2.5em] text-center text-[length:var(--text-meta)] leading-snug text-muted-foreground"
         aria-live="polite"
       >
         {activeLink

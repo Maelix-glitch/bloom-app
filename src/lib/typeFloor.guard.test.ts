@@ -220,7 +220,8 @@ describe("named label fixes (M-203)", () => {
 
   it("F-09: the Mood Intelligence meta strip is caption-style at the floor, not letterspaced mono", () => {
     const hero = read("components/mood/Hero.tsx");
-    const strip = hero.match(/className="([^"]*gap-x-6[^"]*)"/);
+    /* M-295: gap-x-6 joins the spacing tokens (same 24px, token form). */
+    const strip = hero.match(/className="([^"]*gap-x-\[var\(--space-5\)\][^"]*)"/);
     expect(strip, "meta strip class list").toBeTruthy();
     expect(strip![1]).toContain("text-[length:var(--text-meta)]");
     expect(strip![1]).not.toContain("mono");

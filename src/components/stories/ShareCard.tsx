@@ -39,7 +39,7 @@ export function BloomShareCard({
     <span
       className={cn(
         "relative flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-border text-left",
-        compact ? "aspect-[4/5] p-3" : "aspect-[9/13] p-4",
+        compact ? "aspect-[4/5] p-[var(--space-3)]" : "aspect-[9/13] p-[var(--space-4)]",
         className,
       )}
       style={{ background: bg.css }}
@@ -57,14 +57,14 @@ export function BloomShareCard({
           {eyebrow}
         </span>
         <span
-          className="display mt-1.5 block leading-snug"
+          className="display mt-[var(--space-2)] block leading-snug"
           style={{ color: bg.ink, fontSize: compact ? 14 : 18 }}
         >
           {title}
         </span>
         {body && !compact ? (
           <span
-            className="mt-1.5 block text-[12px] leading-relaxed"
+            className="mt-[var(--space-2)] block text-[length:var(--text-caption)] leading-relaxed"
             style={{ color: bg.ink, opacity: 0.8 }}
           >
             {body}
@@ -77,7 +77,7 @@ export function BloomShareCard({
         </span>
       ) : null}
       <span
-        className="display pointer-events-none absolute -bottom-3 left-3 select-none text-[64px] italic leading-none opacity-[0.08]"
+        className="display pointer-events-none absolute -bottom-[var(--space-3)] left-[var(--space-3)] select-none text-[length:var(--text-display)] italic leading-none opacity-[0.08]"
         style={{ color: bg.ink }}
         aria-hidden
       >

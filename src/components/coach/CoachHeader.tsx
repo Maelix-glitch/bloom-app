@@ -45,7 +45,7 @@ export function CoachHeader({
           aria-label="Open conversation list"
           aria-haspopup="dialog"
         >
-          <Menu className="size-5" aria-hidden="true" />
+          <Menu className="size-4.5" aria-hidden="true" />
         </button>
         <CoachGlyph size={24} className="coach-header-glyph" />
         <div className="coach-header-identity">
@@ -65,7 +65,7 @@ export function CoachHeader({
           aria-label={`Quick switch (${hintName})`}
           title="Quick switch"
         >
-          {mac ? <Command className="size-3.5" aria-hidden="true" /> : null}
+          {mac ? <Command className="size-4.5" aria-hidden="true" /> : null}
           <kbd>{hint}</kbd>
         </button>
         <button

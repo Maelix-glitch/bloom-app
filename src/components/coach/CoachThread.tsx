@@ -282,7 +282,7 @@ export function CoachThread({
           }}
           aria-label="Jump to latest messages"
         >
-          <ArrowDown className="size-4" aria-hidden="true" />
+          <ArrowDown className="size-4.5" aria-hidden="true" />
           <span>Latest</span>
         </button>
       ) : null}

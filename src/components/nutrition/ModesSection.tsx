@@ -104,15 +104,15 @@ export function ModesSection() {
           so it renders as a note (registry M-69): full-contrast text
           on a surface-2 ground with a rule — never the smallest,
           dimmest line here. */}
-      <p className="note mt-4">
-        <Info className="size-4" aria-hidden />
+      <p className="note mt-[var(--space-4)]">
+        <Info className="size-4.5" aria-hidden />
         <span>
           Modes are preferences you switch on, not a diagnosis, not medical advice, and no
           substitute for your doctor.
         </span>
       </p>
 
-      <div className="tile-grid mt-4">
+      <div className="tile-grid mt-[var(--space-4)]">
         {MODE_DEFINITIONS.map((def) => {
           const on = active.includes(def.id);
           const hiddenCount = hidden.get(def.id);
@@ -126,7 +126,7 @@ export function ModesSection() {
                 <h3>
                   {def.name}
                   {def.informationOnly ? (
-                    <span className="nut-badge ml-2 align-middle">Not available yet</span>
+                    <span className="nut-badge ml-[var(--space-2)] align-middle">Not available yet</span>
                   ) : null}
                 </h3>
                 {def.informationOnly ? (

@@ -29,39 +29,39 @@ export function LegalPage({
 }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="mx-auto max-w-2xl px-6 pb-24 pt-6 sm:px-8">
+      <main className="mx-auto max-w-2xl px-[var(--space-5)] pb-24 pt-[var(--space-5)] sm:px-[var(--space-6)]">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-[var(--space-2)] text-[length:var(--text-caption)] text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" /> Bloom
+          <ArrowLeft className="size-4.5" /> Bloom
         </Link>
 
-        <header className="mt-10 flex items-start gap-4">
+        <header className="mt-[var(--space-8)] flex items-start gap-[var(--space-4)]">
           <BloomLogo size={40} />
           <div>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="text-[length:var(--text-meta)] uppercase tracking-[0.2em] text-muted-foreground">
               Bloom · legal
             </p>
-            <h1 className="mt-1 font-display text-[clamp(26px,5vw,38px)] italic leading-tight">
+            <h1 className="mt-[var(--space-1)] font-display text-[clamp(26px,5vw,38px)] italic leading-tight">
               {title}
             </h1>
           </div>
         </header>
 
-        <p className="mt-3 text-[11px] text-muted-foreground">Last updated {updated}</p>
+        <p className="mt-[var(--space-3)] text-[length:var(--text-meta)] text-muted-foreground">Last updated {updated}</p>
 
-        <p className="mt-8 text-[14px] leading-relaxed text-foreground/90">{intro}</p>
+        <p className="mt-[var(--space-6)] text-[length:var(--text-callout)] leading-relaxed text-foreground/90">{intro}</p>
 
         {sections.map((s) => (
-          <section key={s.heading} className="mt-8">
-            <h2 className="text-[12px] font-medium uppercase tracking-[0.16em] text-foreground">
+          <section key={s.heading} className="mt-[var(--space-6)]">
+            <h2 className="text-[length:var(--text-caption)] font-medium uppercase tracking-[0.16em] text-foreground">
               {s.heading}
             </h2>
             {s.paras.map((p) => (
               <p
                 key={p.slice(0, 24)}
-                className="mt-3 text-[14px] leading-relaxed text-muted-foreground"
+                className="mt-[var(--space-3)] text-[length:var(--text-callout)] leading-relaxed text-muted-foreground"
               >
                 {p}
               </p>
@@ -69,7 +69,7 @@ export function LegalPage({
           </section>
         ))}
 
-        <footer className="mt-14 border-t border-border pt-6">
+        <footer className="mt-[var(--space-12)] border-t border-border pt-[var(--space-5)]">
           <p className="text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
             Bloom Vitalis runs this app, and this copy of the page ships with the app itself, so
             what you read here is what the code does. Questions about anything on it:{" "}
@@ -81,7 +81,7 @@ export function LegalPage({
             </a>
             .
           </p>
-          <p className="mt-4 flex flex-wrap gap-4 text-[length:var(--text-caption)]">
+          <p className="mt-[var(--space-4)] flex flex-wrap gap-[var(--space-4)] text-[length:var(--text-caption)]">
             <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
               Privacy
             </Link>

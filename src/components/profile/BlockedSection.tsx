@@ -104,9 +104,9 @@ export function BlockedSection() {
               the menu on any of their stories.
             </p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-[var(--space-3)]">
               {blocks.map((person) => (
-                <li key={person.userId} className="flex items-center justify-between gap-3">
+                <li key={person.userId} className="flex items-center justify-between gap-[var(--space-3)]">
                   <span className="min-w-0">
                     <span className="block truncate text-[length:var(--text-caption)] font-medium leading-snug text-foreground">
                       {person.name}
@@ -119,7 +119,7 @@ export function BlockedSection() {
                     type="button"
                     onClick={() => void unblock(person)}
                     disabled={busyId !== null}
-                    className="shrink-0 rounded-full border border-border px-3 py-1.5 text-[length:var(--text-caption)] font-medium text-foreground transition-colors hover:border-gold disabled:opacity-50"
+                    className="shrink-0 rounded-full border border-border px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-caption)] font-medium text-foreground transition-colors hover:border-gold disabled:opacity-50"
                   >
                     {busyId === person.userId ? "Unblocking…" : "Unblock"}
                   </button>

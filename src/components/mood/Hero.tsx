@@ -143,7 +143,7 @@ export function Hero({ system, onCompose }: { system: MoodSystem; onCompose: () 
           />
         </div>
         <div className="hairline" />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[length:var(--text-meta)] text-faint-strong">
+        <div className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-meta)] text-faint-strong">
           <span className="flex items-center gap-2">
             depth: {a.tier.current.label}
           </span>

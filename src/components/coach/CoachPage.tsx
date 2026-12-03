@@ -543,7 +543,7 @@ function CoachPageView({ coach }: { coach: CoachSystem }) {
 
           {coach.storageError ? (
             <div className="coach-storage-note" role="status">
-              <Info className="size-3.5" aria-hidden="true" />
+              <Info className="size-4.5" aria-hidden="true" />
               <span>{coach.storageError}</span>
             </div>
           ) : null}

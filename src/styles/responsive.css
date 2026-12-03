@@ -123,7 +123,7 @@ nav.app-mobile-nav {
   padding: var(--space-2);
   gap: var(--space-1);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   background: color-mix(in oklab, var(--foreground) 16%, transparent);
   backdrop-filter: blur(16px) saturate(160%);
   box-shadow:
@@ -147,10 +147,10 @@ nav.app-mobile-nav {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--space-1);
   min-height: var(--bloom-touch-comfort);
-  padding: 7px 2px 5px;
-  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-1) var(--space-1);
+  border-radius: var(--radius-control);
   font-size: var(--bloom-nav-label);
   /* tab-label recipe (P2-2, R6): one system with the desktop rail —
      same weight and leading tokens, size per form factor */
@@ -179,7 +179,7 @@ nav.app-mobile-nav {
 @media (max-width: 359px) {
   .app-mobile-nav > a {
     font-size: var(--text-micro);
-    gap: 2px;
+    gap: var(--space-1);
     padding-inline: 0;
   }
 }
@@ -401,13 +401,13 @@ textarea {
 
 @media (max-width: 639px) {
   .bmoment-grid {
-    gap: 10px;
-    padding: 10px 14px var(--space-1);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-1);
   }
   .bmoment-tile {
     min-height: 128px;
-    padding: var(--space-3) var(--space-3) 10px;
-    border-radius: 18px;
+    padding: var(--space-3) var(--space-3) var(--space-3);
+    border-radius: var(--radius);
   }
   .bmoment-orb {
     width: 42px;
@@ -426,8 +426,8 @@ textarea {
     padding-right: var(--space-5);
   }
   .bmoment-foot {
-    margin: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-    padding: 10px var(--space-3) 10px 10px;
+    margin: var(--space-2) var(--space-3) calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
   }
   .bmoment-foot-title {
     font-size: var(--text-callout);
@@ -503,7 +503,7 @@ textarea {
     min-height: 112px;
   }
   .bmoment-hero {
-    padding-top: 26px;
+    padding-top: var(--space-6);
   }
 }
 

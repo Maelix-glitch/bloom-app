@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  * tap area to the 44px floor (M-294, the M-202 house pattern).
  */
 const buttonVariants = cva(
-  "bm-press inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium cursor-pointer transition-colors duration-[var(--motion-micro)] ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
+  "bm-press inline-flex items-center justify-center gap-[var(--space-2)] whitespace-nowrap text-sm font-medium cursor-pointer transition-colors duration-[var(--motion-micro)] ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -32,11 +32,11 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 rounded-pill px-[var(--space-5)]",
-        sm: "relative h-9 rounded-pill px-[var(--space-4)] text-[length:var(--text-support)] after:absolute after:-inset-1 after:rounded-pill after:content-['']",
-        lg: "h-12 rounded-pill px-7 text-[length:var(--text-body)]",
+        sm: "relative h-9 rounded-pill px-[var(--space-4)] text-[length:var(--text-support)] after:absolute after:-inset-[var(--space-1)] after:rounded-pill after:content-['']",
+        lg: "h-12 rounded-pill px-[var(--space-6)] text-[length:var(--text-body)]",
         icon: "h-11 w-11 rounded-pill",
         "icon-sm":
-          "relative h-9 w-9 rounded-pill after:absolute after:-inset-1 after:rounded-pill after:content-['']",
+          "relative h-9 w-9 rounded-pill after:absolute after:-inset-[var(--space-1)] after:rounded-pill after:content-['']",
       },
     },
     defaultVariants: {

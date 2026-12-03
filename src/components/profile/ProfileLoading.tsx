@@ -173,9 +173,9 @@ export function ProfileProblemNotice({
     >
       <span className="pf-note-mark" aria-hidden="true">
         {syncing ? (
-          <RefreshCcw className="size-3.5 pf-note-spin" />
+          <RefreshCcw className="size-4.5 pf-note-spin" />
         ) : (
-          <CloudOff className="size-3.5" />
+          <CloudOff className="size-4.5" />
         )}
       </span>
       <p className="pf-note-copy">
@@ -183,7 +183,7 @@ export function ProfileProblemNotice({
         {problem.message}
       </p>
       <button type="button" className="pf-note-btn" onClick={onRetry} disabled={syncing}>
-        <RefreshCcw className="size-3" aria-hidden="true" />
+        <RefreshCcw className="size-4.5" aria-hidden="true" />
         Try again
       </button>
       <button
@@ -192,7 +192,7 @@ export function ProfileProblemNotice({
         onClick={() => setDismissed(true)}
         aria-label="Dismiss"
       >
-        <X className="size-3" aria-hidden="true" />
+        <X className="size-4.5" aria-hidden="true" />
       </button>
     </motion.div>
   );
@@ -214,7 +214,7 @@ export function ProfileUnavailable({
   return (
     <div className="pf-out" role="status">
       <span className="pf-out-mark" aria-hidden="true">
-        <CloudOff className="size-4" />
+        <CloudOff className="size-4.5" />
       </span>
       <h2 className="pf-out-title">Your profile isn't here yet</h2>
       <p className="pf-out-copy">
@@ -226,7 +226,7 @@ export function ProfileUnavailable({
             : "Nothing is lost; this is a connection, not your data."}
       </p>
       <button type="button" className="pf-out-btn" onClick={onRetry} disabled={syncing}>
-        <RefreshCcw className={cn("size-3.5", syncing && "pf-note-spin")} aria-hidden="true" />
+        <RefreshCcw className={cn("size-4.5", syncing && "pf-note-spin")} aria-hidden="true" />
         {syncing ? "Trying…" : "Try again"}
       </button>
     </div>

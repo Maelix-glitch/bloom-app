@@ -235,9 +235,9 @@ export function JourneyPage() {
             </div>
             {progress.loading ? (
               <PgLoading label="Loading the path…">
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-[var(--space-4)]">
                   {[0, 1, 2, 3].map((row) => (
-                    <div key={row} className="flex items-center gap-3">
+                    <div key={row} className="flex items-center gap-[var(--space-3)]">
                       <Skeleton className="h-3.5 w-3.5 shrink-0 rounded-full" />
                       <Skeleton className="h-4 w-40 max-w-[55%]" />
                       <Skeleton className="h-4 w-16" />
@@ -267,9 +267,9 @@ export function JourneyPage() {
             </div>
             {progress.loading ? (
               <PgLoading label="Loading the hall of crests…">
-                <div className="flex flex-wrap gap-5">
+                <div className="flex flex-wrap gap-[var(--space-4)]">
                   {[0, 1, 2, 3, 4].map((crest) => (
-                    <div key={crest} className="flex flex-col items-center gap-2.5">
+                    <div key={crest} className="flex flex-col items-center gap-[var(--space-3)]">
                       <Skeleton className="h-24 w-24 rounded-full" />
                       <Skeleton className="h-3.5 w-16" />
                     </div>
@@ -299,7 +299,7 @@ export function JourneyPage() {
             </div>
             {progress.achievementsPending ? (
               <PgLoading label="Loading your achievements…">
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-[var(--space-3)] lg:grid-cols-4">
                   {[0, 1, 2, 3].map((tile) => (
                     <Skeleton key={tile} className="h-28 rounded-card" />
                   ))}

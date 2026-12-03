@@ -103,27 +103,27 @@ export function UserSearchSheet({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="bsheet-icon absolute right-4 top-4 z-10 sm:right-5"
+        className="bsheet-icon absolute right-[var(--space-4)] top-[var(--space-4)] z-10 sm:right-[var(--space-4)]"
       >
         <BloomIcon name="close" size={16} />
       </button>
-      <SheetBody className="pb-6">
-        <SheetItem className="px-5 pr-14 pt-1 sm:px-6 sm:pr-16">
-          <p className="mono flex items-center gap-1.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-caps)] text-faint-strong">
-            <Search className="size-3" aria-hidden />
+      <SheetBody className="pb-[var(--space-5)]">
+        <SheetItem className="px-[var(--space-4)] pr-[var(--space-12)] pt-[var(--space-1)] sm:px-[var(--space-5)] sm:pr-[var(--space-12)]">
+          <p className="mono flex items-center gap-[var(--space-2)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-caps)] text-faint-strong">
+            <Search className="size-4.5" aria-hidden />
             People
           </p>
-          <h2 className="display mt-2 text-[length:var(--text-title)] leading-tight tracking-tight">
+          <h2 className="display mt-[var(--space-2)] text-[length:var(--text-title)] leading-tight tracking-tight">
             Find people in Bloom
           </h2>
-          <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
+          <p className="mt-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
             Search by name or @username. Only public profiles appear here.
           </p>
         </SheetItem>
 
-        <SheetItem className="px-5 pt-5 sm:px-6">
-          <div className="flex items-center gap-2 rounded-full border border-border bg-background/60 px-3.5 py-2 backdrop-blur focus-within:border-border-strong">
-            <Search className="size-4 shrink-0 text-faint" aria-hidden />
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+          <div className="flex items-center gap-[var(--space-2)] rounded-full border border-border bg-background/60 px-[var(--space-3)] py-[var(--space-2)] backdrop-blur focus-within:border-border-strong">
+            <Search className="size-4.5 shrink-0 text-faint" aria-hidden />
             <input
               type="search"
               value={term}
@@ -137,47 +137,47 @@ export function UserSearchSheet({
               className="min-w-0 flex-1 bg-transparent text-[length:var(--text-callout)] text-foreground outline-none placeholder:text-faint"
             />
             {phase.kind === "searching" ? (
-              <Loader2 className="size-4 shrink-0 animate-pulse text-faint" aria-hidden />
+              <Loader2 className="size-4.5 shrink-0 animate-pulse text-faint" aria-hidden />
             ) : null}
           </div>
         </SheetItem>
 
-        <SheetItem className="px-5 pt-4 sm:px-6">
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
           {phase.kind === "idle" ? (
-            <p className="px-1 py-3 text-center text-[length:var(--text-caption)] leading-relaxed text-faint-strong">
+            <p className="px-[var(--space-1)] py-[var(--space-3)] text-center text-[length:var(--text-caption)] leading-relaxed text-faint-strong">
               Type at least {USER_SEARCH_MIN_TERM} letters of a name or @username.
             </p>
           ) : phase.kind === "searching" ? (
             <p
-              className="px-1 py-3 text-center text-[length:var(--text-caption)] text-faint-strong"
+              className="px-[var(--space-1)] py-[var(--space-3)] text-center text-[length:var(--text-caption)] text-faint-strong"
               role="status"
             >
               Searching for “{phase.term}”…
             </p>
           ) : phase.kind === "error" ? (
-            <div className="px-1 py-3 text-center">
-              <WifiOff className="mx-auto size-5 text-faint" aria-hidden />
-              <p className="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+            <div className="px-[var(--space-1)] py-[var(--space-3)] text-center">
+              <WifiOff className="mx-auto size-4.5 text-faint" aria-hidden />
+              <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
                 Couldn&rsquo;t search just now. Your connection may be down, or Bloom may be
                 catching up.
               </p>
               <button
                 type="button"
                 onClick={() => setRetryNonce((n) => n + 1)}
-                className="mt-3 inline-flex h-9 items-center justify-center rounded-full border border-border px-4 text-[length:var(--text-caption)] font-medium transition-colors hover:border-border-strong hover:text-foreground"
+                className="mt-[var(--space-3)] inline-flex h-9 items-center justify-center rounded-full border border-border px-[var(--space-4)] text-[length:var(--text-caption)] font-medium transition-colors hover:border-border-strong hover:text-foreground"
               >
                 Try again
               </button>
             </div>
           ) : phase.results.length === 0 ? (
-            <div className="px-1 py-3 text-center">
-              <SearchX className="mx-auto size-5 text-faint" aria-hidden />
-              <p className="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+            <div className="px-[var(--space-1)] py-[var(--space-3)] text-center">
+              <SearchX className="mx-auto size-4.5 text-faint" aria-hidden />
+              <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
                 No one matches “{phase.term}” yet.
               </p>
             </div>
           ) : (
-            <ul className="no-scrollbar -mx-1 max-h-[46dvh] divide-y divide-border-subtle overflow-y-auto px-1">
+            <ul className="no-scrollbar -mx-[var(--space-1)] max-h-[46dvh] divide-y divide-border-subtle overflow-y-auto px-[var(--space-1)]">
               {phase.results.map((person) => (
                 <SearchResultRow
                   key={person.userId}
@@ -209,7 +209,7 @@ function SearchResultRow({
         size={44}
       />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-[var(--space-2)]">
           <span className="truncate text-[length:var(--text-callout)] font-medium text-foreground">
             {person.displayName}
           </span>
@@ -221,7 +221,7 @@ function SearchResultRow({
           <MemberBadges badges={person.badges} size="sm" />
         </span>
         {person.username ? (
-          <span className="mono mt-0.5 block truncate text-[length:var(--text-caption)] text-faint">
+          <span className="mono mt-[var(--space-1)] block truncate text-[length:var(--text-caption)] text-faint">
             @{person.username}
           </span>
         ) : null}
@@ -231,7 +231,7 @@ function SearchResultRow({
 
   /* No @username, no public page — the row informs, it does not tap. */
   if (!person.username) {
-    return <li className="flex items-center gap-3 py-3">{inner}</li>;
+    return <li className="flex items-center gap-[var(--space-3)] py-[var(--space-3)]">{inner}</li>;
   }
   return (
     <li>
@@ -240,7 +240,7 @@ function SearchResultRow({
         onClick={() => onOpenProfile(person.username!)}
         aria-label={`Open ${person.displayName}'s profile`}
         className={cn(
-          "flex w-full items-center gap-3 py-3 text-left",
+          "flex w-full items-center gap-[var(--space-3)] py-[var(--space-3)] text-left",
           "transition-colors hover:text-foreground",
         )}
       >

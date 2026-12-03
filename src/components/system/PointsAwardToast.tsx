@@ -33,14 +33,14 @@ export function PointsAwardToast() {
       const label = typeof detail?.label === "string" && detail.label ? detail.label : undefined;
       toast.custom(
         () => (
-          <div style={TOAST_SHELL_STYLE} className="flex items-center gap-3 px-4 py-3">
+          <div style={TOAST_SHELL_STYLE} className="flex items-center gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-3)]">
             <span
               aria-hidden
               className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary"
             >
               <BloomIcon name="rewards" size={18} />
             </span>
-            <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex min-w-0 flex-col gap-[var(--space-1)]">
               <span className="text-[length:var(--text-callout)] font-semibold leading-snug text-foreground">
                 +{points} Bloom Points
               </span>

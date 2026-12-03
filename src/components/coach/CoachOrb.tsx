@@ -1032,7 +1032,7 @@ export function CoachOrb() {
               <p
                 role="status"
                 data-testid="vitalis-consent-note"
-                className="mx-4 mb-2 rounded-[var(--radius-control)] border border-border bg-surface-2 px-3.5 py-2.5 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground"
+                className="mx-[var(--space-4)] mb-[var(--space-2)] rounded-[var(--radius-control)] border border-border bg-surface-2 px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground"
               >
                 Nothing was sent. Vitalis needs your permission to use AI first. You can turn it
                 on any time in Profile → Privacy → Your consent.
@@ -1096,7 +1096,7 @@ export function CoachOrb() {
                 {thinking ? (
                   <CoachGlyph size={15} active />
                 ) : (
-                  <Send className="size-4" aria-hidden="true" />
+                  <Send className="size-4.5" aria-hidden="true" />
                 )}
               </button>
             </form>

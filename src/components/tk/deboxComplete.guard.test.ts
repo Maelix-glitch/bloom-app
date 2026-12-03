@@ -79,7 +79,9 @@ describe("trackers de-box complete (M-190) — the six trackers", () => {
     expect(zone).not.toBeNull();
     expect(zone![1]).toContain("background: transparent;");
     expect(zone![1]).toContain("border: 1px solid var(--border);");
-    expect(zone![1]).toContain("border-radius: var(--radius-xl);");
+    /* M-295 (UI micro-audit #16): the territory radius names the ladder's
+       card token (--radius-xl bridges to the same var(--radius-card)). */
+    expect(zone![1]).toContain("border-radius: var(--radius-card);");
     expect(zone![1]).toContain("box-shadow: none;");
     expect(zone![1]).not.toContain("var(--surface)");
     expect(zone![1]).not.toContain("var(--dbx-specular)");

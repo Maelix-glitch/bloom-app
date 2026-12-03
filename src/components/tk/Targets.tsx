@@ -347,7 +347,7 @@ export function TargetsPanel({ store }: { store: TrackerStore }) {
         className="tk2-targets-sheet"
         panelClassName="tk2-targets-panel"
       >
-        <div className="px-5 pb-5 pt-5">
+        <div className="px-[var(--space-4)] pb-[var(--space-4)] pt-[var(--space-4)]">
           <TargetSheet store={store} />
         </div>
       </BloomSheet>

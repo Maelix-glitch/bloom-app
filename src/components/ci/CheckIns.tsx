@@ -51,13 +51,13 @@ export function CheckIns({
 
   return (
     <section aria-label="Check-ins about your record" data-testid="cycle-checkins">
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-[var(--space-3)] flex items-center gap-[var(--space-2)]">
         <MessageCircleQuestion size={14} aria-hidden style={{ color: "var(--ci-follicular)" }} />
         <p className="type-label">
           {checkIns.length === 1 ? "One quick check-in" : "Quick check-ins"}
         </p>
       </div>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-[var(--space-3)] lg:grid-cols-2">
         {shown.map((c) => {
           const Icon = ICON[c.kind] ?? MessageCircleQuestion;
           return (

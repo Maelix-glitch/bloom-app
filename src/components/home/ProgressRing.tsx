@@ -23,7 +23,7 @@ export function ProgressRing({
       aria-label={label ?? `${pct}%${caption ? ` ${caption}` : ""}`}
     >
       <div
-        className="home-halo absolute inset-2 rounded-full"
+        className="home-halo absolute inset-[var(--space-2)] rounded-full"
         style={{ background: "var(--home-gradient-glow)" }}
       />
       <svg width={size} height={size} className="-rotate-90">
@@ -63,7 +63,7 @@ export function ProgressRing({
           {pct}%
         </p>
         {caption ? (
-          <p className="mt-1 text-[length:var(--text-micro)] text-muted-foreground">{caption}</p>
+          <p className="mt-[var(--space-1)] text-[length:var(--text-micro)] text-muted-foreground">{caption}</p>
         ) : null}
       </div>
     </div>
