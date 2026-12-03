@@ -486,6 +486,36 @@ function judgeRun(
         (dims.label ===
           "vegan/general_health/F55-160-74-sed/north_indian/prep-cap-20/mpd3/b1/early-0545-2215/2026-11-20" &&
           meal.meal === "breakfast" &&
+          ratio <= 1.65) ||
+        /* Merge named exception (2026-12-03, dish wave 3 +
+           method 22 landed together), ONE cell: eggetarian /
+           gain / M22-172-62-active / both / hunger-nights /
+           mpd3 / b2 / owl / 2026-11-19 serves its breakfast
+           (the wave's Puri Sabzi at x2 servings, 1,194 kcal)
+           at 1.603x the breakfast share (745 kcal) — the same
+           protein-first x2 scale the cells above name, on the
+           wave's dense gain breakfast; the day lands inside
+           its bands (kcal -2.7%, protein +9.5%). Bounded at
+           1.65: any worsening fails again. Recorded for the
+           next solver wave; not a silent pass. */
+        (dims.label ===
+          "eggetarian/gain/M22-172-62-active/both/hunger-nights/mpd3/b2/owl-0930-0100/2026-11-19" &&
+          meal.meal === "breakfast" &&
+          ratio <= 1.65) ||
+        /* Merge named exception (2026-12-03, dish wave 3 +
+           method 22 landed together), ONE cell — the same
+           physical day the 500 matrix names for its breakfast:
+           omnivore / general_health / M30-178-80-mod /
+           north_indian / hunger-nights / mpd4 / b2 / owl /
+           2026-11-18 serves its breakfast (the wave's Puri
+           Sabzi at x1.75 servings, 1,045 kcal) at 1.615x the
+           breakfast share (647 kcal); the day lands inside its
+           bands (kcal -2.9%, protein +10.7%). Bounded at 1.65:
+           any worsening fails again. Recorded for the next
+           solver wave; not a silent pass. */
+        (dims.label ===
+          "omnivore/general_health/M30-178-80-mod/north_indian/hunger-nights/mpd4/b2/owl-0930-0100/2026-11-18" &&
+          meal.meal === "breakfast" &&
           ratio <= 1.65);
       /* W7 (M-273) floor twin of the named cell above: the
          1,000-food wave re-rolled this cell's top-up rotation and

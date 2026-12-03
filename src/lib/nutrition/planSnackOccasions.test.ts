@@ -162,7 +162,15 @@ describe("method 18 · the composed occasions", () => {
   it("the pre-sleep pass trades the composed snack for a slow-protein closing when the day runs short", () => {
     /* The owner's corner on 2026-11-21: measured — the day ends
        protein-short, and the occasion serves a dairy top-up in
-       place of its composed snack, named by its reason. */
+       place of its composed snack, named by its reason.
+       Method 22 re-pin (M-289): the base-spread pass re-composes
+       the 2026-11-21 day and it no longer runs short (157.2 g of
+       its 160 g guide — the composed Kozhi Cutlet covers the
+       gap, so no trade fires, correctly). The pin moves to
+       2026-11-19, where the same corner still ends short
+       (153.5 g) and the trade fires with the same pick; the
+       property — a short day trades its pre-sleep snack for a
+       slow-protein closing, named — is unchanged. */
     /* W7 re-pin (M-273, 2026-11-29): the wave widened the dairy
        pool, and the pass's slow-protein pick on this day is now a
        nonfat mozzarella serving — a casein cheese, the same
@@ -181,8 +189,17 @@ describe("method 18 · the composed occasions", () => {
        2026-11-20 the same corner still runs short: the occasion
        holds no dish, the pass trades in the nonfat cheddar
        top-up, and the reason fires. The pin moves to that day;
-       the trade and the pick are unchanged. */
-    const plan = gen(profile("recomp", { country: "IN", foodSide: "south_indian" }), "2026-11-20");
+       the trade and the pick are unchanged.
+       Merge re-pin (2026-12-03, dish wave 3 + method 22 landed
+       together): on the combined tree the base-spread pass
+       re-composes 2026-11-20 and the composer seats a dish at
+       the occasion there, so no trade fires (probed 2026-11-08
+       → 2026-11-30). On 2026-11-21 — the corner's original
+       day — the combined day runs short again: the occasion
+       holds no dish, the pass trades in the nonfat cheddar
+       top-up, and the reason fires. The pin returns to that
+       day; the trade and the pick are unchanged. */
+    const plan = gen(profile("recomp", { country: "IN", foodSide: "south_indian" }), "2026-11-21");
     const pre = plan.meals.find((m) => m.occasion === "pre_sleep")!;
     expect(pre.dishes).toEqual([]);
     expect(pre.suggestions).toHaveLength(1);

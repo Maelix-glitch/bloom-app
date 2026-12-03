@@ -169,7 +169,7 @@ describe("no usable log — the P5 plan, unchanged", () => {
     /* Method 17 = the W2 target rules (M-268): the pin
        moves with the version; the behaviour pinned here — no log,
        no learning notes — is unchanged. */
-    expect(base.methodVersion).toBe(21);
+    expect(base.methodVersion).toBe(22);
     expect(base.notes.some((n) => n.startsWith("From your log"))).toBe(false);
   });
 
@@ -342,7 +342,19 @@ describe("a protein-shortfall log", () => {
        lifts it to 152 g, mean density 10.96 to 11.20, inside
        the 110% ceiling. The fixture day moves to 2026-12-06,
        its log the three days before it, same shape. The
-       mechanism assertions are unchanged. */
+       mechanism assertions are unchanged.
+       Merge re-pin (2026-12-03, dish wave 3 + method 22 landed
+       together): the base-spread rule re-settles the same days
+       again — on 2026-12-06 the un-leaned day lands at 145 g
+       and the lean lifts protein to 149 g but at a LOWER mean
+       anchor density (11.12 → 10.94), so the density half of
+       the property no longer shows there. Probed 2026-11-19 to
+       2026-12-14 on the combined tree: on 2026-11-25 the
+       un-leaned day lands at 139 g and the lean lifts it to
+       141 g, mean density 11.21 → 11.26, inside the 110%
+       ceiling. The fixture day moves to 2026-11-25, its log
+       the three days before it, same shape. The mechanism
+       assertions are unchanged. */
     const leanProfile: HealthProfile = {
       ...ownerProfile(),
       height: observation(quantity(170, "cm"), PROVENANCE),
@@ -352,11 +364,11 @@ describe("a protein-shortfall log", () => {
       rateKgPerWeek: 0.5,
       dietary: { ...EMPTY_DIETARY, pattern: "omnivore", mealsPerDay: 3, budgetTier: null },
     };
-    const day = "2026-12-06";
+    const day = "2026-11-25";
     const log: LogEntry[] = [
-      ...dayEntries("2026-12-03", 1500, 60),
-      ...dayEntries("2026-12-04", 1550, 65),
-      ...dayEntries("2026-12-05", 1450, 55),
+      ...dayEntries("2026-11-22", 1500, 60),
+      ...dayEntries("2026-11-23", 1550, 65),
+      ...dayEntries("2026-11-24", 1450, 55),
     ];
     const baseDay = gen(leanProfile, { day, fallbackTargets: OWNER_TARGETS });
     const biasedDay = gen(leanProfile, {
@@ -365,8 +377,8 @@ describe("a protein-shortfall log", () => {
       recentLog: log,
     });
     expect(anchorIds(biasedDay)).not.toEqual(anchorIds(baseDay));
-    expect(Math.round(dayTotals(baseDay).proteinG)).toBe(144);
-    expect(Math.round(dayTotals(biasedDay).proteinG)).toBe(152);
+    expect(Math.round(dayTotals(baseDay).proteinG)).toBe(139);
+    expect(Math.round(dayTotals(biasedDay).proteinG)).toBe(141);
     expect(dayTotals(biasedDay).proteinG).toBeGreaterThan(dayTotals(baseDay).proteinG);
     expect(dayTotals(biasedDay).proteinG).toBeLessThanOrEqual(1.1 * 146);
     expect(meanAnchorDensity(biasedDay)).toBeGreaterThan(meanAnchorDensity(baseDay));

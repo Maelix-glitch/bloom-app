@@ -336,6 +336,7 @@ export const QUALITY_REASON_KINDS: ReadonlySet<string> = new Set([
   "cereal-share-over",
   "fat-source-repeat",
   "style-repeat",
+  "base-repeat",
   "fibre-shortfall",
   "sodium-over",
   "veg-shortfall",
@@ -460,6 +461,12 @@ export function hardProblems(plan: DailyPlan, profile: HealthProfile): string[] 
     ([style, count]) => count > styleCeiling && style !== "other",
   );
   if (styleRepeat && !kinds.has("style-repeat")) problems.push("unnamed-style-repeat");
+  /* Method 22 (M-289): the base spread, mirrored from
+     compositionReasons — a single-base day must name it. */
+  const basedMains = [...facts.baseCounts.values()].reduce((a, b) => a + b, 0);
+  if (basedMains >= 2 && facts.baseCounts.size === 1 && !kinds.has("base-repeat")) {
+    problems.push("unnamed-base-repeat");
+  }
   if (facts.fibreReported && facts.fibreG < 25 && !kinds.has("fibre-shortfall")) {
     problems.push(`unnamed-fibre:${facts.fibreG.toFixed(1)}`);
   }

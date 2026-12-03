@@ -146,7 +146,7 @@ import { nutrientsForGrams } from "./math";
 import { dishRegion, type DishRegion } from "./regions";
 import { countryNameOf, dishCountry, dishOnShelf, isCountryCode } from "./countries";
 import { FOOD_SIDE_LABEL } from "@/lib/assessment/questions";
-import { dishIsGravyStyle } from "./gravyStyle";
+import { dishBaseFamilyOf, dishIsGravyStyle } from "./gravyStyle";
 import {
   COCONUT_FOOD_IDS,
   countsTowardMilkCurdFloor,
@@ -714,8 +714,34 @@ export interface DailyPlan {
  *  mature portion signals move served portions toward the logged
  *  ones (named, both figures), and a dislike that matches no
  *  food name is named instead of silently doing nothing. No
- *  target formula changes; the protein basis is untouched. */
-export const PLAN_METHOD_VERSION = 21;
+ *  target formula changes; the protein basis is untouched.
+ *  22 = the base-spread pass (M-289, owner order 2026-12-02 —
+ *  "fix it in the main engine"): an audit over 216 real composed
+ *  days found the monotony the owner saw in a hand-picked
+ *  preview fixture living in the engine too — 70% of main meals
+ *  gravy-style, 26% of days curry-only, 68% of days with one
+ *  base anchoring two or more mains, rice alone on 44% of
+ *  mains, millet and corn never served as a base. Nothing in
+ *  the engine could see a base: the style ceiling watched the
+ *  cooking style, and the accompaniment rule (method 14) serves
+ *  the SAME base beside every gravy anchor by design. Method 22
+ *  teaches the composition facts to count the day's bases
+ *  (./gravyStyle dishBaseFamilyOf — the plate's base is the
+ *  accompaniment beside a gravy anchor, else the anchor's own
+ *  grain), prices a single-base day in the composition cost at
+ *  the fat-source repeat's weight, adds the spread as the
+ *  variety dimension's fourth leg in the plan-quality judge,
+ *  and names a day that still lands on one base by its reason
+ *  ("base-repeat"). And the accompaniment itself alternates:
+ *  the day's second gravy plate is served the OTHER base when
+ *  the pool holds it (the region default still leads for the
+ *  first based plate) — on the audit batch the single-base day
+ *  count fell from 98 of 216 to 2, and rice's share of mains
+ *  from 44% to 38% with wheat's rising to meet it. A soft term
+ *  throughout: a pool that honestly offers no second base pays
+ *  it and still composes. No target formula changes; the
+ *  protein basis is untouched. */
+export const PLAN_METHOD_VERSION = 22;
 
 export type PlanRefusal =
   | {
@@ -2992,6 +3018,18 @@ function compositionReasons(
       count: styleRepeat[1],
     });
   }
+  /* Method 22 (M-289): a day whose based main meals all sit on
+     one base is named the same way — the measured figure, never
+     a claim the spread was met. */
+  const baseEntries = [...facts.baseCounts.entries()];
+  const basedMains = baseEntries.reduce((a, [, count]) => a + count, 0);
+  if (basedMains >= 2 && baseEntries.length === 1) {
+    reasons.push({
+      kind: "base-repeat",
+      base: baseEntries[0]![0] as "rice" | "wheat" | "corn" | "millet" | "other-grain",
+      count: baseEntries[0]![1],
+    });
+  }
   if (facts.fibreReported && facts.fibreG < FIBRE_FLOOR_G) {
     reasons.push({
       kind: "fibre-shortfall",
@@ -4197,17 +4235,66 @@ const BASE_SERVINGS = 0.5;
  * the plate, and may shrink the anchor to hold the bands — the
  * protein band's priority is unchanged.
  */
+/** The base family one composed main meal sits on (method 22,
+ *  M-289): the family of the base served beside its anchor when
+ *  one is served, else the anchor's own grain family — the same
+ *  reading ./composition's baseCounts takes of the finished
+ *  day, used here while the day is still being composed. */
+function mealBaseFamilyOf(
+  meal: Meal,
+  dishes: readonly PlanDish[],
+  dishById: ReadonlyMap<string, Dish>,
+): string | null {
+  if (meal === "snack" || dishes.length === 0) return null;
+  const basePlanDish = dishes.find((d) => d.role === "base");
+  const baseDish = basePlanDish ? dishById.get(basePlanDish.dishId) : undefined;
+  if (baseDish) {
+    const family = dishBaseFamilyOf(baseDish);
+    if (family) return family;
+  }
+  const anchorDish = dishById.get(dishes[0]!.dishId);
+  return anchorDish ? dishBaseFamilyOf(anchorDish) : null;
+}
+
 function accompanimentFor(
   anchor: Dish,
   meal: Meal,
   ordered: readonly DishCandidate[],
+  servedBases?: ReadonlySet<string>,
 ): PlanDish | null {
   if (meal !== "lunch" && meal !== "dinner") return null;
   if (!dishIsGravyStyle(anchor)) return null;
-  const order =
+  const preferred =
     dishRegion(anchor) === "north_indian"
       ? [PHULKA_DISH_ID, STEAMED_RICE_DISH_ID]
       : [STEAMED_RICE_DISH_ID, PHULKA_DISH_ID];
+  let order = preferred;
+  /* Method 22 (M-289): the day's second gravy plate does not
+     automatically repeat the first plate's base. When the
+     preferred base's family is already served at another main
+     meal today and the other base is in the pool and unserved,
+     the other base leads — a curry with roti beside a curry
+     with rice is the spread the day's bases are counted on
+     (./composition baseCounts). The region default still leads
+     for the day's first based plate, and a pool that gates the
+     alternate out falls back to it unchanged: alternation is a
+     preference between two servable bases, never a gate. */
+  if (servedBases && servedBases.size > 0) {
+    const familyOf = (id: string): string | null => {
+      const candidate = ordered.find((c) => c.dish.id === id);
+      return candidate ? dishBaseFamilyOf(candidate.dish) : null;
+    };
+    const firstFamily = familyOf(preferred[0]!);
+    const secondFamily = familyOf(preferred[1]!);
+    if (
+      firstFamily !== null &&
+      servedBases.has(firstFamily) &&
+      secondFamily !== null &&
+      !servedBases.has(secondFamily)
+    ) {
+      order = [preferred[1]!, preferred[0]!];
+    }
+  }
   for (const id of order) {
     const candidate = ordered.find((c) => c.dish.id === id);
     if (candidate) return toPlanDish(candidate, "base", BASE_SERVINGS);
@@ -4546,6 +4633,16 @@ function bestDayAwarePick(
   dayJudge: DayJudgeContext,
 ): { candidate: DishCandidate; servings: number; judge: number; base: PlanDish | null } | null {
   const current = meal.dishes[0]!;
+  /* Method 22 (M-289): the bases the day's OTHER mains already
+     sit on — a re-picked gravy anchor is served the alternated
+     base exactly as at first composition, so the base the judge
+     counts below is the base the swap serves (the P14 rule). */
+  const servedBases = new Set<string>();
+  for (const other of meals) {
+    if (other === meal) continue;
+    const family = mealBaseFamilyOf(other.meal, other.dishes, dayJudge.dishById);
+    if (family) servedBases.add(family);
+  }
   const split: MealSplit = { meal: meal.meal, kcal: meal.kcal, proteinG: meal.proteinG };
   const restKcal = dayKcalOf(meals) - current.nutrients.kcal;
   const restProtein = dayProteinOf(meals) - current.nutrients.proteinG;
@@ -4563,7 +4660,7 @@ function bestDayAwarePick(
      *  accompaniment (fixed serving, candidate-independent), so
      *  the base's nutrients ride in every total below, and the
      *  base the judge counted is the base the swap serves. */
-    const base = accompanimentFor(candidate.dish, meal.meal, ordered);
+    const base = accompanimentFor(candidate.dish, meal.meal, ordered, servedBases);
     const baseKcal = base?.nutrients.kcal ?? 0;
     const baseProtein = base?.nutrients.proteinG ?? 0;
     const panels = scaledPanels(candidate);
@@ -6553,6 +6650,11 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
     ...(dishPortionDown.size > 0 ? { portionStepDown: dishPortionDown } : {}),
   };
   const usedDishIds = new Set<string>();
+  /* Method 22 (M-289): the base families served at the day's
+     earlier main meals, in split order — the accompaniment's
+     alternation reads it so the day's second gravy plate is not
+     automatically served the first plate's base. */
+  const basesServedToday = new Set<string>();
   const meals: PlanMeal[] = splits.map((split) => {
     if (split.meal === "snack") {
       /* P13: the snack composes a real dish first — a shake, a
@@ -6604,8 +6706,10 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
         const dishes = [dish];
         const anchorDish = dishData.byId.get(dish.dishId);
         if (anchorDish) {
-          const base = accompanimentFor(anchorDish, split.meal, dishOrdered);
+          const base = accompanimentFor(anchorDish, split.meal, dishOrdered, basesServedToday);
           if (base) dishes.push(base);
+          const family = mealBaseFamilyOf(split.meal, dishes, dishData.byId);
+          if (family) basesServedToday.add(family);
         }
         return {
           meal: split.meal,
@@ -7529,6 +7633,21 @@ function parseReason(raw: unknown): PlanReason | null {
         return null;
       }
       return { kind, style, count: Math.round(count) };
+    }
+    case "base-repeat": {
+      const count = num("count", 2, 100);
+      const base = raw["base"];
+      if (count === null) return null;
+      if (
+        base !== "rice" &&
+        base !== "wheat" &&
+        base !== "corn" &&
+        base !== "millet" &&
+        base !== "other-grain"
+      ) {
+        return null;
+      }
+      return { kind, base, count: Math.round(count) };
     }
     case "fibre-shortfall": {
       const actualG = num("actualG", 0, 100000);

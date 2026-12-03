@@ -130,6 +130,64 @@ const GRAIN_FOOD_IDS: ReadonlySet<string> = new Set([
   "usda-2512379", // millet, whole grain
 ]);
 
+/** The base families a plate can sit on: the grain classes of
+ *  GRAIN_FOOD_IDS, named at the grain a person would name —
+ *  rice, wheat (the flours and semolina: flatbreads, pasta,
+ *  noodles, crusts), corn, millet, and the remaining grains
+ *  (quinoa, barley, buckwheat, rye, oats) as one class. */
+export type DishBaseFamily = "rice" | "wheat" | "corn" | "millet" | "other-grain";
+
+const GRAIN_FAMILY_BY_ID: ReadonlyMap<string, DishBaseFamily> = new Map([
+  ["usda-2512381", "rice"],
+  ["usda-2512380", "rice"],
+  ["usda-2710825", "rice"],
+  ["usda-169714", "rice"], // rice flour — rice noodles, rolls, dumplings
+  ["usda-168933", "wheat"], // semolina — pasta
+  ["usda-168936", "wheat"], // wheat flour, white
+  ["usda-168893", "wheat"], // wheat flour, whole-grain
+  ["usda-168867", "corn"], // cornmeal
+  ["usda-2512379", "millet"],
+  ["usda-168874", "other-grain"], // quinoa
+  ["usda-170284", "other-grain"], // barley
+  ["usda-2512378", "other-grain"], // buckwheat
+  ["usda-168886", "other-grain"], // rye flour
+  ["usda-2346396", "other-grain"], // oats
+]);
+
+/**
+ * The base a dish's plate sits on, derived from its own grain
+ * lines exactly as rule 1 above reads them: the dominant grain
+ * family at or over OWN_GRAIN_MIN_G_PER_SERVING a serving, or
+ * null when the dish carries no base of its own (a dry plate, a
+ * salad — and every gravy-style dish, whose base is the
+ * accompaniment served beside it, itself a dish this function
+ * reads the same way: the steamed rice answers "rice", the
+ * phulka "wheat"). Method 22 (M-289) added this reading so the
+ * day's bases can be counted, not guessed: before it, nothing
+ * in the engine could see that a day sat on rice three times.
+ */
+export function dishBaseFamilyOf(dish: Dish): DishBaseFamily | null {
+  const perFamily = new Map<DishBaseFamily, number>();
+  let total = 0;
+  for (const line of dish.lines) {
+    const family = GRAIN_FAMILY_BY_ID.get(line.foodId);
+    if (!family) continue;
+    const grams = line.grams / dish.servings;
+    perFamily.set(family, (perFamily.get(family) ?? 0) + grams);
+    total += grams;
+  }
+  if (total < OWN_GRAIN_MIN_G_PER_SERVING) return null;
+  let best: DishBaseFamily | null = null;
+  let bestGrams = 0;
+  for (const [family, grams] of perFamily) {
+    if (grams > bestGrams) {
+      best = family;
+      bestGrams = grams;
+    }
+  }
+  return best;
+}
+
 /** The wet-simmer cue's sauce-base floor, grams per serving:
  *  below it the wet line is a garnish or a marinade smear, not a
  *  sauce. A theeyal's roasted coconut at 15–20 g a serving is
