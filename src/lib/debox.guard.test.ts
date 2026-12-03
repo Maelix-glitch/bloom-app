@@ -50,9 +50,12 @@ describe("de-box foundation (M-175)", () => {
 
   it(".dbx-surface is a hero: 24–28px radius, capped rim, specular depth", () => {
     const block = ruleBlock(DEBOX, ".dbx-surface");
-    const radius = block.match(/border-radius:\s*(\d+)px/);
+    /* M-295 (UI micro-audit #16): the hero radius joins the ladder —
+       the first value resolves here (--radius-card = 24px; a literal
+       px still reads directly), and the 24–28 range stands. */
+    const radius = block.match(/border-radius:\s*(?:(\d+)px|var\(--radius-card\))/);
     expect(radius).not.toBeNull();
-    const px = Number(radius![1]);
+    const px = radius![1] ? Number(radius![1]) : 24;
     expect(px).toBeGreaterThanOrEqual(24);
     expect(px).toBeLessThanOrEqual(28);
     expect(block).toContain("border: 1px solid var(--border-subtle);");
@@ -62,7 +65,9 @@ describe("de-box foundation (M-175)", () => {
   it(".dbx-module wears no border (no box-in-a-box)", () => {
     const block = ruleBlock(DEBOX, ".dbx-module");
     expect(block).not.toMatch(/border\s*:/);
-    expect(block).toContain("border-radius: var(--radius-lg);");
+    /* M-295: the module's radius names the base token directly now
+       (--radius-lg bridges to var(--radius) — the same 16px). */
+    expect(block).toContain("border-radius: var(--radius);");
     expect(block).toContain("background-color: var(--dbx-tone);");
   });
 

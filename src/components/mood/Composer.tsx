@@ -408,7 +408,7 @@ export function Composer({
                 ) : null}
                 {on ? (
                   <span className="bmood-face-tick" aria-hidden>
-                    <Check className="size-3.5" strokeWidth={2.5} />
+                    <Check className="size-4.5" strokeWidth={2.5} />
                   </span>
                 ) : null}
               </button>
@@ -426,7 +426,7 @@ export function Composer({
               onClick={() => setWordsOpen((v) => !v)}
               data-testid="mood-composer-words"
             >
-              <ChevronDown className="bmood-more-chevron size-4" />
+              <ChevronDown className="bmood-more-chevron size-4.5" />
               What's behind it?
               {draft.emotions.length > 0 ? (
                 <span className="bmood-more-count">
@@ -490,7 +490,7 @@ export function Composer({
               aria-expanded={detailOpen}
               onClick={() => setDetailOpen((v) => !v)}
             >
-              <ChevronDown className="bmood-more-chevron size-4" />
+              <ChevronDown className="bmood-more-chevron size-4.5" />
               More detail
               {detailCount > 0 ? (
                 <span className="bmood-more-count">{detailCount} filled</span>
@@ -532,7 +532,7 @@ export function Composer({
                   <p className="bmood-band-label">Context · optional</p>
                   {fromTrackers.length > 0 ? (
                     <p
-                      className="mt-2 text-[length:var(--text-caption)] text-muted-foreground"
+                      className="mt-[var(--space-2)] text-[length:var(--text-caption)] text-muted-foreground"
                       data-testid="mood-context-prefill"
                     >
                       {describePrefill(fromTrackers)}.
@@ -663,7 +663,7 @@ export function Composer({
 
         {error ? (
           <p className="bmood-error" role="alert">
-            <X className="size-3.5 shrink-0" />
+            <X className="size-4.5 shrink-0" />
             {error}
           </p>
         ) : null}
@@ -709,11 +709,11 @@ export function Composer({
             >
               {saved ? (
                 <>
-                  <Check className="size-4" strokeWidth={2.5} /> Saved
+                  <Check className="size-4.5" strokeWidth={2.5} /> Saved
                 </>
               ) : saving ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" /> Saving
+                  <Loader2 className="size-4.5 animate-spin" /> Saving
                 </>
               ) : (
                 <>{editing ? "Save changes" : "Save moment"}</>
@@ -728,7 +728,7 @@ export function Composer({
           aria-label="Close"
           className="bmood-close bsheet-icon"
         >
-          <X className="size-4" />
+          <X className="size-4.5" />
         </button>
       </div>
     </BloomSheet>

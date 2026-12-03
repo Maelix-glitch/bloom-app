@@ -34,23 +34,23 @@ export function AiConsentSheet({
       description={copy.description}
       placement="pop"
     >
-      <div className="flex flex-col px-6 pb-6 pt-7 sm:px-7" data-testid="ai-consent-sheet">
+      <div className="flex flex-col px-[var(--space-5)] pb-[var(--space-5)] pt-[var(--space-6)] sm:px-[var(--space-6)]" data-testid="ai-consent-sheet">
         <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
           Before you send
         </p>
-        <h2 className="mt-3 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+        <h2 className="mt-[var(--space-3)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
           {copy.label}
         </h2>
-        <p className="mt-2.5 max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-3)] max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
           {copy.description} When you use Coach or Vitalis, your message and the parts of your
           record the reply depends on are sent to Bloom&rsquo;s AI providers, and if a reply is
           spoken aloud, its text goes to ElevenLabs, which provides the voice.
         </p>
-        <p className="mt-2.5 max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-3)] max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
           Nothing is sent until you allow it, and Bloom&rsquo;s tracking and plans keep working
           without it. You can change this any time in Settings → Privacy → Your consent.
         </p>
-        <div className="mt-7 flex items-center justify-end gap-2.5">
+        <div className="mt-[var(--space-6)] flex items-center justify-end gap-[var(--space-3)]">
           <Button type="button" variant="ghost" onClick={onNotNow}>
             Not now
           </Button>

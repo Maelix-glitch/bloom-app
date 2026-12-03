@@ -39,7 +39,7 @@ export function SyncLine({
   if (sync.state === "loading") return null;
   const showAction = (sync.state === "error" || sync.state === "signed-out") && onRetry;
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1" aria-live="polite">
+    <span className="inline-flex flex-wrap items-center gap-x-[var(--space-2)] gap-y-[var(--space-1)]" aria-live="polite">
       <i
         aria-hidden
         className="h-[5px] w-[5px] shrink-0 rounded-full"

@@ -61,7 +61,7 @@ export function MiniBars({
   const safeMax = Math.max(1, max);
   return (
     <div>
-      <div className="relative flex items-end gap-2" style={{ height }}>
+      <div className="relative flex items-end gap-[var(--space-2)]" style={{ height }}>
         {target !== null && target !== undefined ? (
           <div
             className="absolute inset-x-0 border-t border-dashed"
@@ -98,7 +98,7 @@ export function MiniBars({
           </div>
         ))}
       </div>
-      <div className="mt-2 flex gap-2">
+      <div className="mt-[var(--space-2)] flex gap-[var(--space-2)]">
         {labels.map((label, i) => (
           <div
             key={i}

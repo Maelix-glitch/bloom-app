@@ -90,13 +90,13 @@ export function PhaseCard({ analysis, today }: { analysis: CycleAnalysis; today:
   const easeOn = settings.easeBeforePeriod === true;
 
   return (
-    <section className="home-panel home-phase p-5 sm:p-6" aria-labelledby="home-phase-title">
-      <div className="flex items-start justify-between gap-3">
+    <section className="home-panel home-phase p-[var(--space-4)] sm:p-[var(--space-5)]" aria-labelledby="home-phase-title">
+      <div className="flex items-start justify-between gap-[var(--space-3)]">
         <div className="min-w-0">
           <p className="text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-wide)] text-muted-foreground">
             Your cycle
           </p>
-          <h2 id="home-phase-title" className="mt-1 font-display text-xl leading-tight sm:text-2xl">
+          <h2 id="home-phase-title" className="mt-[var(--space-1)] font-display text-xl leading-tight sm:text-2xl">
             Day {analysis.cycleDay}
             {analysis.phaseLabel ? (
               <span className="home-phase-sep" aria-hidden>
@@ -109,28 +109,28 @@ export function PhaseCard({ analysis, today }: { analysis: CycleAnalysis; today:
           </h2>
         </div>
         <span
-          className="mt-1 inline-flex size-9 flex-none items-center justify-center rounded-full border"
+          className="mt-[var(--space-1)] inline-flex size-9 flex-none items-center justify-center rounded-full border"
           style={{
             borderColor: "color-mix(in oklab, var(--home-cycle, var(--gold)) 32%, transparent)",
             color: "var(--home-cycle, var(--gold))",
           }}
           aria-hidden
         >
-          <Droplets className="size-4" />
+          <Droplets className="size-4.5" />
         </span>
       </div>
 
       {science ? (
-        <p className="mt-3 text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
+        <p className="mt-[var(--space-3)] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
           {science}
         </p>
       ) : null}
 
       {easeAvailable ? (
-        <div className="home-phase-ease mt-4 flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-surface-2/40 px-3.5 py-3">
+        <div className="home-phase-ease mt-[var(--space-4)] flex items-center justify-between gap-[var(--space-3)] rounded-xl border border-border/70 bg-surface-2/40 px-[var(--space-3)] py-[var(--space-3)]">
           <div className="min-w-0">
             <p className="text-sm font-medium">Ease this week</p>
-            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+            <p className="mt-[var(--space-1)] text-xs leading-snug text-muted-foreground">
               Pre-period days ahead. Today will suggest one habit instead of two.
             </p>
           </div>
@@ -146,7 +146,7 @@ export function PhaseCard({ analysis, today }: { analysis: CycleAnalysis; today:
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-[var(--space-4)] flex flex-wrap items-center gap-[var(--space-2)]">
         {next ? (
           <span
             className="home-chip text-[length:var(--text-meta)]"
@@ -162,10 +162,10 @@ export function PhaseCard({ analysis, today }: { analysis: CycleAnalysis; today:
       </div>
 
       {science ? (
-        <div className="mt-3">
+        <div className="mt-[var(--space-3)]">
           <button
             type="button"
-            className="home-phase-science-toggle inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="home-phase-science-toggle inline-flex items-center gap-[var(--space-1)] text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             aria-expanded={scienceOpen}
             onClick={() => setScienceOpen((open) => !open)}
           >
@@ -176,7 +176,7 @@ export function PhaseCard({ analysis, today }: { analysis: CycleAnalysis; today:
             />
           </button>
           {brief ? (
-            <dl className="home-phase-science mt-3 space-y-2.5 border-l border-border/70 pl-3.5">
+            <dl className="home-phase-science mt-[var(--space-3)] space-y-[var(--space-3)] border-l border-border/70 pl-[var(--space-3)]">
               {brief.map((row) => (
                 <div key={row.key}>
                   <dt
@@ -189,7 +189,7 @@ export function PhaseCard({ analysis, today }: { analysis: CycleAnalysis; today:
                     {row.label}
                     {phaseKeyOf(analysis.phaseLabel) === row.key ? ", today" : ""}
                   </dt>
-                  <dd className="mt-0.5 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+                  <dd className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
                     {row.line}
                   </dd>
                 </div>

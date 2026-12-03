@@ -28,28 +28,28 @@ export function PhotoCreditsSheet({
 }) {
   return (
     <BloomSheet open={open} onClose={onClose} title="Photo credits" size="lg" className="nut-sheet">
-      <div className="flex min-h-0 flex-1 flex-col px-5 pb-6 pt-6 sm:px-7">
-        <div className="flex items-start justify-between gap-4">
+      <div className="flex min-h-0 flex-1 flex-col px-[var(--space-4)] pb-[var(--space-5)] pt-[var(--space-5)] sm:px-[var(--space-6)]">
+        <div className="flex items-start justify-between gap-[var(--space-4)]">
           <div>
             <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
               Nutrition
             </p>
-            <h2 className="mt-2 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+            <h2 className="mt-[var(--space-2)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
               Photo credits
             </h2>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
-            <X className="size-4" aria-hidden />
+            <X className="size-4.5" aria-hidden />
           </Button>
         </div>
 
-        <p className="mt-3 max-w-[56ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-3)] max-w-[56ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
           The food photographs in Bloom are real photographs from Wikimedia Commons, each
           used under the free licence shown with it. Follow a credit to the original file
           page to see the photograph in full and check its licence.
         </p>
 
-        <ul className="bsheet-scroll no-scrollbar mt-5 divide-y divide-border-subtle pr-1">
+        <ul className="bsheet-scroll no-scrollbar mt-[var(--space-4)] divide-y divide-border-subtle pr-[var(--space-1)]">
           {FOOD_PHOTO_CREDITS.map((credit) => (
             <li key={credit.foodId} className="nut-credit">
               <FoodPhoto foodId={credit.foodId} name={credit.foodName} />
@@ -57,7 +57,7 @@ export function PhotoCreditsSheet({
                 <p className="text-[length:var(--text-callout)] font-medium text-foreground">
                   {credit.foodName}
                 </p>
-                <p className="mt-0.5 text-[length:var(--text-caption)] text-muted-foreground">
+                <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] text-muted-foreground">
                   Photo by {credit.author} · {credit.license}
                 </p>
                 <a

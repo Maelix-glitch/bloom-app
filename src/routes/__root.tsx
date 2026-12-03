@@ -45,7 +45,7 @@ import { PaywallHost } from "@/components/billing/PaywallSheet";
  */
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-[var(--space-4)]">
       <div className="w-full max-w-md">
         <p className="text-center text-[length:var(--text-meta)] font-semibold uppercase tracking-[var(--tracking-meta)] text-gold">
           404 · Page not found
@@ -73,7 +73,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-[var(--space-4)]">
       <div className="w-full max-w-md">
         <EmptyState
           title={
@@ -83,7 +83,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           }
           description="Something went wrong on our end. You can try again, or head back home, your record is safe either way."
           action={
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap justify-center gap-[var(--space-2)]">
               <Button
                 onClick={() => {
                   router.invalidate();

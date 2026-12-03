@@ -195,7 +195,7 @@ function MemoryView({
                   aria-label={memory.pinned ? "Unpin memory" : "Pin memory"}
                   title={memory.pinned ? "Unpin" : "Pin"}
                 >
-                  <Pin className="size-3.5" aria-hidden="true" />
+                  <Pin className="size-4.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -204,7 +204,7 @@ function MemoryView({
                   aria-label="Forget memory"
                   title="Forget"
                 >
-                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  <Trash2 className="size-4.5" aria-hidden="true" />
                 </button>
               </span>
             </li>

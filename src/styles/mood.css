@@ -49,18 +49,18 @@
 
 .bmood-head {
   position: relative;
-  padding: 30px 26px var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-2);
 }
 .bmood-title {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   font-family: var(--font-display);
-  font-size: 27px;
+  font-size: var(--text-page);
   line-height: var(--leading-page);
   letter-spacing: var(--tracking-heading);
   color: var(--foreground);
 }
 .bmood-sub {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   max-width: 42ch;
   font-size: var(--text-support);
   line-height: var(--leading-support);
@@ -77,13 +77,13 @@
 .bmood-faces {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  padding: 26px var(--space-4) 10px;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4) var(--space-3);
 }
 @media (max-width: 420px) {
   .bmood-faces {
     gap: 0;
-    padding-inline: 10px;
+    padding-inline: var(--space-3);
   }
   /* six faces share ~330px: big enough to feel, small enough to fit */
   .bmood-face-disc svg {
@@ -113,10 +113,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  padding: var(--space-2) 2px 6px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) var(--space-2);
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--radius);
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -201,7 +201,7 @@
   left: 50%;
   translate: -50% 0;
   z-index: 1;
-  padding: 2px 7px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent);
   background: color-mix(in oklab, var(--background) 80%, transparent);
@@ -250,7 +250,7 @@
 /* ------------------------------------------------------------ emotions */
 
 .bmood-band {
-  padding: 22px 26px 0;
+  padding: var(--space-5) var(--space-6) 0;
 }
 .bmood-band-label {
   font-family: var(--font-mono);
@@ -263,11 +263,11 @@
 .bmood-emotions {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: var(--space-2);
   margin-top: var(--space-3);
 }
 .bmood-chip {
-  padding: 7px 13px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   background: color-mix(in oklab, var(--foreground) 4%, transparent);
@@ -303,7 +303,7 @@
 
 /* the unfolded words: the same chips, given their own breath below the toggle */
 .bmood-words-panel {
-  padding: 2px 26px 0;
+  padding: var(--space-1) var(--space-6) 0;
   overflow: hidden;
 }
 
@@ -313,10 +313,10 @@
   display: block;
   width: 100%;
   margin-top: var(--space-3);
-  padding: 14px var(--space-4);
+  padding: var(--space-3) var(--space-4);
   min-height: 74px;
   border: 0;
-  border-radius: 18px;
+  border-radius: var(--radius);
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
   font-size: var(--text-callout);
   line-height: var(--leading-body);
@@ -343,7 +343,7 @@
   gap: var(--space-2);
   width: 100%;
   margin-top: var(--space-4);
-  padding: 10px var(--space-1);
+  padding: var(--space-3) var(--space-1);
   border: 0;
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
   background: transparent;
@@ -359,7 +359,7 @@
 .bmood-more:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--bmood-accent) 60%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 .bmood-more-count {
   margin-left: auto;
@@ -378,13 +378,13 @@
 .bmood-detail {
   display: grid;
   gap: var(--space-5);
-  padding: var(--space-4) 26px var(--space-1);
+  padding: var(--space-4) var(--space-6) var(--space-1);
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 .bmood-detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--space-3);
 }
 @media (max-width: 460px) {
   .bmood-detail-grid {
@@ -393,7 +393,7 @@
 }
 .bmood-field {
   display: grid;
-  gap: 6px;
+  gap: var(--space-2);
 }
 .bmood-field-label {
   font-family: var(--font-mono);
@@ -404,9 +404,9 @@
 }
 .bmood-input {
   width: 100%;
-  padding: 10px var(--space-3);
+  padding: var(--space-3) var(--space-3);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--foreground) 4%, transparent);
   font-size: var(--text-support);
   color: var(--foreground);
@@ -479,13 +479,13 @@ select.bmood-input {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4) 26px 22px;
-  margin-top: 6px;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  margin-top: var(--space-2);
 }
 @media (max-width: 640px) {
   /* the save action clears the home indicator on phones */
   .bmood-foot {
-    padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-3) var(--space-4) calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }
 .bmood-save {
@@ -530,7 +530,7 @@ select.bmood-input {
 /* Delete, and the calm two-button confirm that replaces it in place. */
 .bmood-danger {
   flex: none;
-  padding: 10px var(--space-1);
+  padding: var(--space-3) var(--space-1);
   border: 0;
   background: transparent;
   font-size: var(--text-caption);
@@ -544,13 +544,13 @@ select.bmood-input {
 .bmood-danger:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--rose) 55%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 .bmood-confirm {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 6px;
+  padding: var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--rose) 34%, transparent);
   background: color-mix(in oklab, var(--rose) 8%, transparent);
@@ -562,7 +562,7 @@ select.bmood-input {
   white-space: nowrap;
 }
 .bmood-confirm-btn {
-  padding: var(--space-2) 14px;
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius-pill);
   font-size: var(--text-caption);
@@ -597,9 +597,9 @@ select.bmood-input {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 26px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  margin: 0 var(--space-6);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius);
   border: 1px solid color-mix(in oklab, var(--rose) 34%, transparent);
   background: color-mix(in oklab, var(--rose) 8%, transparent);
   font-size: var(--text-caption);
@@ -1005,8 +1005,8 @@ select.bmood-input {
 .mood-page .mm-tip {
   position: absolute;
   z-index: 3;
-  padding: 7px 10px;
-  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
   border: 1px solid oklch(1 0 0 / 0.12);
   background: oklch(0.2 0.02 150 / 0.86);
   backdrop-filter: blur(10px);
@@ -1021,7 +1021,7 @@ select.bmood-input {
 }
 .mood-page .mm-tip small {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--space-1);
   font-size: var(--text-micro);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;

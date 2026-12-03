@@ -328,29 +328,29 @@ export function MetricsEntryModal({
             a small gold caps label, the Fraunces title, the muted state
             line, a hairline divider, and the family's round ×. (It used to
             be a loud gradient band with bold white text.) */}
-        <div className="relative border-b border-border px-5 pb-4 pt-5 sm:px-6">
-          <div className="pr-12">
+        <div className="relative border-b border-border px-[var(--space-4)] pb-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+          <div className="pr-[var(--space-10)]">
             <p className="text-[length:var(--text-meta)] font-semibold uppercase tracking-[var(--tracking-caps)] text-primary">
               Reflect &amp; log today
             </p>
-            <h2 className="mt-1.5 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+            <h2 className="mt-[var(--space-2)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
               Today&apos;s snapshot
             </h2>
-            {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="mt-[var(--space-1)] text-sm text-muted-foreground">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="bsheet-icon absolute right-4 top-4 sm:right-5"
+            className="bsheet-icon absolute right-[var(--space-4)] top-[var(--space-4)] sm:right-[var(--space-4)]"
           >
             <BloomIcon name="close" size={16} />
           </button>
         </div>
 
         {view === "form" && (
-          <div className="px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-5">
-            <div className="metrics-grid grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+          <div className="px-[var(--space-4)] pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[var(--space-4)] sm:px-[var(--space-4)]">
+            <div className="metrics-grid grid grid-cols-1 gap-[var(--space-3)] min-[360px]:grid-cols-2">
               {metrics.map((m) => {
                 const raw = values[m.key] ?? "";
                 const err = errors[m.key];
@@ -358,11 +358,11 @@ export function MetricsEntryModal({
                 return (
                   <div
                     key={m.key}
-                    className={`rounded-xl border bg-metric-surface-raised p-3 transition-colors ${
+                    className={`rounded-xl border bg-metric-surface-raised p-[var(--space-3)] transition-colors ${
                       err ? "border-danger" : "border-border"
                     }`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-[var(--space-2)]">
                       <span className={METRIC_COLOR[m.key].text}>
                         <BloomIcon name={m.key} size={16} />
                       </span>
@@ -371,7 +371,7 @@ export function MetricsEntryModal({
                       </span>
                     </div>
                     <div
-                      className={`mt-2 flex items-center gap-2 border-b-2 pb-2 ${
+                      className={`mt-[var(--space-2)] flex items-center gap-[var(--space-2)] border-b-2 pb-[var(--space-2)] ${
                         err ? "border-danger" : METRIC_COLOR[m.key].border
                       }`}
                     >
@@ -380,7 +380,7 @@ export function MetricsEntryModal({
                         onClick={() => bump(m, -1)}
                         disabled={num === null}
                         aria-label={`Decrease ${m.label}`}
-                        className="relative grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-all after:absolute after:-inset-1.5 after:content-[''] hover:text-foreground active:scale-95 disabled:opacity-25"
+                        className="relative grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-all after:absolute after:-inset-[var(--space-2)] after:content-[''] hover:text-foreground active:scale-95 disabled:opacity-25"
                       >
                         <Minus className="h-4 w-4" />
                       </button>
@@ -396,7 +396,7 @@ export function MetricsEntryModal({
                           tabIndex={-1}
                           className="w-full min-w-0 bg-transparent text-center text-xl font-semibold text-foreground outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted-foreground/60"
                         />
-                        <span className="mt-0.5 block text-[length:var(--text-micro)] tabular-nums text-muted-foreground">
+                        <span className="mt-[var(--space-1)] block text-[length:var(--text-micro)] tabular-nums text-muted-foreground">
                           {m.unit}
                         </span>
                       </div>
@@ -405,13 +405,13 @@ export function MetricsEntryModal({
                         onClick={() => bump(m, 1)}
                         disabled={num !== null && num >= m.max}
                         aria-label={`Increase ${m.label}`}
-                        className="relative grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-all after:absolute after:-inset-1.5 after:content-[''] hover:text-foreground active:scale-95 disabled:opacity-25"
+                        className="relative grid size-8 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-all after:absolute after:-inset-[var(--space-2)] after:content-[''] hover:text-foreground active:scale-95 disabled:opacity-25"
                       >
                         <Plus className="h-4 w-4" />
                       </button>
                     </div>
                     {err && (
-                      <p className="mt-1.5 flex items-start gap-1 text-[length:var(--text-meta)] leading-tight text-danger">
+                      <p className="mt-[var(--space-2)] flex items-start gap-[var(--space-1)] text-[length:var(--text-meta)] leading-tight text-danger">
                         <span className="mt-px shrink-0">
                           <BloomIcon name="error" size={12} />
                         </span>
@@ -424,17 +424,17 @@ export function MetricsEntryModal({
             </div>
 
             {usualChips.length > 0 ? (
-              <div className="mt-3 rounded-xl border border-dashed border-border p-3">
+              <div className="mt-[var(--space-3)] rounded-xl border border-dashed border-border p-[var(--space-3)]">
                 <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-widest text-muted-foreground">
                   Your usual · from your last logged days
                 </p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-[var(--space-2)] flex flex-wrap gap-[var(--space-2)]">
                   {usualChips.map(({ def, value }) => (
                     <button
                       key={`usual-${def.key}`}
                       type="button"
                       onClick={() => setValue(def.key, strip(value / def.scale))}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[length:var(--text-meta)] font-medium transition-colors ${METRIC_COLOR[def.key].border} ${METRIC_COLOR[def.key].text}`}
+                      className={`inline-flex items-center gap-[var(--space-2)] rounded-full border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-meta)] font-medium transition-colors ${METRIC_COLOR[def.key].border} ${METRIC_COLOR[def.key].text}`}
                       title={`Fills ${def.label} with what you usually log, ${value} ${def.unit}`}
                     >
                       {def.label} · {strip(value / def.scale)} {def.unit}
@@ -449,12 +449,12 @@ export function MetricsEntryModal({
               size="lg"
               onClick={handleConfirm}
               disabled={(submitted && hasErrors) || isEmpty}
-              className="mt-4 w-full"
+              className="mt-[var(--space-4)] w-full"
             >
               Save today
             </Button>
             <p
-              className={`mt-3 text-center text-xs ${saveError ? "text-danger" : "text-muted-foreground"}`}
+              className={`mt-[var(--space-3)] text-center text-xs ${saveError ? "text-danger" : "text-muted-foreground"}`}
               role={saveError ? "alert" : undefined}
             >
               {saveError
@@ -467,7 +467,7 @@ export function MetricsEntryModal({
               <button
                 type="button"
                 onClick={() => setView("reset")}
-                className="mt-2 w-full text-center text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline"
+                className="mt-[var(--space-2)] w-full text-center text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline"
               >
                 Clear all fields
               </button>
@@ -476,19 +476,19 @@ export function MetricsEntryModal({
         )}
 
         {view === "saved" && (
-          <div className="flex flex-col items-center px-6 pb-7 pt-8 text-center">
+          <div className="flex flex-col items-center px-[var(--space-5)] pb-[var(--space-6)] pt-[var(--space-6)] text-center">
             <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-success text-success [box-shadow:0_0_40px_4px_color-mix(in_oklch,var(--success)_45%,transparent)]">
               <BloomIcon name="check-bloom" size={36} />
             </div>
-            <h3 className="mt-5 font-display text-2xl text-foreground">Saved.</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <h3 className="mt-[var(--space-4)] font-display text-2xl text-foreground">Saved.</h3>
+            <p className="mt-[var(--space-2)] text-sm text-muted-foreground">
               {partial
                 ? "What you filled in is on today's record. The rest stays open."
                 : "Your metrics for today have been recorded."}
             </p>
 
             <div
-              className="metrics-saved-grid mt-6 grid w-full gap-1 rounded-xl border border-border bg-metric-surface-raised p-3"
+              className="metrics-saved-grid mt-[var(--space-5)] grid w-full gap-[var(--space-1)] rounded-xl border border-border bg-metric-surface-raised p-[var(--space-3)]"
               style={{
                 /* the column count is the number of metrics this person
                    tracks — data, not styling, so it stays inline */
@@ -496,7 +496,7 @@ export function MetricsEntryModal({
               }}
             >
               {metrics.map((m) => (
-                <div key={m.key} className="flex flex-col items-center gap-1">
+                <div key={m.key} className="flex flex-col items-center gap-[var(--space-1)]">
                   <span className={METRIC_COLOR[m.key].text}>
                     <BloomIcon name={m.key} size={14} />
                   </span>
@@ -510,7 +510,7 @@ export function MetricsEntryModal({
               ))}
             </div>
 
-            <Button type="button" size="lg" onClick={onClose} className="mt-6 w-full">
+            <Button type="button" size="lg" onClick={onClose} className="mt-[var(--space-5)] w-full">
               Done
             </Button>
             <Button
@@ -518,7 +518,7 @@ export function MetricsEntryModal({
               variant="outline"
               size="lg"
               onClick={clearAll}
-              className="mt-3 w-full"
+              className="mt-[var(--space-3)] w-full"
             >
               Add another entry
             </Button>
@@ -526,12 +526,12 @@ export function MetricsEntryModal({
         )}
 
         {view === "reset" && (
-          <div className="flex flex-col items-center px-6 pb-7 pt-8 text-center">
+          <div className="flex flex-col items-center px-[var(--space-5)] pb-[var(--space-6)] pt-[var(--space-6)] text-center">
             <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-danger text-danger [box-shadow:0_0_40px_4px_color-mix(in_oklch,var(--danger)_35%,transparent)]">
               <Trash2 className="h-8 w-8" />
             </div>
-            <h3 className="mt-5 font-display text-xl text-foreground">Reset today&apos;s entry?</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <h3 className="mt-[var(--space-4)] font-display text-xl text-foreground">Reset today&apos;s entry?</h3>
+            <p className="mt-[var(--space-2)] text-sm text-muted-foreground">
               This will clear all the values you've entered. You can't undo this.
             </p>
             <Button
@@ -539,7 +539,7 @@ export function MetricsEntryModal({
               variant="destructive"
               size="lg"
               onClick={clearAll}
-              className="mt-6 w-full"
+              className="mt-[var(--space-5)] w-full"
             >
               Yes, clear all
             </Button>
@@ -548,7 +548,7 @@ export function MetricsEntryModal({
               variant="outline"
               size="lg"
               onClick={() => setView("form")}
-              className="mt-3 w-full"
+              className="mt-[var(--space-3)] w-full"
             >
               Cancel
             </Button>

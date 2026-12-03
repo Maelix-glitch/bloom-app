@@ -76,7 +76,7 @@
   }
 }
 .bm-changed {
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   animation: bm-changed 1.1s ease-out both;
 }
 

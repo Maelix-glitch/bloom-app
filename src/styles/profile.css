@@ -36,17 +36,17 @@
 @media (max-width: 359px) {
   /* 320px phones: the name holds to two lines, numbers breathe edge to edge */
   .pf-name {
-    font-size: 26px;
+    font-size: var(--text-page);
   }
   .pf-numbers {
-    padding-inline: 10px;
-    gap: 6px;
+    padding-inline: var(--space-3);
+    gap: var(--space-2);
   }
   .pf-number {
-    padding: var(--space-3) var(--space-3) 10px;
+    padding: var(--space-3) var(--space-3) var(--space-3);
   }
   .pf-section {
-    padding-inline: 10px;
+    padding-inline: var(--space-3);
   }
 }
 
@@ -186,7 +186,7 @@
   top: 16px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
 @media (max-width: 640px) {
   .pf-cover-tags {
@@ -202,8 +202,8 @@
 .pf-cover-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
   background: color-mix(in oklab, var(--background) 42%, transparent);
@@ -226,8 +226,14 @@
 .pf-icon-btn {
   display: grid;
   place-items: center;
+  /* M-295 (UI micro-audit #14): the M-202 floor block at the file's end
+     is folded into this one definition — the shared geometry token
+     sizes the box, the floor stands beside it as min-*, exactly the
+     values the cascade already computed (used size 44px). */
   width: var(--icon-btn-sm);
   height: var(--icon-btn-sm);
+  min-width: 44px;
+  min-height: 44px;
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
   background: color-mix(in oklab, var(--background) 48%, transparent);
@@ -264,8 +270,8 @@
 
 @media (max-width: 640px) {
   .pf-head {
-    padding-inline: 14px;
-    row-gap: 10px;
+    padding-inline: var(--space-3);
+    row-gap: var(--space-3);
   }
 }
 
@@ -327,10 +333,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
   width: 100%;
   max-width: 460px;
-  padding-top: 14px;
+  padding-top: var(--space-3);
   text-align: center;
 }
 
@@ -343,7 +349,7 @@
 .pf-name {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 30px;
+  font-size: var(--text-page);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
@@ -351,7 +357,7 @@
 }
 @media (min-width: 641px) {
   .pf-name {
-    font-size: 34px;
+    font-size: var(--text-display);
   }
 }
 
@@ -361,7 +367,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 10px;
+  gap: var(--space-2) var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-body);
@@ -375,7 +381,7 @@
 .pf-handle-btn {
   display: inline-flex;
   align-items: center;
-  padding: var(--space-1) 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--pf-line);
   background: var(--pf-card-2);
@@ -398,8 +404,8 @@
 .pf-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px var(--space-2);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid var(--pf-line);
   background: var(--pf-card-2);
@@ -496,7 +502,7 @@
 @media (max-width: 640px) {
   .pf-numbers {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-inline: 14px;
+    padding-inline: var(--space-3);
   }
 }
 
@@ -505,7 +511,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: 14px var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3);
   border-radius: var(--radius-card);
   border: 1px solid var(--pf-line);
   background: var(--pf-card);
@@ -524,7 +530,7 @@ button.pf-number:hover {
   font-weight: 500;
   /* the stat floor (rulebook --fs-stat: 30–40px) — the number is the
      tile's whole point, so it sits on the scale's stat step */
-  font-size: 30px;
+  font-size: var(--text-page);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
@@ -547,7 +553,7 @@ button.pf-number:hover {
   display: block;
   width: 46px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 .pf-number-label {
   font-family: var(--font-mono);
@@ -575,7 +581,7 @@ button.pf-number:hover {
 }
 @media (max-width: 640px) {
   .pf-section {
-    padding-inline: 14px;
+    padding-inline: var(--space-3);
   }
 }
 
@@ -684,7 +690,7 @@ button.pf-number:hover {
   display: flex;
   gap: var(--space-1);
   margin-top: var(--space-6);
-  padding: 6px var(--space-5) 0;
+  padding: var(--space-2) var(--space-5) 0;
   border-bottom: 1px solid var(--pf-line);
   background: color-mix(in oklab, var(--background) 86%, transparent);
   backdrop-filter: blur(12px);
@@ -709,7 +715,7 @@ button.pf-number:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 10px 14px var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3);
   border-radius: var(--radius-control) var(--radius-control) 0 0;
   font-size: var(--text-support);
   color: var(--muted-foreground);
@@ -728,7 +734,7 @@ button.pf-number:hover {
   inset-inline: 12px;
   bottom: -1px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: linear-gradient(90deg, var(--gold), var(--gold-soft));
 }
 .pf-tab-count {
@@ -747,7 +753,7 @@ button.pf-number:hover {
 .pf-grid-days {
   display: grid;
   grid-template-rows: repeat(7, 13px);
-  gap: 3px;
+  gap: var(--space-1);
   padding-top: var(--space-4);
 }
 .pf-grid-days span {
@@ -770,12 +776,12 @@ button.pf-number:hover {
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(7, 13px);
-  gap: 3px;
+  gap: var(--space-1);
 }
 .pf-cell {
   width: 100%;
   height: 13px;
-  border-radius: 3px;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--surface-3) 70%, transparent);
   border: 1px solid transparent;
   transition:
@@ -813,7 +819,7 @@ button.pf-cell:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: var(--space-3) var(--space-3);
   margin-top: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -824,13 +830,13 @@ button.pf-cell:hover {
 .pf-grid-legend-scale {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
 }
 .pf-grid-legend-scale i {
   display: block;
   width: 11px;
   height: 11px;
-  border-radius: 3px;
+  border-radius: var(--radius-control);
 }
 
 /* ---------------------------- tracked things ----------------------------- */
@@ -843,9 +849,9 @@ button.pf-cell:hover {
 .pf-thing {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px var(--space-3);
-  border-radius: 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius);
   border: 1px solid var(--pf-line);
   background: var(--pf-card-2);
   text-align: left;
@@ -878,7 +884,7 @@ button.pf-cell:hover {
 }
 .pf-thing-detail {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--space-1);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--tracking-label);
@@ -904,7 +910,7 @@ button.pf-cell:hover {
   align-items: center;
   gap: var(--space-2);
   width: 92px;
-  padding: var(--space-3) var(--space-2) 10px;
+  padding: var(--space-3) var(--space-2) var(--space-3);
   border-radius: var(--radius-card);
   border: 1px solid var(--pf-line);
   background: var(--pf-card-2);
@@ -965,7 +971,7 @@ button.pf-cell:hover {
   grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 0;
+  padding: var(--space-3) 0;
   border-top: 1px solid var(--pf-line);
   font-size: var(--text-support);
 }
@@ -1002,7 +1008,7 @@ button.pf-cell:hover {
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: 11px var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--pf-line);
   text-align: left;
   font-size: var(--text-support);
@@ -1157,7 +1163,7 @@ button.pf-row:hover {
     padding-inline: max(0px, calc(var(--bloom-page-px, 14px) - 6px));
   }
   .pf-name {
-    font-size: 24px;
+    font-size: var(--text-page);
   }
 }
 
@@ -1230,7 +1236,7 @@ button.pf-row:hover {
 /* ------------------------------- skeleton -------------------------------- */
 
 .pf-skel {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--surface-3) 55%, transparent);
   animation: pf-pulse 1.4s ease-in-out infinite;
 }
@@ -1283,7 +1289,7 @@ button.pf-row:hover {
 }
 
 .pf-group-label {
-  margin: 0 0 7px;
+  margin: 0 0 var(--space-2);
   padding-inline: var(--space-4);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -1310,7 +1316,7 @@ button.pf-row:hover {
 /* Danger zone: separated from the sessions card, rose-toned rim and wash,
    rose-lit labels and icons (the file's danger treatment in Bloom rose). */
 .pf-danger-label {
-  margin: var(--space-5) 0 7px;
+  margin: var(--space-5) 0 var(--space-2);
   padding-inline: var(--space-4);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -1334,7 +1340,7 @@ button.pf-row:hover {
 .pf-row-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -1357,8 +1363,8 @@ button.pf-row:hover {
 .pf-confirm {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: var(--space-3) var(--space-4) 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3);
   border-top: 1px solid var(--pf-line);
   background: color-mix(in oklab, var(--surface-2) 55%, transparent);
 }
@@ -1459,7 +1465,7 @@ button.pf-row:hover {
   display: block;
   width: min(180px, 46%);
   height: 2px;
-  margin: 6px auto var(--space-6);
+  margin: var(--space-2) auto var(--space-6);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--foreground) 8%, transparent);
@@ -1584,7 +1590,7 @@ button.pf-row:hover {
   width: min(220px, 62%);
   height: 30px;
   margin-inline: auto;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
 }
 .pf-load-line--handle {
   width: min(122px, 38%);
@@ -1612,8 +1618,8 @@ button.pf-row:hover {
 .pf-load-line--title {
   width: min(196px, 60%);
   height: 18px;
-  margin-top: 9px;
-  border-radius: 8px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-control);
   animation-delay: 140ms;
 }
 
@@ -1672,20 +1678,20 @@ button.pf-row:hover {
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(7, 13px);
-  gap: 3px;
+  gap: var(--space-1);
   margin-top: var(--space-4);
 }
 .pf-load-cell {
   width: 100%;
   height: 13px;
-  border-radius: 3px;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--surface-3) 68%, transparent);
   animation: pf-load-pulse 2.2s ease-in-out infinite;
   animation-delay: calc(var(--pf-i, 0) * 65ms + var(--pf-j, 0) * 22ms);
 }
 
 .pf-load-caption {
-  margin-top: 30px;
+  margin-top: var(--space-6);
   text-align: center;
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -1712,11 +1718,11 @@ button.pf-row:hover {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   max-width: 720px;
   margin: 0 auto var(--space-4);
-  padding: 11px var(--space-3);
-  border-radius: 18px;
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius);
   border: 1px solid color-mix(in oklab, var(--amber) 22%, transparent);
   background: color-mix(in oklab, var(--amber) 8%, transparent);
 }
@@ -1744,7 +1750,7 @@ button.pf-row:hover {
 .pf-note-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   flex: none;
   height: 30px;
   padding: 0 var(--space-3);
@@ -1790,7 +1796,7 @@ button.pf-row:hover {
 @media (max-width: 560px) {
   .pf-note {
     flex-wrap: wrap;
-    padding-right: 34px;
+    padding-right: var(--space-8);
   }
   .pf-note-copy {
     flex: 1 1 150px;
@@ -1811,9 +1817,9 @@ button.pf-row:hover {
 .pf-out {
   max-width: 430px;
   margin: max(10vh, var(--space-10)) auto 0;
-  padding: 34px var(--space-6) 30px;
+  padding: var(--space-8) var(--space-6) var(--space-6);
   text-align: center;
-  border-radius: 26px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--pf-line);
   background: color-mix(in oklab, var(--surface) 74%, transparent);
   box-shadow: 0 44px 84px -54px rgba(0, 0, 0, 0.92);
@@ -1842,7 +1848,7 @@ button.pf-row:hover {
   color: var(--foreground);
 }
 .pf-out-copy {
-  margin-top: 9px;
+  margin-top: var(--space-2);
   font-size: var(--text-support);
   line-height: var(--leading-body);
   color: var(--muted-foreground);
@@ -1850,9 +1856,9 @@ button.pf-row:hover {
 .pf-out-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
   height: 36px;
-  margin-top: 22px;
+  margin-top: var(--space-5);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--foreground);
@@ -1998,10 +2004,7 @@ button.pf-row:focus-visible {
 .pf-btn {
   min-height: var(--bloom-touch-min);
 }
-.pf-icon-btn {
-  min-width: 44px;
-  min-height: 44px;
-}
+/* .pf-icon-btn's floor stands in its one definition now (M-295). */
 .pf-confirm-btn {
   min-height: 44px;
 }

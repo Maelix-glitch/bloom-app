@@ -386,20 +386,20 @@ export function BloomConfirm({
       description={description}
       onEscapeKeyDown={busy ? (e) => e.preventDefault() : undefined}
     >
-      <div className="flex flex-col px-6 pb-6 pt-7 sm:px-7">
+      <div className="flex flex-col px-[var(--space-5)] pb-[var(--space-5)] pt-[var(--space-6)] sm:px-[var(--space-6)]">
         <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
           {tone === "danger" ? "Before you go" : "Just checking"}
         </p>
-        <h2 className="mt-3 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+        <h2 className="mt-[var(--space-3)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
           {title}
         </h2>
         {description ? (
-          <p className="mt-2.5 max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+          <p className="mt-[var(--space-3)] max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
             {description}
           </p>
         ) : null}
 
-        <div className="mt-7 flex items-center justify-end gap-2.5">
+        <div className="mt-[var(--space-6)] flex items-center justify-end gap-[var(--space-3)]">
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
             {cancelLabel}
           </Button>

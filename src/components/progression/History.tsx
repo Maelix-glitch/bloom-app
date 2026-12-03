@@ -34,7 +34,7 @@ export function PointActivity({
           </>
         }
         description="Your first verified goal will appear here with its real date and amount. Points never change quietly."
-        className="py-8"
+        className="py-[var(--space-6)]"
       />
     );
   }
@@ -115,7 +115,7 @@ export function MilestoneArchive({
           </>
         }
         description="This is where your record reads at a glance, every rank you reach, every milestone you finish. There is no hurry."
-        className="py-8"
+        className="py-[var(--space-6)]"
       />
     );
   }

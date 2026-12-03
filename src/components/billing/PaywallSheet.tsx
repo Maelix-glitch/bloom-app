@@ -398,7 +398,7 @@ export function PaywallSheet({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="bsheet-icon bill-close absolute right-4 top-4 z-10 sm:right-5"
+        className="bsheet-icon bill-close absolute right-[var(--space-4)] top-[var(--space-4)] z-10 sm:right-[var(--space-4)]"
       >
         <BloomIcon name="close" size={16} />
       </button>

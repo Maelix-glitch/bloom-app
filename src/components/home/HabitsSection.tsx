@@ -302,7 +302,7 @@ export function HabitsSection({
                   aria-pressed={h.done}
                   data-testid={`home-habit-${h.id}`}
                   className={cn(
-                    "group flex w-full items-center gap-4 rounded-xl py-3.5 text-left transition-colors",
+                    "group flex w-full items-center gap-[var(--space-4)] rounded-xl py-[var(--space-3)] text-left transition-colors",
                     hasMenu && "pr-11",
                   )}
                 >

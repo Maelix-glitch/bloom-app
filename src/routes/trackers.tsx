@@ -30,7 +30,7 @@ function TrackersRoute() {
         </div>
         {/* Advanced tools live on the page, not behind a hidden menu: BMI,
             energy, protein, hydration and a goal timeline. */}
-        <div className="page pb-16">
+        <div className="page pb-[var(--space-12)]">
           <HealthTools />
         </div>
       </main>

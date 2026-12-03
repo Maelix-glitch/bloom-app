@@ -89,16 +89,16 @@ export function HomeSidebar() {
       <div className="relative min-h-0 flex-1 overflow-y-auto">
         <Link
           to="/"
-          className="mx-4 flex h-[64px] items-center gap-3 px-3 text-foreground"
+          className="mx-[var(--space-4)] flex h-[64px] items-center gap-[var(--space-3)] px-[var(--space-3)] text-foreground"
           aria-label="Bloom - Today"
         >
           {/* -3px margins give the 22px arc a 16px box — a nav icon's — so it
               is centred on the icon column and the wordmark starts where the
               labels do. */}
-          <BloomLogo size={22} className="-m-[3px] shrink-0" />
-          <span className="font-display text-[22px] leading-none tracking-wide">Bloom</span>
+          <BloomLogo size={22} className="-m-[var(--space-1)] shrink-0" />
+          <span className="font-display text-[length:var(--text-title)] leading-none tracking-wide">Bloom</span>
         </Link>
-        <nav className="mt-2 space-y-1 px-4" aria-label="Primary">
+        <nav className="mt-[var(--space-2)] space-y-[var(--space-1)] px-[var(--space-4)]" aria-label="Primary">
           {navItems.map((item) => {
             const active = item.match(pathname);
             return (
@@ -106,7 +106,7 @@ export function HomeSidebar() {
                 key={item.label}
                 to={item.to}
                 aria-current={active ? "page" : undefined}
-                className={`app-nav-link relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
+                className={`app-nav-link relative flex w-full items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
                   active ? "app-nav-link-active" : ""
                 }`}
               >
@@ -129,13 +129,13 @@ export function HomeSidebar() {
             );
           })}
         </nav>
-        <div className="mx-4 mt-6">
+        <div className="mx-[var(--space-4)] mt-[var(--space-5)]">
           <RailPointsCard />
         </div>
         <Link
           to="/profile"
           aria-current={profileActive ? "page" : undefined}
-          className={`app-nav-link relative mx-4 mt-3 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
+          className={`app-nav-link relative mx-[var(--space-4)] mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
             profileActive ? "app-nav-link-active" : ""
           }`}
         >
@@ -174,7 +174,7 @@ export function HomeSidebar() {
         </div>
         <div aria-hidden="true" className="app-sidebar-scrim absolute inset-0" />
         <div className="relative flex h-full flex-col justify-end">
-          <div className="app-sidebar-quote px-7 pb-3">
+          <div className="app-sidebar-quote px-[var(--space-6)] pb-[var(--space-3)]">
             <p className="font-display text-[length:var(--text-section)] italic leading-snug text-muted-foreground">
               A calmer you, a brighter tomorrow.
             </p>
@@ -246,10 +246,10 @@ function RailProfile() {
       ? null
       : "Sync across your devices";
   return (
-    <div className="app-sidebar-profile relative flex items-center gap-3 px-5 py-4">
+    <div className="app-sidebar-profile relative flex items-center gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-4)]">
       <Link
         to="/profile"
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-full"
+        className="flex min-w-0 flex-1 items-center gap-[var(--space-3)] rounded-full"
         aria-label={signedIn ? "Your profile" : id.status === "checking" ? "Profile" : "Sign in"}
         data-testid="rail-profile"
       >
@@ -262,7 +262,7 @@ function RailProfile() {
           />
         </span>
         <span className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] text-foreground">
+          <span className="flex items-center gap-[var(--space-2)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] text-foreground">
             {namePending ? (
               <Skeleton className="inline-block h-[0.95em] w-24" aria-hidden />
             ) : (
@@ -284,7 +284,7 @@ function RailProfile() {
         to="/settings"
         aria-label="Settings"
         title="Settings"
-        className="shrink-0 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
+        className="shrink-0 rounded-lg p-[var(--space-2)] text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
       >
         <Settings className="size-[18px]" strokeWidth={1.5} />
       </Link>
@@ -309,13 +309,13 @@ export function HomeMobileBar() {
   const { pathname } = useLocation();
   const profileActive = pathname === "/profile" || pathname.startsWith("/@");
   return (
-    <div className="app-nav app-mobile-bar pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-5 pt-3 lg:hidden">
+    <div className="app-nav app-mobile-bar pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-[var(--space-4)] pt-[var(--space-3)] lg:hidden">
       {/* M-258 (owner, 2026-11-27): the points pill lives at the top-LEFT;
           the bell, settings and profile stay at the top-right. */}
       <div className="pointer-events-auto">
         <PointsChip compact />
       </div>
-      <div className="pointer-events-auto flex items-center gap-2">
+      <div className="pointer-events-auto flex items-center gap-[var(--space-2)]">
         <NotificationBell />
         {/* The rail's settings gear, mirrored in the phone bar (Plan B):
             the account sections live on /settings now, and phones have
@@ -354,7 +354,7 @@ export function HomeMobileNav() {
   const { pathname } = useLocation();
   const navItems = useNavItems();
   return (
-    <nav className="app-nav app-mobile-nav fixed inset-x-3 z-20 lg:hidden" aria-label="Primary">
+    <nav className="app-nav app-mobile-nav fixed inset-x-[var(--space-3)] z-20 lg:hidden" aria-label="Primary">
       {navItems.map((item) => {
         const active = item.match(pathname);
         return (

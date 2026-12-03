@@ -87,38 +87,38 @@ export function DishDetailSheet({
 
   return (
     <BloomSheet open onClose={onClose} title={dish.name.en} size="lg" className="nut-sheet">
-      <div className="flex min-h-0 flex-1 flex-col px-5 pb-6 pt-6 sm:px-7">
-        <div className="flex items-start justify-between gap-4">
+      <div className="flex min-h-0 flex-1 flex-col px-[var(--space-4)] pb-[var(--space-5)] pt-[var(--space-5)] sm:px-[var(--space-6)]">
+        <div className="flex items-start justify-between gap-[var(--space-4)]">
           <div className="min-w-0">
             <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
               {DISH_CATEGORY_LABEL[dish.category]}
             </p>
-            <h2 className="mt-2 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+            <h2 className="mt-[var(--space-2)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
               {dish.name.en}{" "}
               <span className="nut-hindi-title">({dish.name.hindi})</span>
             </h2>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
-            <X className="size-4" aria-hidden />
+            <X className="size-4.5" aria-hidden />
           </Button>
         </div>
 
-        <div className="bsheet-scroll no-scrollbar mt-4 pr-1">
+        <div className="bsheet-scroll no-scrollbar mt-[var(--space-4)] pr-[var(--space-1)]">
           <DishPhoto dishId={dish.id} name={dish.name.en} size="large" />
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="mt-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-2)]">
             <ProvenanceBadge kind="recipe" label={labelled.label} />
             <span className="text-[length:var(--text-caption)] text-muted-foreground">
               Per-serving values are computed from this recipe's USDA ingredient data, nothing is copied from a printed table.
             </span>
           </div>
 
-          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[length:var(--text-callout)] text-muted-foreground tabular-nums">
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5" aria-hidden /> Serves {dish.servings}
+          <p className="mt-[var(--space-3)] flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-1)] text-[length:var(--text-callout)] text-muted-foreground tabular-nums">
+            <span className="inline-flex items-center gap-[var(--space-2)]">
+              <Users className="size-4.5" aria-hidden /> Serves {dish.servings}
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="size-3.5" aria-hidden /> ~{dish.timeMinutes} min
+            <span className="inline-flex items-center gap-[var(--space-2)]">
+              <Clock className="size-4.5" aria-hidden /> ~{dish.timeMinutes} min
             </span>
             <span>
               Budget <span className="text-[var(--gold)]">{"₹".repeat(dish.budgetTier)}</span>
@@ -127,15 +127,15 @@ export function DishDetailSheet({
             </span>
           </p>
 
-          <div className="mt-5 flex flex-wrap items-end gap-x-5 gap-y-3">
-            <p className="font-display text-[44px] leading-none text-foreground tabular-nums">
+          <div className="mt-[var(--space-4)] flex flex-wrap items-end gap-x-[var(--space-4)] gap-y-[var(--space-3)]">
+            <p className="font-display text-[length:var(--text-display)] leading-none text-foreground tabular-nums">
               {Math.round(n.kcal)}
-              <span className="ml-1.5 text-[length:var(--text-section)] text-muted-foreground">
+              <span className="ml-[var(--space-2)] text-[length:var(--text-section)] text-muted-foreground">
                 kcal per serving
               </span>
             </p>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="mt-[var(--space-4)] grid grid-cols-3 gap-[var(--space-3)]">
             {[
               { label: "Protein", value: n.proteinG, color: "var(--sage)" },
               { label: "Carbs", value: n.carbsG, color: "var(--macro-carb)" },
@@ -143,28 +143,28 @@ export function DishDetailSheet({
             ].map((tile) => (
               <div
                 key={tile.label}
-                className="rounded-[var(--radius-control)] border border-border-subtle p-3"
+                className="rounded-[var(--radius-control)] border border-border-subtle p-[var(--space-3)]"
               >
-                <p className="flex items-center gap-1.5 text-[length:var(--text-caption)] text-muted-foreground">
+                <p className="flex items-center gap-[var(--space-2)] text-[length:var(--text-caption)] text-muted-foreground">
                   <span className="size-2 rounded-full" style={{ background: tile.color }} aria-hidden />
                   {tile.label}
                 </p>
-                <p className="mt-1 font-display text-[24px] text-foreground tabular-nums">
+                <p className="mt-[var(--space-1)] font-display text-[length:var(--text-page)] text-foreground tabular-nums">
                   {formatGrams(tile.value)}
-                  <span className="ml-0.5 text-[length:var(--text-caption)] text-muted-foreground">g</span>
+                  <span className="ml-[var(--space-1)] text-[length:var(--text-caption)] text-muted-foreground">g</span>
                 </p>
               </div>
             ))}
           </div>
           {MICROS.some((m) => n[m.key] !== undefined) ? (
-            <div className="mt-4 grid grid-cols-3 gap-x-4 gap-y-2">
+            <div className="mt-[var(--space-4)] grid grid-cols-3 gap-x-[var(--space-4)] gap-y-[var(--space-2)]">
               {MICROS.map((micro) => {
                 const value = n[micro.key];
                 if (value === undefined) return null;
                 return (
                   <p
                     key={micro.key}
-                    className="flex items-baseline justify-between gap-2 text-[length:var(--text-caption)]"
+                    className="flex items-baseline justify-between gap-[var(--space-2)] text-[length:var(--text-caption)]"
                   >
                     <span className="text-muted-foreground">{micro.label}</span>
                     <span className="font-medium text-foreground tabular-nums">
@@ -177,13 +177,13 @@ export function DishDetailSheet({
           ) : null}
 
           {dish.enriched && dish.enrichment ? (
-            <p className="nut-swaps nut-fade mt-5 text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground">
+            <p className="nut-swaps nut-fade mt-[var(--space-4)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground">
               <span className="font-semibold">Enriched:</span> {dish.enrichment}
             </p>
           ) : null}
 
-          <h3 className="nut-group-label mt-6">Ingredients · per serving</h3>
-          <ul className="mt-2 divide-y divide-border-subtle">
+          <h3 className="nut-group-label mt-[var(--space-5)]">Ingredients · per serving</h3>
+          <ul className="mt-[var(--space-2)] divide-y divide-border-subtle">
             {dish.lines.map((line) => {
               const food = findReferenceFood(line.foodId);
               const names = food
@@ -194,7 +194,7 @@ export function DishDetailSheet({
                  so, so they are never read as a cooked portion. */
               const framing = food ? rawBasisFraming(food) : null;
               return (
-                <li key={line.foodId} className="flex items-baseline justify-between gap-3 py-2">
+                <li key={line.foodId} className="flex items-baseline justify-between gap-[var(--space-3)] py-[var(--space-2)]">
                   <span className="min-w-0 text-[length:var(--text-callout)] text-foreground">
                     {names.en}
                     {names.hindi ? <span className="nut-hindi"> ({names.hindi})</span> : null}
@@ -212,12 +212,12 @@ export function DishDetailSheet({
             })}
           </ul>
 
-          <h3 className="nut-group-label mt-6">Method</h3>
-          <ol className="mt-2 space-y-2.5">
+          <h3 className="nut-group-label mt-[var(--space-5)]">Method</h3>
+          <ol className="mt-[var(--space-2)] space-y-[var(--space-3)]">
             {dish.method.map((step, i) => (
               <li
                 key={i}
-                className="flex gap-3 text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground"
+                className="flex gap-[var(--space-3)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground"
               >
                 <span className="font-display text-[length:var(--text-callout)] text-[var(--gold)] tabular-nums">
                   {i + 1}
@@ -229,19 +229,19 @@ export function DishDetailSheet({
         </div>
 
         {logError ? (
-          <p role="alert" className="nut-error mt-3">
+          <p role="alert" className="nut-error mt-[var(--space-3)]">
             {logError}
           </p>
         ) : null}
         <button
           type="button"
-          className="nut-btn nut-btn-gold mt-5 h-12 w-full shrink-0 text-[length:var(--text-body)]"
+          className="nut-btn nut-btn-gold mt-[var(--space-4)] h-12 w-full shrink-0 text-[length:var(--text-body)]"
           disabled={loggedOk}
           onClick={log}
         >
           {loggedOk ? (
             <>
-              <Check className="size-4" aria-hidden /> Logged
+              <Check className="size-4.5" aria-hidden /> Logged
             </>
           ) : (
             `Log this dish · ${MEAL_LABEL[meal]}`

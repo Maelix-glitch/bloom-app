@@ -26,7 +26,7 @@ function EmotionsImpl({
   const max = stats[0]?.count ?? 1;
 
   return (
-    <Panel className="p-6" glow="rose">
+    <Panel className="p-[var(--space-5)]" glow="rose">
       <SectionHead
         title="Emotional spectrum"
         sub="Share of check-ins naming each feeling, and the average mood recorded alongside it. A check-in can name more than one feeling, so the shares add to more than 100%."
@@ -35,7 +35,7 @@ function EmotionsImpl({
             <button
               type="button"
               onClick={() => onFilter(null)}
-              className="mono rounded-full border border-gold/50 bg-[var(--dim-gold)] px-3 py-1.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-gold transition-colors hover:border-gold"
+              className="mono rounded-full border border-gold/50 bg-[var(--dim-gold)] px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-gold transition-colors hover:border-gold"
             >
               clear filter · {filter}
             </button>
@@ -57,11 +57,11 @@ function EmotionsImpl({
                 onClick={() => onFilter(on ? null : e.key)}
                 aria-pressed={on}
                 className={cn(
-                  "group grid grid-cols-[1fr_auto] items-center gap-4 py-3 text-left transition-colors sm:grid-cols-[150px_1fr_auto]",
+                  "group grid grid-cols-[1fr_auto] items-center gap-[var(--space-4)] py-[var(--space-3)] text-left transition-colors sm:grid-cols-[150px_1fr_auto]",
                   on && "bg-surface-2/50",
                 )}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex items-center gap-[var(--space-3)]">
                   <span
                     className="size-1.5 rounded-full transition-transform group-hover:scale-150"
                     style={{ background: accentVar[accent] }}
@@ -88,7 +88,7 @@ function EmotionsImpl({
                   </span>
                 </span>
 
-                <span className="mono flex items-center gap-4 justify-self-end text-[length:var(--text-meta)]">
+                <span className="mono flex items-center gap-[var(--space-4)] justify-self-end text-[length:var(--text-meta)]">
                   <span className="text-faint">{e.share.toFixed(0)}%</span>
                   <span className="w-9 text-right">{e.count}×</span>
                   <span className={cn("w-9 text-right", accentText[accent])}>
@@ -106,7 +106,7 @@ function EmotionsImpl({
               </button>
             );
           })}
-          <div className="mono flex justify-end gap-4 pt-3 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-faint-strong">
+          <div className="mono flex justify-end gap-[var(--space-4)] pt-[var(--space-3)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-faint-strong">
             <span>share</span>
             <span>count</span>
             <span>avg mood</span>

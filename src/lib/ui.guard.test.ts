@@ -1278,9 +1278,12 @@ describe("UI guard: reskin chrome (R-2)", () => {
   });
 
   it("floats the mobile nav as a white-glass pill with a white 15% active item (M-249)", () => {
-    expect(SIDEBAR.text).toContain("app-mobile-nav fixed inset-x-3");
+    /* M-295: inset-x-3 joins the spacing tokens (same 12px, token form). */
+    expect(SIDEBAR.text).toContain("app-mobile-nav fixed inset-x-[var(--space-3)]");
     const bar = blockFor(RESPONSIVE.text, "nav.app-mobile-nav")!;
-    expect(bar.body).toContain("border-radius: var(--radius-lg)");
+    /* M-295: the bar's radius names the base token directly now
+       (--radius-lg bridges to var(--radius) — the same 16px). */
+    expect(bar.body).toContain("border-radius: var(--radius)");
     /* M-249 (owner, 2026-11-25): white glass — a pale foreground tint at
        16% replaces the ink panel at 90%. */
     expect(bar.body).toContain("color-mix(in oklab, var(--foreground) 16%, transparent)");
@@ -1543,7 +1546,9 @@ describe("UI guard: overnight S1 — Today alignment rhythm", () => {
     const band = STYLES.text.slice(STYLES.text.indexOf("\n.home-band {"));
     const bandBody = band.slice(0, band.indexOf("}"));
     expect(bandBody).toContain("padding: var(--space-3) var(--space-3) var(--space-2)");
-    expect(STYLES.text).toContain("padding: 20px var(--space-5) 16px");
+    /* M-295: the band's literal 20px/16px insets join the token rhythm
+       (18px / 24px / 18px) — the pin keeps its exact-string strength. */
+    expect(STYLES.text).toContain("padding: var(--space-4) var(--space-5) var(--space-4)");
   });
 });
 

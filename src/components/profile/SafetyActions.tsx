@@ -89,19 +89,19 @@ export function ReportSheet({
       title={`Report this ${KIND_NOUN[targetKind]}`}
       placement="pop"
     >
-      <div className="flex flex-col px-6 pb-6 pt-7 sm:px-7" data-testid="safety-report-sheet">
+      <div className="flex flex-col px-[var(--space-5)] pb-[var(--space-5)] pt-[var(--space-6)] sm:px-[var(--space-6)]" data-testid="safety-report-sheet">
         <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
           Report
         </p>
-        <h2 className="mt-3 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+        <h2 className="mt-[var(--space-3)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
           Report this {KIND_NOUN[targetKind]}
         </h2>
-        <p className="mt-2.5 max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-3)] max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
           What&rsquo;s wrong with {targetName}&rsquo;s {KIND_NOUN[targetKind]}? Reports are
           private, the other person is not told, and reporting doesn&rsquo;t block them.
         </p>
 
-        <div className="mt-5 flex flex-col gap-2" role="radiogroup" aria-label="Reason">
+        <div className="mt-[var(--space-4)] flex flex-col gap-[var(--space-2)]" role="radiogroup" aria-label="Reason">
           {REPORT_REASONS.map((option) => (
             <button
               key={option.id}
@@ -110,7 +110,7 @@ export function ReportSheet({
               aria-checked={reason === option.id}
               onClick={() => setReason(option.id)}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] border px-3.5 text-left text-[length:var(--text-support)] transition-colors",
+                "flex min-h-11 items-center gap-[var(--space-3)] rounded-[var(--radius-control)] border px-[var(--space-3)] text-left text-[length:var(--text-support)] transition-colors",
                 reason === option.id
                   ? "border-gold bg-gold/10 text-foreground"
                   : "border-border bg-surface-2 text-muted-foreground hover:text-foreground",
@@ -128,7 +128,7 @@ export function ReportSheet({
           ))}
         </div>
 
-        <div className="mt-7 flex items-center justify-end gap-2.5">
+        <div className="mt-[var(--space-6)] flex items-center justify-end gap-[var(--space-3)]">
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
@@ -201,25 +201,25 @@ export function SafetyMenuSheet({
         title={`Report or block ${targetName}`}
         placement="pop"
       >
-        <div className="flex flex-col px-6 pb-6 pt-7 sm:px-7" data-testid="safety-menu-sheet">
+        <div className="flex flex-col px-[var(--space-5)] pb-[var(--space-5)] pt-[var(--space-6)] sm:px-[var(--space-6)]" data-testid="safety-menu-sheet">
           <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
             Safety
           </p>
-          <h2 className="mt-3 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+          <h2 className="mt-[var(--space-3)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
             {targetName}
           </h2>
-          <p className="mt-2.5 max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+          <p className="mt-[var(--space-3)] max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
             Two separate things, reporting tells Bloom to take a look; blocking hides the two of
             you from each other.
           </p>
-          <div className="mt-6 flex flex-col gap-2.5">
+          <div className="mt-[var(--space-5)] flex flex-col gap-[var(--space-3)]">
             <Button
               type="button"
               variant="outline"
               className="justify-start"
               onClick={() => setView("report")}
             >
-              <Flag className="size-4" aria-hidden />
+              <Flag className="size-4.5" aria-hidden />
               Report this {KIND_NOUN[targetKind]}
             </Button>
             <Button
@@ -228,7 +228,7 @@ export function SafetyMenuSheet({
               className="justify-start"
               onClick={() => setView("block")}
             >
-              <Ban className="size-4" aria-hidden />
+              <Ban className="size-4.5" aria-hidden />
               Block {targetName}
             </Button>
             <Button type="button" variant="ghost" className="justify-start" onClick={close}>

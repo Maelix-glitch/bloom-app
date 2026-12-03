@@ -49,12 +49,12 @@ export function PatternGuidanceCard({
         title="Patterns in your record"
         note="Bloom reads patterns, it doesn't diagnose. If something here sounds familiar, it's written to take to a doctor, your full history is under History, and you can export it any time to bring along."
       />
-      <div className="mt-3 space-y-3">
+      <div className="mt-[var(--space-3)] space-y-[var(--space-3)]">
         {notices.map((notice) => (
           <div key={notice.id} className="ci-flag" data-tone="calm">
             <HeartPulse size={16} className="ci-flag__icon" aria-hidden />
             <div className="min-w-0">
-              <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start justify-between gap-[var(--space-2)]">
                 <p className="text-[length:var(--text-callout)] font-medium" style={{ color: "var(--ci-text)" }}>
                   {notice.title}
                 </p>
@@ -70,7 +70,7 @@ export function PatternGuidanceCard({
                   <X size={13} aria-hidden />
                 </button>
               </div>
-              <p className="mt-1 text-[length:var(--text-support)] leading-relaxed ci-soft">{notice.body}</p>
+              <p className="mt-[var(--space-1)] text-[length:var(--text-support)] leading-relaxed ci-soft">{notice.body}</p>
             </div>
           </div>
         ))}

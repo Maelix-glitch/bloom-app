@@ -81,7 +81,8 @@ describe("mood de-box complete", () => {
   });
 
   it("the featured insight is a gold-bar callout, not a photo box", () => {
-    expect(PAGE).toContain('className="mp-insight-callout relative mt-10"');
+    /* M-295: mt-10 joins the spacing tokens (same 40px, token form). */
+    expect(PAGE).toContain('className="mp-insight-callout relative mt-[var(--space-8)]"');
     expect(PAGE).not.toContain("flowerDetail");
     expect(BLOCK).toContain(".mood-page .mp-insight-callout {");
     /* M-294 re-contract: the bar's width now reads the emphasis token

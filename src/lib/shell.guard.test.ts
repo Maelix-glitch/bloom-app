@@ -130,7 +130,8 @@ describe("Shell guard: one container (M-127, M-76 resolved by v6)", () => {
       ["routes/dashboard.tsx", /className="page[^"]*"/],
       ["routes/admin/progression.tsx", /<main[^>]*className="[^"]*\bpage\b/],
       ["components/rewards/RewardsAdminPage.tsx", /<main[^>]*className="[^"]*\bpage\b/],
-      ["components/mood/page/MoodPage.tsx", /className="[^"]*\bpage\b[^"]*space-y-10/],
+      /* M-295: space-y-10 joins the spacing tokens (same 40px, token form). */
+      ["components/mood/page/MoodPage.tsx", /className="[^"]*\bpage\b[^"]*space-y-\[var\(--space-8\)\]/],
       ["routes/trackers.tsx", /className="page[^"]*"[\s\S]{0,80}<HealthTools/],
     ];
     for (const [file, pattern] of mains) {
@@ -199,8 +200,12 @@ describe("Shell guard: 44px touch floor on coarse pointers", () => {
   });
 
   it("Nutrition chips reach the floor on coarse pointers", () => {
-    const coarse = coarseBlocks(read("styles/nutrition.css"));
-    expect(ruleBlock(coarse, ".nut-chip")).toMatch(/min-height:\s*(44px|var\(--bloom-touch-min\))/);
+    /* M-295 RE-CONTRACT (UI micro-audit #23): the coarse-pointer-only
+       floor is retired — chip controls (button/a) now hold the 44px
+       floor UNCONDITIONALLY in nutrition.css's base rules, a stronger
+       guarantee than the coarse block this test used to read. */
+    const css = read("styles/nutrition.css");
+    expect(css).toMatch(/button\.nut-chip,\s*a\.nut-chip\s*\{\s*min-height:\s*var\(--bloom-touch-min\)/);
   });
 
   it("the habit offenders carry their expansion classes", () => {

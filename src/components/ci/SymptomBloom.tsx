@@ -43,7 +43,7 @@ export function SymptomBloom({ tally, total }: { tally: SymptomTally[]; total: n
 
   if (top.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-6">
+      <div className="flex flex-col items-center justify-center py-[var(--space-5)]">
         <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-[220px]" aria-hidden>
           <circle
             cx={C}
@@ -65,7 +65,7 @@ export function SymptomBloom({ tally, total }: { tally: SymptomTally[]; total: n
             opacity={0.14}
           />
         </svg>
-        <p className="mt-2 text-[12px] ci-muted">Log a symptom and it blooms here.</p>
+        <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] ci-muted">Log a symptom and it blooms here.</p>
       </div>
     );
   }
@@ -167,7 +167,7 @@ export function SymptomBloom({ tally, total }: { tally: SymptomTally[]; total: n
         </text>
       </svg>
 
-      <p className="mt-1 text-[11px] leading-relaxed ci-muted">
+      <p className="mt-[var(--space-1)] text-[length:var(--text-meta)] leading-relaxed ci-muted">
         Longer petal, more days logged
         {top[0]?.topPhase
           ? ` · colour is the phase it shows up in (${PHASE_LABEL[top[0].topPhase as Phase] ?? top[0].topPhase})`

@@ -146,20 +146,20 @@ function CoachPanelView({
   };
 
   return (
-    <section className="home-panel p-5" aria-labelledby="home-coach-title">
+    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-coach-title">
       <header className="flex items-center justify-between">
-        <h2 id="home-coach-title" className="flex items-center gap-2 font-display text-xl">
-          <LifeBuoy className="size-4 text-primary" /> Coach
+        <h2 id="home-coach-title" className="flex items-center gap-[var(--space-2)] font-display text-xl">
+          <LifeBuoy className="size-4.5 text-primary" /> Coach
         </h2>
         <Link
           to="/coach"
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-[var(--space-1)] text-xs text-muted-foreground hover:text-foreground"
         >
-          Open <ArrowUpRight className="size-3.5" />
+          Open <ArrowUpRight className="size-4.5" />
         </Link>
       </header>
 
-      <div className="mt-4 space-y-2 text-[length:var(--text-support)] leading-relaxed">
+      <div className="mt-[var(--space-4)] space-y-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed">
         {shown ? (
           <>
             {shown.paragraphs.slice(0, 2).map((p, i) => (
@@ -168,11 +168,11 @@ function CoachPanelView({
               </p>
             ))}
             {plan && plan.type === "plan" ? (
-              <ul className="mt-2 space-y-1.5 rounded-xl border border-border bg-surface-2/40 p-3">
+              <ul className="mt-[var(--space-2)] space-y-[var(--space-2)] rounded-xl border border-border bg-surface-2/40 p-[var(--space-3)]">
                 {plan.steps.slice(0, 4).map((s, i) => (
                   <li
                     key={i}
-                    className="flex items-baseline justify-between gap-3 text-[length:var(--text-caption)]"
+                    className="flex items-baseline justify-between gap-[var(--space-3)] text-[length:var(--text-caption)]"
                   >
                     <span>{s.label}</span>
                     {s.time ? (
@@ -191,14 +191,14 @@ function CoachPanelView({
             ) : null}
           </>
         ) : (
-          <p className="flex items-center gap-2 text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" /> Reading your record…
+          <p className="flex items-center gap-[var(--space-2)] text-muted-foreground">
+            <Loader2 className="size-4.5 animate-spin" /> Reading your record…
           </p>
         )}
       </div>
 
       <form
-        className="mt-4 flex items-center gap-2 rounded-full border border-border bg-surface-2/50 p-1 pl-3"
+        className="mt-[var(--space-4)] flex items-center gap-[var(--space-2)] rounded-full border border-border bg-surface-2/50 p-[var(--space-1)] pl-[var(--space-3)]"
         onSubmit={(e) => {
           e.preventDefault();
           void ask();
@@ -212,7 +212,7 @@ function CoachPanelView({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Ask about your sleep, mood, cycle…"
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-[length:var(--text-support)] outline-none placeholder:text-muted-foreground/70"
+          className="min-w-0 flex-1 bg-transparent py-[var(--space-2)] text-[length:var(--text-support)] outline-none placeholder:text-muted-foreground/70"
         />
         <button
           type="submit"
@@ -221,14 +221,14 @@ function CoachPanelView({
           className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-surface transition-colors enabled:hover:border-primary/60 disabled:opacity-50"
         >
           {thinking ? (
-            <Loader2 className="size-3.5 animate-spin" />
+            <Loader2 className="size-4.5 animate-spin" />
           ) : (
-            <SendHorizontal className="size-3.5" />
+            <SendHorizontal className="size-4.5" />
           )}
         </button>
       </form>
       {notice ? (
-        <p className="mt-2 text-[length:var(--text-meta)] text-muted-foreground" role="status">
+        <p className="mt-[var(--space-2)] text-[length:var(--text-meta)] text-muted-foreground" role="status">
           {notice}{" "}
           {!coach.profileId ? (
             <Link to="/coach" className="underline underline-offset-2 hover:text-foreground">

@@ -103,21 +103,21 @@ export function ConnectionConstellationSkeleton() {
   );
   return (
     <section
-      className="home-panel home-rise p-5 sm:p-7"
+      className="home-panel home-rise p-[var(--space-4)] sm:p-[var(--space-6)]"
       style={{ animationDelay: "190ms" }}
       aria-label="Loading your connections"
       aria-busy="true"
       data-testid="home-constellation-skeleton"
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-[var(--space-4)]">
         <div>
           <span className="block h-6 w-52 animate-pulse rounded-lg bg-surface-2/50" />
-          <span className="mt-2 block h-3 w-64 animate-pulse rounded-full bg-surface-2/50" />
+          <span className="mt-[var(--space-2)] block h-3 w-64 animate-pulse rounded-full bg-surface-2/50" />
         </div>
         <span className="block h-6 w-24 animate-pulse rounded-full bg-surface-2/50" />
       </div>
 
-      <div className="orbit orbit--ghost mt-2" aria-hidden="true">
+      <div className="orbit orbit--ghost mt-[var(--space-2)]" aria-hidden="true">
         <span className="orbit-medallion animate-pulse" />
         {slots.map((p) => (
           <span
@@ -130,7 +130,7 @@ export function ConnectionConstellationSkeleton() {
         ))}
       </div>
 
-      <p className="mt-3 flex min-h-[2.5em] items-center justify-center gap-2 text-center text-[length:var(--text-meta)] text-faint-strong">
+      <p className="mt-[var(--space-3)] flex min-h-[2.5em] items-center justify-center gap-[var(--space-2)] text-center text-[length:var(--text-meta)] text-faint-strong">
         <span className="size-3 animate-spin rounded-full border border-border border-t-primary" />
         Reading your record…
       </p>
@@ -318,7 +318,7 @@ export function ConnectionConstellationView({
 
   return (
     <section
-      className="home-panel home-rise p-5 sm:p-7"
+      className="home-panel home-rise p-[var(--space-4)] sm:p-[var(--space-6)]"
       style={{ animationDelay: "190ms" }}
       aria-labelledby="home-constellation-title"
       onKeyDown={(e) => {
@@ -436,7 +436,7 @@ export function ConnectionConstellationView({
           <div className="orbit-panel" aria-live="polite">
             {panel ? (
               <>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-[var(--space-3)]">
                   <h3 className="orbit-panel-title">{panel.title}</h3>
                   {panel.badge ? <span className="orbit-badge">{panel.badge}</span> : null}
                 </div>
@@ -453,7 +453,7 @@ export function ConnectionConstellationView({
                 {panel.figures ? (
                   <dl className="orbit-figures">
                     {panel.figures.map((f) => (
-                      <div key={f.label} className="flex items-baseline justify-between gap-3">
+                      <div key={f.label} className="flex items-baseline justify-between gap-[var(--space-3)]">
                         <dt className="text-[length:var(--text-support)] text-muted-foreground">
                           {f.label}
                         </dt>
@@ -522,9 +522,9 @@ export function ConnectionConstellationView({
       </div>
 
       {nothingSpoken ? (
-        <div className="empty-row mt-5">
+        <div className="empty-row mt-[var(--space-4)]">
           <span className="empty-row-icon" aria-hidden>
-            <Waves className="size-4" />
+            <Waves className="size-4.5" />
           </span>
           <p className="empty-row-text">
             <strong>Nothing to read yet.</strong> Log mood and one more area on the same days, after 8 paired days, Bloom can check how they connect.{" "}
@@ -536,13 +536,13 @@ export function ConnectionConstellationView({
       ) : null}
 
       {pending.length > 0 ? (
-        <div className="mt-6">
+        <div className="mt-[var(--space-5)]">
           <h3 className="orbit-forming-title">Pairs still forming</h3>
-          <ul className="mt-3 space-y-2.5">
+          <ul className="mt-[var(--space-3)] space-y-[var(--space-3)]">
             {pending.map((p) => (
               <li
                 key={p.kind}
-                className="grid grid-cols-[minmax(0,1fr)_5rem_auto] items-center gap-3 text-[length:var(--text-support)] text-muted-foreground"
+                className="grid grid-cols-[minmax(0,1fr)_5rem_auto] items-center gap-[var(--space-3)] text-[length:var(--text-support)] text-muted-foreground"
               >
                 <span>{p.label}</span>
                 <span
@@ -581,7 +581,7 @@ export function ConnectionConstellationEmpty() {
   );
   return (
     <section
-      className="home-panel home-rise p-5 sm:p-7"
+      className="home-panel home-rise p-[var(--space-4)] sm:p-[var(--space-6)]"
       style={{ animationDelay: "190ms" }}
       aria-labelledby="home-constellation-title"
       data-testid="home-constellation-empty"
@@ -592,7 +592,7 @@ export function ConnectionConstellationEmpty() {
         subline="Links appear only when your own logs show them."
       />
 
-      <div className="orbit orbit--ghost mt-2" aria-hidden="true">
+      <div className="orbit orbit--ghost mt-[var(--space-2)]" aria-hidden="true">
         <span className="orbit-medallion orbit-medallion--ghost">
           <BloomLogo size={26} />
         </span>

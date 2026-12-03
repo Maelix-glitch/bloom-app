@@ -117,14 +117,14 @@ export function ModerationSection() {
               No reports yet. When someone reports a story, profile or reply, it appears here.
             </p>
           ) : (
-            <ul className="flex flex-col gap-3.5">
+            <ul className="flex flex-col gap-[var(--space-3)]">
               {reports.map((report) => (
-                <li key={report.id} className="border-b border-border/50 pb-3.5 last:border-0 last:pb-0">
+                <li key={report.id} className="border-b border-border/50 pb-[var(--space-3)] last:border-0 last:pb-0">
                   <p className="text-[length:var(--text-caption)] font-medium leading-snug text-foreground">
                     {KIND_LABEL[report.targetKind]} by {report.targetName} ·{" "}
                     {REASON_LABEL[report.reason]}
                   </p>
-                  <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                  <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                     Reported by {report.reporterName} on {formatDate(report.createdAt)} ·{" "}
                     {report.status === "open"
                       ? "Open"
@@ -133,17 +133,17 @@ export function ModerationSection() {
                         : "Dismissed"}
                   </p>
                   {report.note ? (
-                    <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                    <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                       &ldquo;{report.note}&rdquo;
                     </p>
                   ) : null}
                   {report.status === "open" ? (
-                    <span className="mt-2 flex gap-2">
+                    <span className="mt-[var(--space-2)] flex gap-[var(--space-2)]">
                       <button
                         type="button"
                         onClick={() => void act(report, "reviewed")}
                         disabled={busyId !== null}
-                        className="rounded-full border border-border px-3 py-1.5 text-[length:var(--text-caption)] font-medium text-foreground transition-colors hover:border-gold disabled:opacity-50"
+                        className="rounded-full border border-border px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-caption)] font-medium text-foreground transition-colors hover:border-gold disabled:opacity-50"
                       >
                         Mark reviewed
                       </button>
@@ -151,7 +151,7 @@ export function ModerationSection() {
                         type="button"
                         onClick={() => void act(report, "dismissed")}
                         disabled={busyId !== null}
-                        className="rounded-full border border-border px-3 py-1.5 text-[length:var(--text-caption)] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+                        className="rounded-full border border-border px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-caption)] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
                       >
                         Dismiss
                       </button>

@@ -83,7 +83,7 @@ export function TrainerReferralSection() {
   return (
     <section
       id="pf-trainer-code"
-      className="pf-section pf-jump mt-10"
+      className="pf-section pf-jump mt-[var(--space-8)]"
       aria-label="Your trainer code"
     >
       <div className="pf-card trn-card">

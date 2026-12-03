@@ -103,8 +103,8 @@ function Gauge({
           {`/${max}${suffix ?? ""}`}
         </text>
       </svg>
-      <p className="mt-1.5 text-[length:var(--text-caption)] font-medium">{label}</p>
-      <p className="text-[11px] leading-snug ci-muted">{caption}</p>
+      <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] font-medium">{label}</p>
+      <p className="text-[length:var(--text-meta)] leading-snug ci-muted">{caption}</p>
     </div>
   );
 }
@@ -121,7 +121,7 @@ export function VitalDials({ dayAnalysis }: { dayAnalysis: DayLogAnalysis }) {
   );
 
   return (
-    <div className="grid grid-cols-2 gap-y-5 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-y-[var(--space-4)] sm:grid-cols-4">
       <Gauge
         label="Energy"
         value={values.energy}

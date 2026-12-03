@@ -205,8 +205,8 @@
 .coach-orb-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 13px 14px var(--space-3) 16px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border);
   flex: none;
 }
@@ -266,11 +266,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding: 20px var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-4) var(--space-5);
 }
 
 .coach-orb-welcome {
-  padding: 30px 22px var(--space-5);
+  padding: var(--space-6) var(--space-5) var(--space-5);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -279,7 +279,7 @@
 
 .coach-orb-welcome-greeting {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--text-title);
   line-height: var(--leading-section);
   color: var(--foreground);
   margin-top: var(--space-2);
@@ -301,7 +301,7 @@
 .coach-orb-starter {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  padding: 7px var(--space-3);
+  padding: var(--space-2) var(--space-3);
   font-size: var(--text-support);
   line-height: var(--leading-card);
   color: var(--foreground);
@@ -321,7 +321,7 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-support);
 }
 
 /* Deliberation stages (phase 3) — a calm checklist inside the sheet,
@@ -332,8 +332,8 @@
 .coach-orb-stages {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: var(--space-3) 14px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--card);
@@ -344,14 +344,14 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-support);
   line-height: var(--leading-callout);
 }
 
 .coach-orb-stages-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -360,8 +360,8 @@
 .coach-orb-stage {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
+  gap: var(--space-2);
+  font-size: var(--text-support);
   color: var(--muted-foreground);
   animation: coach-orb-fade var(--motion-standard) ease;
 }
@@ -404,22 +404,22 @@
    the person taps its card. */
 
 .coach-orb-action-card {
-  margin-top: 10px;
-  padding: var(--space-3) 14px;
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--card);
 }
 
 .coach-orb-action-title {
-  font-size: 14px;
+  font-size: var(--text-callout);
   font-weight: 600;
   color: var(--foreground);
 }
 
 .coach-orb-action-detail {
-  margin-top: 3px;
-  font-size: 13px;
+  margin-top: var(--space-1);
+  font-size: var(--text-support);
   line-height: var(--leading-support);
   color: var(--muted-foreground);
 }
@@ -427,32 +427,32 @@
 .coach-orb-action-btns {
   display: flex;
   gap: var(--space-2);
-  margin-top: 10px;
+  margin-top: var(--space-3);
 }
 
 .coach-orb-action-confirm {
-  padding: 7px 14px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   background: var(--gold);
   color: var(--gold-foreground);
-  font-size: 13px;
+  font-size: var(--text-support);
   font-weight: 600;
 }
 
 .coach-orb-action-dismiss {
-  padding: 7px var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-support);
 }
 
 .coach-orb-action-result {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   margin-top: var(--space-2);
-  font-size: 13px;
+  font-size: var(--text-support);
   color: var(--muted-foreground);
 }
 
@@ -465,7 +465,7 @@
 .coach-orb-reply[data-locked="true"] {
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  padding: var(--space-3) 14px;
+  padding: var(--space-3) var(--space-3);
 }
 
 .coach-orb-input:disabled {
@@ -479,8 +479,8 @@
 .coach-orb-reply-head {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 6px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .coach-orb-reply-author {
@@ -490,7 +490,7 @@
 }
 
 .coach-orb-reply-p {
-  font-size: 14px;
+  font-size: var(--text-callout);
   line-height: var(--leading-body);
   color: var(--foreground);
 }
@@ -519,11 +519,11 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: 10px var(--space-3);
+  padding: var(--space-3) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface-2);
-  font-size: 13px;
+  font-size: var(--text-support);
   line-height: var(--leading-callout);
   color: var(--muted-foreground);
 }
@@ -542,8 +542,8 @@
   flex: none;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  padding: 5px 11px;
-  font-size: 12px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-caption);
   font-weight: 600;
   color: var(--gold);
   transition:
@@ -567,11 +567,11 @@
   flex: none;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: var(--space-2);
   margin: var(--space-1) var(--space-3) var(--space-3);
-  padding: 6px 6px 6px 14px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--surface-2);
 }
 
@@ -588,9 +588,9 @@
   outline: none;
   color: var(--foreground);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-callout);
   line-height: var(--leading-callout);
-  padding: 7px 0;
+  padding: var(--space-2) 0;
   max-height: 120px;
 }
 

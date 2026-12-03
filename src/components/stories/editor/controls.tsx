@@ -131,9 +131,9 @@ export function SegmentRow<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-[var(--space-2)]">
       <FieldLabel>{label}</FieldLabel>
-      <div className="flex gap-1 overflow-x-auto pb-0.5" role="radiogroup" aria-label={label}>
+      <div className="flex gap-[var(--space-1)] overflow-x-auto pb-[var(--space-1)]" role="radiogroup" aria-label={label}>
         {options.map((o) => (
           <button
             key={o.id}
@@ -184,11 +184,11 @@ export function ColorField({
   const current = value ?? "#FFFFFF";
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[var(--space-2)]">
       <FieldLabel>{label}</FieldLabel>
 
       <div
-        className="flex items-center gap-2 overflow-x-auto pb-0.5"
+        className="flex items-center gap-[var(--space-2)] overflow-x-auto pb-[var(--space-1)]"
         role="radiogroup"
         aria-label={label}
       >
@@ -222,7 +222,7 @@ export function ColorField({
       </div>
 
       {recents.length > 0 || saved.length > 0 ? (
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-[var(--space-2)] overflow-x-auto pb-[var(--space-1)]">
           {[...new Set([...saved, ...recents])].slice(0, 14).map((c) => (
             <button
               key={c}
@@ -238,7 +238,7 @@ export function ColorField({
         </div>
       ) : null}
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-[var(--space-2)]">
         <label
           className="se-swatch relative grid shrink-0 place-items-center overflow-hidden"
           style={{
@@ -307,7 +307,7 @@ export function SwatchRow({
 }) {
   void columns;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-[var(--space-2)]">
       <FieldLabel>{label}</FieldLabel>
       <div className="se-swatch-grid">
         {options.map((o) => (

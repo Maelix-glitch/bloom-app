@@ -87,8 +87,8 @@ export function CycleHeatmap({
 
   return (
     <div>
-      <div className="flex gap-1.5">
-        <div className="flex flex-col justify-between py-[1px] pr-1">
+      <div className="flex gap-[var(--space-2)]">
+        <div className="flex flex-col justify-between py-[var(--space-1)] pr-[var(--space-1)]">
           {DAY_LABELS.map((label, i) => (
             <span key={i} className="h-[13px] text-[length:var(--text-micro)] leading-[var(--leading-meta)] ci-muted">
               {label}
@@ -96,7 +96,7 @@ export function CycleHeatmap({
           ))}
         </div>
         <div
-          className="grid flex-1 gap-[3px]"
+          className="grid flex-1 gap-[var(--space-1)]"
           style={{ gridTemplateColumns: `repeat(${totalDays / 7}, minmax(0, 1fr))` }}
           role={onSelectDay ? "group" : "img"}
           aria-label={`The last ${WEEKS} weeks: ${logged} days logged. Cells are coloured by the phase each day fell in.${
@@ -126,7 +126,7 @@ export function CycleHeatmap({
                   title={`${label}, tap to log this day`}
                   aria-label={`${label}. Log this day.`}
                   onClick={() => onSelectDay(cell.date)}
-                  className="h-[13px] cursor-pointer rounded-[2px] border-0 p-0 transition-transform hover:scale-[1.35] focus-visible:scale-[1.35] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--ci-text)]"
+                  className="h-[13px] cursor-pointer rounded-[var(--radius-control)] border-0 p-0 transition-transform hover:scale-[1.35] focus-visible:scale-[1.35] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--ci-text)]"
                   style={style}
                   data-testid={`cycle-heat-${cell.date}`}
                 />
@@ -136,7 +136,7 @@ export function CycleHeatmap({
               <span
                 key={cell.date}
                 title={label}
-                className="h-[13px] rounded-[2px]"
+                className="h-[13px] rounded-[var(--radius-control)]"
                 style={style}
               />
             );
@@ -145,18 +145,18 @@ export function CycleHeatmap({
       </div>
 
       {!compact ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] ci-muted">
-          <span className="flex items-center gap-1.5">
+        <div className="mt-[var(--space-3)] flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] text-[length:var(--text-meta)] ci-muted">
+          <span className="flex items-center gap-[var(--space-2)]">
             <span
-              className="h-2.5 w-2.5 rounded-[2px]"
+              className="h-2.5 w-2.5 rounded-[var(--radius-control)]"
               style={{ background: "var(--ci-surface-2)" }}
             />
             not logged
           </span>
           {(["menstrual", "follicular", "ovulation", "luteal"] as const).map((phase) => (
-            <span key={phase} className="flex items-center gap-1.5">
+            <span key={phase} className="flex items-center gap-[var(--space-2)]">
               <span
-                className="h-2.5 w-2.5 rounded-[2px]"
+                className="h-2.5 w-2.5 rounded-[var(--radius-control)]"
                 style={{ background: `var(--ci-${phase})`, opacity: 0.85 }}
               />
               {phase}

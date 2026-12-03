@@ -275,7 +275,10 @@ describe("cascade truth (M-194) — computed outcomes, not pinned blocks", () =>
        territories are content zones, so the M-200 computed truth
        stands again. */
     expect(computed(TERRITORY, "background")).toBe("transparent");
-    expect(computed(TERRITORY, "border-radius")).toBe("var(--radius-xl)");
+    /* M-295 (UI micro-audit #16): the territory's radius joins the
+       ladder's card step — the rule now names var(--radius-card)
+       (24px; the --radius-xl bridge resolves to the same token). */
+    expect(computed(TERRITORY, "border-radius")).toBe("var(--radius-card)");
     expect(computed(TERRITORY, "box-shadow")).toBe("none");
     expect(computed(TERRITORY, "border")).toBe("1px solid var(--border)");
   });

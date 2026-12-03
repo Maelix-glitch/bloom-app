@@ -102,7 +102,7 @@ export function SegmentedGoalControl({
   }, [index]);
 
   return (
-    <div className="seg mt-4" role="radiogroup" aria-label="Your goal" ref={trackRef}>
+    <div className="seg mt-[var(--space-4)]" role="radiogroup" aria-label="Your goal" ref={trackRef}>
       <span
         className="seg__thumb"
         aria-hidden="true"
@@ -262,7 +262,7 @@ export function MoreDisclosure({
         onClick={() => setOpen(!open)}
       >
         <span className="more__label">{label}</span>
-        <ChevronDown className="more__chev size-4" aria-hidden />
+        <ChevronDown className="more__chev size-4.5" aria-hidden />
       </button>
       {open ? (
         <div className="more__body" id={bodyId}>
@@ -453,7 +453,7 @@ export function DayPath({
           >
             <span className="day-path__marker" aria-hidden="true">
               {stop.state === "done" ? (
-                <Check className="day-path__check size-4" aria-hidden />
+                <Check className="day-path__check size-4.5" aria-hidden />
               ) : stop.state === "now" ? (
                 <>
                   <span className="day-path__pulse" aria-hidden="true" />

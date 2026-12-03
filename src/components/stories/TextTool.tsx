@@ -79,12 +79,12 @@ export function TextTool({
       aria-label="Add text"
     >
       {/* top bar */}
-      <div className="flex items-center justify-between px-4 pt-[max(14px,env(safe-area-inset-top))]">
+      <div className="flex items-center justify-between px-[var(--space-4)] pt-[max(14px,env(safe-area-inset-top))]">
         <button type="button" onClick={onClose} aria-label="Cancel text" className="sv-icon-btn">
-          <X className="size-5" />
+          <X className="size-4.5" />
         </button>
         <div
-          className="flex items-center gap-1 rounded-full bg-white/10 p-1"
+          className="flex items-center gap-[var(--space-1)] rounded-full bg-white/10 p-[var(--space-1)]"
           role="radiogroup"
           aria-label="Text alignment"
         >
@@ -119,12 +119,12 @@ export function TextTool({
           className="se-chip-btn !h-10 disabled:opacity-40"
           data-primary="true"
         >
-          <Check className="size-4" aria-hidden /> Done
+          <Check className="size-4.5" aria-hidden /> Done
         </button>
       </div>
 
       {/* canvas */}
-      <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-8 py-6">
+      <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto px-[var(--space-6)] py-[var(--space-5)]">
         <textarea
           ref={areaRef}
           value={value.text}
@@ -159,16 +159,16 @@ export function TextTool({
       </div>
 
       {/* controls */}
-      <div className="flex flex-col gap-3 px-4 pb-[max(18px,env(safe-area-inset-bottom))]">
+      <div className="flex flex-col gap-[var(--space-3)] px-[var(--space-4)] pb-[max(18px,env(safe-area-inset-bottom))]">
         <p
-          className="mono text-center text-[11px] uppercase tracking-[0.1em] text-white/40"
+          className="mono text-center text-[length:var(--text-meta)] uppercase tracking-[0.1em] text-white/40"
           role="status"
         >
           {value.text.length}/{ELEMENT_LIMITS.maxTextLength}
         </p>
 
         {/* presets */}
-        <div className="flex gap-1 overflow-x-auto pb-1" role="radiogroup" aria-label="Text style">
+        <div className="flex gap-[var(--space-1)] overflow-x-auto pb-[var(--space-1)]" role="radiogroup" aria-label="Text style">
           {STORY_FONTS.map((f) => (
             <button
               key={f.id}
@@ -199,7 +199,7 @@ export function TextTool({
 
         {/* colors */}
         <div
-          className="flex items-center gap-2.5 overflow-x-auto py-1"
+          className="flex items-center gap-[var(--space-3)] overflow-x-auto py-[var(--space-1)]"
           role="radiogroup"
           aria-label="Text colour"
         >
@@ -236,9 +236,9 @@ export function TextTool({
         </div>
 
         {/* background + animation */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-[var(--space-2)] overflow-x-auto pb-[var(--space-1)]">
           <div
-            className="flex items-center gap-1 rounded-full bg-white/10 p-1"
+            className="flex items-center gap-[var(--space-1)] rounded-full bg-white/10 p-[var(--space-1)]"
             role="radiogroup"
             aria-label="Text background"
           >
@@ -250,7 +250,7 @@ export function TextTool({
                 aria-checked={value.background === b.id}
                 onClick={() => setValue((v) => ({ ...v, background: b.id }))}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-[length:var(--text-caption)] font-semibold transition-colors",
+                  "rounded-full px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-caption)] font-semibold transition-colors",
                   value.background === b.id ? "bg-white text-black" : "text-white/70",
                 )}
               >
@@ -259,7 +259,7 @@ export function TextTool({
             ))}
           </div>
           <div
-            className="flex items-center gap-1 rounded-full bg-white/10 p-1"
+            className="flex items-center gap-[var(--space-1)] rounded-full bg-white/10 p-[var(--space-1)]"
             role="radiogroup"
             aria-label="Text animation"
           >
@@ -271,7 +271,7 @@ export function TextTool({
                 aria-checked={value.animation === a.id}
                 onClick={() => setValue((v) => ({ ...v, animation: a.id }))}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-[length:var(--text-caption)] font-semibold transition-colors",
+                  "rounded-full px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-caption)] font-semibold transition-colors",
                   value.animation === a.id ? "bg-white text-black" : "text-white/70",
                 )}
               >

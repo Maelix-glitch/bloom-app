@@ -20,7 +20,7 @@ export function MoodDonut({
   let offset = 0;
 
   return (
-    <div className="flex flex-col items-center gap-8 sm:flex-row sm:gap-10">
+    <div className="flex flex-col items-center gap-[var(--space-6)] sm:flex-row sm:gap-[var(--space-8)]">
       <div className="relative shrink-0">
         <svg
           viewBox="0 0 140 140"
@@ -55,13 +55,13 @@ export function MoodDonut({
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-display text-4xl leading-none text-foreground">{total}</span>
-          <span className="mt-1 text-xs text-muted-foreground">{unit}</span>
+          <span className="mt-[var(--space-1)] text-xs text-muted-foreground">{unit}</span>
         </div>
       </div>
 
-      <ul className="w-full space-y-3.5">
+      <ul className="w-full space-y-[var(--space-3)]">
         {slices.map((s) => (
-          <li key={s.label} className="flex items-center gap-3 text-sm">
+          <li key={s.label} className="flex items-center gap-[var(--space-3)] text-sm">
             <span
               className="h-2.5 w-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: s.color }}

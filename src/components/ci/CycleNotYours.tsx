@@ -32,7 +32,7 @@ export function CycleNotYours() {
   const navigate = useNavigate();
 
   return (
-    <div className="relative flex min-h-[80dvh] items-center justify-center overflow-hidden px-5 py-16">
+    <div className="relative flex min-h-[80dvh] items-center justify-center overflow-hidden px-[var(--space-4)] py-[var(--space-12)]">
       {/*
         One quiet field instead of a photograph: a faint lift at the top so the
         panel separates from the page, and nothing else. The accent stays a
@@ -54,15 +54,15 @@ export function CycleNotYours() {
         className="relative w-full max-w-[420px] text-center"
       >
 
-        <h1 className="mt-5 font-display text-[28px] leading-tight tracking-tight sm:text-[32px]">
+        <h1 className="mt-[var(--space-4)] font-display text-[length:var(--text-page)] leading-tight tracking-tight sm:text-[length:var(--text-display)]">
           This part isn't in your Bloom
         </h1>
-        <p className="mx-auto mt-3 max-w-[34ch] text-[14px] leading-relaxed text-muted-foreground">
+        <p className="mx-auto mt-[var(--space-3)] max-w-[34ch] text-[length:var(--text-callout)] leading-relaxed text-muted-foreground">
           Phases, predictions and the cycle log stay hidden because you told us the cycle isn't
           yours to track.
         </p>
 
-        <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <div className="mt-[var(--space-6)] flex flex-col items-center gap-[var(--space-3)] sm:flex-row sm:justify-center">
           <button
             type="button"
             className="bsheet-primary"
@@ -87,7 +87,7 @@ export function CycleNotYours() {
           </button>
         </div>
 
-        <p className="mt-5 text-[length:var(--text-support)] text-muted-foreground/70">
+        <p className="mt-[var(--space-4)] text-[length:var(--text-support)] text-muted-foreground/70">
           Switch it back off any time in Settings.
         </p>
       </motion.div>

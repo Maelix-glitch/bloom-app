@@ -32,16 +32,16 @@ export function SymptomPhaseGrid({
     <div>
       {/* narrow phones: the four phase columns keep their readable width and
           glide sideways instead of crushing the labels. */}
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <div className="-mx-[var(--space-1)] overflow-x-auto px-[var(--space-1)] pb-[var(--space-1)]">
         <div
-          className="grid min-w-[360px] gap-[3px]"
+          className="grid min-w-[360px] gap-[var(--space-1)]"
           style={{ gridTemplateColumns: `minmax(78px, 1.1fr) repeat(4, minmax(0, 1fr))` }}
         >
           <span />
           {PHASES.map((phase) => (
             <span
               key={phase}
-              className="pb-1 text-center text-[length:var(--text-micro)] uppercase tracking-[0.08em] ci-muted"
+              className="pb-[var(--space-1)] text-center text-[length:var(--text-micro)] uppercase tracking-[0.08em] ci-muted"
             >
               {compact ? PHASE_LABEL[phase].slice(0, 3) : PHASE_LABEL[phase]}
             </span>
@@ -53,12 +53,12 @@ export function SymptomPhaseGrid({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-2 text-[11px] ci-muted">
+      <div className="mt-[var(--space-3)] flex items-center gap-[var(--space-2)] text-[length:var(--text-meta)] ci-muted">
         <span>less</span>
         {[0, 0.25, 0.5, 0.75, 1].map((step) => (
           <span
             key={step}
-            className="h-3 w-5 rounded-[2px]"
+            className="h-3 w-5 rounded-[var(--radius-control)]"
             style={{ background: "var(--ci-menstrual)", opacity: 0.12 + step * 0.78 }}
           />
         ))}
@@ -72,7 +72,7 @@ function GridRow({ row, index }: { row: SymptomPhaseRow; index: number }) {
   return (
     <>
       <span
-        className="flex items-center pr-2 text-[length:var(--text-caption)] capitalize ci-soft"
+        className="flex items-center pr-[var(--space-2)] text-[length:var(--text-caption)] capitalize ci-soft"
         title={`${row.key} - ${row.total} ${row.total === 1 ? "day" : "days"}`}
       >
         <span className="truncate">{row.key}</span>
@@ -83,7 +83,7 @@ function GridRow({ row, index }: { row: SymptomPhaseRow; index: number }) {
         return (
           <span
             key={phase}
-            className="relative flex h-[26px] items-center justify-center overflow-hidden rounded-[3px]"
+            className="relative flex h-[26px] items-center justify-center overflow-hidden rounded-[var(--radius-control)]"
             style={{
               background:
                 share > 0
@@ -106,7 +106,7 @@ function GridRow({ row, index }: { row: SymptomPhaseRow; index: number }) {
               />
             </GrowIn>
             {count > 0 ? (
-              <span className="ci-num relative text-[11px]" style={{ color: "var(--ci-text)" }}>
+              <span className="ci-num relative text-[length:var(--text-meta)]" style={{ color: "var(--ci-text)" }}>
                 {count}
               </span>
             ) : null}

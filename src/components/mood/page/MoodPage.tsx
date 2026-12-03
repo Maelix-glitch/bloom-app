@@ -149,7 +149,7 @@ export function MoodPage({
   const graphReady = useEverReady(!loading);
 
   return (
-    <div className="page space-y-10 pt-6 sm:pt-7 md:space-y-14 lg:pt-7">
+    <div className="page space-y-[var(--space-8)] pt-[var(--space-5)] sm:pt-[var(--space-6)] md:space-y-[var(--space-12)] lg:pt-[var(--space-6)]">
       <div className="mm-enter" data-order="0">
         <TopBar identity={identity} />
       </div>
@@ -676,7 +676,7 @@ function MoodJourney({
         </div>
       </div>
 
-      <div className="mp-insight-callout relative mt-10">
+      <div className="mp-insight-callout relative mt-[var(--space-8)]">
         <div className="relative grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-8">
           <div className="min-w-0">
             <div className="flex items-center gap-3">
@@ -791,7 +791,7 @@ function QuickInsights({
       />
 
       {insights.length > 0 ? (
-        <ul className="mm-insights mt-10">
+        <ul className="mm-insights mt-[var(--space-8)]">
           {insights.map(({ id, icon, text }) => {
             const Icon = INSIGHT_ICON[icon];
             return (

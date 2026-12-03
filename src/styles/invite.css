@@ -73,8 +73,7 @@
   width: 100%;
   max-width: 410px;
   margin: 0 auto;
-  padding: max(54px, env(safe-area-inset-top)) var(--space-5)
-    max(var(--space-5), env(safe-area-inset-bottom));
+  padding: max(54px, env(safe-area-inset-top)) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
 }
 
 /* The body scrolls its own column on short screens, as the Welcome's
@@ -235,19 +234,10 @@
 
 /* -------------------------------------------------------------- the CTA */
 
-/* The preview's CTA geometry: a full pill, 56px, 16px words. The
-   surface is .glass-cta's — solid gold on the way in (data-solid in
-   the DOM), the resting frost for the resend. */
-.ag-btn {
-  height: 56px;
-  min-height: 56px;
-  border-radius: var(--radius-pill);
-  font-size: var(--ig-text-cta);
-  font-weight: 600;
-}
-.ag-btn:disabled {
-  opacity: 0.75;
-}
+/* The preview's CTA geometry (a full pill, 56px, 16px words) lives in
+   .ag-btn's ONE definition in access.css (M-295 collapse of the M-172
+   override layer). The surface is .glass-cta's — solid gold on the way
+   in (data-solid in the DOM), the resting frost for the resend. */
 /* The way in is pinned to the foot of the column, as previewed; the
    field's bottom margin is the minimum gap when the column is full. */
 form.ag-body > .ag-btn[type="submit"] {

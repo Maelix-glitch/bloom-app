@@ -364,7 +364,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                       onClick={clearNotices}
                       className="bsheet-ghost ncenter-clear"
                     >
-                      <Trash2 className="size-3.5" /> Clear
+                      <Trash2 className="size-4.5" /> Clear
                     </button>
                   ) : undefined
                 }

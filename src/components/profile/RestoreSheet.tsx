@@ -61,16 +61,16 @@ export function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => 
         <SheetTitle className="display text-[length:var(--text-section)]">
           Restore from backup
         </SheetTitle>
-        <SheetDescription className="mt-0.5 text-[length:var(--text-caption)] text-muted-foreground">
+        <SheetDescription className="mt-[var(--space-1)] text-[length:var(--text-caption)] text-muted-foreground">
           Reads a “Download everything” file back into this browser.
         </SheetDescription>
 
         {report ? (
-          <div className="mt-5 space-y-4">
+          <div className="mt-[var(--space-4)] space-y-[var(--space-4)]">
             <p className="text-[length:var(--text-support)] leading-relaxed text-foreground">
               Restored with <span className="text-foreground">{mode}</span>, what landed:
             </p>
-            <ul className="space-y-1.5">
+            <ul className="space-y-[var(--space-2)]">
               {report.sections.map((s) => (
                 <li
                   key={s.label}
@@ -88,20 +88,20 @@ export function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => 
             </p>
             <button
               type="button"
-              className="w-full rounded-full bg-primary px-4 py-2.5 text-[length:var(--text-support)] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="w-full rounded-full bg-primary px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-support)] font-medium text-primary-foreground transition-opacity hover:opacity-90"
               onClick={() => window.location.assign("/")}
             >
               Reload Bloom to see it
             </button>
           </div>
         ) : (
-          <div className="mt-5 space-y-5">
+          <div className="mt-[var(--space-4)] space-y-[var(--space-4)]">
             <button
               type="button"
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-border bg-surface-2/40 px-4 py-3 text-[length:var(--text-support)] text-foreground transition-colors hover:bg-surface-2"
+              className="flex w-full items-center justify-center gap-[var(--space-2)] rounded-full border border-border bg-surface-2/40 px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-support)] text-foreground transition-colors hover:bg-surface-2"
               onClick={() => inputRef.current?.click()}
             >
-              <FileUp className="size-4" />
+              <FileUp className="size-4.5" />
               {fileName ?? "Choose a backup file (.json)"}
             </button>
             <input
@@ -128,7 +128,7 @@ export function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => 
                   periods.
                 </p>
 
-                <div className="grid gap-2">
+                <div className="grid gap-[var(--space-2)]">
                   {(
                     [
                       ["merge", "Merge, keep what's on this device when both copies have a row"],
@@ -139,7 +139,7 @@ export function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => 
                       key={m}
                       type="button"
                       onClick={() => setMode(m)}
-                      className={`rounded-xl border px-4 py-2.5 text-left text-[length:var(--text-caption)] transition-colors ${
+                      className={`rounded-xl border px-[var(--space-4)] py-[var(--space-3)] text-left text-[length:var(--text-caption)] transition-colors ${
                         mode === m
                           ? "border-primary/60 bg-primary/10 text-foreground"
                           : "border-border text-muted-foreground hover:text-foreground"
@@ -152,7 +152,7 @@ export function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => 
 
                 <button
                   type="button"
-                  className="w-full rounded-full bg-primary px-4 py-2.5 text-[length:var(--text-support)] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+                  className="w-full rounded-full bg-primary px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-support)] font-medium text-primary-foreground transition-opacity hover:opacity-90"
                   onClick={apply}
                 >
                   Restore to this device
@@ -163,8 +163,8 @@ export function RestoreSheet({ open, onClose }: { open: boolean; onClose: () => 
         )}
 
         {report ? (
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-[length:var(--text-meta)] text-muted-foreground">
-            <RotateCw className="size-3" /> nothing is sent anywhere; this stayed on your device
+          <p className="mt-[var(--space-3)] flex items-center justify-center gap-[var(--space-2)] text-[length:var(--text-meta)] text-muted-foreground">
+            <RotateCw className="size-4.5" /> nothing is sent anywhere; this stayed on your device
           </p>
         ) : null}
       </SheetContent>
