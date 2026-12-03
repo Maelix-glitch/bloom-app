@@ -132,7 +132,10 @@ describe("Shell guard: one container (M-127, M-76 resolved by v6)", () => {
       ["components/rewards/RewardsAdminPage.tsx", /<main[^>]*className="[^"]*\bpage\b/],
       /* M-295: space-y-10 joins the spacing tokens (same 40px, token form). */
       ["components/mood/page/MoodPage.tsx", /className="[^"]*\bpage\b[^"]*space-y-\[var\(--space-8\)\]/],
-      ["routes/trackers.tsx", /className="page[^"]*"[\s\S]{0,80}<HealthTools/],
+      /* M-298: routes/trackers.tsx leaves this census — its only
+         .page shell was the Body & daily targets (HealthTools)
+         wrapper this slice removed; the route's page is now the
+         TrackersPage component with its own root classes. */
     ];
     for (const [file, pattern] of mains) {
       expect(read(file), `${file}'s page shell must consume .page`).toMatch(pattern);
