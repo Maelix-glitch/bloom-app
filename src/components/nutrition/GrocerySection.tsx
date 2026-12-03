@@ -464,7 +464,7 @@ export function GrocerySection() {
 
   return (
     <section
-      className={`nut-card nut-rise section${shopping ? " is-shopping" : ""}`}
+      className={`nut-card nut-rise section spread rc-bare-sec${shopping ? " is-shopping" : ""}`}
       aria-label="Grocery list and pantry"
     >
       <SectionHead

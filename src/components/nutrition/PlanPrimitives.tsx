@@ -306,6 +306,17 @@ export function StatStrip({
               guide {fmtInt(guideKcal)}
             </span>
           </dd>
+          {/* M-293: the Recipe Cards hero draws this cell as a target
+              row with a bar — the fill is the plan's share of the
+              guide, grown by transform. Invisible outside the hero
+              (the strip's other homes keep the four-figure row). */}
+          <span className="stat-strip__bar" aria-hidden="true">
+            <i
+              style={{
+                transform: `scaleX(${guideKcal > 0 ? Math.max(0, Math.min(1, planKcal / guideKcal)) : 0})`,
+              }}
+            />
+          </span>
         </div>
       ) : null}
       <div className="stat-strip__cell" data-cell="protein">
@@ -319,6 +330,13 @@ export function StatStrip({
             guide {fmtGrams(guideProteinG)} g
           </span>
         </dd>
+        <span className="stat-strip__bar" aria-hidden="true">
+          <i
+            style={{
+              transform: `scaleX(${guideProteinG > 0 ? Math.max(0, Math.min(1, planProteinG / guideProteinG)) : 0})`,
+            }}
+          />
+        </span>
       </div>
       {waterMl !== null ? (
         <div className="stat-strip__cell" data-cell="water">

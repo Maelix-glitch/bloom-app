@@ -280,7 +280,7 @@ const ruleBody = (sel: string) =>
 /* ---------------- (a) one panel, planView order -------------------- */
 
 describe("N3 — one panel, meals as rows in planView order", () => {
-  it("rows render in sortMeals order inside one panel, with no card-in-card", () => {
+  it("rows render inside one panel, priority-first over the canonical order, with no card-in-card", () => {
     const plan = makePlan();
     const { container } = render(<NutritionPlanSection />);
     const section = planSection(container);
@@ -294,15 +294,36 @@ describe("N3 — one panel, meals as rows in planView order", () => {
     const rows = [...panel.querySelectorAll(".meal-row")];
     const expectedMeals = sortMeals(plan.meals);
     const expected = expectedMeals.map((m) => m.meal);
-    expect(rows.map((r) => r.getAttribute("data-meal"))).toEqual(expected);
+    /* M-293 RE-CONTRACT (the Recipe Cards, owner-approved): the
+       courses render in PRIORITY order — the clock's primary meal
+       first, the rest in canonical order — because the stack reads
+       "what's next" first. What this pin protects is unchanged in
+       kind: every meal renders exactly once, ids and aria-labels
+       are the canonical ones, and each card states its CANONICAL
+       number in its provenance line, so the day's numbering never
+       follows the render order. */
+    expect(rows.map((r) => r.getAttribute("data-meal")).sort()).toEqual([...expected].sort());
     /* The canonical order puts the snack before dinner (M-159). */
     expect(expected.indexOf("snack")).toBeLessThan(expected.indexOf("dinner"));
-    for (const [i, row] of rows.entries()) {
-      const meal = expectedMeals[i]!;
-      expect(row.id).toBe(`meal-${rowKeyOf(meal)}`);
+    /* The non-primary rows keep their canonical relative order
+       (compared by row id — snack occasions share a data-meal). */
+    const nextRow = panel.querySelector(".rc-course--next");
+    const rest = rows.filter((r) => r !== nextRow).map((r) => r.id);
+    const canonicalRest = expectedMeals
+      .map((m) => `meal-${rowKeyOf(m)}`)
+      .filter((id) => id !== nextRow?.id);
+    expect(rest).toEqual(canonicalRest);
+    /* When a NEXT course exists it leads the stack. */
+    if (nextRow) expect(rows[0]).toBe(nextRow);
+    for (const row of rows) {
+      const meal = expectedMeals.find((m) => `meal-${rowKeyOf(m)}` === row.id)!;
+      expect(meal, `row ${row.id} is a canonical meal`).toBeTruthy();
       expect(row.getAttribute("aria-label")).toBe(
         `${meal.occasion ? OCCASION_LABEL[meal.occasion] : MEAL_LABEL[meal.meal]} plan`,
       );
+      /* The card's provenance line carries its canonical number. */
+      const canonical = expectedMeals.indexOf(meal);
+      expect(row.querySelector(".rc-prov")?.textContent).toContain(`Card Nº ${canonical + 1}`);
     }
     /* Rows are separated by hairlines inside the one panel. */
     expect(ruleBody(".meal-row")).toContain("border-top");
@@ -312,21 +333,29 @@ describe("N3 — one panel, meals as rows in planView order", () => {
 /* --------------------- (b) the day path mounted -------------------- */
 
 describe("N3 — the day path replaces the timeline", () => {
-  it("DayPath is mounted with the view's rail; the timeline list and its dashes are gone", () => {
+  it("the course cards carry the rail's words; the path and the timeline list are gone", () => {
     const plan = makePlan();
     const { container } = render(<NutritionPlanSection />);
     const section = planSection(container);
 
-    const path = section.querySelector(".day-path");
-    expect(path, "the day path renders in the plan section").not.toBeNull();
+    /* M-293 RE-CONTRACT (the Recipe Cards, owner-approved): the
+       DayPath retires from the plan section — the course cards
+       themselves carry the rail's words and times (each head states
+       its stop's time; the NEXT card wears it as a pill; each card
+       wears its meal's edge tab). The primitive stays in
+       PlanPrimitives with its own unit tests. What this pin
+       protects is unchanged in kind: one statement of the day's
+       order, no timeline list, and no time ever stated as a dash. */
+    expect(section.querySelector(".day-path")).toBeNull();
     expect(section.querySelector(".nut-timeline")).toBeNull();
-    expect(path!.textContent).not.toContain("—");
-    /* Meal stops link to the rows that now exist — one per meal,
-       snack occasions included (method 18). */
+    const src = read("components/nutrition/NutritionPlanSection.tsx");
+    expect(src).not.toMatch(/<DayPath/);
+    expect(src).not.toMatch(/import \{[^}]*\bDayPath\b/);
+    /* Every course card wears its meal's edge tab. */
     for (const meal of sortMeals(plan.meals)) {
-      const key = rowKeyOf(meal);
-      const stop = path!.querySelector(`.day-path__stop[data-key="${key}"] a`);
-      expect(stop?.getAttribute("href")).toBe(`#meal-${key}`);
+      const row = section.querySelector(`[id="meal-${rowKeyOf(meal)}"]`)!;
+      expect(row, `the ${meal.meal} course card renders`).not.toBeNull();
+      expect(row.querySelector(".rc-tab")?.textContent).toBe(MEAL_LABEL[meal.meal]);
     }
     /* No row head states a time as a dash either. */
     for (const head of section.querySelectorAll(".meal-row__head")) {
@@ -549,27 +578,33 @@ describe("N3 — names: curated local names only (M-148)", () => {
 /* ---------------------------- (g) photos --------------------------- */
 
 describe("N3 — photos from the reviewed set only (M-150)", () => {
-  it("row and path thumbs match the manifest for every meal's anchor", () => {
+  it("row thumbs match the manifest for every meal's anchor", () => {
     const plan = makePlan();
     const { container } = render(<NutritionPlanSection />);
-    const section = planSection(container);
 
+    /* M-293 RE-CONTRACT (the Recipe Cards, owner-approved): the
+       DayPath half of this pin retires with the path. The row half
+       stands, with the redesign's one variation: the NEXT course
+       wears its anchor's photograph full-bleed (.rc-course__photo)
+       instead of the thumb — the same manifest, the same src. */
     for (const meal of plan.meals) {
       const anchor = meal.dishes.find((d) => d.role === "anchor") ?? meal.dishes[0];
       const expected = anchor ? dishPhotoFor(anchor.dishId) : null;
       const row = mealRowOf(container, meal);
-      const rowImg = row.querySelector<HTMLImageElement>(".meal-row__thumb");
-      const stop = section.querySelector(
-        `.day-path__stop[data-key="${rowKeyOf(meal)}"] .day-path__thumb`,
-      ) as HTMLImageElement | null;
+      const isNext = row.classList.contains("rc-course--next");
+      const rowImg = row.querySelector<HTMLImageElement>(
+        isNext ? ".rc-course__photo" : ".meal-row__thumb",
+      );
       if (expected) {
-        expect(rowImg, `${meal.meal} row thumb`).not.toBeNull();
+        expect(rowImg, `${meal.meal} row photo`).not.toBeNull();
         expect(rowImg!.getAttribute("src")).toBe(expected.src);
-        expect(stop, `${meal.meal} path thumb`).not.toBeNull();
-        expect(stop!.getAttribute("src")).toBe(expected.src);
+        if (isNext) {
+          /* The full-bleed photo replaces the thumb, never doubles it. */
+          expect(row.querySelector(".meal-row__thumb")).toBeNull();
+        }
       } else {
-        expect(rowImg, `${meal.meal} has no reviewed photo → no row thumb`).toBeNull();
-        expect(stop, `${meal.meal} has no reviewed photo → no path thumb`).toBeNull();
+        expect(rowImg, `${meal.meal} has no reviewed photo → no row photo`).toBeNull();
+        expect(row.querySelector(".rc-course__photo")).toBeNull();
       }
     }
   });
@@ -583,6 +618,16 @@ describe("N3 — photos from the reviewed set only (M-150)", () => {
     });
     if (!photographed) throw new Error("fixture plan has no photographed anchor");
     const row = mealRow(container, photographed.meal);
+    if (row.classList.contains("rc-course--next")) {
+      /* M-293: the NEXT course's full-bleed photo has no tile to
+         fall back to — a failed load simply leaves the card
+         photo-less, the honest no-photo state. */
+      const img = row.querySelector<HTMLImageElement>(".rc-course__photo");
+      expect(img).not.toBeNull();
+      fireEvent.error(img!);
+      expect(row.querySelector(".rc-course__photo")).toBeNull();
+      return;
+    }
     const img = row.querySelector<HTMLImageElement>(".meal-row__thumb");
     expect(img).not.toBeNull();
     fireEvent.error(img!);

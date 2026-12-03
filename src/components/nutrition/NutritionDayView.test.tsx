@@ -188,6 +188,11 @@ describe("Spectrum", () => {
     log(oats, 100, todayLocal());
 
     render(<NutritionPage />);
+    /* M-293 RE-CONTRACT (the Recipe Cards, owner-approved): Fine
+       Measures is collapsed by default — the spectrum mounts on
+       Expand. The assertions below are unchanged; the surface is
+       reached the way a reader reaches it. */
+    fireEvent.click(screen.getByRole("button", { name: /Expand/ }));
     const heading = screen.getByText("Beyond the macros");
     const card = heading.closest("section") as HTMLElement;
     expect(within(card).getByText(/3,876 \/ 2,000 mg/)).toBeTruthy();

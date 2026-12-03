@@ -956,3 +956,81 @@ export function trendProposalCopy(t: TrendProposalLike): {
     note: "An estimate from your weigh-ins, not a measurement. Bodies adapt as weight changes, so Bloom re-checks the trend.",
   };
 }
+
+/* ------------------------------------------------------------------ */
+/* The Recipe Cards (M-293): the Nutrition tab's D v2 presentation —  */
+/* a ranked stack of cards (the Day, the courses, the working cards). */
+/* The static words of that stack live here, like every other user-   */
+/* facing sentence on the tab; the numbers are always the caller's.   */
+/* ------------------------------------------------------------------ */
+
+export const recipeCardsCopy = {
+  /** The Day hero's kicker, beside the flower seal. */
+  dayKicker: "The day in full",
+  /** The Day hero's edge tab. */
+  dayTab: "Nº 0 · The day",
+  /** The divider above the course cards. */
+  coursesDivider: "The courses · by place in the day",
+  /** The divider above the tier-3 working sections. */
+  workingDivider: "The working cards",
+  /** Working-section kickers (the card number is the stack's own). */
+  balanceKicker: "Card Nº 5 · The balance",
+  logKicker: "Card Nº 6 · The day's log",
+  indexKicker: "Card Nº 9 · The larder index",
+  measuresKicker: "Card Nº 10 · Fine measures",
+  weekKicker: "Card Nº 11 · The week",
+  /** The food detail's closing provenance clause: values are the
+   *  source's own, and an unreported nutrient stays absent. */
+  detailProvenanceTail: "every value as published; a trace is left absent, never zeroed.",
+  /** The Index's per-100 g basis line. */
+  basisLine: "Per 100 g · as purchased",
+} as const;
+
+/** The hero's groups line, in parts so the open groups can wear
+ *  their rose in the render: the covered count in one sentence,
+ *  then the open groups named as tomorrow's first cards (the
+ *  preview's words, fed by planView's one groups array). */
+export function heroGroupsParts(
+  covered: number,
+  total: number,
+  openLabels: string[],
+): { head: string; openIntro: string | null; openTail: string | null } {
+  const head = `${covered} of ${total} food groups are covered.`;
+  if (openLabels.length === 0) {
+    return { head: `${head} Every group is covered today.`, openIntro: null, openTail: null };
+  }
+  return {
+    head,
+    openIntro: "Still open:",
+    openTail: openLabels.length === 1 ? ", tomorrow's first card." : ", tomorrow's first cards.",
+  };
+}
+
+/** The hero's one primary action: the next course, named with its
+ *  rail word and time ("Log the next course — lunch, 1:00 PM"). */
+export function nextCourseAction(mealWord: string, whenText: string): string {
+  const word = mealWord.toLowerCase();
+  return whenText ? `Log the next course: ${word}, ${whenText}` : `Log the next course: ${word}`;
+}
+
+/** The Index's lock line (the owner's full-database gate, M-293):
+ *  browsing the whole library is Premium Plus; planning from it is
+ *  every tier's, and the line says both halves. */
+export function indexLockLine(totalFoods: string): string {
+  return `The full index, all ${totalFoods} foods from every source, opens with Premium Plus. The plan still composes from all of it, for every tier.`;
+}
+
+const NUMBER_WORDS = [
+  "No", "One", "Two", "Three", "Four", "Five", "Six",
+  "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
+] as const;
+
+/** The Fine Measures collapsed summary: how many nutrients stand
+ *  against their lines, and the two ends of the day's spread — the
+ *  caller's computed facts, worded once, here. */
+export function measuresSummary(count: number, closest: string | null, lowest: string | null): string {
+  const word = NUMBER_WORDS[count] ?? String(count);
+  const head = `${word} nutrients against their daily lines`;
+  if (closest === null || lowest === null || closest === lowest) return `${head}.`;
+  return `${head}, ${closest.toLowerCase()} closest, ${lowest.toLowerCase()} lowest.`;
+}

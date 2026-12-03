@@ -200,7 +200,7 @@ const RADIUS_CEILINGS: Record<string, number> = {
   "styles/invite.css": 4,
   "styles/mood.css": 7,
   "styles/motion.css": 1,
-  "styles/nutrition.css": 14,
+  "styles/nutrition.css": 21, /* M-293: +7 — the Recipe Cards' radius family (card 14px, hero 18px, tab 4px, photo top 13px 13px 0 0, spine 3px, pill + md tokens); see docs/MISTAKES.md M-293 */
   "styles/orb.css": 8, // M-221: +1 — the orb pedestal's 50% ellipse
   "styles/profile.css": 15,
   "styles/progression.css": 14,

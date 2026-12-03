@@ -352,7 +352,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
   const pctY = (y: number): string => `${(y / ARC_VIEW_H) * 100}%`;
 
   return (
-    <section className="nut-card nut-rise section nut-care" aria-label="Your whole day">
+    <section className="nut-card nut-rise section nut-care spread" aria-label="Your whole day">
       <SectionHead title="Your whole day" />
       <p className="nut-note">
         Sleep, movement and the evening, set from the same numbers as your plan.
