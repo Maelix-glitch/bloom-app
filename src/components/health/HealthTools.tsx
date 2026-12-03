@@ -49,7 +49,7 @@ import { cn } from "@/lib/utils";
 
 import "@/styles/health-tools.css";
 
-const NUM = (value: string): number | null => {
+export const NUM = (value: string): number | null => {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 };
@@ -93,7 +93,7 @@ function Field({
   );
 }
 
-function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => void }) {
+export function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => void }) {
   const { save } = useBodyProfile();
   const assessment = useAssessment();
   /* M-267: the goal facts the submit must respect. `general_health`
