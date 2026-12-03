@@ -14,7 +14,6 @@ import {
   Images,
   RefreshCw,
   Scan,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -297,7 +296,6 @@ export function PhotoSheet({
             onClick={() => onUpdate({ blurFill: !el.blurFill })}
           >
             <span>
-              <Sparkles className="mr-1.5 inline size-3.5" aria-hidden />
               Blurred photo fill
             </span>
             <span className="se-toggle-track" aria-hidden>

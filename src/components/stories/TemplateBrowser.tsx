@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Heart, Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowLeft, Heart, Search, SlidersHorizontal } from "lucide-react";
 
 import { StoryCanvas } from "./StoryCanvas";
 import { useEntitlement } from "@/hooks/useEntitlement";
@@ -371,7 +371,7 @@ export function TemplateBrowser({
           row.items.length === 0 ? null : (
             <section key={row.id} className="stpl-section">
               <h3 className="stpl-section-label">
-                <Sparkles className="size-3" aria-hidden /> {row.label}
+                {row.label}
               </h3>
               <div className="stpl-row">
                 {row.items.map((def) => (

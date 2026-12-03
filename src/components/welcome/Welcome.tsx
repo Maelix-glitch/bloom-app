@@ -261,15 +261,6 @@ export function Welcome({ onFinish, onAdmin, initial, onExit }: WelcomeProps) {
 
   return (
     <div className="wl" role="dialog" aria-modal="true" aria-label="Set up Bloom">
-      {/* The preview's mesh: four pools of palette light, each with its
-          own seat and drift (welcome.css owns the values). */}
-      <div className="wl-mesh" aria-hidden>
-        <i className="m1" />
-        <i className="m2" />
-        <i className="m3" />
-        <i className="m4" />
-      </div>
-
       {/* The refraction filter the glass material references (glass.css,
           .glass-refract). Defined once, never painted — and, exactly as
           in the preview, applied nowhere in this flow: the preview
@@ -355,11 +346,10 @@ export function Welcome({ onFinish, onAdmin, initial, onExit }: WelcomeProps) {
                     <i />
                     <b />
                   </div>
-                  <p className="wl-eyebrow">Welcome</p>
-                  <h1 className="wl-title">
+                                    <h1 className="wl-title">
                     Bloom keeps the record.
                     <br />
-                    <em>You keep living.</em>
+                    You keep living.
                   </h1>
                   <p className="wl-sub">
                     Log a little each day and Bloom finds what actually moves your energy, focus and
@@ -370,9 +360,8 @@ export function Welcome({ onFinish, onAdmin, initial, onExit }: WelcomeProps) {
 
               {step === 1 && (
                 <>
-                  <p className="wl-eyebrow">Step one</p>
-                  <h1 className="wl-title">
-                    Which best <em>describes you?</em>
+                                    <h1 className="wl-title">
+                    Which best describes you?
                   </h1>
                   <p className="wl-sub">
                     Bloom tracks a menstrual cycle for the people who have one. This answer decides
@@ -421,9 +410,8 @@ export function Welcome({ onFinish, onAdmin, initial, onExit }: WelcomeProps) {
 
               {step === 2 && (
                 <>
-                  <p className="wl-eyebrow">Step two</p>
-                  <h1 className="wl-title">
-                    What brought <em>you here?</em>
+                                    <h1 className="wl-title">
+                    What brought you here?
                   </h1>
                   <p className="wl-sub">
                     Pick any that fit. Bloom switches on the right trackers to start. You can add
@@ -454,9 +442,8 @@ export function Welcome({ onFinish, onAdmin, initial, onExit }: WelcomeProps) {
 
               {step === 3 && (
                 <>
-                  <p className="wl-eyebrow">Last one</p>
-                  <h1 className="wl-title">
-                    What should <em>Bloom call you?</em>
+                                    <h1 className="wl-title">
+                    What should Bloom call you?
                   </h1>
                   <input
                     className="wl-input glass-field"

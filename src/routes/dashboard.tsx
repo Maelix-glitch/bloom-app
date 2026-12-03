@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, Flame, Plus, Sparkles, Target, TrendingUp, CalendarDays } from "lucide-react";
+import { Check, Flame, Plus, Target, TrendingUp, CalendarDays, Trophy } from "lucide-react";
 
 import { BloomHeader } from "@/components/BloomHeader";
 import { useTrackers } from "@/hooks/useTrackers";
@@ -64,7 +64,7 @@ function DashboardRoute() {
     {
       label: "Best streak",
       value: `${analysis.bestStreak}d`,
-      icon: Sparkles,
+      icon: Trophy,
       color: "var(--home-gold)",
     },
   ];

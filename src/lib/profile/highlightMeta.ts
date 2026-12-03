@@ -3,12 +3,12 @@
  * map, shared by the rail, the composer, and covers. Data only.
  */
 
-import { Heart, Leaf, NotebookPen, Plane, Sparkles, Star, Trophy, type LucideIcon } from "lucide-react";
+import { Flame, Heart, Leaf, NotebookPen, Plane, Star, Trophy, type LucideIcon } from "lucide-react";
 
 import type { BloomAccent, HighlightIcon } from "./types";
 
 export const HIGHLIGHT_ICON_COMPONENTS: Record<HighlightIcon, LucideIcon> = {
-  sparkle: Sparkles,
+  sparkle: Flame,
   trophy: Trophy,
   journal: NotebookPen,
   heart: Heart,

@@ -53,7 +53,7 @@ function NotFoundComponent() {
         <EmptyState
           title={
             <>
-              Page <span className="display-em">not found.</span>
+              Page not found.
             </>
           }
           description="The page you're looking for doesn't exist or has been moved. Everything you've logged is exactly where you left it."
@@ -78,7 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <EmptyState
           title={
             <>
-              This page didn't <span className="display-em">load</span>
+              This page didn't load
             </>
           }
           description="Something went wrong on our end. You can try again, or head back home, your record is safe either way."
@@ -396,12 +396,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-        {/* Reskin foundation — the ambient app background: fixed gold and
-            sage glows plus film grain, behind everything, pointer-events
-            none, mounted once at the root (never per page). */}
+        {/* Reskin foundation — the ambient app background: film grain
+            only, behind everything, pointer-events none, mounted once
+            at the root (never per page). The gold and sage glow pools
+            were removed on the owner's order (M-284). */}
         <div className="bloom-ambient" aria-hidden="true">
-          <div className="bloom-ambient-gold" />
-          <div className="bloom-ambient-sage" />
           <div className="bloom-ambient-grain" />
         </div>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

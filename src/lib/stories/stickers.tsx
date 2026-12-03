@@ -697,7 +697,7 @@ const META: Record<string, StickerMeta> = {
   "bloom.sun-1": { name: "Sun", category: "bloom", tags: ["sun", "morning", "bright", "day"] },
   "bloom.cloud-1": { name: "Cloud", category: "bloom", tags: ["cloud", "rain", "weather", "soft"] },
   "bloom.spark-2": {
-    name: "Sparkles",
+    name: "Bloom burst",
     category: "bloom",
     tags: ["sparkle", "shine", "magic", "stars"],
     animated: true,

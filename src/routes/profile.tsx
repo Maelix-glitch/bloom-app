@@ -17,9 +17,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { ChapterMark } from "@/components/ui/ChapterMark";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Archive, Pin, Plus, Sparkles } from "lucide-react";
+import { Archive, Pin, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -619,7 +620,6 @@ function ProfilePage() {
               <section aria-label="Health">
                 <div className="pf-section pf-section-head">
                   <div>
-                    <p className="pf-eyebrow">Health</p>
                     <h2 className="pf-title">Your health</h2>
                   </div>
                 </div>
@@ -658,7 +658,6 @@ function ProfilePage() {
                   <div className="pf-card pf-card--pad">
                     <div className="pf-section-head">
                       <div>
-                        <p className="pf-eyebrow">The record</p>
                         <h2 id="pf-record-title" className="pf-title">
                           Last twelve weeks
                         </h2>
@@ -686,7 +685,6 @@ function ProfilePage() {
                   <div className="pf-card pf-card--pad">
                     <div className="pf-section-head">
                       <div>
-                        <p className="pf-eyebrow">Tracking now</p>
                         <h2 className="pf-title">
                           {record.settled ? (
                             `${record.things.filter((t) => t.on).length} things`
@@ -718,9 +716,6 @@ function ProfilePage() {
               >
                 <div className="pf-section-head">
                   <div>
-                    <p className="pf-eyebrow inline-flex items-center gap-1.5">
-                      <Pin className="size-3" aria-hidden /> Pinned
-                    </p>
                     <h2 id="pf-featured-title" className="pf-title">
                       Featured moment
                     </h2>
@@ -754,7 +749,7 @@ function ProfilePage() {
                         color: "var(--profile-accent,var(--amber))",
                       }}
                     >
-                      <Sparkles className="size-4" strokeWidth={1.8} />
+                      <BloomIcon name="first-bloom" size={16} />
                     </span>
                     <span className="min-w-0 flex-1 text-[length:var(--text-support)] leading-snug text-muted-foreground">
                       <span className="font-medium text-foreground">
@@ -805,7 +800,6 @@ function ProfilePage() {
                 >
                   <div className="pf-section-head">
                     <div>
-                      <p className="pf-eyebrow">Stories · 24 hours, then kept</p>
                       <h2 className="pf-title">Bloom moments</h2>
                     </div>
                     <div className="pf-section-right">
@@ -860,7 +854,6 @@ function ProfilePage() {
                 >
                   <div className="pf-section-head">
                     <div>
-                      <p className="pf-eyebrow">Kept circles</p>
                       <h2 className="pf-title">Highlights</h2>
                     </div>
                     <div className="pf-section-right">
@@ -920,7 +913,6 @@ function ProfilePage() {
                 >
                   <div className="pf-section-head">
                     <div>
-                      <p className="pf-eyebrow">Milestones &amp; lately</p>
                       <h2 className="pf-title">Your Bloom record</h2>
                     </div>
                   </div>

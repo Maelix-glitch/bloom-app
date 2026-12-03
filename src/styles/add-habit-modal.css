@@ -171,14 +171,6 @@
   gap: var(--space-4);
   padding: var(--space-6) var(--space-6) var(--space-4);
 }
-.bloom-add-habit .modal-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  letter-spacing: var(--tracking-meta);
-  text-transform: uppercase;
-  color: var(--ahm-text-faint);
-  margin-bottom: 6px;
-}
 .bloom-add-habit .modal-title {
   font-family: var(--font-display);
   font-weight: 500;

@@ -124,7 +124,7 @@ export function TrackersPage({ theme = "nocturne" }: { theme?: string }) {
     <div className="ci ci-root tk2-root" data-theme={theme}>
       <div className="at">
         <header className="at-head">
-          <p className="at-kicker">
+          <p className="type-label">
             {hasDays
               ? `${analysis.daysLogged} ${analysis.daysLogged === 1 ? "day" : "days"} tracked`
               : "start tracking"}{" "}

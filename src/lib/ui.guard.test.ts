@@ -1140,18 +1140,25 @@ describe("UI guard: reskin foundation (R-1)", () => {
     expect(STYLES.text).toContain("background: rgba(255, 255, 255, 0.08)");
   });
 
-  it("keeps the eyebrow recipe on the prototype values via tokens", () => {
-    const eyebrow = blockFor(STYLES.text, "@utility eyebrow")!;
-    expect(eyebrow.body).toContain("font-size: var(--text-meta)");
-    expect(eyebrow.body).toContain("font-weight: 500");
-    expect(eyebrow.body).toContain("letter-spacing: var(--tracking-eyebrow)");
-    expect(eyebrow.body).toContain("text-transform: uppercase");
+  /* M-284 re-contract (owner order 2026-12-02, the AI-tell slice): the
+     eyebrow recipe and the display-em gesture were removed from the
+     product. The pin flips from presence to absence — neither utility
+     may return. The --tracking-eyebrow token itself stays (the
+     chapter-mark divider still reads it). */
+  it("the eyebrow recipe and the display-em gesture stay deleted (M-284)", () => {
+    expect(STYLES.text).not.toContain("@utility eyebrow");
+    expect(STYLES.text).not.toContain("@utility display-em");
   });
 
   it("mounts the ambient background once at the root, behind everything", () => {
     expect(ROOT.text).toContain('className="bloom-ambient"');
-    expect(STYLES.text).toContain(".bloom-ambient-gold");
-    expect(STYLES.text).toContain(".bloom-ambient-sage");
+    /* M-284 re-contract: the gold and sage glow pools were removed on
+       the owner's order; only the film grain stays, and the pools must
+       not return to either the sheet or the root mount. */
+    expect(STYLES.text).not.toContain(".bloom-ambient-gold");
+    expect(STYLES.text).not.toContain(".bloom-ambient-sage");
+    expect(ROOT.text).not.toContain("bloom-ambient-gold");
+    expect(ROOT.text).not.toContain("bloom-ambient-sage");
     expect(STYLES.text).toContain(".bloom-ambient-grain");
     const ambient = blockFor(STYLES.text, ".bloom-ambient")!;
     expect(ambient.body).toContain("position: fixed");

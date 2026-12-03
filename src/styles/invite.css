@@ -32,13 +32,9 @@
 
 .ag-root {
   /* Scoped tokens (the house pattern for a feature sheet): the preview
-     values with no home in the shared scale — its mesh light stops,
-     field radius and size, the CTA's 16px, its two trackings and the
+     values with no home in the shared scale — its field radius and size, the CTA's 16px, its two trackings and the
      sub's 1.6 leading. Everything else reads the shared tokens, whose
      values are the preview's own. */
-  --ig-mesh-sage-hi: #bfe3cb;
-  --ig-mesh-rose-hi: #f3c3cd;
-  --ig-mesh-deep-hi: #fff6df;
   --ig-flower-heart-hi: #fff3d6;
   --ig-radius-field: 20px;
   --ig-text-field: 17px;
@@ -46,102 +42,11 @@
   --ig-tracking-kicker: 0.16em;
   --ig-tracking-title: -0.015em;
   --ig-leading-sub: 1.6;
-  /* The scene is the mesh over the ink; access.css's gold wash retires. */
+  /* The scene is the bare ink; access.css's gold wash retires. */
   background: var(--background);
   justify-content: flex-start;
   gap: 0;
   padding: 0;
-}
-
-/* ------------------------------------------------------------ atmosphere */
-
-/* The mesh, exactly as previewed (the same four pools the Welcome
-   wears, M-170): each with its own size, seat and drift. Transform
-   only; still under reduced motion. */
-.ig-mesh {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ig-mesh i {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(46px);
-  opacity: 0.85;
-  will-change: transform;
-}
-.ig-mesh .m1 {
-  width: 300px;
-  height: 300px;
-  left: -70px;
-  top: -50px;
-  background: radial-gradient(
-    circle at 35% 35%,
-    var(--gold-grad-hi),
-    var(--gold) 55%,
-    transparent 72%
-  );
-  animation: ig-drift1 16s ease-in-out infinite alternate;
-}
-.ig-mesh .m2 {
-  width: 280px;
-  height: 280px;
-  right: -80px;
-  top: 180px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    var(--ig-mesh-sage-hi),
-    var(--sage) 55%,
-    transparent 72%
-  );
-  animation: ig-drift2 19s ease-in-out infinite alternate;
-}
-.ig-mesh .m3 {
-  width: 260px;
-  height: 260px;
-  left: 40px;
-  bottom: -90px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    var(--ig-mesh-rose-hi),
-    var(--rose) 50%,
-    transparent 72%
-  );
-  opacity: 0.55;
-  animation: ig-drift1 22s ease-in-out infinite alternate-reverse;
-}
-.ig-mesh .m4 {
-  width: 190px;
-  height: 190px;
-  right: 30px;
-  bottom: 130px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    var(--ig-mesh-deep-hi),
-    var(--gold-grad-lo) 55%,
-    transparent 72%
-  );
-  opacity: 0.7;
-  animation: ig-drift2 14s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes ig-drift1 {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(52px, 38px) scale(1.14);
-  }
-}
-@keyframes ig-drift2 {
-  from {
-    transform: translate(0, 0) scale(1.08);
-  }
-  to {
-    transform: translate(-44px, 52px) scale(0.94);
-  }
 }
 
 /* -------------------------------------------------------------- structure */
@@ -149,8 +54,8 @@
 /* The preview's phone column in the real gate: 410px at its widest,
    20px sides, the top seated 54px down (the frame's notch-inclusive
    inset, carried as a floor under the real safe-area inset), the foot
-   at 20px. Wider screens keep the same centred column, the mesh
-   living around it. There is no panel: the words sit on the scene. */
+   at 20px. Wider screens keep the same centred column. There is no
+   panel: the words sit directly on the ink. */
 .ag-scene {
   position: relative;
   z-index: 2;
@@ -224,21 +129,6 @@
 
 /* ------------------------------------------------------------- type scale */
 
-/* The kicker — a new element in the preview's composition slot, in
-   the preview's own words. Its colour follows the M-170 kicker
-   compromise: the preview's dim-cream 66% (its sub/pill dim), at the
-   preview's size, spacing and case, weight 600 (the heaviest face
-   the app loads). */
-.ig-kicker {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-sans);
-  font-size: var(--text-meta); /* the scale's 11px step */
-  font-weight: 600;
-  letter-spacing: var(--ig-tracking-kicker);
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--foreground) 66%, transparent);
-}
-
 /* The preview's title: Fraunces at the phone-frame step, left-aligned
    on the scene. */
 .ag-title {
@@ -269,8 +159,8 @@
   white-space: nowrap;
 }
 
-/* The field's label, in the kicker's dress (the preview field is
-   label-less; the real gate's label stays — it is the field's name). */
+/* The field's label (the preview field is label-less; the real
+   gate's label stays — it is the field's name). */
 .ag-label {
   margin: var(--space-5) 0 var(--space-2);
   font-family: var(--font-sans);
@@ -401,12 +291,6 @@ form.ag-body > .ag-btn[type="submit"] {
 }
 
 /* ------------------------------------------------------------ calm states */
-
-@media (prefers-reduced-motion: reduce) {
-  .ig-mesh i {
-    animation: none;
-  }
-}
 
 /* Short screens — the preview is a single tall frame and defines no
    such state; this compact rhythm is the real app's own carry, the

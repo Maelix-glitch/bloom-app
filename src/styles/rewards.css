@@ -516,7 +516,7 @@
 .claim-cinematic-copy-top {
   top: 8%;
 }
-.claim-cinematic-copy-top .eyebrow {
+.claim-cinematic-copy-top .claim-cinematic-status {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -537,12 +537,6 @@
 }
 .claim-cinematic-copy-bottom {
   bottom: 9%;
-}
-.claim-cinematic-kicker {
-  color: var(--amber);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
 }
 .claim-cinematic-title {
   margin-top: 10px;

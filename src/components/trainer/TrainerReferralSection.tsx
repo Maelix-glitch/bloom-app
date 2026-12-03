@@ -89,7 +89,6 @@ export function TrainerReferralSection() {
       <div className="pf-card trn-card">
         <div className="pf-section-head">
           <div>
-            <p className="pf-eyebrow">For trainers</p>
             <h2 className="pf-title">Your trainer code</h2>
           </div>
         </div>

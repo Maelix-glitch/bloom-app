@@ -72,20 +72,6 @@
   font-optical-sizing: auto;
 }
 
-/* Sentence-case sans (Brief v6 Slice 6; M-128): the eyebrow on this page
-   is a label in the UI sans at meta size — the mono tracked capitals were
-   the audit's "mono uppercase everywhere". Scoped to this sheet, which
-   only the trackers route loads; the cycle page's own copy in cycle.css
-   and the app-wide @utility eyebrow are untouched. The colour steps up
-   from mute to soft: at this size mute was the contrast failure. */
-.ci-eyebrow {
-  font-family: var(--ci-font-sans);
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: var(--tracking-body);
-  color: var(--ci-text-soft);
-}
-
 .ci-num {
   font-family: var(--ci-font-mono);
   font-variant-numeric: tabular-nums;
@@ -350,12 +336,6 @@
   color: var(--background);
 }
 
-.ci .ci-eyebrow {
-  font-weight: 500;
-  letter-spacing: var(--tracking-caps);
-  font-size: var(--text-micro);
-}
-
 /* ==========================================================================
  * Section 2 — the design itself (was trackers2.css's "atlas")
  * ========================================================================== */
@@ -509,9 +489,9 @@
   max-width: 46rem;
 }
 
-/* The page's eyebrow and section heads (M-128): sentence-case sans, the
-   same recipe as .ci-eyebrow above — labels, not coordinates. */
-.at-kicker, .at-sectionhead {
+/* The page's section heads (M-128): sentence-case sans — labels,
+   not coordinates. */
+.at-sectionhead {
   font-family: var(--ci-font-sans);
   font-size: var(--text-meta);
   font-weight: 500;
@@ -1412,7 +1392,7 @@
    now. The .at-fine dimming also came off: at 40% opacity the sleep
    methodology paragraph was the audit's unreadable all-caps block; it
    carries its own readable rule below. */
-.tk2-root .at-kicker, .tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-targets-grid label {
+.tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-targets-grid label {
   letter-spacing: var(--tracking-body);
 }
 
@@ -1455,7 +1435,7 @@
 /* v6 Slice 6 (M-128): the capitals and the caps tracking came off, and
    the size steps up from 0.68rem to the meta step — these are labels
    and sentences in the UI sans now, sized to be read. */
-.tk2-root .at-kicker, .tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .at-fine, .tk2-root .at-territory-foot span, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-badge-detail, .tk2-root .tk2-targets-grid label {
+.tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .at-fine, .tk2-root .at-territory-foot span, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-badge-detail, .tk2-root .tk2-targets-grid label {
   font-size: var(--text-meta);
   letter-spacing: var(--tracking-body);
   color: var(--text-muted);

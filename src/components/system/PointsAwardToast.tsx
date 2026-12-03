@@ -16,9 +16,9 @@
  */
 
 import { useEffect } from "react";
-import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { TOAST_SHELL_STYLE } from "@/components/system/toastShell";
 import { POINTS_EARNED } from "@/lib/points/ledger";
 
@@ -38,7 +38,7 @@ export function PointsAwardToast() {
               aria-hidden
               className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/25 bg-primary/10 text-primary"
             >
-              <Sparkles className="size-[18px]" strokeWidth={1.8} aria-hidden />
+              <BloomIcon name="rewards" size={18} />
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="text-[length:var(--text-callout)] font-semibold leading-snug text-foreground">

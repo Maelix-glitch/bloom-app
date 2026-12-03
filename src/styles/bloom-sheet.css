@@ -357,14 +357,6 @@
 .bsheet-ghost:active {
   transform: var(--press);
 }
-
-.bsheet-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--foreground) 55%, transparent);
-}
 .bsheet-h1 {
   font-family: var(--font-display);
   font-weight: 400;
