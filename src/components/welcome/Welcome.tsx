@@ -45,6 +45,17 @@
  * step rail is the preview's bare bars; the recap is its one solid card.
  * Every question, answer, order and write below is exactly what it was
  * before: this is a presentation change only.
+ *
+ * M-291: the material itself graduates. The whole flow now sits inside a
+ * real liquid-glass scene (LiquidGlassScene): the library's aurora —
+ * in Bloom's own colours — replaces the CSS mesh pools, and the same
+ * controls (back/admin capsules, answer pills, the two fields, the CTA
+ * on its glass steps) carry the `glass` attribute and refract for real
+ * where WebGL runs. The M-169 SVG refraction filter retires on this
+ * surface — it was defined here and applied nowhere; glass.css keeps
+ * the rule for the material's other surfaces. Layout, words, order and
+ * writes are untouched, and where WebGL is absent the panes fall back
+ * to the same Night Glass recipe they wore before (liquid-glass.css).
  */
 
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -60,6 +71,8 @@ import {
   type SexAnswer,
 } from "@/lib/onboarding/profileKind";
 import { AdminPanel } from "@/components/welcome/AdminPanel";
+import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
+import { BLOOM_AURORA_COLORS } from "@/lib/glass/aurora";
 import { linkTrainerCode } from "@/lib/trainer/referralServer";
 import "@/styles/welcome.css";
 
@@ -261,294 +274,291 @@ export function Welcome({ onFinish, onAdmin, initial, onExit }: WelcomeProps) {
 
   return (
     <div className="wl" role="dialog" aria-modal="true" aria-label="Set up Bloom">
-      {/* The refraction filter the glass material references (glass.css,
-          .glass-refract). Defined once, never painted — and, exactly as
-          in the preview, applied nowhere in this flow: the preview
-          ships the filter defined and inert, its layered rims carrying
-          the effect. Kept for parity and for the material's other
-          surfaces. */}
-      <svg className="glass-defs" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="lg-refract" x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.012 0.012"
-              numOctaves="2"
-              seed="7"
-              result="lg-noise"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="lg-noise"
-              scale="7"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </defs>
-      </svg>
-
-      <div className="wl-shell">
-        <div className="wl-top">
-          {/* The preview's back capsule, top-left: present on every
-              screen, disabled and dimmed on the first — there is
-              nowhere back to, and it doesn't pretend otherwise. */}
-          <button
-            type="button"
-            className="wl-back glass-cap"
-            onClick={() => go(step - 1)}
-            disabled={step === 0}
-            aria-label="Back"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          {/* The preview's rail: bare bars, centred — done in gold,
-              current stretched and lit, the rest dim. */}
-          <div className="wl-rail" aria-hidden>
-            {Array.from({ length: STEP_COUNT }, (_, i) => (
-              <div
-                key={i}
-                className="wl-seg"
-                data-state={i < step ? "done" : i === step ? "on" : "todo"}
-              />
-            ))}
-          </div>
-          {/* The admin door exists only for someone Supabase lists as an admin.
-              It is removed rather than disabled: a shield button that is always
-              there and always refuses is a control that lies about itself. */}
-          {adminAccess.status === "granted" && (
+      {/* M-291: the scene. The library's aurora in Bloom's colours
+          (gold, sage, rose over the deep green the mesh pools used)
+          replaces the CSS mesh; the shell — top row, steps, foot —
+          sits inside it unchanged, and the controls marked with the
+          `glass` attribute refract the aurora for real. The admin
+          panel stays OUTSIDE the scene: a modal panel is a solid
+          slab by the owner's law, in every mode. */}
+      <LiquidGlassScene
+        backdrop="aurora"
+        colors={BLOOM_AURORA_COLORS}
+        dim="0.42"
+        className="wl-scene lg-scene lg-scene--aurora"
+      >
+        <div className="wl-shell">
+          <div className="wl-top">
+            {/* The preview's back capsule, top-left: present on every
+                screen, disabled and dimmed on the first — there is
+                nowhere back to, and it doesn't pretend otherwise. */}
             <button
               type="button"
-              className="wl-skip glass-cap"
-              onClick={() => {
-                sound("open");
-                setAdminOpen(true);
-              }}
-              aria-haspopup="dialog"
-              aria-expanded={adminOpen}
+              {...glassAttr}
+              className="wl-back glass-cap"
+              onClick={() => go(step - 1)}
+              disabled={step === 0}
+              aria-label="Back"
             >
-              <Shield size={11} style={{ display: "inline", marginRight: 6, marginTop: -2 }} />
-              Admin
+              <ArrowLeft size={18} />
             </button>
-          )}
-        </div>
+            {/* The preview's rail: bare bars, centred — done in gold,
+                current stretched and lit, the rest dim. */}
+            <div className="wl-rail" aria-hidden>
+              {Array.from({ length: STEP_COUNT }, (_, i) => (
+                <div
+                  key={i}
+                  className="wl-seg"
+                  data-state={i < step ? "done" : i === step ? "on" : "todo"}
+                />
+              ))}
+            </div>
+            {/* The admin door exists only for someone Supabase lists as an admin.
+                It is removed rather than disabled: a shield button that is always
+                there and always refuses is a control that lies about itself. */}
+            {adminAccess.status === "granted" && (
+              <button
+                type="button"
+                {...glassAttr}
+                className="wl-skip glass-cap"
+                onClick={() => {
+                  sound("open");
+                  setAdminOpen(true);
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={adminOpen}
+              >
+                <Shield size={11} style={{ display: "inline", marginRight: 6, marginTop: -2 }} />
+                Admin
+              </button>
+            )}
+          </div>
 
-        <div className="wl-body">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={step} className="wl-step" {...slide}>
-              {step === 0 && (
-                <>
-                  {/* The preview's hero flower: glass petals over a
-                      gold heart, above the words. Decoration only. */}
-                  <div className="wl-flower" aria-hidden>
-                    <i />
-                    <i />
-                    <i />
-                    <b />
-                  </div>
-                                    <h1 className="wl-title">
-                    Bloom keeps the record.
-                    <br />
-                    You keep living.
-                  </h1>
-                  <p className="wl-sub">
-                    Log a little each day and Bloom finds what actually moves your energy, focus and
-                    mood. Three quick questions and it's yours.
-                  </p>
-                </>
-              )}
+          <div className="wl-body">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={step} className="wl-step" {...slide}>
+                {step === 0 && (
+                  <>
+                    {/* The preview's hero flower: glass petals over a
+                        gold heart, above the words. Decoration only. */}
+                    <div className="wl-flower" aria-hidden>
+                      <i />
+                      <i />
+                      <i />
+                      <b />
+                    </div>
+                    <h1 className="wl-title">
+                      Bloom keeps the record.
+                      <br />
+                      You keep living.
+                    </h1>
+                    <p className="wl-sub">
+                      Log a little each day and Bloom finds what actually moves your energy, focus and
+                      mood. Three quick questions and it's yours.
+                    </p>
+                  </>
+                )}
 
-              {step === 1 && (
-                <>
-                                    <h1 className="wl-title">
-                    Which best describes you?
-                  </h1>
-                  <p className="wl-sub">
-                    Bloom tracks a menstrual cycle for the people who have one. This answer decides
-                    whether that part of the app is there at all, asked once, and changeable later
-                    from Settings.
-                  </p>
-                  <div className="wl-choices">
-                    {SEX_CHOICES.map((opt) => (
-                      <button
-                        key={opt.title}
-                        type="button"
-                        className="wl-card glass-pill"
-                        data-on={answer?.sex === opt.sex}
-                        aria-pressed={answer?.sex === opt.sex}
-                        onClick={() => {
-                          sound("tap");
-                          setAnswer(opt);
-                        }}
-                      >
-                        <span className="wl-tick" aria-hidden>
-                          <Check size={12} strokeWidth={3.4} />
-                        </span>
-                        <span className="wl-card-title">{opt.title}</span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* The decline sits apart, as the preview's quiet
-                      underlined text button — not a third pill. */}
-                  <div className="wl-apart">
-                    <button
-                      type="button"
-                      className="wl-apart-btn"
-                      data-on={answer?.sex === SEX_DECLINE.sex}
-                      aria-pressed={answer?.sex === SEX_DECLINE.sex}
-                      onClick={() => {
-                        sound("tap");
-                        setAnswer(SEX_DECLINE);
-                      }}
-                    >
-                      {SEX_DECLINE.title}
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {step === 2 && (
-                <>
-                                    <h1 className="wl-title">
-                    What brought you here?
-                  </h1>
-                  <p className="wl-sub">
-                    Pick any that fit. Bloom switches on the right trackers to start. You can add
-                    or drop them at any time.
-                  </p>
-                  <div className="wl-choices wl-choices--grid">
-                    {areas.map((area) => {
-                      const on = focus.includes(area);
-                      return (
+                {step === 1 && (
+                  <>
+                    <h1 className="wl-title">
+                      Which best describes you?
+                    </h1>
+                    <p className="wl-sub">
+                      Bloom tracks a menstrual cycle for the people who have one. This answer decides
+                      whether that part of the app is there at all, asked once, and changeable later
+                      from Settings.
+                    </p>
+                    <div className="wl-choices">
+                      {SEX_CHOICES.map((opt) => (
                         <button
-                          key={area}
+                          key={opt.title}
                           type="button"
+                          {...glassAttr}
                           className="wl-card glass-pill"
-                          data-on={on}
-                          aria-pressed={on}
-                          onClick={() => toggleFocus(area)}
+                          data-on={answer?.sex === opt.sex}
+                          aria-pressed={answer?.sex === opt.sex}
+                          onClick={() => {
+                            sound("tap");
+                            setAnswer(opt);
+                          }}
                         >
                           <span className="wl-tick" aria-hidden>
                             <Check size={12} strokeWidth={3.4} />
                           </span>
-                          <span className="wl-card-title">{FOCUS_LABEL[area]}</span>
+                          <span className="wl-card-title">{opt.title}</span>
                         </button>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
+                      ))}
+                    </div>
 
-              {step === 3 && (
-                <>
-                                    <h1 className="wl-title">
-                    What should Bloom call you?
-                  </h1>
-                  <input
-                    className="wl-input glass-field"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Optional"
-                    maxLength={48}
-                    autoComplete="given-name"
-                    aria-label="Your name, optional"
-                  />
-                  <div className="wl-summary">
-                    <p className="wl-summary-title">Your start</p>
-                    <div className="wl-summary-rows">
-                      <div className="wl-summary-row">
-                        <span>Cycle</span>
-                        <span>{answer?.kind === "no-cycle" ? "Left out" : "Included"}</span>
-                      </div>
-                      <div className="wl-summary-row">
-                        <span>Focus</span>
-                        <span>
-                          {focus.length
-                            ? focus.map((f) => FOCUS_LABEL[f]).join(", ")
-                            : "Everything, to start"}
-                        </span>
+                    {/* The decline sits apart, as the preview's quiet
+                        underlined text button — not a third pill. */}
+                    <div className="wl-apart">
+                      <button
+                        type="button"
+                        className="wl-apart-btn"
+                        data-on={answer?.sex === SEX_DECLINE.sex}
+                        aria-pressed={answer?.sex === SEX_DECLINE.sex}
+                        onClick={() => {
+                          sound("tap");
+                          setAnswer(SEX_DECLINE);
+                        }}
+                      >
+                        {SEX_DECLINE.title}
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {step === 2 && (
+                  <>
+                    <h1 className="wl-title">
+                      What brought you here?
+                    </h1>
+                    <p className="wl-sub">
+                      Pick any that fit. Bloom switches on the right trackers to start. You can add
+                      or drop them at any time.
+                    </p>
+                    <div className="wl-choices wl-choices--grid">
+                      {areas.map((area) => {
+                        const on = focus.includes(area);
+                        return (
+                          <button
+                            key={area}
+                            type="button"
+                            {...glassAttr}
+                            className="wl-card glass-pill"
+                            data-on={on}
+                            aria-pressed={on}
+                            onClick={() => toggleFocus(area)}
+                          >
+                            <span className="wl-tick" aria-hidden>
+                              <Check size={12} strokeWidth={3.4} />
+                            </span>
+                            <span className="wl-card-title">{FOCUS_LABEL[area]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {step === 3 && (
+                  <>
+                    <h1 className="wl-title">
+                      What should Bloom call you?
+                    </h1>
+                    <input
+                      {...glassAttr}
+                      className="wl-input glass-field"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Optional"
+                      maxLength={48}
+                      autoComplete="given-name"
+                      aria-label="Your name, optional"
+                    />
+                    <div className="wl-summary">
+                      <p className="wl-summary-title">Your start</p>
+                      <div className="wl-summary-rows">
+                        <div className="wl-summary-row">
+                          <span>Cycle</span>
+                          <span>{answer?.kind === "no-cycle" ? "Left out" : "Included"}</span>
+                        </div>
+                        <div className="wl-summary-row">
+                          <span>Focus</span>
+                          <span>
+                            {focus.length
+                              ? focus.map((f) => FOCUS_LABEL[f]).join(", ")
+                              : "Everything, to start"}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* The trainer code (M-171): below the recap, in the
-                      name field's own glass dress, so the preview's
-                      composition — words, field, recap — is untouched.
-                      Optional in every way: empty is skipped silently,
-                      a wrong code is one gentle line, and finishing
-                      never waits on it. */}
-                  <div className="wl-trainer">
-                    <label className="wl-trainer-label" htmlFor="wl-trainer-code">
-                      Have a trainer code?
-                    </label>
-                    <input
-                      id="wl-trainer-code"
-                      className="wl-input glass-field"
-                      value={trainerCode}
-                      onChange={(e) => {
-                        setTrainerCode(e.target.value);
-                        setTrainerFlag(null);
-                      }}
-                      onBlur={() => void attemptLink(trainerCode)}
-                      placeholder="Optional"
-                      maxLength={20}
-                      autoComplete="off"
-                      autoCapitalize="characters"
-                      spellCheck={false}
-                      aria-label="Trainer code, optional"
-                    />
-                    <p className="wl-trainer-note">
-                      Your trainer will see that you&rsquo;ve joined Bloom with their code. Nothing
-                      else about you is shared.
-                    </p>
-                    {trainerFlag ? (
-                      <p className="wl-trainer-flag" role="status">
-                        {trainerFlag}
+                    {/* The trainer code (M-171): below the recap, in the
+                        name field's own glass dress, so the preview's
+                        composition — words, field, recap — is untouched.
+                        Optional in every way: empty is skipped silently,
+                        a wrong code is one gentle line, and finishing
+                        never waits on it. */}
+                    <div className="wl-trainer">
+                      <label className="wl-trainer-label" htmlFor="wl-trainer-code">
+                        Have a trainer code?
+                      </label>
+                      <input
+                        id="wl-trainer-code"
+                        {...glassAttr}
+                        className="wl-input glass-field"
+                        value={trainerCode}
+                        onChange={(e) => {
+                          setTrainerCode(e.target.value);
+                          setTrainerFlag(null);
+                        }}
+                        onBlur={() => void attemptLink(trainerCode)}
+                        placeholder="Optional"
+                        maxLength={20}
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                        aria-label="Trainer code, optional"
+                      />
+                      <p className="wl-trainer-note">
+                        Your trainer will see that you&rsquo;ve joined Bloom with their code. Nothing
+                        else about you is shared.
                       </p>
-                    ) : null}
-                  </div>
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+                      {trainerFlag ? (
+                        <p className="wl-trainer-flag" role="status">
+                          {trainerFlag}
+                        </p>
+                      ) : null}
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-        <div className="wl-foot">
-          {/* The preview's CTA: glass on the middle screens, the solid
-              gold capsule on the first and the last (Begin / the way
-              in) — [data-solid] is the glass CTA's own variant. */}
-          <button
-            type="button"
-            className="wl-next glass-cta"
-            data-solid={step === 0 || step === STEP_COUNT - 1}
-            disabled={!canAdvance}
-            onClick={() => (step === STEP_COUNT - 1 ? finish() : go(step + 1))}
-          >
-            {step === 0 ? "Get started" : step === STEP_COUNT - 1 ? "Enter Bloom" : "Continue"}
-            <ArrowRight size={17} />
-          </button>
-          {/* The re-run's exit (M-182): the preview's quiet text-button
-              voice, under the CTA, on every screen of the run — the one
-              addition the re-run makes to the composition, and only
-              ever rendered when the gate passes `onExit` (re-runs and
-              replays; never a first run). */}
-          {onExit ? (
-            <div className="wl-notnow-row">
-              <button
-                type="button"
-                className="wl-notnow"
-                onClick={() => {
-                  sound("close");
-                  onExit();
-                }}
-              >
-                Not now
-              </button>
-            </div>
-          ) : null}
+          <div className="wl-foot">
+            {/* The preview's CTA: glass on the middle screens, the solid
+                gold capsule on the first and the last (Begin / the way
+                in) — [data-solid] is the glass CTA's own variant. */}
+            <button
+              type="button"
+              /* A pane only on its glass steps: the first and last
+                 screens wear the solid gold CTA, and a solid moment
+                 must not carry the attribute the library lenses. */
+              {...(step !== 0 && step !== STEP_COUNT - 1 ? glassAttr : {})}
+              className="wl-next glass-cta"
+              data-solid={step === 0 || step === STEP_COUNT - 1}
+              disabled={!canAdvance}
+              onClick={() => (step === STEP_COUNT - 1 ? finish() : go(step + 1))}
+            >
+              {step === 0 ? "Get started" : step === STEP_COUNT - 1 ? "Enter Bloom" : "Continue"}
+              <ArrowRight size={17} />
+            </button>
+            {/* The re-run's exit (M-182): the preview's quiet text-button
+                voice, under the CTA, on every screen of the run — the one
+                addition the re-run makes to the composition, and only
+                ever rendered when the gate passes `onExit` (re-runs and
+                replays; never a first run). */}
+            {onExit ? (
+              <div className="wl-notnow-row">
+                <button
+                  type="button"
+                  className="wl-notnow"
+                  onClick={() => {
+                    sound("close");
+                    onExit();
+                  }}
+                >
+                  Not now
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
-      </div>
+      </LiquidGlassScene>
 
       <AnimatePresence>
         {adminOpen && adminAccess.status === "granted" ? (

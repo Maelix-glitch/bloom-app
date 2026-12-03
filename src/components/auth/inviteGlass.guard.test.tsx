@@ -3,10 +3,8 @@
  * Invitation glass guards (M-172, 2026-11-21).
  *
  * The owner approved the "Bloom Invitation — Glass Preview" and the
- * real gate now wears it: the words on the scene with NO panel, the
- * glass flower, one glass field, the solid gold CTA. (The preview's
- * mesh scene and kicker were removed later, M-284, on the owner's
- * order — the pins below hold their absence.)
+ * real gate now wears it: the mesh scene, the words on the scene with
+ * NO panel, the glass flower, one glass field, the solid gold CTA.
  * These pins hold that structure — and, just as much, that the frozen
  * flow underneath it still behaves: an invalid address is answered
  * locally, an uninvited one gets the gate's own rejection and no link
@@ -120,41 +118,55 @@ async function submitWith(email: string) {
 }
 
 describe("invite glass guard: the gate wears the approved preview", () => {
-  it("entry: flower, words on bare ink — no panel, no mesh — glass field, solid gold CTA", () => {
+  it("entry: liquid scene, flower, words on the scene — no panel — glass field, solid gold CTA", () => {
     setup();
-    /* M-284 re-contract (owner order 2026-12-02): the preview's mesh
-       scene was removed — the gate is words on solid ink, and the
-       mesh must not return. */
+    /* M-291: the scene is a real <liquid-glass> element — the library's
+       aurora in Bloom's colours — and the column sits inside it. The
+       CSS mesh pools retired; same seat, same colours, real
+       refraction where WebGL runs. */
+    const scene = document.querySelector("liquid-glass.ag-scene-wrap");
+    expect(scene, "the liquid glass scene must be mounted").toBeTruthy();
+    expect(scene!.getAttribute("backdrop")).toBe("aurora");
+    expect(scene!.getAttribute("colors")).toBe("#dcc08f #8fc7a2 #e3919f #22392a");
+    expect(scene!.querySelector(".ag-scene")).toBeTruthy();
     expect(document.querySelector(".ig-mesh")).toBeNull();
     /* The hero flower rides above the words, as previewed. */
     expect(document.querySelector(".ig-flower")).toBeTruthy();
     /* No panel anywhere: the opaque panel of the old gate is gone,
-       and the words sit in no glass element at all. */
+       and the words sit in no glass element at all — and in no pane. */
     expect(document.querySelector(".ag-panel")).toBeNull();
     const title = screen.getByText(/Bloom is by invitation/);
     expect(
-      title.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta"),
+      title.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta, [glass]"),
     ).toBeNull();
     /* M-284: the "Bloom is invite-only" kicker line was removed with
        the eyebrow system; the invitation headline carries the words. */
     expect(screen.queryByText("Bloom is invite-only")).toBeNull();
-    /* One glass field. */
+    /* One glass field — and it is the ask state's only pane. */
     const input = screen.getByLabelText(/email/i);
     expect(input.className).toContain("glass-field");
-    /* The way in is the preview's solid gold CTA. */
+    expect((input as HTMLElement).hasAttribute("glass")).toBe(true);
+    expect(document.querySelectorAll("[glass]").length).toBe(1);
+    /* The way in is the preview's solid gold CTA — solid, so never a
+       pane (M-291). */
     const cta = document.querySelector('button[type="submit"]');
     expect(cta).toBeTruthy();
     expect(cta!.className).toContain("glass-cta");
     expect(cta!.getAttribute("data-solid")).toBe("true");
+    expect(cta!.hasAttribute("glass")).toBe(false);
   });
 
   it("invite.css pins the preview's geometry, and styles.css layers it over access.css", () => {
     const invite = read("styles/invite.css");
     const scene = blockFor("styles/invite.css", ".ag-scene")!;
     expect(scene.body).toContain("max-width: 410px");
-    /* M-284 re-contract: the mesh pools and their 46px blur were
-       removed on the owner's order — the blur must not return. */
-    expect(invite).not.toContain("blur(46px)");
+    /* M-291: the mesh pools and their 46px blur retired with the mesh.
+       The pin moves to the scene's no-WebGL fallback: Bloom's pools
+       as gradients over ink, in liquid-glass.css. */
+    expect(invite).not.toContain(".ig-mesh");
+    const liquid = read("styles/liquid-glass.css");
+    expect(liquid).toContain("lg-scene--aurora::part(fallback)");
+    expect(liquid).toContain("rgba(220, 192, 143, 0.5)");
     /* The field is the preview's: 56px, a 20px radius, 17px type. */
     const input = blockFor("styles/invite.css", ".ag-input")!;
     expect(input.body).toContain("height: 56px");
@@ -192,7 +204,12 @@ describe("invite glass guard: the frozen flow still behaves", () => {
     askMock.mockResolvedValue({ status: "not-invited", reason: null });
     await submitWith("stranger@example.com");
     expect(await screen.findByText(/If that address has an invitation/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /try another email/i })).toBeTruthy();
+    /* The rejection's quiet pill is a pane (M-291); with the field,
+       this state's whole census is two. */
+    const retry = screen.getByRole("button", { name: /try another email/i });
+    expect(retry).toBeTruthy();
+    expect(retry.hasAttribute("glass")).toBe(true);
+    expect(document.querySelectorAll("[glass]").length).toBe(2);
     expect(magicLinkMock).not.toHaveBeenCalled();
   });
 
@@ -210,5 +227,13 @@ describe("invite glass guard: the frozen flow still behaves", () => {
     const resend = screen.getByRole("button", { name: /send it again/i });
     expect(resend.className).toContain("glass-cta");
     expect(resend.getAttribute("data-solid")).toBeNull();
+    /* M-291: not solid, so the resend IS a pane — and so is the quiet
+       pill beside it; the field left with the ask form, so the sent
+       state's whole census is two. */
+    expect(resend.hasAttribute("glass")).toBe(true);
+    expect(
+      screen.getByRole("button", { name: /use a different email/i }).hasAttribute("glass"),
+    ).toBe(true);
+    expect(document.querySelectorAll("[glass]").length).toBe(2);
   });
 });

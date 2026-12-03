@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import candle from "@/assets/mood/candle.jpg";
+import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { BloomSheet, SheetBody, SheetItem } from "@/components/ui/bloom-sheet";
 import { useReminders } from "@/hooks/useReminders";
 import { longDate } from "@/lib/home/today";
@@ -475,7 +476,19 @@ export function BellGlyph({ unread }: { unread: boolean }) {
  * `className` carries layout utilities only (`hidden lg:grid`) — the bell's
  * own visuals live in src/styles/shell.css and never vary by page.
  */
-export function NotificationBell({ className }: { className?: string | undefined }) {
+export function NotificationBell({
+  className,
+  glassPane = false,
+}: {
+  className?: string | undefined;
+  /**
+   * M-291: mark the bell's wrap as a Liquid Glass pane. Only Today's
+   * TopBar passes this — its toolbar sits inside the hero scene. The
+   * other headers (phone bar, Mood) keep the CSS disc untouched; the
+   * NotificationCenter sheet the bell opens is never glass.
+   */
+  glassPane?: boolean | undefined;
+}) {
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   /*
@@ -505,7 +518,11 @@ export function NotificationBell({ className }: { className?: string | undefined
 
   return (
     <>
-      <span className={cn("bloom-bell-wrap", className)} data-unread={hasUnread}>
+      <span
+        {...(glassPane ? glassAttr : {})}
+        className={cn("bloom-bell-wrap", className)}
+        data-unread={hasUnread}
+      >
         <button
           type="button"
           aria-label={hasUnread ? `Notifications, ${unread} unread` : "Notifications"}

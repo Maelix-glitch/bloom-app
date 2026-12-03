@@ -216,7 +216,14 @@ describe("Today de-box (M-183) — the hero floats openly", () => {
   });
 
   it("the hero photo keeps its media frame, without the drop shadow", () => {
-    expect(INDEX).toContain("overflow-hidden rounded-card border");
+    /* M-291 re-pin (equal strength): the photo is the hero scene's
+       backdrop now — its frame is the scene's dress in
+       liquid-glass.css (card radius, one inset ring) and there is
+       still no drop shadow on it, in either file. */
+    const liquid = read("styles/liquid-glass.css");
+    expect(liquid).toContain("border-radius: var(--radius-card)");
+    expect(liquid).toContain("box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)");
+    expect(liquid).not.toContain("0_40px_80px");
     expect(INDEX).not.toContain("0_40px_80px");
   });
 });

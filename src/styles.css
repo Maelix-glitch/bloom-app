@@ -10,6 +10,10 @@
 /* Liquid Glass — the Night Glass material (M-169): tokens + utilities
    for onboarding and floating chrome only; sheets stay opaque. */
 @import "./styles/glass.css";
+/* Liquid Glass scenes (M-291): the vendored library's bridge rules —
+   host dress, the WebGL stand-down and the Bloom-recipe fallback for
+   the four scene surfaces (gate, Welcome, Overview hero, Mood hero). */
+@import "./styles/liquid-glass.css";
 /* App shell chrome: header icons (the bell), the Notification Center
    behind it, and the connection notice. */
 @import "./styles/shell.css";

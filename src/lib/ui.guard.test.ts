@@ -1512,6 +1512,7 @@ describe("UI guard: overnight S1 — Today alignment rhythm", () => {
      other cards on phones. These pins keep the rhythm single-sourced. */
   const TODAY = ALL_SOURCES.find((f) => f.rel === "routes/index.tsx")!;
   const STYLES = ALL_SOURCES.find((f) => f.rel === "styles.css")!;
+  const LIQUID = ALL_SOURCES.find((f) => f.rel === "styles/liquid-glass.css")!;
 
   it("gaps every paired Today row with the section-gap token", () => {
     expect(TODAY.text).not.toContain("grid gap-6 lg:grid-cols-12");
@@ -1528,8 +1529,14 @@ describe("UI guard: overnight S1 — Today alignment rhythm", () => {
 
   it("wears the card radius on the hero photo panel", () => {
     expect(TODAY.text).not.toContain("rounded-[1.75rem]");
-    expect(TODAY.text).toContain("overflow-hidden rounded-card border");
-    expect(TODAY.text).toContain("absolute inset-0 rounded-card ring-1");
+    /* M-291 re-pin (equal strength): the photo panel is the hero
+       scene now — the figure's classes retired with the figure, and
+       the frame lives in the scene's own rule: the card radius and
+       the inset ring, worn by the scene the hero renders. */
+    expect(TODAY.text).toContain('className="ov-scene lg-scene"');
+    expect(LIQUID.text).toContain("liquid-glass.ov-scene {");
+    expect(LIQUID.text).toContain("border-radius: var(--radius-card)");
+    expect(LIQUID.text).toContain("box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)");
   });
 
   it("keeps the assessment band's effective inset on the card rhythm", () => {

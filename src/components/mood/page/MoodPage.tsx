@@ -23,7 +23,7 @@
  * elements, generous air. The sm:/lg: variants carry full desktop scale.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -72,6 +72,7 @@ import { longDate } from "@/lib/home/today";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import type { BloomAccent } from "@/lib/profile/types";
 
+import { LiquidGlassScene } from "@/components/glass/LiquidGlassScene";
 import { SectionHead as SharedSectionHead } from "@/components/ui/SectionHead";
 
 import { MOOD_LABELS, MoodBlob } from "./MoodBlob";
@@ -343,37 +344,27 @@ function Hero({
     year: "numeric",
   }).format(new Date());
 
-  /* The photo fades in once it has actually loaded. Until then the panel
-     holds its (already reserved) space in a warm surface tone under the
-     gradient veils — never an empty dark block that the photo later fills.
-     A cached image may complete before onLoad attaches, so check on mount. */
-  const [photoIn, setPhotoIn] = useState(false);
   /* M-237: an equipped theme brings its own Mood hero artwork; the
      window photograph stays the fallback when no theme is equipped. */
   const themeArt = useThemeArt();
-  const heroImgRef = useRef<HTMLImageElement | null>(null);
-  useEffect(() => {
-    const img = heroImgRef.current;
-    if (img?.complete && img.naturalWidth > 0) setPhotoIn(true);
-  }, []);
 
+  /* M-291: the hero is a Liquid Glass scene. The artwork — the same
+     M-237 resolution — is the scene's backdrop instead of an <img>:
+     the library's canvas fades it in once loaded (its CSS fallback
+     shows the art directly, over the same reserved surface tone), the
+     de-box feather mask moves onto the scene's canvas/fallback parts
+     (mood.css), and the gradient veils and window light stay as
+     content overlays exactly where they were. The hero carries no
+     floating controls — the check-in faces live on their own solid
+     panel below and stay solid — so this scene has no panes; it is
+     the audit's hero pattern (art through the scene, words on it)
+     with nothing on this hero to lens. */
   return (
-    <section className="mp-hero relative overflow-hidden rounded-[calc(var(--radius)+0.5rem)] bg-surface-2">
-      <img
-        ref={heroImgRef}
-        src={themeArt?.mood ?? heroWindow}
-        alt={
-          themeArt
-            ? "Artwork from your equipped Bloom theme"
-            : "Arched window at golden hour with white flowers, books and a candle on the sill"
-        }
-        width={1376}
-        height={768}
-        onLoad={() => setPhotoIn(true)}
-        className={`mp-hero-art mm-hero-img absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[var(--motion-signature)] ease-[var(--ease-out-expo)] ${
-          photoIn ? "opacity-90" : "opacity-0"
-        }`}
-      />
+    <LiquidGlassScene
+      backdrop={themeArt?.mood ?? heroWindow}
+      dim="0.1"
+      className="mp-hero relative overflow-hidden mp-hero-scene lg-scene rounded-[calc(var(--radius)+0.5rem)] bg-surface-2"
+    >
       <div className="mm-hero-light" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/25" />
       <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
@@ -437,7 +428,7 @@ function Hero({
           </p>
         </div>
       </div>
-    </section>
+    </LiquidGlassScene>
   );
 }
 

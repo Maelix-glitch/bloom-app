@@ -22,6 +22,7 @@
 import { Link } from "@tanstack/react-router";
 import { Sprout } from "lucide-react";
 
+import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { useWallet } from "@/hooks/useWallet";
 import { formatPoints } from "@/lib/progression/format";
@@ -198,7 +199,10 @@ export function LevelStrip() {
   if (wallet.loading) return null;
   const model = levelModel(wallet.balance);
   return (
-    <div className="mt-5 flex items-center gap-3 lg:hidden" data-testid="home-level-strip">
+    /* M-291: inside the Overview hero scene this strip is a pane —
+       the rank element the approved preview wears as glass. Outside
+       the scene the attribute is inert (no library, no scene CSS). */
+    <div {...glassAttr} className="mt-5 flex items-center gap-3 lg:hidden" data-testid="home-level-strip">
       <span
         aria-hidden
         className="grid size-9 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"
