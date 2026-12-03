@@ -46,7 +46,14 @@
  * is claimed to happen that does not.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Link } from "@tanstack/react-router";
 import {
@@ -76,15 +83,19 @@ import { usePlan } from "@/hooks/usePlan";
 import { useTrackers } from "@/hooks/useTrackers";
 import { useSession } from "@/hooks/useSession";
 import { GOAL_LABEL } from "@/lib/assessment/questions";
-import { fmtGrams, fmtInt, fmtKcalApprox } from "@/lib/format";
+import { fmtGrams, fmtInt, fmtKcalApprox, fmtLitres } from "@/lib/format";
 import {
   adjustmentCopy,
   diagnosisCopy,
+  heroGroupsParts,
+  nextCourseAction,
   planChecksCopy,
   reasonDetail,
+  recipeCardsCopy,
   trendProposalCopy,
   type AdjustmentCopy,
 } from "@/lib/reasons";
+import { readTrackerValue } from "@/components/tk/shared";
 import { completeLoggedDayTotals } from "@/lib/nutrition/loggedDays";
 import { diagnosisFor } from "@/lib/nutrition/diagnosis";
 import {
@@ -125,12 +136,11 @@ import {
   type SnackOccasion,
   type SuggestionLayer,
 } from "@/lib/nutrition";
-import type { PlanRailStop, PlanViewMeal, PlanViewMeter } from "@/lib/nutrition/planView";
+import type { PlanViewMeal, PlanViewMeter } from "@/lib/nutrition/planView";
 import { rawBasisFraming } from "@/lib/nutrition/preparation";
 import { BloomFlower } from "./BloomFlower";
 import {
   CookingBadge,
-  DayPath,
   MoreDisclosure,
   SegmentedGoalControl,
   SegmentedSnackControl,
@@ -217,6 +227,88 @@ function MealThumb({ dishId }: { dishId: string }) {
       decoding="async"
       onError={() => setFailed(true)}
     />
+  );
+}
+
+/**
+ * The NEXT course's full-bleed photograph (M-293, the Recipe Cards):
+ * the primary meal's anchor dish photo across the card's head — the
+ * same reviewed manifest MealThumb draws from (M-150), at card
+ * scale. No reviewed photograph, or one that fails to load, renders
+ * nothing: the card simply keeps its thumb layout.
+ */
+function NextPhoto({ dishId }: { dishId: string }) {
+  const photo = dishPhotoFor(dishId);
+  const [failed, setFailed] = useState(false);
+  if (!photo || failed) return null;
+  return (
+    <img
+      className="rc-course__photo"
+      src={photo.src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+/** Course ordinals for the course cards' provenance lines, by the
+ *  meal's place in planView's canonical order. */
+const COURSE_ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth"] as const;
+
+/**
+ * The sticky day strip (M-293): the plan's day in three mini-figures
+ * — energy and protein against the guide, water drunk against the
+ * plan's own target (the tracker store's live figure, the same one
+ * WaterBloom reads, so the strip and the panel can never disagree).
+ * It pins to the top of the scroll once the Day card is past; the
+ * figures are the plan's, stated a second time BY DESIGN — a pinned
+ * summary is the one place the preview repeats them.
+ */
+function DayStrip({
+  planKcal,
+  guideKcal,
+  planProteinG,
+  guideProteinG,
+  waterDrunkMl,
+  waterTargetMl,
+  showKcal,
+}: {
+  planKcal: number;
+  guideKcal: number;
+  planProteinG: number;
+  guideProteinG: number;
+  waterDrunkMl: number;
+  waterTargetMl: number | null;
+  showKcal: boolean;
+}) {
+  return (
+    <div className="rc-strip" aria-label="The day at a glance">
+      <span className="rc-strip__tick" aria-hidden="true" />
+      {showKcal ? (
+        <div className="rc-sfig">
+          <b className="tabular-nums">
+            {fmtInt(planKcal)} <span className="rc-u">kcal</span>
+          </b>
+          <span>OF {fmtInt(guideKcal)}</span>
+        </div>
+      ) : null}
+      <div className="rc-sfig">
+        <b className="tabular-nums">
+          {fmtInt(Math.round(planProteinG))} <span className="rc-u">g protein</span>
+        </b>
+        <span>OF {fmtInt(Math.round(guideProteinG))} G</span>
+      </div>
+      {waterTargetMl !== null ? (
+        <div className="rc-sfig">
+          <b className="tabular-nums">
+            {fmtLitres(waterDrunkMl)} <span className="rc-u">water</span>
+          </b>
+          <span>OF {fmtLitres(waterTargetMl)}</span>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -526,7 +618,7 @@ export function NutritionPlanSection() {
      completes. Section-scoped: the rest of the page never moves. */
   if (composeStep !== null) {
     return (
-      <section className="nut-card nut-rise section" aria-label="Your plan for today">
+      <section className="nut-card nut-rise section spread" aria-label="Your plan for today">
         <SectionHead title="Building your plan" />
         <div className="mt-2">
           <ul className="nut-compose-steps" role="status" aria-label="Building your plan">
@@ -556,7 +648,7 @@ export function NutritionPlanSection() {
   if (state.kind === "refused") {
     const refusal = state.refusal;
     return (
-      <section className="nut-card nut-rise section" aria-label="Your plan for today">
+      <section className="nut-card nut-rise section spread" aria-label="Your plan for today">
         {refusal.kind === "safety_blocked" ? (
           <div className="mt-2">
             <SectionHead title="Bloom won't build a plan from these answers" />
@@ -616,7 +708,7 @@ export function NutritionPlanSection() {
 
   if (state.kind === "can_generate") {
     return (
-      <section className="nut-card nut-rise section" aria-label="Your plan for today">
+      <section className="nut-card nut-rise section spread" aria-label="Your plan for today">
         <div className="mt-2">
           <SectionHead title="A plan for your goal, built from your numbers" />
           <p className="mt-2 max-w-[56ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
@@ -646,7 +738,7 @@ export function NutritionPlanSection() {
   if (state.kind === "outdated") {
     const plan = state.plan;
     return (
-      <section className="nut-card nut-rise section" aria-label="Your plan for today">
+      <section className="nut-card nut-rise section spread" aria-label="Your plan for today">
         <div className="mt-2">
           <SectionHead
             title={<>This plan was made for {formatPlanDay(plan.day)}</>}
@@ -917,16 +1009,25 @@ export function NutritionPlanSection() {
     setOpenMeal(expandedMeal === rowKey ? null : rowKey);
   };
 
-  /* The day path's thumbnails: each meal stop wears its anchor
-     dish's reviewed photograph, when the manifest holds one. */
-  const thumbFor = (stop: PlanRailStop): string | null => {
-    if (!stop.meal) return null;
-    const vm = view.meals.find(
-      (m) => m.meal === stop.meal && (m.occasion ?? undefined) === (stop.occasion ?? undefined),
-    );
-    const anchor = vm?.source.dishes.find((d) => d.role === "anchor") ?? vm?.source.dishes[0];
-    return anchor ? (dishPhotoFor(anchor.dishId)?.src ?? null) : null;
-  };
+  /* M-293 (the Recipe Cards): the courses render in PRIORITY order —
+     the clock's primary meal first, the rest in planView's canonical
+     order — while each card keeps its canonical number (its place
+     in sortMeals order), so the stack reads "what's next" first and
+     still numbers the day as the day runs. The DayPath retires from
+     this section: the cards themselves carry the rail's words and
+     times (each head states its stop's whenText, the NEXT card
+     wears it as a pill), and the primitive keeps its own tests. */
+  const canonicalIndex = new Map(view.meals.map((m, i) => [rowKeyOf(m.source), i] as const));
+  const orderedMeals = primaryMeal
+    ? [primaryMeal, ...view.meals.filter((m) => m !== primaryMeal)]
+    : view.meals;
+  const primaryStop = primaryMeal
+    ? view.rail.find(
+        (s) =>
+          s.meal === primaryMeal.meal &&
+          (s.occasion ?? undefined) === (primaryMeal.occasion ?? undefined),
+      )
+    : undefined;
 
   const suggestionRow = (meal: PlanMeal, suggestion: PlanSuggestion) => {
     const isLogged = suggestionLogged(meal, suggestion);
@@ -1112,7 +1213,7 @@ export function NutritionPlanSection() {
      the meal actually lists (P3), never its target share. The one
      gold "Log meal" rides the CLOCK's primary meal (M-149); a
      logged meal wears its badge instead. */
-  const mealRow = (vm: PlanViewMeal) => {
+  const mealRow = (vm: PlanViewMeal, renderIndex: number) => {
     const meal = vm.source;
     const sums = vm.totals;
     const allLogged = vm.logged;
@@ -1163,15 +1264,63 @@ export function NutritionPlanSection() {
         ) : null}
       </>
     );
+    /* M-293 (the Recipe Cards): the row is now a course CARD in the
+       ranked stack. Its state classes are the preview's treatments —
+       the primary meal is NEXT (largest, gold edge, full-bleed
+       photo), a logged meal wears the stamp, a later meal is muted,
+       a snack is small and quiet — and its provenance line states
+       the card's number, its place in the day and where its numbers
+       come from, once. */
+    const canonical = canonicalIndex.get(rowKey) ?? renderIndex;
+    const isLater =
+      !allLogged && !vm.primary && stop?.state === "later";
+    const cardClass = [
+      "meal-row",
+      "rc-course",
+      vm.primary ? "rc-course--next" : "",
+      meal.meal === "snack" ? "rc-course--snack" : "",
+      allLogged ? "rc-course--done" : "",
+      isLater ? "rc-course--later" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const nextPhoto =
+      vm.primary && anchorPd ? dishPhotoFor(anchorPd.dishId) : null;
+    const provLine = (() => {
+      const head = `Card Nº ${canonical + 1} · ${COURSE_ORDINALS[canonical] ?? `${canonical + 1}th`} course`;
+      if (dishComposed && anchorDish && anchorPd) {
+        const allUsda = anchorDish.lines.every((line) => Boolean(findUsdaReference(line.foodId)));
+        const source = allUsda
+          ? "USDA FoodData Central"
+          : provenanceLabel(anchorPd.provenance);
+        const served =
+          anchorPd.servings !== 1 ? ` · served ×${anchorPd.servings}` : "";
+        return `${head} · from ${anchorDish.lines.length} measured ingredients · ${source}${served}.`;
+      }
+      if (meal.suggestions.length > 0) {
+        return `${head} · from ${meal.suggestions.length} measured foods · ${provenanceLabel(meal.suggestions[0]!.provenance)}.`;
+      }
+      return head;
+    })();
     return (
       <article
         key={rowKey}
         id={`meal-${rowKey}`}
-        className="meal-row"
+        className={cardClass}
         data-meal={meal.meal}
         data-logged={allLogged || undefined}
         aria-label={`${mealWord} plan`}
+        style={{ "--d": `${renderIndex * 60}ms` } as CSSProperties}
       >
+        <span className="rc-tab" aria-hidden="true">
+          {MEAL_LABEL[meal.meal]}
+        </span>
+        {allLogged ? (
+          <span className="rc-stamp" aria-hidden="true">
+            LOGGED ✓
+          </span>
+        ) : null}
+        {vm.primary && anchorPd ? <NextPhoto dishId={anchorPd.dishId} /> : null}
         <div className="meal-row__head">
           {empty ? (
             <div className="meal-row__static">
@@ -1187,8 +1336,14 @@ export function NutritionPlanSection() {
                 aria-controls={bodyId}
                 onClick={() => toggleMeal(rowKey)}
               >
-                {anchorPd ? <MealThumb dishId={anchorPd.dishId} /> : null}
+                {anchorPd && !nextPhoto ? <MealThumb dishId={anchorPd.dishId} /> : null}
                 <span className="meal-row__main">
+                  {vm.primary ? (
+                    <span className="rc-nextmark">
+                      <i aria-hidden="true" />
+                      NEXT{stop ? ` · ${stop.whenText}` : ""}
+                    </span>
+                  ) : null}
                   <span className="meal-row__label">{mealLabel}</span>
                   {title ? (
                     <span className="meal-row__title">
@@ -1234,6 +1389,8 @@ export function NutritionPlanSection() {
             </>
           )}
         </div>
+
+        {!empty ? <p className="rc-prov">{provLine}</p> : null}
 
         {!empty ? (
           <table className="meal-macros">
@@ -1418,13 +1575,67 @@ export function NutritionPlanSection() {
      guide as dashed badges in the stat strip — said once (M-143's
      numbers-twice half). */
 
+  /* M-293: the hero's groups line, in parts — the covered sentence,
+     the open groups in rose, the closing clause (reasons.ts words,
+     planView's one groups array for the facts). */
+  const groupsParts = heroGroupsParts(
+    view.balance.inPlan,
+    view.balance.total,
+    openGroups.map((g) => g.label),
+  );
+  const heroAction =
+    primaryMeal && primaryMeal.source ? (
+      <button
+        type="button"
+        className="nut-btn nut-btn-gold rc-hero__action"
+        onClick={() => logWholeMeal(primaryMeal.source)}
+      >
+        {nextCourseAction(
+          primaryMeal.occasion
+            ? OCCASION_LABEL[primaryMeal.occasion]
+            : MEAL_LABEL[primaryMeal.meal],
+          primaryStop?.whenText ?? "",
+        )}
+      </button>
+    ) : null;
+
   return (
     <>
-    <section className="nut-card nut-rise section" aria-label="Your plan for today">
-      {/* Brief v7 N5 (M-142's H2 half): the header names the DAY, not
-          the goal — the goal is stated once on the page, by the
-          segmented control below (the one interactive statement,
-          writing through usePlan.setGoal). */}
+    {/* M-293: the sticky day strip rides above the Day card — the
+        plan's figures as a pinned summary (see DayStrip). It stands
+        outside the desktop grid below on purpose: a sticky grid
+        item can only travel within its own row, so the strip keeps
+        the page flow as its rail at every width. */}
+    <DayStrip
+      planKcal={view.totals.plan.kcal}
+      guideKcal={view.totals.guide.kcal}
+      planProteinG={view.totals.plan.proteinG}
+      guideProteinG={view.totals.guide.proteinG}
+      waterDrunkMl={readTrackerValue(trackerStore, "water") ?? 0}
+      waterTargetMl={plan.hydration?.targetMl ?? trackerStore.waterTargetMl ?? null}
+      showKcal={view.showKcal}
+    />
+    {/* The desktop composition (owner addition 2026-12-02 ~23:13
+        IST): below 1024px this wrapper is a plain block and the
+        stack inside it is the approved phone layout, untouched; at
+        ≥1024px the .rc-plan-grid rules in nutrition.css make it the
+        two-column composition (hero + courses in the primary
+        column, the working cards in the quieter right column). */}
+    <div className="rc-plan-grid">
+    {/* M-293: the header is now the DAY HERO CARD (the Recipe Cards'
+        Tier 1) — deepest ink, the gold double rule, the flower seal,
+        the day's largest figure, the targets block, the groups line
+        and ONE primary action. Brief v7 N5's header contracts that
+        are about DATA stand unchanged inside it: the H2 still names
+        the day (M-142 — the goal is the control's statement, so the
+        hero's sub-line carries the guide and the day, never the
+        goal's name), the stat strip still states the figures once
+        with their dashed guides, and the one setGoal path is the
+        segmented control below. */}
+    <section className="nut-card nut-rise section rc-card rc-hero" aria-label="Your plan for today">
+      <span className="rc-tab rc-tab--hero" aria-hidden="true">
+        {recipeCardsCopy.dayTab}
+      </span>
       <SectionHead
         title="Today's plan"
         right={
@@ -1438,6 +1649,34 @@ export function NutritionPlanSection() {
         }
       />
 
+      <div className="rc-hero__top">
+        <span className="rc-hero__kicker">{recipeCardsCopy.dayKicker}</span>
+        <BloomFlower groups={flowerGroups} size={54} />
+      </div>
+      <div className="rc-hero__rule" aria-hidden="true" />
+      <div className="rc-hero__bigfig tabular-nums">
+        {view.showKcal ? (
+          <>
+            {fmtInt(view.totals.plan.kcal)} <span className="rc-u">kcal</span>
+          </>
+        ) : (
+          <>
+            {fmtInt(Math.round(view.totals.plan.proteinG))}{" "}
+            <span className="rc-u">g protein</span>
+          </>
+        )}
+      </div>
+      <p className="rc-hero__bigsub">
+        {view.showKcal ? (
+          <>
+            of the <b>{fmtKcalApprox(view.totals.guide.kcal)}</b> guide ·{" "}
+            {formatPlanDay(plan.day)}.
+          </>
+        ) : (
+          <>{formatPlanDay(plan.day)} · composed from the dish library.</>
+        )}
+      </p>
+
       <StatStrip
         planKcal={view.totals.plan.kcal}
         guideKcal={view.totals.guide.kcal}
@@ -1447,6 +1686,25 @@ export function NutritionPlanSection() {
         meals={view.totals.plan.meals}
         showKcal={view.showKcal}
       />
+
+      <p className="rc-hero__groups">
+        {groupsParts.head}
+        {groupsParts.openIntro ? (
+          <>
+            {" "}
+            {groupsParts.openIntro}{" "}
+            {openGroups.map((g, i) => (
+              <span key={g.key}>
+                {i > 0 ? (i === openGroups.length - 1 ? " and " : ", ") : ""}
+                <span className="rc-open">{g.label.toLowerCase()}</span>
+              </span>
+            ))}{" "}
+            {groupsParts.openTail}
+          </>
+        ) : null}
+      </p>
+
+      {heroAction}
 
       <SegmentedGoalControl current={chipGoal} onSelect={setGoal} />
 
@@ -1494,7 +1752,7 @@ export function NutritionPlanSection() {
       </div>
     ) : null}
 
-    <section className="nut-card nut-rise section" aria-label="Your day">
+    <section className="nut-card nut-rise section spread rc-day" aria-label="Your day">
 
       {/* M-244 (R-2511-01): the working diagnosis heads the day —
           Working on, Why, Watching: three short lines from the
@@ -1517,37 +1775,38 @@ export function NutritionPlanSection() {
         </p>
       </div>
 
-      {/* Brief v7 N3: the day as a path (N2's DayPath, consuming the
-          view's rail verbatim) replaces the P12 timeline list —
-          retiring its "—" time cells (M-144). Two of the list's
-          sentences keep their words under the path: the timeline's
-          anchor note, and — when a hydration schedule exists — the
-          morning glass the wake item used to carry as a suffix (the
+      {/* M-293 (the Recipe Cards): the DayPath retires from this
+          section — the course cards below carry the rail's words
+          and times themselves (each head states its stop's time;
+          the NEXT card wears it as a pill), and the stack is headed
+          by the preview's divider. Two of the old list's sentences
+          keep their words under the divider: the timeline's anchor
+          note, and — when a hydration schedule exists — the morning
+          glass the wake item used to carry as a suffix (the
           no-hydration case states it in the Start of day block
-          above, so it is said once either way). Brief v7 N5: the
-          path and the meals below it are the day card now — the
-          plan's second shell section, after the water slot. */}
-      <div className="mt-5">
-        <p className="nut-group-label">Your day</p>
-        <DayPath stops={view.rail} thumbFor={thumbFor} showKcal={view.showKcal} />
-        {plan.hydration && plan.morning ? (
-          <p className="nut-note">
-            On waking: a glass of water ({plan.morning.waterMl} ml), before anything else.
-          </p>
-        ) : null}
-        {plan.timeline ? (
-          <p className="nut-note">
-            {plan.timeline.anchor === "sleep_log"
-              ? "Times follow your usual wake and bed times, from your sleep log."
-              : "In the day's order, once your sleep log holds a few nights, the plan can put your usual times to it."}
-          </p>
-        ) : null}
+          above, so it is said once either way). */}
+      <div className="rc-divider" aria-hidden="true">
+        <span>{recipeCardsCopy.coursesDivider}</span>
       </div>
+      {plan.hydration && plan.morning ? (
+        <p className="nut-note">
+          On waking: a glass of water ({plan.morning.waterMl} ml), before anything else.
+        </p>
+      ) : null}
+      {plan.timeline ? (
+        <p className="nut-note">
+          {plan.timeline.anchor === "sleep_log"
+            ? "Times follow your usual wake and bed times, from your sleep log."
+            : "In the day's order, once your sleep log holds a few nights, the plan can put your usual times to it."}
+        </p>
+      ) : null}
 
-      {/* Brief v7 N3: the meals are rows in ONE panel (M-146), in
-          planView's order (M-159) — no card inside the section's
-          card, no second order anywhere on the page. */}
-      <div className="meals-panel mt-5">{view.meals.map(mealRow)}</div>
+      {/* M-293: the meals are course CARDS in one panel, in priority
+          order (the primary first, the rest canonical) — the panel,
+          the row ids, the expansion and every per-item action are
+          the N3 machinery unchanged; only the rows' dress and order
+          are the redesign's. */}
+      <div className="meals-panel mt-5">{orderedMeals.map((vm, i) => mealRow(vm, i))}</div>
 
       {/* M-244 (R-2511-09 + R-2511-10): the plan judged against the
           sodium ceiling and the sugar line, under the meals they
@@ -1727,7 +1986,24 @@ export function NutritionPlanSection() {
         figure stated once elsewhere (M-138, M-140, M-151, M-152).
         The section always renders with a plan — the flower is the
         day's balance whether or not anything fell short. */}
-    <section className="nut-card nut-rise section" aria-label="Today's balance">
+    {/* M-293: the working cards begin — the preview's divider marks
+        the tier change on the page. */}
+    <div className="rc-divider" aria-hidden="true">
+      <span>{recipeCardsCopy.workingDivider}</span>
+    </div>
+
+    {/* M-293: Today's balance wears the LIGHT card (the owner's
+        graded de-box steer): a thin border, no shadow, a quieter
+        fill — the flower earns a frame. Inside it, the N4 contracts
+        stand exactly: the same one groups array feeds the count,
+        the flower and the chips; the section still carries zero
+        prose paragraphs; the grid below is that same array drawn
+        as the preview's dotted ledger (labels, not sentences). */}
+    <section className="nut-card nut-rise section rc-card rc-card--light" aria-label="Today's balance">
+      <span className="rc-tab rc-tab--s" aria-hidden="true">
+        BALANCE
+      </span>
+      <span className="rc-wkicker">{recipeCardsCopy.balanceKicker}</span>
       <SectionHead
         title="Today's balance"
         right={
@@ -1739,7 +2015,7 @@ export function NutritionPlanSection() {
       />
       <div className="balance mt-3">
         <div className="balance__flower">
-          <BloomFlower groups={flowerGroups} />
+          <BloomFlower groups={flowerGroups} size={132} />
         </div>
         <div className="balance__bars">
           {view.balance.meters.map((m) => (
@@ -1747,6 +2023,17 @@ export function NutritionPlanSection() {
           ))}
         </div>
       </div>
+      <ul className="rc-balgrid">
+        {view.balance.groups.map((g) => (
+          <li
+            key={g.key}
+            className={`rc-balitem${g.state === "open" ? " is-open" : ""}`}
+          >
+            <span className="rc-dot" aria-hidden="true" />
+            {g.state === "open" ? <span>{g.label} · open</span> : <b>{g.label}</b>}
+          </li>
+        ))}
+      </ul>
       <div className="bal-legend">
         <span className="bal-legend__item">
           <i className="bal-swatch is-eaten" aria-hidden="true" /> Logged
@@ -1778,7 +2065,7 @@ export function NutritionPlanSection() {
         most three, gates first. With none, ONE empty row states
         the case (never a paragraph, never a card of its own —
         M-154): the page's structure holds day to day. */}
-    <section className="nut-card nut-rise section" aria-label="How today's plan was adjusted">
+    <section className="nut-card nut-rise section spread" aria-label="How today's plan was adjusted">
       <SectionHead title="How today's plan was adjusted" />
       {adjustmentCopies.length > 0 ? (
         <div className="mt-3 grid gap-3">
@@ -1797,6 +2084,7 @@ export function NutritionPlanSection() {
         </div>
       )}
     </section>
+    </div>
     </>
   );
 }

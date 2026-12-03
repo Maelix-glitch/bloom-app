@@ -19,6 +19,7 @@ import {
   type WeekAggregates,
 } from "@/lib/nutrition";
 import { fmtGrams } from "@/lib/format";
+import { recipeCardsCopy } from "@/lib/reasons";
 import { formatGrams } from "./input";
 import { Bar, MiniBars } from "./NutritionPrimitives";
 
@@ -28,11 +29,14 @@ export function WeekPanel({
   week,
   targets,
   reportDay,
+  today,
 }: {
   week: WeekAggregates;
   targets: NutritionTargets | null;
   /** The selected day the report window ends on. */
   reportDay: string;
+  /** M-293: the strip names today; defaults to the report day. */
+  today?: string;
 }) {
   const values = week.days.map((d) => d.totals?.kcal ?? null);
   const max = Math.max(targets ? targets.kcal * 1.2 : 0, ...values.map((v) => v ?? 0), 1);
@@ -52,6 +56,23 @@ export function WeekPanel({
         >
           <FileText className="size-3.5" aria-hidden /> Clinician report
         </Link>
+      </div>
+      {/* M-293 (the Recipe Cards): the week as a slim strip of day
+          cells — the working tier's quietest element, under the
+          panel's own heading and above its bars: weekday, date, and
+          the day's state in the log's words (logged / today / open). */}
+      <span className="rc-wkicker">{recipeCardsCopy.weekKicker}</span>
+      <div className="rc-weekstrip" aria-hidden="true">
+        {week.days.map((d, i) => {
+          const state = d.totals ? "logged" : d.day === (today ?? reportDay) ? "today" : "open";
+          return (
+            <div key={d.day} className={`rc-wcell is-${state}`}>
+              <span>{labels[i]}</span>
+              <b className="tabular-nums">{d.day.slice(8)}</b>
+              <span>{state === "logged" ? "Logged" : state === "today" ? "Today" : "Open"}</span>
+            </div>
+          );
+        })}
       </div>
       <div className="mt-4">
         <MiniBars values={values} max={max} target={targets?.kcal ?? null} labels={labels} />
@@ -179,7 +200,7 @@ export function Spectrum({
 
 export function PatternLab({ patterns }: { patterns: MoodPattern[] }) {
   return (
-    <section className="nut-card nut-rise section" aria-label="Pattern lab" style={{ "--d": "240ms" } as CSSProperties}>
+    <section className="nut-card nut-rise section spread" aria-label="Pattern lab" style={{ "--d": "240ms" } as CSSProperties}>
       <div className="section-head">
         <div className="section-head__main">
           <h2 className="section-head__title mt-1.5">

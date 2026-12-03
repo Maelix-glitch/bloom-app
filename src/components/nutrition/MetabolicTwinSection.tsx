@@ -633,7 +633,7 @@ export function MetabolicTwinSection() {
     !canUse(entitlementState.entitlement.tier, "metabolic_twin")
   ) {
     return (
-      <section className="nut-card nut-rise section" aria-label="Your metabolic twin">
+      <section className="nut-card nut-rise section spread" aria-label="Your metabolic twin">
         <SectionHead
           title="Your metabolic twin"
           subline="A living model of your metabolism, computed fresh from your record."
@@ -655,7 +655,7 @@ export function MetabolicTwinSection() {
   }
 
   return (
-    <section className="nut-card nut-rise section" aria-label="Your metabolic twin">
+    <section className="nut-card nut-rise section spread" aria-label="Your metabolic twin">
       <SectionHead
         title="Your metabolic twin"
         subline="Computed fresh from your record. Nothing stored, nothing guessed."

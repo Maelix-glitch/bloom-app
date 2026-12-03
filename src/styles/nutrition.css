@@ -379,1341 +379,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--muted-foreground);
-  font-size: var(--text-callout);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    color var(--motion-standard) var(--ease-out-expo),
-    background-color var(--motion-standard) var(--ease-out-expo),
-    border-color var(--motion-standard) var(--ease-out-expo);
-}
-.shop-tab:hover {
-  color: var(--foreground);
-  border-color: var(--border-strong);
-}
-.shop-tab[aria-pressed="true"] {
-  background: var(--foreground);
-  border-color: var(--foreground);
-  color: var(--background);
-}
-.shop-tab-count {
-  font-variant-numeric: tabular-nums;
-  padding: 0.28rem var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  color: var(--muted-foreground);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-}
-.shop-tab[aria-pressed="true"] .shop-tab-count {
-  background: var(--background);
-  color: var(--gold-soft);
-}
-
-/* Toolbar: the search pill and the way into shopping mode. */
-.shop-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-.shop-search {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 1.15rem;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  color: var(--faint);
-  transition: border-color var(--motion-standard) var(--ease-out-expo);
-}
-.shop-search:focus-within {
-  border-color: color-mix(in oklab, var(--gold) 45%, transparent);
-  color: var(--muted-foreground);
-}
-.shop-search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--foreground);
-  font-size: var(--text-body);
-}
-.shop-search input::placeholder {
-  color: var(--faint);
-}
-.shop-start {
-  flex: none;
-  min-height: 44px;
-  padding: 0.6rem 1.3rem;
-  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--gold-soft);
-  font-size: var(--text-body);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--motion-standard) var(--ease-out-expo);
-}
-.shop-start:hover {
-  background: color-mix(in oklab, var(--gold) 10%, transparent);
-}
-
-/* Shopping mode's pinned bar: opaque section ground, stuck just
-   below the stuck sub-nav (60px brand bar + the bar itself). */
-.shop-sticky {
-  position: sticky;
-  top: calc(var(--app-top-bar) + 60px);
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-  padding: var(--space-3) 0;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border-subtle);
-}
-.shop-sticky .shop-bar {
-  flex: 1;
-  margin-top: 0;
-}
-.shop-sticky-count {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--foreground);
-}
-.shop-sticky-count b {
-  color: var(--gold);
-}
-.shop-exit {
-  flex: none;
-  min-height: 44px;
-  padding: 0.55rem 1.1rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--foreground);
-  font-size: var(--text-callout);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    color var(--motion-standard) var(--ease-out-expo),
-    border-color var(--motion-standard) var(--ease-out-expo);
-}
-.shop-exit:hover {
-  border-color: color-mix(in oklab, var(--gold) 45%, transparent);
-  color: var(--gold-soft);
-}
-
-/* Aisle identity: glyph, name, the aisle's own completion count and
-   its thin sage meter. Counts describe the whole aisle. */
-.shop-group-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border);
-}
-.shop-group-title {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-.shop-group-icon {
-  width: 1.05rem;
-  height: 1.05rem;
-  flex: none;
-  color: var(--sage);
-}
-.shop-group-count {
-  font-size: var(--text-caption);
-  white-space: nowrap;
-  color: var(--faint);
-  font-variant-numeric: tabular-nums;
-}
-.shop-group-count b {
-  font-weight: 600;
-  color: var(--sage);
-}
-.shop-group-mini {
-  height: 3px;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  overflow: hidden;
-}
-.shop-group-mini-fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--sage);
-  transform-origin: left center;
-  transition: transform var(--motion-page) var(--ease-out-expo);
-}
-
-/* The tick and the strike: the check pops as it lands; the name's
-   strike line draws itself across by scaleX. */
-.shop-check {
-  transition:
-    transform var(--motion-standard) var(--ease-out-expo),
-    background-color var(--motion-standard) var(--ease-out-expo),
-    border-color var(--motion-standard) var(--ease-out-expo),
-    color var(--motion-standard) var(--ease-out-expo);
-}
-.shop-check:active {
-  transform: scale(0.88);
-}
-.shop-check svg {
-  width: 16px;
-  height: 16px;
-}
-.shop-check[data-state="checked"] > span {
-  animation: shop-check-in 320ms var(--ease-out-expo);
-}
-@keyframes shop-check-in {
-  0% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  55% {
-    transform: scale(1.18);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-.shop-item-name {
-  position: relative;
-  display: inline-block;
-}
-.shop-item-name::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 54%;
-  width: 100%;
-  height: 1px;
-  background: var(--faint);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 320ms var(--ease-out-expo);
-}
-.shop-row.is-bought .shop-item-name::after {
-  transform: scaleX(1);
-}
-.shop-row.is-bought .kv-qty {
-  color: var(--faint);
-}
-
-/* Shopping mode's grouping labels and the gathered basket. */
-.shop-group-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin: var(--space-6) 0 var(--space-2);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-.shop-group-label::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border-subtle);
-}
-.shop-group-label.is-collected {
-  color: var(--sage);
-}
-.shop-basket-list {
-  max-width: 44rem;
-}
-
-/* The filtered-to-nothing state. */
-.shop-empty {
-  margin-top: var(--space-5);
-  padding: var(--space-10) var(--space-4);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  text-align: center;
-}
-.shop-empty-title {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  color: var(--foreground);
-}
-.shop-empty-line {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: var(--text-body);
-  color: var(--muted-foreground);
-}
-
-/* The completion state: the drawn sage check in its ring, the
-   collected count, and the way back to the plan. */
-.shop-complete {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: var(--space-5);
-  padding: var(--space-10) var(--space-6) var(--space-8);
-  border: 1px solid color-mix(in oklab, var(--sage) 35%, transparent);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-  text-align: center;
-}
-.shop-complete-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 84px;
-  height: 84px;
-  margin-bottom: var(--space-5);
-  border: var(--border-emphasis) solid color-mix(in oklab, var(--sage) 45%, transparent);
-  border-radius: 50%;
-  animation: shop-badge-in 0.7s var(--ease-out-expo);
-}
-@keyframes shop-badge-in {
-  0% {
-    transform: scale(0.82);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.04);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-.shop-complete-check {
-  fill: none;
-  stroke: var(--sage);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 34;
-  stroke-dashoffset: 34;
-  animation: shop-draw-check 0.7s 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes shop-draw-check {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.shop-complete-title {
-  margin-top: var(--space-3);
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 4vw, 2.4rem);
-  font-weight: 600;
-  line-height: var(--leading-page);
-  color: var(--foreground);
-}
-.shop-complete-line {
-  margin-top: var(--space-2);
-  color: var(--muted-foreground);
-}
-.shop-back {
-  margin-top: var(--space-6);
-}
-
-/* Shopping mode: the shop is the whole page — the intro, the pantry
-   story and the pantry itself step aside; the progress compacts;
-   the ticks grow to a full touch target. */
-.is-shopping .shop-intro,
-.is-shopping .shop-away {
-  display: none;
-}
-.is-shopping .shop-progress {
-  padding: var(--space-4) var(--space-5);
-}
-.is-shopping .shop-ring {
-  width: 76px;
-  height: 76px;
-}
-.is-shopping .shop-ring-pct {
-  font-size: var(--text-section);
-}
-.is-shopping .shop-milestone {
-  font-size: var(--text-section);
-}
-.is-shopping .shop-message {
-  display: none;
-}
-.is-shopping .shop-check svg {
-  width: 22px;
-  height: 22px;
-}
-.is-shopping .shop-row {
-  padding-block: var(--space-4);
-}
-
-@media (max-width: 720px) {
-  .shop-progress {
-    padding: var(--space-5);
-  }
-  .shop-progress-main {
-    gap: var(--space-4);
-  }
-  .shop-ring {
-    width: 88px;
-    height: 88px;
-  }
-  .shop-milestone {
-    font-size: var(--text-title);
-  }
-  .shop-toolbar {
-    flex-direction: column;
-  }
-  .shop-search {
-    flex: none;
-    width: 100%;
-  }
-  .shop-start {
-    width: 100%;
-  }
-}
-
-/* Reduced motion: the global rule already flattens durations; the
-   journey's own animations come off entirely, and the drawn check
-   rests drawn. */
-@media (prefers-reduced-motion: reduce) {
-  .shop-ring-fill,
-  .shop-bar-fill,
-  .shop-group-mini-fill,
-  .shop-item-name::after {
-    transition: none;
-  }
-  .shop-progress.is-pulse::after,
-  .shop-ring.is-pop,
-  .shop-complete-badge,
-  .shop-check[data-state="checked"] > span {
-    animation: none;
-  }
-  .shop-complete-check {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-}
-.nut-entry {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
-}
-
-
-/* ------------------------- plan dish rows (P5) ----------------------- */
-
-/* A plan meal's dish: the whole row is the tap target that unfolds
-   the dish's ingredients underneath it. Mirrors .nut-entry's rhythm
-   so dishes and foods read as one list, at button semantics. */
-.nut-dish-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) 0;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* The unfolded ingredients sit indented under their dish — the raw
-   things belong to the dish above them, visually and in reading
-   order. */
-.nut-dish-ingredients {
-  padding: 0 0 var(--space-3) calc(48px + var(--space-2));
-}
-
-/* ------------------------- food photographs --------------------------- */
-
-/* A reference food's real photograph (P3-R): a fixed square, reserved
-   before the image arrives so rows never jump; absent entirely — no
-   box, no placeholder — for foods without a photograph. */
-.nut-food-thumb {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-3);
-  object-fit: cover;
-}
-
-/* The thumbnail is a button: tapping it opens the photograph full-size
-   (the lightbox below). The button is bare chrome around the same fixed
-   48px box, so rows keep their exact geometry. */
-.nut-food-thumb-btn {
-  flex-shrink: 0;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  border-radius: var(--radius-control);
-  cursor: zoom-in;
-  line-height: 0;
-}
-.nut-food-thumb-btn:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-
-/* The photo lightbox: the dialog chrome below at a higher layer (a
-   photo can open from inside the add-food or credits sheets), with the
-   photograph large above its name and credit. The panel keeps the
-   sheet rule — capped at 88dvh, solid surface, page visible around it.
-   The lightbox is portaled to the document body (see FoodPhoto), so
-   its layer must clear every host it can open over: the add-food
-   sheet's chrome sits at 60, and a BloomSheet's backdrop and panel sit
-   at 2000/2001 — 2100 keeps the photograph above all of them.
-   pointer-events is restated because a modal BloomSheet locks the
-   body's pointer events off; the portaled lightbox is a body child
-   and must stay tappable above its host. */
-.nut-lightbox-backdrop {
-  z-index: 2100;
-  pointer-events: auto;
-}
-.nut-lightbox-panel {
-  width: 100%;
-  max-width: min(94vw, 640px);
-  max-height: 88dvh;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
-  border-bottom: 0;
-  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-  box-shadow: var(--elevation-dialog);
-  overflow: hidden;
-}
-@media (min-width: 640px) {
-  .nut-lightbox-panel {
-    border-bottom: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
-    border-radius: var(--radius-dialog);
-  }
-}
-/* The one lightbox photograph rule, shared by both lightboxes: the
-   food lightbox's flex panel (the image takes the height the meta row
-   leaves, shrinking freely — min-height 0 — so the row is never
-   cropped) and the dish lightbox's in-sheet image (no flex parent;
-   the same 62dvh cap binds). Either way the photograph never exceeds
-   its panel's width, its height is capped, and the bitmap sits
-   centred inside its box, whole — contain, never cropped. */
-.nut-lightbox-img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-height: 0;
-  flex: 1 1 auto;
-  max-height: 62dvh;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  background: var(--surface-3);
-  object-fit: contain;
-  object-position: center;
-}
-.nut-lightbox-meta {
-  display: flex;
-  flex-shrink: 0;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-.nut-credit {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-}
-
-/* --------------------------- provenance badge --------------------------- */
-
-.nut-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-3);
-  color: var(--text-secondary);
-  padding: 0.1rem 0.55rem;
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-.nut-badge[data-kind="usda"] {
-  border-color: color-mix(in oklab, var(--sage) 35%, transparent);
-  background: color-mix(in oklab, var(--sage) 12%, transparent);
-  color: var(--sage);
-}
-.nut-badge[data-kind="user_entered"] {
-  border-color: color-mix(in oklab, var(--gold) 35%, transparent);
-  background: color-mix(in oklab, var(--gold) 12%, transparent);
-  color: var(--gold);
-}
-.nut-badge[data-kind="coach_estimate"] {
-  border-color: color-mix(in oklab, var(--rose) 35%, transparent);
-  background: color-mix(in oklab, var(--rose) 12%, transparent);
-  color: var(--rose);
-  font-style: italic;
-}
-/* The source-chip rule (system slice, diagnosis §N): a SOLID outline
-   means measured, a DASHED outline means estimated — on every chip,
-   everywhere. Users learn it once and trust it from then on. */
-.nut-badge[data-estimate="true"] {
-  border-style: dashed;
-}
-.nut-badge[data-kind="recipe"] {
-  border-color: color-mix(in oklab, var(--sky) 35%, transparent);
-  background: color-mix(in oklab, var(--sky) 12%, transparent);
-  color: var(--sky);
-}
-
-/* --------------------- tiles (anti-document brief v3) -------------------- */
-/* The tile system: state first, sentence second. A tile is the unit a
-   display surface is built from — one anchor figure, one status badge,
-   at most one short line of prose. Bloom tokens throughout; the class
-   names are the brief's. Source chips are .nut-badge (above) with the
-   .src-chip marker: the same solid = measured / dashed = estimated
-   rule, keyed off data-estimate like every other chip. */
-
-.src-chip {
-  font-size: var(--text-caption);
-}
-
-.tile-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: var(--space-4);
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   padding: var(--space-5);
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
-  /* Inset block inside the 24px card: a step down the radius ladder. */
-  border-radius: 1rem;
-  min-block-size: 11rem;
-}
-.tile__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
-.tile__head h3 {
-  font-size: var(--text-callout);
-  font-weight: 600;
-  line-height: var(--leading-callout);
-  color: var(--text-secondary);
-}
-.tile__figure {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0;
-}
-.tile__figure strong {
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  line-height: var(--leading-tight);
-  font-weight: 400;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-}
-/* The one gold figure per screen (brief v3): the most meaningful
-   ready signal, marked at the usage site with data-gold. */
-.tile__figure[data-gold="true"] strong {
-  color: var(--gold);
-}
-.tile__figure span {
-  font-size: var(--text-callout);
-  color: var(--text-secondary);
-}
-.tile__hint {
-  font-size: var(--text-support);
-  line-height: var(--leading-support);
-  color: var(--text-secondary);
-  margin: 0;
-}
-.tile__foot {
-  margin-block-start: auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-caption);
-  color: var(--muted-foreground);
-}
-.tile[data-state="gathering"] {
-  background: transparent;
-  border-style: dashed;
-  border-color: var(--border);
-}
-.tile[data-state="gathering"] .tile__figure strong {
-  color: var(--muted-foreground);
-}
-
-/* Status badges on tiles: Ready is a fact (sage, solid), Gathering is
-   an estimate-in-progress (dashed outline, the house rule), No data
-   yet is the dashed empty state. */
-.tile-badge {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  padding: 0.1rem 0.55rem;
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-}
-.tile-badge--ready {
-  border-color: color-mix(in oklab, var(--sage) 35%, transparent);
-  background: color-mix(in oklab, var(--sage) 12%, transparent);
-  color: var(--sage);
-}
-.tile-badge--gathering,
-.tile-badge--nodata {
-  border-style: dashed;
-  background: transparent;
-  color: var(--muted-foreground);
-}
-/* Early read (brief v4 Part 3.4 / §22): a conclusion drawn from
-   fewer than 7 logged days is an estimate-in-progress — the dashed
-   signature again, in the neutral muted tone. Never gold (that is
-   the one ready figure's), never success (nothing is proven yet). */
-.tile-badge--early {
-  border-style: dashed;
-  background: transparent;
-  color: var(--muted-foreground);
-}
-
-/* Meters: the house .nut-track/.nut-track-fill pair, sized for tiles.
-   Requirement meters stay neutral; only the gold figure's own meter
-   is gold (one gold anchor per screen). */
-.tile-meter {
-  height: 6px;
-}
-.tile-meter .nut-track-fill {
-  background: color-mix(in oklab, var(--foreground) 55%, transparent);
-}
-.tile-meter--gold .nut-track-fill {
-  background: var(--gold);
-}
-
-/* Requirement meters inside gathering tiles (v2 rulebook §7 .req,
-   Bloom tokens): label, meter, X/Y — never a sentence. Capped per
-   brief v4 Part 3.4 (M-92): the label column is 7rem, the bar at
-   most 20rem (320px) however wide the tile grows, and the count
-   sits in the column immediately beside its bar — left-aligned
-   against it, never floated to the row's far edge. */
-.req {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-.req li {
-  display: grid;
-  grid-template-columns: 7rem minmax(0, 20rem) 3rem;
-  gap: var(--space-3);
-  align-items: center;
-  font-size: var(--text-support);
-  color: var(--text-secondary);
-}
-.req b {
-  text-align: start;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--foreground);
-}
-
-/* Value-first mini stats (.vstats/.vstat) moved to src/styles.css in
-   anti-document Slice 5: the atom is cross-surface now (the Twin here,
-   the assessment summary and lab reports on Profile, which never load
-   this route-scoped stylesheet). Single source, in the global sheet
-   beside .note and .empty-row. */
-
-/* Insight cards: a headline conclusion, one supporting line, at
-   most one action. Used by the adjusted section's rows and, since
-   brief v4 Slice 5, the Metabolic Twin's insight strip (the absorbed
-   "What your plan learned" conclusions, capped at two rows). */
-.insight {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-4);
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
-}
-.insight__icon {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: var(--radius-control);
-  background: color-mix(in oklab, var(--gold) 12%, transparent);
-  color: var(--gold);
-}
-.insight__icon svg {
-  inline-size: 20px;
-  block-size: 20px;
-}
-.insight h3 {
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: var(--leading-body);
-  color: var(--foreground);
-}
-.insight p {
-  color: var(--text-secondary);
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
-  max-inline-size: var(--measure);
-  margin: 0;
-}
-
-/* Mode tiles (anti-document slice 4): a condition mode is a tile, not
-   a form row — the switch lives inside the tile's head, its rules are
-   chips, and its effect ("Would hide N of 1,202 dishes") is the footer.
-   An unavailable mode dims as a whole tile, not just its switch. */
-.tile.mode[aria-disabled="true"] {
-  opacity: 0.55;
-}
-.mode__desc {
-  font-size: var(--text-support);
-  line-height: var(--leading-support);
-  color: var(--text-secondary);
-  margin: 0;
-}
-.mode-chips {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* Programme comparison (v2 rulebook §7, Bloom tokens): two cards side
-   by side; the goal match is the one accent-bordered card and carries
-   the section's only primary button. */
-.programmes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-  gap: var(--space-4);
-}
-.programme {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
-  background: var(--surface-2);
-}
-.programme--recommended {
-  border-color: color-mix(in oklab, var(--gold) 35%, transparent);
-  background: color-mix(in oklab, var(--gold) 8%, var(--surface-2));
-}
-.programme__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.programme__head h3 {
-  font-size: var(--text-body);
-  font-weight: 600;
-  line-height: var(--leading-body);
-  color: var(--foreground);
-  margin-right: auto;
-}
-.programme__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
-}
-.programme__list li {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-.programme__list svg {
-  flex: none;
-  inline-size: 14px;
-  block-size: 14px;
-  transform: translateY(2px);
-  color: var(--sage);
-}
-.programme__outcome {
-  font-size: var(--text-callout);
-  line-height: var(--leading-callout);
-  color: var(--text-secondary);
-  margin: 0;
-}
-.programme .btn-anchor {
-  margin-block-start: auto;
-  align-self: flex-start;
-}
-
-/* Past runs: a compact row inside the disclosure — name, date, status
-   badge and the weeks meter adjacent, never spread across the card. */
-.past-run {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-}
-.past-run__meter {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-caption);
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-.past-run__meter .nut-track {
-  inline-size: 4.5rem;
-}
-
-/* The Twin header's ready dots: one per signal, filled when ready. */
-.twin-dots {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-}
-.twin-dots i {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  border: var(--border-emphasis) dashed var(--muted-foreground);
-}
-.twin-dots i[data-ready="true"] {
-  border-style: solid;
-  border-color: var(--sage);
-  background: var(--sage);
-}
-
-/* --------------------------------- dishes -------------------------------- */
-
-/* A Hindi kitchen name rides after the English one, smaller and quieter
-   (D4) — the same name, in the script the kitchen uses. */
-.nut-hindi {
-  font-size: var(--text-caption);
-  font-weight: 400;
-  color: var(--muted-foreground);
-  white-space: nowrap;
-}
-.nut-hindi-title {
-  font-size: var(--text-meta);
-  color: var(--muted-foreground);
-}
-
-/* A dish card in the browse grid: the tab's row language, widened into
-   a card — photo (when the dish has one), bilingual name, the serving's
-   numbers. The whole card is the button that opens the dish. */
-.nut-dish-card {
-  display: flex;
-  width: 100%;
-  align-items: flex-start;
-  gap: var(--space-3);
-  /* Small-card padding is 18px — var(--space-4) (OTT pass; was 12px,
-     under the scale's card floor). (M-294: the comment said 16px;
-     --space-4 has always been 18px.) */
-  padding: var(--space-4);
-  text-align: left;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  background: var(--surface-2);
-  transition:
-    border-color var(--motion-standard) var(--ease-out-expo),
-    background-color var(--motion-standard) var(--ease-out-expo);
-}
-.nut-dish-card:hover {
-  border-color: color-mix(in oklab, var(--gold) 35%, transparent);
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
-}
-
-/* The photograph as its own tap target (FoodPhoto's lightbox pattern,
-   for dishes): the button is invisible chrome around the image. */
-.nut-photo-btn {
-  flex-shrink: 0;
-  border-radius: var(--radius-control);
-  line-height: 0;
-}
-.nut-dish-photo-btn-lg {
-  display: block;
-  width: 100%;
-  border-radius: var(--radius-control);
-  line-height: 0;
-}
-.nut-dish-photo-lg {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-3);
-  object-fit: cover;
-}
-/* The dish lightbox's photograph wears the single .nut-lightbox-img
-   rule in the lightbox section above — no second definition here. */
-
-/* ---------------------------------- plan --------------------------------- */
-
-/* The staleness banner: gold-tinted, quiet, impossible to mistake for an
-   error — the plan still works, it just predates a change. */
-.nut-plan-stale {
-  margin-top: var(--space-4);
-  border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent);
-  background: color-mix(in oklab, var(--gold) 8%, transparent);
-  border-radius: var(--radius-control);
-  padding: var(--space-3) var(--space-4);
-}
-
-/* The composing sequence (P8): the three honest steps while a plan
-   is built, inside the plan card — a section-scoped loading state,
-   never a full-screen takeover. The active step carries the softly
-   pulsing sage dot (the house "work is happening" signal, as on the
-   TopBar's sync pill); finished steps settle to a sage check. */
-.nut-compose-steps {
-  margin-top: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.nut-compose-step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-support);
-  line-height: var(--leading-body);
-  color: var(--muted-foreground);
-}
-.nut-compose-step[data-state="active"] {
-  color: var(--foreground);
-}
-.nut-compose-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-inline: var(--space-1);
-  border-radius: var(--radius-pill);
-  border: 1px solid currentColor;
-  flex: none;
-}
-.nut-compose-step[data-state="active"] .nut-compose-dot {
-  background: var(--sage);
-  border-color: transparent;
-  animation: nut-compose-pulse 1.2s ease-in-out infinite;
-}
-.nut-compose-check {
-  color: var(--sage);
-  flex: none;
-}
-@keyframes nut-compose-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.35);
-    opacity: 0.55;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nut-compose-step[data-state="active"] .nut-compose-dot {
-    animation: none;
-  }
-}
-
-/* The expenditure proposal card (P7): the same gold-tinted callout
-   recipe as the staleness banner — a suggestion the record supports,
-   quiet until the person confirms it. */
-.nut-proposal {
-  margin-top: var(--space-5);
-  border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent);
-  background: color-mix(in oklab, var(--gold) 8%, transparent);
-  border-radius: var(--radius-control);
-  padding: var(--space-4);
-}
-
-/* --------------------------------- sheet -------------------------------- */
-
-.nut-group-label {
-  font-size: var(--text-meta);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-meta);
-  color: var(--muted-foreground);
-}
-.nut-field-label {
-  display: block;
-  font-size: var(--text-meta);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-meta);
-  color: var(--muted-foreground);
-}
-.nut-food-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-1);
-  text-align: left;
-  border-radius: var(--radius-control);
-  transition: background-color var(--motion-standard) var(--ease-out-expo);
-}
-.nut-food-row:hover {
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
-}
-/* The row's choose action, beside the photo: the photograph is its own
-   button (it opens the lightbox), so the name, values and badge live in
-   a sibling button rather than wrapping the photo in one. */
-.nut-food-row-main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: 1;
-  min-width: 0;
-  padding: 0;
-  text-align: left;
-}
-.nut-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0.4rem 0.85rem;
-  border-radius: var(--radius-pill);
-  background: var(--surface-2);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: var(--text-support);
-  line-height: var(--leading-page);
-  transition:
-    border-color var(--motion-standard) var(--ease-out-expo),
-    color var(--motion-standard) var(--ease-out-expo),
-    background-color var(--motion-standard) var(--ease-out-expo);
-}
-.nut-chip[data-selected] {
-  border-color: color-mix(in oklab, var(--gold) 55%, transparent);
-  background: color-mix(in oklab, var(--gold) 12%, transparent);
-  color: var(--gold);
-}
-/* A chip that is a control (a filter, a goal, a serving, a nav anchor)
-   holds the touch floor; a chip that is only a label (a span: "Logged",
-   a week state, a dish role) keeps the compact 36px (OTT pass). */
-button.nut-chip,
-a.nut-chip {
-  min-height: var(--bloom-touch-min);
-}
-
-/* M-224 (owner's Liquid Glass correction, 2026-11-23): the M-221
-   glass block that stood here (the day card, the Twin tiles, the
-   grocery plate + sticky bar, the bought-row wash) is REMOVED —
-   glass belongs to the floating layer only, and these surfaces
-   keep the solid treatments their own rules above carry. */
-/* Sub-navigation (Plan B): anchors to the today view's named
-   sections. Since brief v4 Slice 3 the bar is STICKY under the app
-   chrome: it offsets by the shell's own --app-top-bar token (60px
-   below the fixed phone brand bar, 0 at lg where the rail takes
-   over) and carries an opaque page ground, so sections sliding
-   beneath it never show through. Jump targets clear the stuck bar
-   (60px brand bar + the bar itself) at the brief's 80px.
-   Brief v7 N2 (M-155): the pill chips are retired — the items are
-   plain text now, and the active one (set by the page's scrollspy)
-   is marked by a single 2px gold underline that SLIDES to it
-   (transform only), never a ring or a filled pill. */
-.nut-subnav {
-  position: sticky;
-  top: var(--app-top-bar);
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding-block: var(--space-2);
-  background: var(--background);
-}
-.nut-subnav__item {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--bloom-touch-min);
-  padding-inline: var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--text-support);
-  font-weight: 500;
-  text-decoration: none;
-  transition: color var(--motion-standard) var(--ease-out-expo);
-}
-.nut-subnav__item:hover {
-  color: var(--foreground);
-}
-.nut-subnav__item[data-selected] {
-  color: var(--foreground);
-}
-/* The sliding underline: measured onto the active item by the page
-   (offsetLeft/width), moved by transform only; its width snaps,
-   its position glides. Hidden until a section is in view. */
-.nut-subnav__indicator {
-  position: absolute;
-  left: 0;
-  bottom: var(--space-1);
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gold);
-  transition:
-    transform var(--motion-standard) var(--ease-out-expo),
-    opacity var(--motion-standard) var(--ease-out-expo);
-  pointer-events: none;
-}
-/* Focus (rulebook §20): :focus-visible only — a mouse click on an
-   item never leaves a ring. */
-.nut-subnav__item:focus {
-  outline: none;
-}
-.nut-subnav__item:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--gold) 65%, transparent);
-  outline-offset: 2px;
-}
-.nut-jump {
-  scroll-margin-top: 80px;
-}
-/* M-207: below lg the phone brand bar (60px — the --app-top-bar the
-   sub-nav sticks under) stacks ON TOP of the sub-nav's own ~60px, so
-   the band a jumped-to section must clear is ~120px, not 80px — the
-   Dishes heading landed under the stuck nav. On narrow screens the
-   sub-nav wraps to two rows (~112px) and the band grows to ~172px;
-   the margin grows with it. At lg the bar goes to 0 and the base 80px
-   stands (60px nav + air). */
-@media (max-width: 64rem) {
-  .nut-jump {
-    scroll-margin-top: 136px;
-  }
-}
-@media (max-width: 40rem) {
-  .nut-jump {
-    scroll-margin-top: 188px;
-  }
-}
-.nut-backlink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: var(--text-support);
-  color: var(--muted-foreground);
-  transition: color var(--motion-standard) var(--ease-out-expo);
-}
-.nut-backlink:hover {
-  color: var(--foreground);
-}
-.nut-error {
-  font-size: var(--text-caption);
-  line-height: var(--leading-body);
-  color: var(--rose-bright);
-}
-
-/* --------------------------------- undo --------------------------------- */
-
-/* The undo strip after removing an entry — the home strip's shape, in the
-   nutrition surface's own scope (the home one is keyed to .home-page). */
-.nut-undo {
-  position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: min(92vw, 480px);
-  padding: 10px var(--space-3) 10px var(--space-4);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  box-shadow: var(--elevation-float);
-  color: var(--foreground);
-  font-size: var(--text-support);
-  transform: translateX(-50%);
-}
-@media (min-width: 1024px) {
-  .nut-undo {
-    left: calc(50% + var(--app-rail, 0px) / 2);
-    bottom: 28px;
-  }
-}
-.nut-undo__bar {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gold);
-  transform-origin: left;
-  animation: nut-drain var(--nut-undo-ms, 8000ms) linear both;
-}
-@keyframes nut-drain {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
-}
-
-/* ============================ N-UI (prototype port) ============================
- * The rebuilt tab's surface system, ported from the owner's luxury
- * prototype onto Bloom's official tokens: card / card-gold surfaces, the
- * gold hairline, the button + chip family, the Rings / Bar / MiniBars
- * motion (rise, grow-x, grow-y, ring-in — all on the house easing, all
- * stilled by prefers-reduced-motion), the date strip, the log dialog
- * and the clinician report. Values are Bloom's; only the composition
- * is the prototype's.
- */
-
-.nut-card {
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent);
-  /* One card padding at every width, from the shared token (M-294) —
-     the ≥640px jump to a second value is deleted. */
-  padding: var(--bloom-card-pad);
 }
 .nut-card-gold {
   border-color: color-mix(in oklab, var(--gold) 28%, transparent);
@@ -1740,6 +406,9 @@ a.nut-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  /* Taste pass 2026-12-02: the fractional rem padding (8.8/17.6px) and
+     7.2px gap sat between token steps — the button now speaks the one
+     spacing grid, like the rest of the surface system. */
   gap: var(--space-2);
   /* The house touch floor (OTT pass): every button on the surface
      holds --bloom-touch-min, the token the sub-nav already uses. */
@@ -1788,7 +457,8 @@ a.nut-chip {
 }
 .nut-btn-sm {
   /* Small in type and padding only — the hit area keeps the touch
-     floor (OTT pass; was 32px). */
+     floor (OTT pass; was 32px). Taste pass 2026-12-02: padding on the
+     token grid (was 4.8/12.8px fractions). */
   min-height: var(--bloom-touch-min);
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-caption);
@@ -3789,6 +2459,61 @@ a.day-path__label:hover {
  * on arc centres the geometry only guarantees ~31px apart at 350px —
  * narrow and wrap so neighbouring labels no longer collide.
  * ------------------------------------------------------------------------- */
+/* Merge resolution (M-293 onto M-294 main): the sub-nav base block is
+   main's — the redesign's stylesheet evolution dropped it while the
+   page still renders the primitives' sub-nav; restored verbatim. */
+.nut-subnav {
+  position: sticky;
+  top: var(--app-top-bar);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-block: var(--space-2);
+  background: var(--background);
+}
+.nut-subnav__item {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bloom-touch-min);
+  padding-inline: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-support);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--motion-standard) var(--ease-out-expo);
+}
+.nut-subnav__item:hover {
+  color: var(--foreground);
+}
+.nut-subnav__item[data-selected] {
+  color: var(--foreground);
+}
+/* The sliding underline: measured onto the active item by the page
+   (offsetLeft/width), moved by transform only; its width snaps,
+   its position glides. Hidden until a section is in view. */
+.nut-subnav__indicator {
+  position: absolute;
+  left: 0;
+  bottom: var(--space-1);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold);
+  transition:
+    transform var(--motion-standard) var(--ease-out-expo),
+    opacity var(--motion-standard) var(--ease-out-expo);
+  pointer-events: none;
+}
+/* Focus (rulebook §20): :focus-visible only — a mouse click on an
+   item never leaves a ring. */
+.nut-subnav__item:focus {
+  outline: none;
+}
+.nut-subnav__item:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--gold) 65%, transparent);
+  outline-offset: 2px;
+
 @media (max-width: 30rem) {
   .nut-page[data-nut-view-active="today"] [data-nut-view]:not([data-nut-view="today"]),
   .nut-page[data-nut-view-active="plan"] [data-nut-view]:not([data-nut-view="plan"]),
@@ -3831,3 +2556,1202 @@ a.day-path__label:hover {
     transform: translate(-14px, 38px);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * TASTE PASS — Nutrition redesign (2026-12-02, branch taste/nutrition-redesign)
+ * A visual/structural pass over the surface system only: no data, no
+ * logic, no number moves. Driven by the Taste Skill's house rules as
+ * they translate to an app surface, and by the 2026-12-02 micro-audit:
+ *
+ * 1. ONE GRID. Every interactive element on the tab now pads from the
+ *    --space-* token scale (the fractional rem values on .nut-btn,
+ *    .nut-btn-sm, .nut-chip, .shop-tab, .shop-search, .shop-start and
+ *    .shop-exit were tokenised in place above; .nut-card keeps ONE
+ *    padding, --space-5, at every width). One chip height (44px via
+ *    --bloom-touch-min), one pill padding (8/18), one card padding.
+ * 2. QUIET MICRO-INTERACTIONS (Taste rule 5). A linked card lifts 2px;
+ *    a photograph zooms 1.03 inside its frame; nothing else moves.
+ *    Transform only, on the house motion tokens, stilled entirely by
+ *    prefers-reduced-motion. The dish card is a button — it now
+ *    answers the pointer the way the skill's linked cards do, where
+ *    before it only changed colour.
+ * 3. RESTRAINT. No new colour, no new radius, no decoration: the pass
+ *    spends its whole budget on rhythm and response, which is where
+ *    this tab's premium was leaking (micro-audit Pass 1/2/4).
+ * ------------------------------------------------------------------------- */
+
+/* 2 — the dish card answers the pointer: lift + the photograph zooms
+   inside its frame. The card already transitions colour; transform
+   joins on the same tokens. */
+.nut-dish-card {
+  transition:
+    transform var(--motion-standard) var(--ease-out-expo),
+    border-color var(--motion-standard) var(--ease-out-expo),
+    background-color var(--motion-standard) var(--ease-out-expo);
+}
+.nut-dish-card:hover {
+  transform: translateY(-2px);
+}
+.nut-dish-card:active {
+  transform: var(--press);
+}
+.nut-dish-card .nut-food-thumb {
+  transition: transform var(--motion-standard) var(--ease-out-expo);
+}
+.nut-dish-card:hover .nut-food-thumb {
+  transform: scale(1.03);
+}
+/* Inside a section the de-box rules strip the card's frame; the lift
+   goes with the frame (an open row does not float), the zoom stays —
+   the photograph is still the anchor. */
+.nut-card .nut-dish-card:hover {
+  transform: none;
+}
+
+/* The dish sheet's large photograph zooms inside its frame on hover,
+   the same 1.03 as the card thumb — one photo behaviour per tab. */
+.nut-dish-photo-btn-lg {
+  overflow: hidden;
+}
+.nut-dish-photo-lg {
+  transition: transform var(--motion-standard) var(--ease-out-expo);
+}
+.nut-dish-photo-btn-lg:hover .nut-dish-photo-lg {
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nut-dish-card,
+  .nut-dish-card .nut-food-thumb,
+  .nut-dish-photo-lg {
+    transition: none;
+  }
+  .nut-dish-card:hover,
+  .nut-dish-card:active,
+  .nut-dish-card:hover .nut-food-thumb,
+  .nut-dish-photo-btn-lg:hover .nut-dish-photo-lg {
+    transform: none;
+  }
+}
+
+/* =====================================================================
+   TASTE v2 — THE DAY SPREAD (owner verdict on v1, 2026-12-02).
+   V1 tidied the tokens and the tab looked the same; v2 changes the
+   composition itself. The tab stops being a stack of cards and
+   becomes one editorial day spread:
+
+   1. SPREADS, NOT CARDS. Every in-flow section of the tab (plan
+      header, day, balance, adjusted, caretaker, twin, modes,
+      programmes, dishes, grocery, pattern lab) drops its panel —
+      no fill, no border, no radius — and sits directly on the
+      canvas, chapters separated by air and the sections' own
+      hairlines. Sheets and modals are untouched: opaque by rule.
+   2. THE HERO IS A SPREAD. The day label and a large Fraunces
+      headline lead; kcal eaten and protein stand as two founded
+      numerals with the guide as context and the house meters
+      beneath; carbs and fat quieten into one totals row.
+   3. THE FLOWER IS THE CENTREPIECE. In Today's balance it stands
+      large and centred, the group meters composed beneath it at
+      reading width, the legend centred — one idea per screen.
+   4. MEALS ARE CHAPTERS. A meal is a Fraunces title over a
+      hairline, its photograph large (76px in the plan, 60px in
+      the log), its dishes' photographs at 64px, and its macros
+      set beneath as a quiet footnote table.
+   5. THE SHELF LEADS WITH PHOTOGRAPHS. Dish cards turn
+      photo-first: the photograph spans the card at 16/10 and the
+      name and numbers sit beneath it, like a menu's plates.
+
+   One spacing grid (--space-*), one button geometry (v1's tokens),
+   house motion only. Nothing here moves a number, a word of
+   meaning, or a data hook.
+   ===================================================================== */
+
+/* 1 — spreads: the card chrome comes off the tab's in-flow sections.
+   Written as .nut-card.spread so it outranks the base card and the
+   M-177 de-box rules; the M-177 selectors themselves are untouched
+   (the de-box guard pins their first definitions). */
+.nut-card.spread {
+  background: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Section heads read as chapter titles at spread scale. */
+.spread .section-head__title {
+  font-size: 1.75rem;
+}
+
+/* The plan header's stat strip breathes at the same scale. */
+.spread .stat-strip {
+  padding-block: var(--space-5);
+}
+.spread .stat-strip__value {
+  font-size: 1.75rem;
+}
+
+/* 2 — the hero spread (NutritionHero). */
+.hero-spread {
+  display: grid;
+  gap: var(--space-6);
+}
+.hero-spread__headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 7vw, 2.875rem);
+  line-height: var(--leading-display); /* M-294 token discipline (merge resolution): was 1.06 */
+  color: var(--foreground);
+  max-inline-size: 24ch;
+  margin-top: var(--space-2);
+}
+.hero-spread__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-8);
+}
+.hero-figure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.hero-figure__label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.hero-figure__value {
+  font-family: var(--font-display);
+  font-size: clamp(3.25rem, 15vw, 4.5rem);
+  line-height: var(--leading-display); /* M-294 token discipline (merge resolution): was 0.95 */
+  color: var(--foreground);
+}
+.hero-figure__value-line {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 10vw, 3rem);
+  line-height: var(--leading-display); /* M-294 token discipline (merge resolution): was 1 */
+  color: var(--foreground);
+}
+.hero-figure__guide {
+  font-family: var(--font-sans);
+  font-size: var(--text-callout);
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.hero-figure__context {
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.hero-figure__meter {
+  margin-top: var(--space-2);
+}
+.hero-spread__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-8);
+}
+.hero-spread__totals > div {
+  flex: none;
+}
+
+/* 3 — the balance centrepiece: flower large and centred, the group
+   meters beneath at reading width, the legend centred with them. */
+.spread .balance {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+}
+.spread .balance__bars {
+  inline-size: 100%;
+  max-inline-size: 30rem;
+}
+.spread .bal-legend {
+  justify-content: center;
+}
+.spread .balance__open {
+  justify-self: stretch;
+}
+.spread .balance__open .nut-group-label {
+  text-align: center;
+}
+.spread .balance__open-list {
+  justify-content: center;
+}
+
+/* 4 — meal chapters, plan view: air around each chapter, the
+   photograph large, the title at chapter scale, dish photographs
+   at 64px with their ingredient lists indented to match, and the
+   macros as a footnote under the chapter. */
+.meal-row {
+  padding-block: var(--space-6);
+}
+.meal-row__thumb,
+.meal-row__petal {
+  width: 76px;
+  height: 76px;
+  border-radius: 1rem;
+}
+.meal-row__petal svg {
+  width: 46px;
+  height: 46px;
+}
+.meal-row__title {
+  font-size: 1.625rem;
+}
+.meal-row__body .nut-food-thumb {
+  width: 64px;
+  height: 64px;
+}
+.meal-row__body .nut-dish-ingredients {
+  padding-left: calc(64px + var(--space-2));
+}
+.nut-dish-row {
+  padding-block: var(--space-4);
+}
+.meal-macros {
+  margin-top: var(--space-4);
+}
+.meal-macros td {
+  padding-top: var(--space-2);
+  font-size: var(--text-body);
+}
+
+/* 4b — meal chapters, log view (the timeline): the slot title at
+   chapter scale, entry photographs at 60px, entries given air. */
+.nut-meal-slot h3 {
+  font-size: 1.625rem;
+}
+.nut-meal-slot .nut-food-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 0.875rem;
+}
+.nut-meal-slot li[class~="py-3"] {
+  padding-block: var(--space-4);
+}
+
+/* 5 — the dishes shelf, photo-first: the photograph spans the card
+   at 16/10, name and numbers beneath. The lift returns here only —
+   a shelf of plates may rise to the hand; in-flow plan rows may
+   not (v1's rule stands there). */
+.spread .nut-dish-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+.spread .nut-dish-card .nut-food-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-control);
+}
+.spread .nut-dish-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Grocery chapters breathe like the rest of the spread. */
+.spread .shop-group {
+  margin-bottom: var(--space-8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spread .nut-dish-card:hover {
+    transform: none;
+  }
+}
+
+/* =====================================================================
+   M-293 — THE RECIPE CARDS (Nutrition redesign D v2, owner-approved
+   2026-12-02; graded de-box steer the same evening). One block, every
+   selector new (.rc-*), appended last so it wins its ties against the
+   spread chapter rules above without editing a single base rule the
+   guards pin. The stack, in the preview's order: the sticky day
+   strip; Tier 1 the Day hero card; Tier 2 the course cards (NEXT
+   largest with the full-bleed photograph, logged stamped, snack
+   small, later muted); Tier 3 the working sections — Balance and the
+   Index in LIGHT cards, the Log, Provisions and Fine Measures as
+   bare ink, the Week as a strip. Motion is the preview's spec on the
+   house tokens: entrance settle (Day first, courses staggered by
+   their --d, working sections after), the stamp-in, the NEXT halo
+   (two pulses, then still), the strip's slide-settle, expansion at
+   the page token, presses at the micro token — transform, translate
+   and opacity only, and nothing under reduced motion.
+   ===================================================================== */
+
+/* The redesign's type (owner steer 2026-12-02, on the animated
+   preview: "the font — it's a typical AI font, fix it"): the
+   Nutrition tab's sans is Instrument Sans, scoped to this page
+   alone — the app's global --font-sans stack (Inter) is untouched,
+   and Fraunces stays the display serif everywhere including here.
+   Numbers keep tabular figures, stated as the tnum feature on top
+   of the house tabular-nums utility. */
+.nut-page {
+  /* The Recipe Cards' own palette, defined once here (the drift
+     discipline: hex lives on a token definition line or nowhere) —
+     the preview's inks and golds as scoped tokens. */
+  --rc-ink-card: #121419;
+  --rc-ink-light: #0e0f13;
+  --rc-ink-strip: #101216;
+  --rc-hero-ink: #14161d;
+  --rc-hero-deep: #0b0c0f;
+  --rc-edge: #2b2921;
+  --rc-gold-hi: #f6e9cd;
+  --rc-gold: #dcc08f;
+  --rc-gold-soft: #f2e4c6;
+  --rc-gold-deep: #c79d62;
+  --rc-tab-ink: #171410;
+  font-family: "Instrument Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.nut-page .tabular-nums {
+  font-feature-settings: "tnum" 1;
+}
+
+@keyframes rc-settle {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes rc-stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-16deg) scale(1.25);
+  }
+}
+@keyframes rc-halo {
+  from {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes rc-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* — the sticky day strip — */
+.rc-strip {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 9px 14px;
+  margin-bottom: var(--space-4);
+  background: var(--rc-ink-strip);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  animation: rc-settle var(--motion-page) var(--ease-out-expo) backwards;
+}
+.rc-strip__tick {
+  flex: none;
+  width: 3px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--rc-gold-hi), var(--rc-gold-deep));
+}
+.rc-sfig {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.rc-sfig b {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.rc-sfig > span {
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-meta);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+.rc-u {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+/* — card chrome shared by the hero and the course cards — */
+.rc-card {
+  position: relative;
+  background: var(--rc-ink-card);
+  border: 1px solid var(--rc-edge);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  padding: var(--space-5);
+  animation: rc-settle var(--motion-page) var(--ease-out-expo) backwards;
+}
+.rc-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--rc-gold-hi), var(--rc-gold-deep));
+}
+.rc-tab {
+  position: absolute;
+  left: -9px;
+  top: 26px;
+  z-index: 2;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-transform: uppercase;
+  background: linear-gradient(180deg, var(--rc-gold-soft), var(--rc-gold));
+  color: var(--rc-tab-ink);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 10px var(--space-1);
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+.rc-tab--s {
+  top: 18px;
+  padding: var(--space-2) 3px;
+}
+.rc-wkicker {
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: var(--space-2);
+}
+.rc-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0 var(--space-4);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.rc-divider::before,
+.rc-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+/* — Tier 1: the Day hero — */
+.rc-hero {
+  background: linear-gradient(180deg, var(--rc-hero-ink), var(--rc-hero-deep));
+  border-color: rgba(220, 192, 143, 0.55);
+  border-radius: 18px;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  padding: 22px 20px var(--space-4);
+}
+.rc-hero::before {
+  top: 20px;
+  bottom: 20px;
+}
+.rc-tab--hero {
+  top: 32px;
+  padding: var(--space-3) 5px;
+}
+.rc-hero__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.rc-hero__kicker {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding-top: var(--space-2);
+}
+.rc-hero__rule {
+  height: 5px;
+  margin-top: var(--space-3);
+  border-top: 1px solid rgba(220, 192, 143, 0.55);
+  border-bottom: 1px solid rgba(220, 192, 143, 0.28);
+}
+.rc-hero__bigfig {
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: 3.625rem;
+  line-height: var(--leading-display); /* M-294 token discipline (merge resolution): was 1 */
+  color: var(--foreground);
+}
+.rc-hero__bigfig .rc-u {
+  font-size: var(--text-card);
+}
+.rc-hero__bigsub {
+  margin-top: var(--space-2);
+  font-size: var(--text-body);
+  color: var(--muted-foreground);
+}
+.rc-hero__bigsub b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+/* The targets block: the stat strip restated as ruled rows with
+   bars. The strip's own rules (cells, dashed guides) are untouched —
+   only its dress inside the hero changes. */
+.rc-hero .stat-strip {
+  display: grid;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-top: var(--space-4);
+  padding-block: 0;
+  border-block: 0;
+}
+.rc-hero .stat-strip__cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: 9px 0;
+  border-top: 1px solid rgba(236, 232, 225, 0.08);
+}
+.rc-hero .stat-strip__cell + .stat-strip__cell {
+  border-left: 0;
+}
+.rc-hero .stat-strip__value {
+  font-size: 1.375rem;
+}
+.stat-strip__bar {
+  display: none;
+}
+.rc-hero .stat-strip__bar {
+  display: block;
+  flex-basis: 100%;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(236, 232, 225, 0.09);
+  overflow: hidden;
+}
+.rc-hero .stat-strip__bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--rc-gold-deep), var(--rc-gold-soft));
+  transform-origin: left center;
+  animation: rc-bar-in var(--motion-signature) var(--ease-out-expo) backwards;
+}
+.rc-hero__groups {
+  margin-top: var(--space-4);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+}
+.rc-hero__groups .rc-open {
+  color: var(--rose);
+  font-weight: 600;
+}
+.rc-hero__action {
+  margin-top: var(--space-4);
+  min-height: 44px;
+}
+.rc-hero .stat-strip__bar i {
+  animation-delay: 120ms;
+}
+
+/* — Tier 2: the course cards — */
+.rc-day {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.rc-day .meals-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+.rc-course {
+  position: relative;
+  background: var(--rc-ink-card);
+  border: 1px solid var(--rc-edge);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  padding: var(--space-4);
+  animation: rc-settle var(--motion-page) var(--ease-out-expo) backwards;
+  animation-delay: var(--d, 0ms);
+  transition: translate var(--motion-micro) var(--ease-out-expo);
+}
+.rc-course::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--rc-gold-hi), var(--rc-gold-deep));
+}
+.rc-course:active {
+  translate: 0 1px;
+}
+.meals-panel > .rc-course:nth-child(odd) {
+  rotate: 0.4deg;
+}
+.meals-panel > .rc-course:nth-child(even) {
+  rotate: -0.4deg;
+}
+.rc-course .meal-row__body {
+  animation: rc-settle var(--motion-page) var(--ease-out-expo) backwards;
+}
+.rc-prov {
+  margin-top: var(--space-2);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+}
+.rc-stamp {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  z-index: 2;
+  transform: rotate(-7deg);
+  border: var(--border-emphasis) solid var(--sage); /* M-294 (merge resolution): was 1.5px */
+  border-radius: 4px;
+  padding: var(--space-1) 9px;
+  background: rgba(11, 12, 15, 0.55);
+  color: var(--sage);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  animation: rc-stamp-in var(--motion-standard) var(--ease-out-expo) backwards;
+}
+/* NEXT: the largest course — gold edge, the halo's two pulses, the
+   anchor dish's photograph full-bleed across the head. */
+.rc-course--next {
+  border-color: rgba(220, 192, 143, 0.5);
+}
+.rc-course--next::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(220, 192, 143, 0.65);
+  border-radius: 14px;
+  pointer-events: none;
+  animation: rc-halo var(--motion-signature) var(--ease-out-expo) 2;
+}
+.rc-course__photo {
+  display: block;
+  width: calc(100% + 2 * var(--space-4));
+  max-width: none;
+  height: 198px;
+  object-fit: cover;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-3);
+  border-radius: 13px 13px 0 0;
+}
+.rc-nextmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: var(--space-1) 9px;
+  border: 1px solid rgba(220, 192, 143, 0.6);
+  border-radius: var(--radius-pill);
+  background: rgba(11, 12, 15, 0.5);
+  color: var(--gold-soft, var(--rc-gold-soft));
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+.rc-nextmark i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+/* The snack course is small and quiet by design. */
+.rc-course--snack {
+  padding: var(--space-3) var(--space-4);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.rc-course--snack .meal-row__thumb,
+.rc-course--snack .meal-row__petal {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-control);
+}
+.rc-course--snack .meal-row__title {
+  font-size: var(--text-section);
+}
+/* A later course waits muted; a logged one is done. */
+.rc-course--later .meal-row__thumb {
+  filter: saturate(0.45);
+  opacity: 0.75;
+}
+.rc-course--later .meal-row__title {
+  color: var(--text-secondary);
+}
+
+/* — Tier 3: the light cards (Balance, Index, Shelf) — */
+.rc-card--light {
+  background: var(--rc-ink-light);
+  border-color: rgba(236, 232, 225, 0.09);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+.rc-card--light::before {
+  display: none;
+}
+.rc-card--light .balance {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+.rc-card--light .balance__bars {
+  inline-size: 100%;
+  max-inline-size: 30rem;
+}
+.rc-card--light .bal-legend {
+  justify-content: center;
+}
+.rc-balgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px var(--space-4);
+  margin-top: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.rc-balitem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: 7px;
+  border-bottom: 1px dotted rgba(236, 232, 225, 0.14);
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.rc-balitem b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.rc-balitem .rc-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.rc-balitem.is-open {
+  color: var(--rose);
+}
+.rc-balitem.is-open .rc-dot {
+  background: none;
+  border: var(--border-emphasis) dashed var(--rose); /* M-294 (merge resolution): was 1.5px */
+}
+
+/* The Shelf in the light card: compact rows, the photograph a
+   thumbnail again (the redesign's shelf is a ledger, not plates). */
+.rc-shelf .nut-dish-card {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+.rc-shelf .nut-dish-card:hover {
+  transform: none;
+}
+.rc-shelf .nut-dish-card .nut-food-thumb {
+  width: 52px;
+  height: 52px;
+  aspect-ratio: auto;
+  border-radius: var(--radius-control);
+}
+.rc-shelf ul:has(> li > .nut-dish-card) {
+  grid-template-columns: 1fr;
+}
+
+/* — the Larder Index — */
+.rc-index__title {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  color: var(--foreground);
+  margin-bottom: var(--space-3);
+}
+.rc-index__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--muted-foreground);
+}
+.rc-index__search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--foreground);
+  font-size: var(--text-body);
+}
+.rc-index__rows {
+  margin-top: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.rc-irow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 2px;
+  border: 0;
+  border-bottom: 1px dotted rgba(236, 232, 225, 0.12);
+  background: none;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: translate var(--motion-micro) var(--ease-out-expo);
+}
+.rc-irow:active {
+  translate: 0 1px;
+}
+.rc-irow__name {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.rc-irow.is-on .rc-irow__name {
+  color: var(--gold-soft, var(--rc-gold-soft));
+}
+.rc-irow__src {
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: right;
+}
+.rc-irow__fig {
+  grid-column: 1 / -1;
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.rc-index__empty {
+  padding: var(--space-3) 2px;
+  font-size: var(--text-body);
+  color: var(--muted-foreground);
+}
+.rc-lockrow {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px dashed rgba(220, 192, 143, 0.4);
+  border-radius: var(--radius-control);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+}
+.rc-lockrow svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold);
+}
+.rc-detail {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(236, 232, 225, 0.09);
+}
+.rc-detail__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.rc-detail__head h4 {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  color: var(--foreground);
+}
+.rc-detail__head p {
+  margin-top: 2px;
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.rc-detail__big {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.rc-dgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+}
+.rc-dcell dt {
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-meta);
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.rc-dcell dd {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: var(--text-card);
+  color: var(--foreground);
+}
+.rc-detail__prov {
+  margin-top: var(--space-4);
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+}
+
+/* — Tier 3: the bare-ink sections (Log, Provisions, Fine Measures) — */
+.rc-bare {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-3);
+}
+.rc-measures__line {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+}
+.rc-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--foreground);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: translate var(--motion-micro) var(--ease-out-expo);
+}
+.rc-expand:active {
+  translate: 0 1px;
+}
+.rc-expand__chev {
+  transition: transform var(--motion-standard) var(--ease-out-expo);
+}
+.rc-expand__chev.is-open {
+  transform: rotate(180deg);
+}
+.rc-measures__body {
+  margin-top: var(--space-3);
+  animation: rc-settle var(--motion-page) var(--ease-out-expo) backwards;
+}
+
+/* — the Week strip — */
+.rc-weekstrip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: var(--space-3);
+}
+.rc-wcell {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--space-2) 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.rc-wcell b {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--foreground);
+}
+.rc-wcell.is-logged {
+  border-color: rgba(220, 192, 143, 0.45);
+}
+.rc-wcell.is-today {
+  border-color: var(--gold);
+  color: var(--gold-soft, var(--rc-gold-soft));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-strip,
+  .rc-card,
+  .rc-course,
+  .rc-course .meal-row__body,
+  .rc-stamp,
+  .rc-course--next::after,
+  .rc-hero .stat-strip__bar i,
+  .rc-measures__body {
+    animation: none;
+  }
+  .rc-expand__chev {
+    transition: none;
+  }
+}
+
+/* M-293 addendum — Provisions bare ink (the graded de-box steer):
+   the grocery section's own card chrome retires; the journey inside
+   (progress, tabs, aisles, shopping mode) is untouched, now standing
+   on the page surface between hairlines like the Log and Fine
+   Measures. */
+.rc-bare-sec {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+/* M-293 desktop composition (owner addition 2026-12-02 ~23:13 IST —
+   "Give the app build a desktop layout too"): at ≥1024px the
+   redesigned tab composes in two columns inside the shell's
+   container. The phone layout below the breakpoint is the approved
+   preview, untouched — nothing in this block applies there. The
+   hierarchy is the phone stack's, folded: the sticky strip rides
+   across the top of the content area (it stands outside the grid —
+   a sticky grid item cannot travel past its own row), the Day hero
+   and the course cards take the primary column, and the working
+   cards take the quieter, narrower right column in their stack
+   order. Type scale and spacing are the preview's; the columns cap
+   the measure so no card stretches into a wide ribbon. */
+@media (min-width: 1024px) {
+  .rc-plan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  .rc-plan-grid > * {
+    margin-top: 0;
+    min-width: 0;
+  }
+  .rc-plan-grid > .rc-hero,
+  .rc-plan-grid > .rc-day,
+  .rc-plan-grid > .nut-care {
+    grid-column: 1;
+  }
+  /* The water slot (the WaterBloom panel, or the morning-cup
+     fallback) is the grid's second child, after the hero. */
+  .rc-plan-grid > div:nth-child(2) {
+    grid-column: 1;
+  }
+  .rc-plan-grid > .rc-divider {
+    grid-column: 2;
+    margin-top: 0;
+  }
+  .rc-plan-grid > section[aria-label="Today's balance"],
+  .rc-plan-grid > section[aria-label="How today's plan was adjusted"] {
+    grid-column: 2;
+  }
+  /* The dishes view: the Shelf keeps the wide column, the Larder
+     Index the narrow one — the same primary/quiet pairing. */
+  div[data-nut-view="dishes"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    gap: var(--space-6);
+    align-items: start;
+  }
+  div[data-nut-view="dishes"] > * {
+    min-width: 0;
+    margin-top: 0;
+  }
+  /* Provisions is a bare-ink working section: on desktop it holds a
+     reading measure instead of stretching with the container. */
+  .rc-bare-sec {
+    max-inline-size: 46rem;
+  }
+}
+
+/* Merge resolution (M-293 onto M-294 main): the photo-lightbox rules are
+   main's — restored verbatim; the redesign dropped them while FoodPhoto
+   still renders the lightbox. */
+/* The photo lightbox: the dialog chrome below at a higher layer (a
+   photo can open from inside the add-food or credits sheets), with the
+   photograph large above its name and credit. The panel keeps the
+   sheet rule — capped at 88dvh, solid surface, page visible around it.
+   The lightbox is portaled to the document body (see FoodPhoto), so
+   its layer must clear every host it can open over: the add-food
+   sheet's chrome sits at 60, and a BloomSheet's backdrop and panel sit
+   at 2000/2001 — 2100 keeps the photograph above all of them.
+   pointer-events is restated because a modal BloomSheet locks the
+   body's pointer events off; the portaled lightbox is a body child
+   and must stay tappable above its host. */
+.nut-lightbox-backdrop {
+  z-index: 2100;
+  pointer-events: auto;
+}
+.nut-lightbox-panel {
+  width: 100%;
+  max-width: min(94vw, 640px);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
+  border-bottom: 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+  box-shadow: var(--elevation-dialog);
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .nut-lightbox-panel {
+    border-bottom: 1px solid color-mix(in oklab, var(--gold) 25%, transparent);
+    border-radius: var(--radius-dialog);
+  }
+}
+/* The one lightbox photograph rule, shared by both lightboxes: the
+   food lightbox's flex panel (the image takes the height the meta row
+   leaves, shrinking freely — min-height 0 — so the row is never
+   cropped) and the dish lightbox's in-sheet image (no flex parent;
+   the same 62dvh cap binds). Either way the photograph never exceeds
+   its panel's width, its height is capped, and the bitmap sits
+   centred inside its box, whole — contain, never cropped. */
+.nut-lightbox-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  max-height: 62dvh;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+  object-fit: contain;
+  object-position: center;
+}
+.nut-lightbox-meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);

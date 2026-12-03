@@ -187,7 +187,7 @@ export function ProgrammesSection() {
   const pastRuns = history.filter((p) => !activeProgress || p.run.id !== activeProgress.run.id);
 
   return (
-    <section className="nut-card nut-rise section" aria-label="Programmes">
+    <section className="nut-card nut-rise section spread" aria-label="Programmes">
       <div className="section-head">
         <div className="section-head__main">
           <h2 className="section-head__title mt-1.5">A structure for the weeks ahead</h2>

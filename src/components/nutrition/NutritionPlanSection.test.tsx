@@ -522,7 +522,15 @@ describe("NutritionPlanSection. N-UI plan panel", () => {
        slot's occasions are rows of their own now. */
     expect(screen.getAllByRole("button", { name: "Log meal" })).toHaveLength(plan.meals.length);
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Log meal" })[0]!);
+    /* M-293 RE-CONTRACT (the Recipe Cards): the courses render
+       priority-first, so the first "Log meal" in DOM order is the
+       NEXT course's, not plan.meals[0]'s. The behaviour pinned is
+       unchanged — the click now targets the first meal's own row. */
+    const firstRow = document.querySelector(`[id^="meal-${firstMeal.meal}"]`);
+    if (!firstRow) throw new Error("first meal's row did not render");
+    fireEvent.click(
+      within(firstRow as HTMLElement).getByRole("button", { name: "Log meal" }),
+    );
 
     const entries = readFoodLog().filter((e) => e.day === todayLocal());
     expect(entries).toHaveLength(expected);
