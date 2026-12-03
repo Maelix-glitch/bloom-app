@@ -52,7 +52,6 @@ export function SignedOutProfile({
         compact ? "py-4" : "pt-16",
       )}
     >
-      <p className="eyebrow mb-5">A little place that's yours</p>
       <h1
         className={cn(
           "display leading-tight text-balance",

@@ -182,9 +182,10 @@ describe("mood v6 guards — hero alignment (M-137)", () => {
     expect(quote.closest(".mm-hero-copy")).not.toBeNull();
   });
 
-  it("the mood eyebrow is sentence-case sans (no uppercase transform)", () => {
-    const block = STYLES_CSS.match(/\.mp-eyebrow\s*\{[^}]*\}/)?.[0] ?? "";
-    expect(block).not.toContain("text-transform: uppercase");
-    expect(block).toContain("font-weight: 500");
+  /* M-284 re-contract (owner order 2026-12-02): the mood eyebrow was
+     removed with the app-wide eyebrow system — the rule must not
+     return to the sheet. */
+  it("the mood eyebrow stays deleted (M-284)", () => {
+    expect(STYLES_CSS).not.toContain(".mp-eyebrow");
   });
 });

@@ -476,8 +476,8 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
       </p>
 
       <div className="nut-care-block">
-        <p className="nut-care-kicker">
-          <IconMoon className="nut-care-kicker-icon" /> Sleep
+        <p className="type-label mb-5 flex items-center gap-2">
+          <IconMoon className="nut-care-sleep-icon" /> Sleep
         </p>
         <p className="nut-care-figures">
           <span className="nut-care-fig nut-care-fig-bed" data-care="bedtime">

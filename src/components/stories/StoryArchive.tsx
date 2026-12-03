@@ -80,7 +80,6 @@ export function StoryArchive({
       <div className="mx-auto flex h-full w-full max-w-[640px] flex-col">
         <div className="flex items-center justify-between px-5 pt-[max(16px,env(safe-area-inset-top))]">
           <div>
-            <p className="eyebrow">Only you can see this</p>
             <h2 className="display mt-1 text-[24px]">Memory vault</h2>
           </div>
           <button

@@ -23,7 +23,6 @@ function TimelineImpl({ days }: { days: DayAggregate[] }) {
   return (
     <Panel className="p-6" glow="sky">
       <SectionHead
-        eyebrow="Chronology"
         title="Daily timeline"
         sub="Every check-in, in order. Pick a day to replay it."
         right={
@@ -50,7 +49,7 @@ function TimelineImpl({ days }: { days: DayAggregate[] }) {
         <>
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 rounded-[12px] border border-border bg-surface-2/50 px-5 py-4">
             <div>
-              <p className="eyebrow mb-1">{dayjs(active.date).format("dddd, MMMM D YYYY")}</p>
+              <p className="type-label mb-1">{dayjs(active.date).format("dddd, MMMM D YYYY")}</p>
               <p className="display text-[length:var(--text-section)]">
                 {moodLabel(active.mood)} · <span className="numeric">{active.mood.toFixed(2)}</span>
               </p>

@@ -468,7 +468,6 @@ export function GrocerySection() {
       aria-label="Grocery list and pantry"
     >
       <SectionHead
-        kicker="Grocery & pantry"
         title="Shopping for your plan"
         right={
           ok && ok.totalItems > 0 ? (
@@ -547,7 +546,7 @@ export function GrocerySection() {
                   <path className="shop-complete-check" d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </div>
-              <span className="shop-complete-eyebrow">Your shopping is complete</span>
+              <span className="type-label">Your shopping is complete</span>
               <h3 className="shop-complete-title">{total} items collected.</h3>
               <span className="shop-complete-line">
                 Everything you need for your meal plan is ready.

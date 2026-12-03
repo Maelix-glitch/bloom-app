@@ -223,7 +223,6 @@ export function FoodCaptureSheet({
       >
         <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-5 sm:px-7">
           <div>
-            <p className="eyebrow">Nutrition</p>
             <h2 className="mt-1.5 font-display text-[28px] leading-tight text-foreground">
               Log from a photo
             </h2>

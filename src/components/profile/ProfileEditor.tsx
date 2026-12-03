@@ -18,7 +18,6 @@ import {
   ListChecks,
   Loader2,
   Palette,
-  Sparkles,
   User,
   UserRound,
   X,
@@ -304,7 +303,7 @@ export function ProfileEditor({
               {/*
                 The photograph is the ground of this block; the gradient wash
                 in `.bedit-hero-art::after` keeps it behind the text so the
-                eyebrow, heading and avatar stay legible on top of it.
+                heading and avatar stay legible on top of it.
               */}
               <div className="bedit-hero-art" aria-hidden>
                 <img src={heroArt} alt="" />
@@ -340,9 +339,6 @@ export function ProfileEditor({
                 </div>
               </SheetItem>
 
-              <SheetItem>
-                <p className="bsheet-eyebrow mt-6">Edit your space</p>
-              </SheetItem>
               <SheetItem>
                 <h2 className="bsheet-h1 mt-2">Your profile</h2>
               </SheetItem>
@@ -720,7 +716,7 @@ export function ProfileEditor({
         {/* footer — the same Save, reachable without scrolling back up */}
         <div className="bedit-footer">
           <p className="bedit-footer-note flex items-center gap-2 text-[length:var(--text-caption)] text-faint">
-            <Sparkles className="size-3.5" aria-hidden /> Nothing is saved until you press Save.
+            Nothing is saved until you press Save.
           </p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={onClose} className="bsheet-ghost">

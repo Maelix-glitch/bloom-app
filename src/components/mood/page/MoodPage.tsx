@@ -36,11 +36,11 @@ import {
   Leaf,
   Loader2,
   Quote,
-  Sparkles,
   Sun,
   Zap,
 } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { NotificationBell } from "@/components/notifications/NotificationCenter";
 import heroWindow from "@/assets/mood/hero-window.jpg";
 import flowerBranch from "@/assets/mood/flower-branch.jpg";
@@ -380,7 +380,7 @@ function Hero({
 
       <div className="relative px-6 py-12 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
         <div className="mm-hero-copy max-w-xl">
-          <p className="mp-eyebrow">Mood tracker · {dateLine}</p>
+          <p className="type-label">Mood tracker · {dateLine}</p>
           <h1 className="mt-6 font-display text-3xl leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
             {selected ? (
               <>
@@ -470,6 +470,25 @@ function SectionHead({
   );
 }
 
+/* The Log panel's head glyph — Bloom's own mood mark, in the shape the
+ * shared SectionHead delegate passes to every panel icon. */
+function LogMoodIcon({
+  className,
+  strokeWidth,
+}: {
+  className?: string;
+  strokeWidth?: number;
+}) {
+  return (
+    <BloomIcon
+      name="mood"
+      size={20}
+      {...(strokeWidth !== undefined ? { strokeWidth } : {})}
+      className={className}
+    />
+  );
+}
+
 /* -------------------------------- log mood -------------------------------- */
 
 function LogMood({
@@ -493,7 +512,7 @@ function LogMood({
     <section className="mp-panel overflow-hidden" data-testid="mood-log">
       <div className="p-6 sm:p-9 lg:p-11">
         <SectionHead
-          icon={Sparkles}
+          icon={LogMoodIcon}
           title="Log your mood"
           subtitle="Take a moment. Be honest with yourself."
           action={

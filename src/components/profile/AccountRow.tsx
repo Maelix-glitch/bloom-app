@@ -21,11 +21,13 @@ import { useEffect, useMemo, useState } from "react";
 import {
   IconArchive,
   IconBell,
+  IconBloom,
   IconChevronRight,
   IconClock,
   IconDownload,
   IconDroplet,
   IconEye,
+  IconImage,
   IconLock,
   IconLogIn,
   IconLogOut,
@@ -35,7 +37,7 @@ import {
   IconShare,
   IconSmartphone,
   IconSound,
-  IconSparkles,
+  IconSprout,
   IconTrash,
   IconUser,
   IconVerified,
@@ -278,7 +280,7 @@ function PersonalizationSection() {
           stored answers already in it and resets nothing; leaving it
           early changes nothing either. */}
       <Row
-        icon={<IconSparkles />}
+        icon={<IconSprout />}
         label="See the welcome again"
         hint="The setup questions, with your answers filled in. Nothing is reset."
         testId="pf-row-welcome-replay"
@@ -386,7 +388,7 @@ function BadgesRow({ badges }: { badges: readonly MemberBadge[] }) {
   return (
     <div className="pf-row" data-testid="pf-row-badges">
       <span className="pf-row-icon" aria-hidden>
-        <IconSparkles />
+        <IconBloom />
       </span>
       <span className="pf-row-text">
         <span className="pf-row-label">Your badges</span>
@@ -437,7 +439,7 @@ export function ThemesRow() {
   return (
     <>
       <Row
-        icon={<IconSparkles />}
+        icon={<IconImage />}
         label="Theme"
         hint="The whole look: colours, surfaces and artwork"
         value={current?.title ?? "Bloom default"}
@@ -447,7 +449,6 @@ export function ThemesRow() {
       <BloomSheet open={open} onClose={() => setOpen(false)} title="Themes" size="lg">
         <SheetBody className="thg-sheet-body">
           <div className="thg-sheet-scroll">
-            <p className="bsheet-eyebrow">Appearance</p>
             <h3 className="thg-sheet-title">Themes</h3>
             <ThemesGallery
               themes={themes}

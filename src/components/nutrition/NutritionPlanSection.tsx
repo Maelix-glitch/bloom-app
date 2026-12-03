@@ -16,7 +16,7 @@
  * the explicit Suggest different meals tap.
  *
  * Brief v7 N5 (the shell): the plan renders as the day reads —
- * a header card (eyebrow, "Today's plan", the stat strip, the goal
+ * a header card ("Today's plan", the stat strip, the goal
  * control), the WaterBloom panel standing in the flow as the day's
  * companion, a day card holding the DayPath and the meal rows, then
  * Today's balance and How today's plan was adjusted (§7.1).
@@ -527,7 +527,7 @@ export function NutritionPlanSection() {
   if (composeStep !== null) {
     return (
       <section className="nut-card nut-rise section" aria-label="Your plan for today">
-        <SectionHead kicker="Your plan" title="Building your plan" />
+        <SectionHead title="Building your plan" />
         <div className="mt-2">
           <ul className="nut-compose-steps" role="status" aria-label="Building your plan">
             {COMPOSE_STEPS.map((label, i) => (
@@ -559,7 +559,7 @@ export function NutritionPlanSection() {
       <section className="nut-card nut-rise section" aria-label="Your plan for today">
         {refusal.kind === "safety_blocked" ? (
           <div className="mt-2">
-            <SectionHead kicker="Your plan" title="Bloom won't build a plan from these answers" />
+            <SectionHead title="Bloom won't build a plan from these answers" />
             {refusal.findings.map((finding) => (
               <p
                 key={finding.ruleId}
@@ -586,7 +586,6 @@ export function NutritionPlanSection() {
         ) : (
           <div className="mt-2">
             <SectionHead
-              kicker="Your plan"
               title="Not enough to build a plan Bloom can stand behind"
             />
             <p className="mt-2 text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
@@ -619,7 +618,7 @@ export function NutritionPlanSection() {
     return (
       <section className="nut-card nut-rise section" aria-label="Your plan for today">
         <div className="mt-2">
-          <SectionHead kicker="Your plan" title="A plan for your goal, built from your numbers" />
+          <SectionHead title="A plan for your goal, built from your numbers" />
           <p className="mt-2 max-w-[56ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
             Bloom computes your daily targets deterministically, no AI, no invented numbers, splits them across your meals, and builds each meal around a real dish from the dish
             library, its numbers computed from its ingredients and labelled with their source.
@@ -650,7 +649,6 @@ export function NutritionPlanSection() {
       <section className="nut-card nut-rise section" aria-label="Your plan for today">
         <div className="mt-2">
           <SectionHead
-            kicker="Your plan"
             title={<>This plan was made for {formatPlanDay(plan.day)}</>}
           />
           <p className="mt-2 max-w-[56ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
@@ -1099,7 +1097,7 @@ export function NutritionPlanSection() {
   };
 
   /* Brief v7 N3: a meal is a ROW in the one panel, hung on the day
-     path — eyebrow (the meal and the rail's word/time for it), the
+     path — a label (the meal and the rail's word/time for it), the
      serif title, ONE meta line (the meal's kcal once, its protein
      once, the anchor dish's cooking badge), and the fixed
      four-column macro table whose headers are the protected macro
@@ -1139,7 +1137,7 @@ export function NutritionPlanSection() {
     const stop = view.rail.find(
       (s) => s.meal === meal.meal && (s.occasion ?? undefined) === (meal.occasion ?? undefined),
     );
-    /* A snack occasion's eyebrow names the occasion — the same
+    /* A snack occasion's label names the occasion — the same
        words the timeline seats it under. */
     const mealWord = meal.occasion ? OCCASION_LABEL[meal.occasion] : MEAL_LABEL[meal.meal];
     /* The title: a dish-composed meal is titled by its anchor dish
@@ -1154,7 +1152,7 @@ export function NutritionPlanSection() {
       : null;
     const title = dishComposed ? anchorDisplay!.en : dishTitleFor(meal);
     const titleHindi = dishComposed ? anchorDisplay!.hindi : null;
-    const eyebrow = (
+    const mealLabel = (
       <>
         {mealWord}
         {stop ? (
@@ -1177,7 +1175,7 @@ export function NutritionPlanSection() {
         <div className="meal-row__head">
           {empty ? (
             <div className="meal-row__static">
-              <span className="meal-row__eyebrow">{eyebrow}</span>
+              <span className="meal-row__label">{mealLabel}</span>
               {mealNoteText ? <p className="meal-row__note">{mealNoteText}</p> : null}
             </div>
           ) : (
@@ -1191,7 +1189,7 @@ export function NutritionPlanSection() {
               >
                 {anchorPd ? <MealThumb dishId={anchorPd.dishId} /> : null}
                 <span className="meal-row__main">
-                  <span className="meal-row__eyebrow">{eyebrow}</span>
+                  <span className="meal-row__label">{mealLabel}</span>
                   {title ? (
                     <span className="meal-row__title">
                       {title}
@@ -1428,7 +1426,6 @@ export function NutritionPlanSection() {
           segmented control below (the one interactive statement,
           writing through usePlan.setGoal). */}
       <SectionHead
-        kicker="Your plan"
         title="Today's plan"
         right={
           <button

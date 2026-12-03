@@ -16,7 +16,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { Camera, Plus, Sparkles, Undo2, X } from "lucide-react";
+import { Camera, Plus, Undo2, X } from "lucide-react";
 
 import { FeelIn } from "@/components/system/FeelIn";
 import { Button } from "@/components/ui/button";
@@ -319,9 +319,8 @@ export function NutritionPage() {
       data-nut-view-active={isToday ? view : undefined}
     >
       <header className="nut-rise">
-        <p className="eyebrow">Nutrition</p>
         <h1 className="mt-2 font-display text-[clamp(30px,4.6vw,44px)] leading-[1.05] text-foreground">
-          What you eat, <em className="nut-gold-text">honestly labelled</em>
+          What you eat, honestly labelled
         </h1>
         <p className="mt-2.5 max-w-[58ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
           Every value carries its source. USDA reference data, your own packet labels, or a
@@ -445,9 +444,6 @@ export function NutritionPage() {
                keeps the full EmptyState — there the empty state IS
                the page's main content. */
             <div className="empty-row nut-rise mt-4" role="status">
-              <span className="empty-row-icon" aria-hidden>
-                <Sparkles className="size-4" />
-              </span>
               <p className="empty-row-text">
                 <strong>Nothing logged yet</strong>, when you log a food, it appears here with
                 its source attached, and your totals above start to move.

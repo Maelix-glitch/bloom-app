@@ -415,7 +415,6 @@ function AccountSettingsInner({
       <section id="pf-account-data" className="pf-section pf-jump" aria-label="Account and data">
         <div className="pf-section-head">
           <div>
-            <p className="pf-eyebrow">Account</p>
             <h2 className="pf-title">Account &amp; data</h2>
           </div>
         </div>
@@ -541,7 +540,6 @@ function AccountSettingsInner({
       >
         <div className="pf-section-head">
           <div>
-            <p className="pf-eyebrow">Control</p>
             <h2 className="pf-title">Sessions &amp; devices</h2>
           </div>
         </div>

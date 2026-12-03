@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, CircleAlert, RefreshCw, Sparkles } from "lucide-react";
+import { Check, CircleAlert, RefreshCw } from "lucide-react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -184,7 +184,6 @@ export function JourneyPage() {
 
         {claimable.length > 0 ? (
           <div className="pg-banner" role="status">
-            <Sparkles width={13} height={13} aria-hidden />
             {claimable.length === 1
               ? "One goal is complete and waiting for its points."
               : `${claimable.length} goals are complete and waiting for their points.`}
@@ -196,10 +195,6 @@ export function JourneyPage() {
           <section className="pg-section" id="pg-goals" aria-labelledby="pg-goals-title">
             <div className="pg-section-head">
               <div className="pg-section-head-left">
-                <p className="pg-eyebrow">
-                  <span className="pg-eyebrow-rule" aria-hidden />
-                  Active goals
-                </p>
                 <h2 id="pg-goals-title" className="pg-section-title">
                   What is in reach
                 </h2>
@@ -230,10 +225,6 @@ export function JourneyPage() {
           <section className="pg-section" aria-labelledby="pg-path-title">
             <div className="pg-section-head">
               <div className="pg-section-head-left">
-                <p className="pg-eyebrow">
-                  <span className="pg-eyebrow-rule" aria-hidden />
-                  The path
-                </p>
                 <h2 id="pg-path-title" className="pg-section-title">
                   Where you are walking
                 </h2>
@@ -265,10 +256,6 @@ export function JourneyPage() {
           <section className="pg-section" aria-labelledby="pg-hall-title">
             <div className="pg-section-head">
               <div className="pg-section-head-left">
-                <p className="pg-eyebrow">
-                  <span className="pg-eyebrow-rule" aria-hidden />
-                  Hall of crests
-                </p>
                 <h2 id="pg-hall-title" className="pg-section-title">
                   The insignia you carry
                 </h2>
@@ -300,10 +287,6 @@ export function JourneyPage() {
           <section className="pg-section" aria-labelledby="pg-ach-title">
             <div className="pg-section-head">
               <div className="pg-section-head-left">
-                <p className="pg-eyebrow">
-                  <span className="pg-eyebrow-rule" aria-hidden />
-                  Achievements
-                </p>
                 <h2 id="pg-ach-title" className="pg-section-title">
                   What you have done
                 </h2>
@@ -333,10 +316,6 @@ export function JourneyPage() {
           <section className="pg-section" aria-labelledby="pg-activity-title">
             <div className="pg-section-head">
               <div className="pg-section-head-left">
-                <p className="pg-eyebrow">
-                  <span className="pg-eyebrow-rule" aria-hidden />
-                  Point activity
-                </p>
                 <h2 id="pg-activity-title" className="pg-section-title">
                   How you earn
                 </h2>
@@ -360,10 +339,6 @@ export function JourneyPage() {
           <section className="pg-section" aria-labelledby="pg-archive-title">
             <div className="pg-section-head">
               <div className="pg-section-head-left">
-                <p className="pg-eyebrow">
-                  <span className="pg-eyebrow-rule" aria-hidden />
-                  Your milestones
-                </p>
                 <h2 id="pg-archive-title" className="pg-section-title">
                   The journey so far
                 </h2>
@@ -413,7 +388,6 @@ export function JourneyPage() {
       {float ? <PointsFloat points={float.points} label={float.label} /> : null}
       {note ? (
         <div className="pg-toast" role="status">
-          <Sparkles width={12} height={12} aria-hidden />
           {note}
         </div>
       ) : null}

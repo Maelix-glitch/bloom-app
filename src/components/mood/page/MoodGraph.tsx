@@ -506,7 +506,7 @@ function Reading({
   if (!node) {
     return (
       <aside className="mg-reading flex flex-col" aria-live="polite">
-        <p className="mp-eyebrow">Reading</p>
+        <p className="type-label">Reading</p>
         {graph.days === 0 ? (
           <>
             <p className="mt-4 font-display text-xl leading-snug text-foreground">
@@ -558,7 +558,7 @@ function Reading({
     <aside className="mg-reading flex flex-col" aria-live="polite">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="mp-eyebrow">
+          <p className="type-label">
             {node.kind === "hub" ? "Centre" : node.kind === "signal" ? "Signal" : "Emotion"}
           </p>
           <p className="mt-3 font-display text-2xl leading-tight text-foreground">{node.label}</p>

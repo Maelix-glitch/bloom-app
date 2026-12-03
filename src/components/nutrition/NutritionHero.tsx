@@ -176,16 +176,16 @@ export function NutritionHero({
      (M-126) and lives in exactly one place on the card. */
   const headline = empty ? (
     <>
-      A blank page, <em className="nut-gold-text">ready.</em>
+      A blank page, ready.
     </>
   ) : targets && comparison.kcalRemaining !== null ? (
     comparison.kcalRemaining > 0 ? (
       <>
-        Still <em className="nut-gold-text">room</em> to enjoy
+        Still room to enjoy
       </>
     ) : comparison.kcalRemaining === 0 ? (
       <>
-        Right at your <em className="nut-gold-text">guide.</em>
+        Right at your guide.
       </>
     ) : (
       <>Past your guide {day === today ? "today" : "that day"}</>
@@ -239,7 +239,7 @@ export function NutritionHero({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">{dayLabel(day, today)}</p>
+          <p className="type-label">{dayLabel(day, today)}</p>
           <h2 className="mt-2 font-display text-[34px] leading-[1.08] text-foreground">
             {headline}
           </h2>

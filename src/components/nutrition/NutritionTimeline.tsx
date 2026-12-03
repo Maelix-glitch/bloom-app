@@ -226,7 +226,7 @@ export function NutritionTimeline({
 
                           {swapsOpen ? (
                             <div className="nut-swaps nut-fade mt-3">
-                              <p className="eyebrow">
+                              <p className="type-label">
                                 Calorie-matched swaps · more {focus}
                               </p>
                               {options.length === 0 ? (

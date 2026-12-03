@@ -365,7 +365,7 @@ export function ProfileHero({
                 bio field's placeholder carries it. */}
             {identity.bio ? <p className="pf-bio">{identity.bio}</p> : null}
             {completion.show ? (
-              <p className="pf-eyebrow mt-2">
+              <p className="type-label mt-2">
                 profile {completion.done} of {completion.total} complete
               </p>
             ) : null}

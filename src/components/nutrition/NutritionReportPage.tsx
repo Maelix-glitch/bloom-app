@@ -160,9 +160,8 @@ export function NutritionReportPage({ endDay }: { endDay: string }) {
       </div>
 
       <header className="mt-6">
-        <p className="eyebrow">Clinician report</p>
         <h1 className="mt-2 font-display text-[clamp(28px,4vw,38px)] leading-[1.08] text-foreground">
-          Seven days of intake, <em className="nut-gold-text">with sources</em>
+          Seven days of intake, with sources
         </h1>
         <p className="mt-2 text-[length:var(--text-callout)] text-muted-foreground">
           {longDate(start)} to {longDate(end)} · from your Bloom food log
@@ -170,7 +169,7 @@ export function NutritionReportPage({ endDay }: { endDay: string }) {
       </header>
 
       <section className="nut-card mt-6" aria-label="Profile and guides">
-        <h2 className="eyebrow">Profile &amp; guides</h2>
+        <h2 className="type-label">Profile &amp; guides</h2>
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
           {guides.map((guide) => (
             <div key={guide.label}>
@@ -190,7 +189,7 @@ export function NutritionReportPage({ endDay }: { endDay: string }) {
       </section>
 
       <section className="nut-card mt-4" aria-label="Daily intake">
-        <h2 className="eyebrow">Daily intake</h2>
+        <h2 className="type-label">Daily intake</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="nut-report-table">
             <thead>
@@ -272,7 +271,7 @@ export function NutritionReportPage({ endDay }: { endDay: string }) {
       </section>
 
       <section className="nut-card mt-4" aria-label="Data provenance">
-        <h2 className="eyebrow">Data provenance</h2>
+        <h2 className="type-label">Data provenance</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {provenanceCards.map((card) => (
             <article

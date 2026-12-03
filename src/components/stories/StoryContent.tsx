@@ -167,7 +167,7 @@ export function StoryContent({
             </p>
           ) : null}
 
-          <p className="eyebrow mt-2">{meta.label}</p>
+          <p className="type-label mt-2">{meta.label}</p>
         </div>
       ) : story.title ? (
         <figcaption

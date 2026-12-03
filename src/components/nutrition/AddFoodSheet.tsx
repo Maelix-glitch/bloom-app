@@ -242,7 +242,6 @@ export function LogDialog({
               </button>
             ) : null}
             <div>
-              <p className="eyebrow">Nutrition</p>
               <h2 className="mt-1.5 font-display text-[28px] leading-tight text-foreground">
                 {title}
               </h2>

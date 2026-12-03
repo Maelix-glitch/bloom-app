@@ -158,7 +158,7 @@ export function JourneyHero({
         <div className="pg-plate">
           <span className="pg-plate-flank" aria-hidden />
           <span className="pg-plate-gem" aria-hidden />
-          <p className="pg-eyebrow pg-plate-eyebrow">Your journey</p>
+          <p className="type-label">Your journey</p>
           <span className="pg-plate-flank pg-plate-flank-r" aria-hidden />
         </div>
         <h1 id="pg-journey-title" className="pg-title pg-hero-title">
@@ -282,10 +282,7 @@ export function JourneyHero({
       {nextMilestone ? (
         <div className="pg-next">
           <div className="pg-next-main">
-            <p className="pg-eyebrow">
-              <span className="pg-eyebrow-rule" aria-hidden />
-              Your next milestone
-            </p>
+            <p className="type-label">Your next milestone</p>
             <p className="pg-next-title">{nextMilestone.goal.title}</p>
           </div>
 

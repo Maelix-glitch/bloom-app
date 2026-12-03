@@ -123,7 +123,6 @@ export function NutritionTodayCard() {
           </span>
           <div className="min-w-0 flex-1">
             <SectionHead
-              kicker="Nutrition"
               title={
                 hasData
                   ? targets
@@ -212,7 +211,6 @@ export function NutritionProfileCard() {
     <div className="pf-card pf-card--pad">
       <div className="pf-section-head">
         <div>
-          <p className="pf-eyebrow">Nutrition</p>
           <h2 className="pf-title">Food &amp; your target</h2>
         </div>
       </div>

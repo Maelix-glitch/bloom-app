@@ -58,24 +58,21 @@ export function Panel({
 /**
  * Mood's section head — a delegate to the one shared SectionHead
  * (Final Audit F-17, M-204): same props its callers already use, the
- * shared kicker + Fraunces title + subline treatment underneath. The
+ * shared Fraunces title + subline treatment underneath. The
  * mb-6 the panels below it were composed against rides along as the
  * root's extra class.
  */
 export function SectionHead({
-  eyebrow,
   title,
   sub,
   right,
 }: {
-  eyebrow?: string;
   title: string;
   sub?: string;
   right?: ReactNode;
 }) {
   return (
     <SharedSectionHead
-      kicker={eyebrow}
       title={title}
       subline={sub}
       right={right}
@@ -185,7 +182,7 @@ export function Metric({
 }) {
   return (
     <div className="group relative flex flex-col gap-2 p-5">
-      <p className="eyebrow">{label}</p>
+      <p className="type-label">{label}</p>
       <p className="numeric flex items-baseline gap-1 text-[30px] leading-none">
         <span className={accentText[accent]}>
           {raw ?? (typeof value === "number" ? <CountUp value={value} decimals={decimals} /> : "-")}
