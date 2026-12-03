@@ -12,7 +12,9 @@
  *
  * Scenes exist ONLY where the owner's glass law allows them: the
  * invitation gate, the Welcome flow, the Overview hero, the Mood
- * hero. Sheets and modal panels stay solid (the census in
+ * hero — and, by the owner's direct order of 2026-12-03 (M-297),
+ * the desktop sidebar's scroll region, over the rail's own art.
+ * Sheets and modal panels stay solid (the census in
  * glass.guard.test.tsx keeps them so); the orb, dock and top bar are
  * not scenes and keep the CSS material.
  */
@@ -75,6 +77,19 @@ liquid-glass.ov-scene::part(content) {
   }
 }
 
+/* The sidebar scene (M-297): the scene fills the rail's scroll
+   region as a plain block — the brand, nav, points card and Profile
+   link stack inside it exactly as they did on the rail's solid
+   ground. The host's own background stands down to transparent so
+   the rail's solid --sidebar (M-223) remains the fallback ground;
+   in WebGL mode the library paints the rail's art (dim 0.75)
+   behind the panes. */
+liquid-glass.sb-scene {
+  display: block;
+  width: 100%;
+  background: transparent;
+}
+
 /* The rank strip becomes a wide lens: a radius for the shader to
    follow and a breath of padding, pulled out by the same amount so
    the words never move. */
@@ -118,9 +133,12 @@ liquid-glass.lg-scene[data-renderer="webgl"] [glass] .bloom-icon-btn {
   backdrop-filter: none;
 }
 /* The chosen answer keeps its weight in WebGL mode as a dark lens —
-   the shader tints the pane ink-deep while its gold words stay. */
+   the shader tints the pane ink-deep while its gold words stay.
+   M-297: the rail's active destination (aria-current) takes the
+   same dark lens, so the current page stays legible over the art. */
 liquid-glass.lg-scene[data-renderer="webgl"] [glass][data-on="true"],
-liquid-glass.lg-scene[data-renderer="webgl"] [glass][aria-pressed="true"] {
+liquid-glass.lg-scene[data-renderer="webgl"] [glass][aria-pressed="true"],
+liquid-glass.lg-scene[data-renderer="webgl"] [glass][aria-current="page"] {
   --glass-tint: rgba(10, 11, 14, 0.66);
 }
 
@@ -199,4 +217,26 @@ liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].bloom-bell-wrap {
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* The rail's panes in fallback (M-297): the library's generic frost
+   stands down and the rail's own dress is re-asserted state for
+   state — clear at rest, the 4% hover wash, and the active
+   destination's tint step with its rim (the M-223 winning values
+   from styles.css, mirrored so the two can never drift apart in
+   effect). The fallback is the material the rail already had. */
+liquid-glass.sb-scene:not([data-renderer="webgl"]) [glass].sb-pane {
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+liquid-glass.sb-scene:not([data-renderer="webgl"]) [glass].sb-pane:hover {
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+liquid-glass.sb-scene:not([data-renderer="webgl"]) [glass].sb-pane[aria-current="page"] {
+  background-color: var(--lg-fallback);
+  background-color: var(--lg-tint);
+  box-shadow: var(--lg-rim-soft);
 }

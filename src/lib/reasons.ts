@@ -1034,3 +1034,36 @@ export function measuresSummary(count: number, closest: string | null, lowest: s
   if (closest === null || lowest === null || closest === lowest) return `${head}.`;
   return `${head}, ${closest.toLowerCase()} closest, ${lowest.toLowerCase()} lowest.`;
 }
+
+/* --------------------- M-299: Today's focus copy --------------------- */
+
+/**
+ * The Today's focus card (M-299): the Overview hero's one next
+ * meaningful action, chosen by the deterministic selector in
+ * lib/home/todaysFocus.ts from the person's real state. The words
+ * live here; the selector returns kinds and facts only. No action
+ * is worded that the state does not support: the all-done kind
+ * carries a line and no action at all.
+ */
+export const todaysFocusCopy = {
+  kicker: "Today's focus",
+  createPlan: {
+    title: "No plan for today yet",
+    line: "Your plan is built from your Assessment and your recent logged days.",
+    action: "Create today's plan",
+  },
+  nextMeal: (label: string, dishName: string) => ({
+    title: `${label} is next`,
+    line: dishName,
+    action: `Log ${label.toLowerCase()}`,
+  }),
+  logMood: {
+    title: "How does today feel?",
+    line: "Your mood is not on today's record yet.",
+    action: "Log today's mood",
+  },
+  allDone: {
+    title: "Today is on the record",
+    line: "Your plan is logged and your mood is noted. Nothing else is owed today.",
+  },
+} as const;

@@ -518,26 +518,9 @@
   color: var(--ci-text-soft);
 }
 
-.at-body-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 38px;
-  margin-top: var(--space-4);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--ci-hair-strong, color-mix(in oklab, var(--foreground) 0.16, transparent));
-  border-radius: var(--radius-pill);
-  color: var(--ci-text-soft);
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-body);
-  text-decoration: none;
-  transition: border-color var(--motion-standard) var(--ease-out-expo), color var(--motion-standard) var(--ease-out-expo);
-}
-
-.at-body-link:hover {
-  border-color: var(--accent-solid, var(--primary));
-  color: var(--ci-text);
-}
+/* M-298: the .at-body-link rules are gone with the link itself —
+   the Body & daily targets section it led to no longer mounts on
+   Trackers. */
 
 .at-board {
   display: grid;
@@ -1994,10 +1977,6 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
     gap: var(--space-2);
   }
 
-  .at-body-link {
-    min-height: 44px;
-  }
-
   .tk2-row-action {
     min-width: 44px;
     min-height: 44px;
@@ -2900,9 +2879,6 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
  */
 .at-territory-actions button {
   min-width: 44px;
-  min-height: 44px;
-}
-.at-body-link {
   min-height: 44px;
 }
 .tk2-active-toggle {

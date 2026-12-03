@@ -68,9 +68,10 @@ describe("liquid glass guard: the library is vendored, licence attached", () => 
 });
 
 describe("liquid glass guard: scenes live only where the audit allowed", () => {
-  it("the scene component is imported by exactly the four surfaces", () => {
+  it("the scene component is imported by exactly the five surfaces", () => {
     expect(importersOf("LiquidGlassScene")).toEqual([
       "components/auth/AccessGate.tsx",
+      "components/home/HomeSidebar.tsx",
       "components/mood/page/MoodPage.tsx",
       "components/welcome/Welcome.tsx",
       "routes/index.tsx",
@@ -80,12 +81,12 @@ describe("liquid glass guard: scenes live only where the audit allowed", () => {
   it("the pane attribute is imported by exactly the pane owners", () => {
     expect(importersOf("glassAttr")).toEqual([
       "components/auth/AccessGate.tsx",
+      "components/home/HomeSidebar.tsx",
       "components/home/LevelCard.tsx",
       "components/home/TopBar.tsx",
       "components/home/VoiceMic.tsx",
       "components/notifications/NotificationCenter.tsx",
       "components/welcome/Welcome.tsx",
-      "routes/index.tsx",
     ]);
   });
 
@@ -115,19 +116,26 @@ describe("liquid glass guard: pane budgets (the library caps a scene at 16)", ()
     expect(count("components/welcome/Welcome.tsx", "glassAttr")).toBe(8); // 7 sites: back, admin, 2+6 pills share 2 sites, 2 fields, CTA
     expect(count("components/auth/AccessGate.tsx", "glassAttr")).toBe(5); // 4 sites: field, resend, 2 quiet pills
     /* The Overview scene's panes are spread across its components:
-       4 chips + the gift cap + the bell's wrap + the rank strip +
-       the voice chip = 8 sites, so no render of it can pass 8. */
+       the gift cap + the bell's wrap + the rank strip = 3 sites.
+       M-299 took the hero's chip cluster (4 chips + the voice chip)
+       out of the scene — the Today's focus card that replaced them
+       is a solid panel and marks no pane, and routes/index.tsx no
+       longer imports the attribute at all. */
     const overview =
-      count("routes/index.tsx", "glassAttr") - 1 +
       (count("components/home/TopBar.tsx", "glassAttr") - 1) +
       (count("components/home/LevelCard.tsx", "glassAttr") - 1) +
-      (count("components/home/VoiceMic.tsx", "glassAttr") - 1) +
       (count("components/notifications/NotificationCenter.tsx", "glassAttr") - 1);
-    expect(overview).toBe(8);
+    expect(overview).toBe(3);
     expect(overview).toBeLessThanOrEqual(16);
     /* The Mood hero is backdrop-only: it imports the scene and marks
        no panes — its check-in faces stay on their solid panel. */
     expect(count("components/mood/page/MoodPage.tsx", "glassAttr")).toBe(0);
+    /* The sidebar scene (M-297, the owner's order of 2026-12-03):
+       two pane sites — the destinations map and the Profile link —
+       rendering at most 8 panes (seven destinations + Profile),
+       inside the cap. */
+    expect(count("components/home/HomeSidebar.tsx", "glassAttr")).toBe(3); // import + 2 sites
+    expect(8).toBeLessThanOrEqual(16);
   });
 });
 

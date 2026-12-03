@@ -5,7 +5,9 @@
  *  · the product tagline renders ONCE on Today (the sidebar keeps it);
  *  · the hero's second line is a sans support line, and the hero art is
  *    decorative — no caption competing with the H1;
- *  · every hero action, voice included, wears the one `.home-chip` style;
+ *  · the hero carries ONE action surface: M-299 supersedes M-117's
+ *    chip cluster — the Today's focus card stands where the chips
+ *    were, and no `.home-chip` renders in the hero any more;
  *  · the Growth card speaks in points and within-level figures from
  *    `rankFor` — no percent ring, no "there", no rose;
  *  · the starting-point card is a one-line summary with its full text
@@ -104,12 +106,16 @@ describe("today v6 guard: hero (M-116, M-117)", () => {
     expect(index).not.toContain("font-display text-xl");
   });
 
-  it("gives every hero action the one home-chip style, voice included", () => {
+  it("the hero's one action surface is the Today's focus card (M-299)", () => {
     const index = read("routes/index.tsx");
-    expect(index).not.toContain("home-chip--");
-    expect(index).toContain('<VoiceMic presentation="chip" />');
-    const voice = read("components/home/VoiceMic.tsx");
-    expect(voice).toContain("home-chip");
+    /* M-117's chip cluster is gone from the hero — no home-chip
+       renders there, and the voice chip with it (voice keeps its
+       home in the orb). The focus card stands in its place, fed by
+       the pure selector. */
+    expect(index).not.toContain("home-chip");
+    expect(index).not.toContain('<VoiceMic presentation="chip" />');
+    expect(index).toContain("<TodaysFocusCard");
+    expect(index).toContain("todaysFocus({");
   });
 });
 

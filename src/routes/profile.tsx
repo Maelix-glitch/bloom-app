@@ -67,6 +67,7 @@ import {
 import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { PrivacySheet } from "@/components/profile/PrivacySheet";
 import { LabReportsSection } from "@/components/profile/LabReportsSection";
+import { BodySection } from "@/components/profile/BodySection";
 import { GettingStartedCard } from "@/components/profile/GettingStartedCard";
 import { PublicProfileView } from "@/components/profile/PublicProfileView";
 import { RecordGrid, RecordNumbers, TrackedThings } from "@/components/profile/RecordBlock";
@@ -629,6 +630,16 @@ function ProfilePage() {
                     first step anchors here. */}
                 <section id="pf-assessment" className="pf-section pf-anchor-jump" aria-label="Assessment">
                   <AssessmentProfileCard />
+                </section>
+
+                {/* M-300: Your body — the four body inputs re-homed
+                    from Trackers (M-298's open item; owner decision
+                    2026-12-03 ~22:21 IST): the body editor, the
+                    weigh-in logger and history, the hot-day water
+                    switch and the clear-body-data control, beside
+                    the starting point they feed. */}
+                <section className="pf-section" aria-label="Your body">
+                  <BodySection />
                 </section>
 
                 {/* W4-3: Nutrition's permanent home on Profile, beside the
