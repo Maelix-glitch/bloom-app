@@ -459,9 +459,11 @@ function TodayPage() {
                     ? `${trackers.analysis.goalsMetToday} of 6 goals met`
                     : "Log today's metrics"}
                 </button>
-                <Link to="/trackers" hash="body-tools" {...glassAttr} className="home-chip">
-                  BMI &amp; daily targets
-                </Link>
+                {/* M-298: the "BMI & daily targets" chip led to the
+                    Body & daily targets section removed from Trackers
+                    by this slice — the chip goes with it, so no dead
+                    navigation ships. (Slice D replaces this whole
+                    chip row with the Today's focus card.) */}
                 <Link to="/report" {...glassAttr} className="home-chip">
                   Weekly report
                 </Link>

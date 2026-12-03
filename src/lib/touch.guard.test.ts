@@ -175,7 +175,8 @@ const GROWN: [string, string, ("height" | "width")[]][] = [
   ["styles/stories.css", ".se-mini-btn", ["height"]],
   ["styles/stories.css", ".se-palette-chip", ["height"]],
   ["styles/trackers.css", ".at-territory-actions button", ["height", "width"]],
-  ["styles/trackers.css", ".at-body-link", ["height"]],
+  /* M-298: the .at-body-link entry leaves with the link and the
+     section it led to (removed from Trackers). */
   ["styles/trackers.css", ".tk2-active-toggle", ["height"]],
   /* M-295: the nut-chip CONTROL form (button/a) holds the floor; the
      label form is pinned separately in LABELS below. */
