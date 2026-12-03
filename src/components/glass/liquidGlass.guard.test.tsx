@@ -87,7 +87,6 @@ describe("liquid glass guard: scenes live only where the audit allowed", () => {
       "components/home/VoiceMic.tsx",
       "components/notifications/NotificationCenter.tsx",
       "components/welcome/Welcome.tsx",
-      "routes/index.tsx",
     ]);
   });
 
@@ -117,16 +116,16 @@ describe("liquid glass guard: pane budgets (the library caps a scene at 16)", ()
     expect(count("components/welcome/Welcome.tsx", "glassAttr")).toBe(8); // 7 sites: back, admin, 2+6 pills share 2 sites, 2 fields, CTA
     expect(count("components/auth/AccessGate.tsx", "glassAttr")).toBe(5); // 4 sites: field, resend, 2 quiet pills
     /* The Overview scene's panes are spread across its components:
-       3 chips (M-298 took the BMI chip with the Trackers section it
-       led to) + the gift cap + the bell's wrap + the rank strip +
-       the voice chip = 7 sites, so no render of it can pass 7. */
+       the gift cap + the bell's wrap + the rank strip = 3 sites.
+       M-299 took the hero's chip cluster (4 chips + the voice chip)
+       out of the scene — the Today's focus card that replaced them
+       is a solid panel and marks no pane, and routes/index.tsx no
+       longer imports the attribute at all. */
     const overview =
-      count("routes/index.tsx", "glassAttr") - 1 +
       (count("components/home/TopBar.tsx", "glassAttr") - 1) +
       (count("components/home/LevelCard.tsx", "glassAttr") - 1) +
-      (count("components/home/VoiceMic.tsx", "glassAttr") - 1) +
       (count("components/notifications/NotificationCenter.tsx", "glassAttr") - 1);
-    expect(overview).toBe(7);
+    expect(overview).toBe(3);
     expect(overview).toBeLessThanOrEqual(16);
     /* The Mood hero is backdrop-only: it imports the scene and marks
        no panes — its check-in faces stay on their solid panel. */

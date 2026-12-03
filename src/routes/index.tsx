@@ -4,17 +4,20 @@ import { Leaf } from "lucide-react";
 
 import { useEverReady } from "@/hooks/useEverReady";
 import { HabitsSection } from "@/components/home/HabitsSection";
-import { VoiceMic } from "@/components/home/VoiceMic";
 import { HabitUndo } from "@/components/home/HabitUndo";
 import { AssessmentPromptCard } from "@/components/assessment/AssessmentEntry";
-import { NutritionTodayCard } from "@/components/nutrition/NutritionEntryCards";
+import {
+  NutritionTodayCard,
+  nextUnloggedPlanMeal,
+} from "@/components/nutrition/NutritionEntryCards";
+import { TodaysFocusCard } from "@/components/home/TodaysFocusCard";
 import { ChangesCard, StatTiles } from "@/components/home/OverviewBand";
 import { FirstBloomJourney } from "@/components/home/FirstBloomJourney";
 import { LevelCard, LevelStrip } from "@/components/home/LevelCard";
 import { TodayStoryCard } from "@/components/home/TodayStoryCard";
 import { MoodCard } from "@/components/home/MoodCard";
 import { TopBar } from "@/components/home/TopBar";
-import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
+import { LiquidGlassScene } from "@/components/glass/LiquidGlassScene";
 import { FeelIn, useFeelIn } from "@/components/system/FeelIn";
 import { WeekChart } from "@/components/home/WeekChart";
 import { ConnectionConstellation } from "@/components/home/ConnectionConstellation";
@@ -35,6 +38,10 @@ import { AddHabitModal } from "@/components/tk/AddHabitModal";
 import { useTrackers } from "@/hooks/useTrackers";
 import { useHabits } from "@/hooks/useHabits";
 import { useNutrition } from "@/hooks/useNutrition";
+import { usePlan } from "@/hooks/usePlan";
+import { PLAN_LOG_KEY, parsePlanLogValue } from "@/lib/nutrition/planLog";
+import { usePrefValue } from "@/lib/prefsStore";
+import { todaysFocus } from "@/lib/home/todaysFocus";
 import { useBodyProfile } from "@/hooks/useBodyProfile";
 import { usePeriodLog } from "@/hooks/usePeriodLog";
 import { cycleDayKeys, signalsOf } from "@/lib/profile/record";
@@ -56,6 +63,8 @@ import { genuineFirstDay, sublineFor } from "@/lib/home/subline";
 import { localDay } from "@/lib/localDay";
 import { offlineNotice } from "@/lib/offline/syncState";
 import { useConnectivity } from "@/lib/offline/useConnectivity";
+
+const NO_PLAN_LOG: Record<string, string> = {};
 
 const TITLE = "Bloom - Today";
 const DESCRIPTION =
@@ -158,6 +167,27 @@ function TodayPage() {
   const firstName = displayName ? displayName.split(" ")[0]! : null;
 
   const moodEntry = useMemo(() => moodToday(mood.entries, today), [mood.entries, today]);
+
+  /* M-299: the hero's one next meaningful action, from the same
+     reads NutritionTodayCard makes below — the plan store, the
+     plan-log record and today's mood. The selector
+     (lib/home/todaysFocus.ts) is pure and deterministic; a refused
+     plan offers no plan action, and an outdated plan still counts
+     as the day's plan (Nutrition itself surfaces its staleness). */
+  const plan = usePlan();
+  const planLog = usePrefValue(PLAN_LOG_KEY, parsePlanLogValue, NO_PLAN_LOG);
+  const focusPlan =
+    plan.state.kind === "ready" || plan.state.kind === "outdated" ? plan.state.plan : null;
+  const focus = todaysFocus({
+    planAvailability:
+      plan.state.kind === "can_generate"
+        ? "none"
+        : plan.state.kind === "refused"
+          ? "refused"
+          : "exists",
+    nextMeal: nextUnloggedPlanMeal(focusPlan, nutrition.entries, planLog ?? {}),
+    moodLogged: moodEntry !== null,
+  });
 
   /* When editing a habit, its tick history may know a usual finish time —
      offered once as a reminder suggestion, never set silently. */
@@ -446,34 +476,19 @@ function TodayPage() {
                   under the greeting. Desktop's hero is unchanged (the
                   strip never renders at lg). */}
               <LevelStrip />
-              {/* ONE action style (brief v6, M-117): every hero action —
-                  mood, metrics, BMI, the weekly report, and voice — is
-                  the same `.home-chip`. State lives in the label, never
-                  in a second visual style. */}
-              <div className="mt-5 flex flex-wrap gap-2">
-                <button type="button" {...glassAttr} onClick={() => setMoodOpen(true)} className="home-chip">
-                  {moodEntry ? `Mood ${Math.round(moodEntry.mood)}/10 logged` : "Log today's mood"}
-                </button>
-                <button type="button" {...glassAttr} onClick={() => setMetricsOpen(true)} className="home-chip">
-                  {trackers.analysis.goalsMetToday > 0
-                    ? `${trackers.analysis.goalsMetToday} of 6 goals met`
-                    : "Log today's metrics"}
-                </button>
-                {/* M-298: the "BMI & daily targets" chip led to the
-                    Body & daily targets section removed from Trackers
-                    by this slice — the chip goes with it, so no dead
-                    navigation ships. (Slice D replaces this whole
-                    chip row with the Today's focus card.) */}
-                <Link to="/report" {...glassAttr} className="home-chip">
-                  Weekly report
-                </Link>
-                {/* Voice-First India (System 11): speak a command, confirm
-                    the chip, and only then does anything happen. It sits
-                    in the cluster as the same-style chip; where the
-                    browser has no speech recognition it renders one
-                    honest line instead. */}
-                <VoiceMic presentation="chip" />
-              </div>
+              {/* M-299 (owner order 2026-12-03): the hero's frosted
+                  chip row (M-117's cluster — mood, metrics, BMI,
+                  weekly report, voice) is REPLACED by one Today's
+                  focus card: the next meaningful action from the
+                  person's real state, on a solid panel inside the
+                  scene. Nothing the chips reached is lost: mood and
+                  metrics keep their composers (the Mood card and the
+                  bands below open them, and the focus card itself
+                  offers mood when it is the next step), the weekly
+                  report keeps its own route in the nav, and voice
+                  keeps its home in the orb. The BMI chip's target
+                  section left Trackers in M-298. */}
+              <TodaysFocusCard focus={focus} onLogMood={() => setMoodOpen(true)} />
               {space.authState === "signed-out" ? (
                 <p className="mt-4 text-[length:var(--text-caption)] text-muted-foreground">
                   You're browsing on this device only.{" "}
