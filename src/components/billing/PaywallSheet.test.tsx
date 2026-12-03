@@ -117,8 +117,12 @@ describe("PaywallHost + PaywallSheet", () => {
       requestPaywall("coach_credits");
     });
 
-    /* Design A's own head (owner-approved preview, 2026-11-23). */
-    expect(screen.getByText("Bloom Membership")).toBeTruthy();
+    /* Design A's own head (owner-approved preview, 2026-11-23).
+       M-284 re-contract: the head's "Bloom Membership" eyebrow line was
+       removed with the app-wide eyebrow system on the owner's order;
+       the head is now the orb and the serif title alone, and the
+       eyebrow words must not return. */
+    expect(screen.queryByText("Bloom Membership")).toBeNull();
     expect(document.querySelector(".bill-a-title")!.textContent).toContain("full bloom.");
     expect(screen.getByText(/Choose how much of Bloom you want/)).toBeTruthy();
     /* The context's specific headline still opens the story, in the

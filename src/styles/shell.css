@@ -314,7 +314,7 @@
     justify-content: center;
     min-width: 19px;
     height: 19px;
-    padding-inline: 5.5px;
+    padding-inline: var(--space-1);
     border-radius: var(--radius-pill);
     --badge-hi: #f8e0a4;
     --badge-mid: #efbe60;
@@ -477,14 +477,14 @@
 .ncenter-hero {
   --photo-r: 28px;
   position: relative;
-  padding: 26px 26px 6px;
+  padding: var(--space-6) var(--space-6) var(--space-2);
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--photo-r) var(--photo-r) 0 0;
 }
 @media (max-width: 640px) {
   .ncenter-hero {
-    padding: 36px var(--space-5) var(--space-1);
+    padding: var(--space-8) var(--space-5) var(--space-1);
   }
 }
 
@@ -549,15 +549,11 @@
   width: 26px;
   height: 26px;
 }
-
-.ncenter-eyebrow {
-  margin-top: var(--space-4);
-}
 .ncenter-title {
-  margin-top: 6px;
+  margin-top: var(--space-2);
 }
 .ncenter-sub {
-  margin-top: 6px;
+  margin-top: var(--space-2);
   font-size: var(--text-support);
   color: color-mix(in oklab, var(--foreground) 66%, transparent);
 }
@@ -568,11 +564,11 @@
 /* ------------------------------------------------------------ sections */
 
 .ncenter-section {
-  margin: var(--space-5) 26px 0;
+  margin: var(--space-5) var(--space-6) 0;
 }
 @media (max-width: 640px) {
   .ncenter-section {
-    margin: var(--space-4) 14px 0;
+    margin: var(--space-4) var(--space-3) 0;
   }
 }
 
@@ -580,8 +576,8 @@
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
   padding-inline: var(--space-1);
 }
 
@@ -632,7 +628,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--tracking-label);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
   background: color-mix(in oklab, var(--background) 42%, transparent);
@@ -643,7 +639,7 @@
 /* a quieter ghost for the section header row */
 .ncenter-clear {
   height: 32px;
-  padding-inline: 13px;
+  padding-inline: var(--space-3);
   font-size: var(--text-caption);
 }
 
@@ -652,7 +648,7 @@
 .ncenter-group {
   list-style: none;
   margin: 0;
-  padding: 6px;
+  padding: var(--space-2);
   border-radius: var(--radius-dialog);
   border: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent);
   background: color-mix(in oklab, var(--surface-2) 55%, transparent);
@@ -661,7 +657,7 @@
     0 10px 26px -22px rgba(0, 0, 0, 0.9);
 }
 .ncenter-group > li + li {
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 .ncenter-row {
@@ -669,8 +665,8 @@
   grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px var(--space-3) 10px 10px;
-  border-radius: 15px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  border-radius: var(--radius);
   border: 1px solid transparent;
   text-decoration: none;
   transition:
@@ -730,7 +726,7 @@ a.ncenter-row:focus-visible {
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  margin-top: 2px;
+  margin-top: var(--space-1);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   color: color-mix(in oklab, var(--foreground) 62%, transparent);
@@ -738,7 +734,7 @@ a.ncenter-row:focus-visible {
 }
 .ncenter-row-why {
   display: block;
-  margin-top: 3px;
+  margin-top: var(--space-1);
   font-size: var(--text-meta);
   line-height: var(--leading-meta);
   color: color-mix(in oklab, var(--foreground) 53%, transparent);
@@ -750,7 +746,7 @@ a.ncenter-row:focus-visible {
 .ncenter-row-aside {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
   flex: none;
 }
 .ncenter-time {
@@ -785,7 +781,7 @@ a.ncenter-row:hover .ncenter-go {
 .ncenter-day {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   margin: 0 var(--space-1) var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
@@ -811,9 +807,9 @@ a.ncenter-row:hover .ncenter-go {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 7px;
+  gap: var(--space-2);
   margin-inline: var(--space-1);
-  padding: 22px var(--space-4);
+  padding: var(--space-5) var(--space-4);
   border-radius: var(--radius-dialog);
   border: 1px dashed color-mix(in oklab, var(--foreground) 16%, transparent);
   background: color-mix(in oklab, var(--surface-2) 38%, transparent);
@@ -838,7 +834,7 @@ a.ncenter-row:hover .ncenter-go {
 /* ------------------------------------------------------------ footer */
 
 .ncenter-foot {
-  margin: 22px 26px 26px;
+  margin: var(--space-5) var(--space-6) var(--space-6);
   text-align: center;
   font-size: var(--text-meta);
   line-height: var(--leading-support);
@@ -889,17 +885,17 @@ a.ncenter-row:hover .ncenter-go {
     padding-inline: var(--space-4);
   }
   .ncenter-section {
-    margin-inline: 10px;
+    margin-inline: var(--space-3);
   }
   .ncenter-row {
-    gap: 10px;
-    padding: 9px 10px 9px 9px;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
   }
   .ncenter-row-aside {
-    gap: 5px;
+    gap: var(--space-1);
   }
   .ncenter-foot {
-    margin-inline: 14px;
+    margin-inline: var(--space-3);
   }
 }
 
@@ -939,10 +935,10 @@ a.ncenter-row:hover .ncenter-go {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) 22px;
   align-items: start;
-  gap: 10px;
+  gap: var(--space-3);
   width: min(340px, calc(100vw - 24px));
-  padding: 11px 11px var(--space-3) var(--space-3);
-  border-radius: 14px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
+  border-radius: var(--radius);
   border: 1px solid color-mix(in oklab, var(--gold-champagne) 32%, transparent);
   /* Solid slab — a floating notice is an overlay panel (bleed-through
      fix, 2026-11-18; pinned by the sheet guard). */
@@ -975,7 +971,7 @@ a.ncenter-row:hover .ncenter-go {
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: var(--gold-champagne);
   background: color-mix(in oklab, var(--gold-champagne) 14%, transparent);
 }
@@ -987,7 +983,7 @@ a.ncenter-row:hover .ncenter-go {
 }
 
 .conn-notice-text {
-  margin-top: 2px;
+  margin-top: var(--space-1);
   font-size: var(--text-meta);
   line-height: var(--leading-support);
   color: color-mix(in oklab, var(--cn-ink) 62%, transparent);
@@ -1022,8 +1018,10 @@ a.ncenter-row:hover .ncenter-go {
   z-index: 1900;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  /* M-295: the chip draws at the 44px floor in its base rule (38px ->
+     44px); the M-202 override block at the file's end is retired. */
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   color: var(--gold-champagne);
   border: 1px solid color-mix(in oklab, var(--gold-champagne) 32%, transparent);
@@ -1044,10 +1042,7 @@ a.ncenter-row:hover .ncenter-go {
  * the notification centre's Clear takes a 44px minimum height.
  * Appended last so the floors win. Pinned in touch.guard (M-202).
  */
-.conn-notice-chip {
-  width: 44px;
-  height: 44px;
-}
+/* M-295: .conn-notice-chip's 44px floor stands in its base rule now. */
 .ncenter-clear {
   min-height: 44px;
 }

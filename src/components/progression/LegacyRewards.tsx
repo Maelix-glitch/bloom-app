@@ -21,10 +21,6 @@ export function LegacyRewards() {
     <section className="pg-section" aria-labelledby="pg-legacy-title">
       <div className="pg-section-head">
         <div className="pg-section-head-left">
-          <p className="pg-eyebrow">
-            <span className="pg-eyebrow-rule" aria-hidden />
-            Sent just to you
-          </p>
           <h2 id="pg-legacy-title" className="pg-section-title">
             Personal rewards
           </h2>

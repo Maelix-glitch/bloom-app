@@ -177,8 +177,8 @@ export function DishesSection({ day }: { day: string }) {
   );
 
   return (
-    <section className="nut-card nut-rise section" aria-label="Dishes">
-      <SectionHead kicker="Dishes" title="Cook it, then log it" />
+    <section className="nut-card nut-rise section spread rc-card rc-card--light rc-shelf" aria-label="Dishes">
+      <SectionHead title="Cook it, then log it" />
       <p className="mt-1 max-w-[58ch] text-[length:var(--text-callout)] leading-[var(--leading-body)] text-muted-foreground">
         Real recipes, Indian first. Every dish is built from USDA-verified ingredients, so
         its numbers are computed from the recipe itself and labelled as such. Budget marks

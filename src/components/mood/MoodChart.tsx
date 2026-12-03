@@ -295,7 +295,7 @@ export function MoodChart({
   if (days.length < 2)
     return (
       <Panel className="p-6" glow="gold">
-        <SectionHead eyebrow="Signal" title="Mood trajectory" />
+        <SectionHead title="Mood trajectory" />
         <Insufficient>At least 2 logged days are needed to draw a trajectory.</Insufficient>
       </Panel>
     );
@@ -303,7 +303,6 @@ export function MoodChart({
   return (
     <Panel className="p-6" glow="gold">
       <SectionHead
-        eyebrow="Signal"
         title="Mood trajectory"
         sub="Daily readings with smoothed baselines. Toggle any layer to isolate a signal."
         right={

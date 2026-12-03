@@ -134,22 +134,22 @@ export function ConsentSection() {
             </p>
           ) : (
             <>
-              <ul className="flex flex-col gap-3.5">
+              <ul className="flex flex-col gap-[var(--space-3)]">
                 {shown.map((purpose) => (
                   <li key={purpose}>
                     <p className="text-[length:var(--text-caption)] font-medium leading-snug text-foreground">
                       {CONSENT_COPY[purpose].label}
                     </p>
-                    <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                    <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                       {CONSENT_COPY[purpose].description}
                     </p>
-                    <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                    <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                       {statusLine(records, purpose)}
                     </p>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3.5 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+              <p className="mt-[var(--space-3)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
                 To change a health-data answer, retake your Assessment. Erasing everything, in
                 Sharing &amp; data, below, removes this record along with the rest of your data.
               </p>
@@ -161,19 +161,19 @@ export function ConsentSection() {
               just-in-time, and this switch is the standing control the
               ask points to. The provider line is the Privacy page's own
               account of what is sent and to whom. */}
-          <div className="mt-4 border-t border-border/60 pt-3.5" data-testid="pf-consent-ai">
+          <div className="mt-[var(--space-4)] border-t border-border/60 pt-[var(--space-3)]" data-testid="pf-consent-ai">
             <p className="text-[length:var(--text-caption)] font-medium leading-snug text-foreground">
               {CONSENT_COPY.ai_assistance.label}
             </p>
-            <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+            <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
               {CONSENT_COPY.ai_assistance.description} Coach and Vitalis send your message and the
               parts of your record a reply needs to Bloom&rsquo;s AI providers; if a reply is
               spoken aloud, its text goes to ElevenLabs, which provides the voice.
             </p>
-            <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+            <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
               {statusLine(records, "ai_assistance")}
             </p>
-            <div className="mt-2.5">
+            <div className="mt-[var(--space-3)]">
               {aiState === "granted" ? (
                 <Button
                   type="button"
@@ -195,7 +195,7 @@ export function ConsentSection() {
                 </Button>
               )}
             </div>
-            <p className="mt-2 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+            <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
               You can change this here any time, it takes effect right away.
             </p>
           </div>

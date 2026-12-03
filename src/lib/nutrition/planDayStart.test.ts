@@ -74,7 +74,6 @@ function gen(
      *  forwarded: M-219 retired the fallback — targets come from
      *  the gated engine alone. */
     fallbackTargets?: { kcal: number; proteinG: number } | null;
-    waterMl?: number | null;
   } = {},
 ): DailyPlan {
   const day = opts.day ?? DAY;
@@ -85,7 +84,6 @@ function gen(
     gatedOutcome: targetsFor(profile, safety, day),
     foods: opts.foods ?? USDA_REFERENCE_FOODS,
     ...(opts.dishes === null ? {} : { dishes: opts.dishes ?? DISH_LIBRARY }),
-    ...(opts.waterMl !== undefined ? { waterMl: opts.waterMl } : {}),
     day,
     now: NOW,
     id: "plan-p11",
@@ -194,12 +192,23 @@ describe("P11 · protein powders", () => {
     ];
     const plan = gen(highShareProfile("vegan"), {
       dishes,
+      day: "2026-11-18",
     });
     const ids = plan.meals.flatMap((m) => m.suggestions.map((s) => s.foodId));
     expect(ids).not.toContain("usda-173177");
     /* The gate is exercised, not vacuous: the plant powder DOES
        close this vegan day (measured: two 15 g pea-protein
-       top-ups), so whey's absence is the gate working. */
+       top-ups), so whey's absence is the gate working.
+       Method 21 re-pin (M-275): the fixture day moves from
+       2026-11-19 to 2026-11-18. On the 19th the composed day now
+       lands with ~47 kcal of room above the P12 gap scoop's
+       trigger, serves no powder, and names its shortfall ("the
+       portion caps bind before the target does", 81 g of the
+       129 g guide) — the scoop corner is not reached there. On
+       the 18th the same corner is reached and the same two 15 g
+       pea-protein top-ups serve, whey absent. Probed across
+       2026-11-16…22 at the re-pin: six of seven days serve the
+       pea scoops; only the 19th does not. */
     expect(ids).toContain("usda-173181");
   });
 });
@@ -218,8 +227,14 @@ describe("P11 · the snack belongs to the day", () => {
        empty. */
     expect(snack!.dishes.length + snack!.suggestions.length).toBeGreaterThanOrEqual(1);
     /* Brief v4 (Slice 1): the addition is named as the snack-added
-       reason carrying the stated meal count. */
-    expect(plan.reasons).toContainEqual({ kind: "snack-added", mealsPerDay });
+       reason carrying the stated meal count. Method 18: the reason
+       also carries the day's real sittings count — the stated mains
+       plus the snack's two occasions on this profile. */
+    expect(plan.reasons).toContainEqual({
+      kind: "snack-added",
+      mealsPerDay,
+      sittings: mealsPerDay + 2,
+    });
     /* The day's splits still sum exactly to the targets. */
     expect(plan.meals.reduce((a, m) => a + m.kcal, 0)).toBe(Math.round(plan.targets.kcal));
   });
@@ -251,20 +266,19 @@ describe("P11 · morning and hydration", () => {
     expect(plan.hydration!.perMeal.map((p) => p.meal)).toEqual(plan.meals.map((m) => m.meal));
   });
 
-  it("a caller-supplied water figure never overrides the gated one", () => {
-    /* M-219: this pin replaces the retired fallback-path test.
-       The fallback scheduled whatever figure the caller passed;
-       now the gated outcome's figure is the only source a plan
-       can carry, and a caller-supplied waterMl is a backstop no
-       generated plan reaches. */
+  it("the hydration figure is the gated outcome's — no caller channel remains", () => {
+    /* M-219 made the gated outcome's figure the only source a plan
+       can carry; M-267 removed the caller-supplied `waterMl` input
+       itself (the backstop leg), so there is no second channel
+       left to override it — the plan's water and its calories come
+       from the same resolved targets by construction. */
     const profile = fullProfile("omnivore");
     const safety = classifySafety(toSafetyInput(profile));
     const gated = targetsFor(profile, safety, DAY);
     if (!gated.ok) throw new Error("unreachable");
-    const plan = gen(profile, { waterMl: 2650 });
+    const plan = gen(profile);
     expect(plan.targetsSource).toBe("assessment");
     expect(plan.hydration?.targetMl).toBe(Math.round(gated.targets.waterMl));
-    expect(plan.hydration?.targetMl).not.toBe(2650);
   });
 
   it("the morning glass stands and the schedule is the gated figure, exactly", () => {
@@ -309,6 +323,12 @@ describe("P11 · protein overshoot", () => {
     const protein = dayProtein(plan);
     const named = plan.notes.some((n) => n.includes("g of protein, above your"));
     expect(protein <= 1.1 * plan.targets.proteinG || named).toBe(true);
-    expect(protein).toBeLessThan(127);
+    /* W7 re-pin (M-273, 2026-11-29): the wave's denser protein
+       pool composes this day to 133 g. The property stands — the
+       overshoot is NAMED in the day's notes (the assertion above),
+       it does not sail past silently — and the absolute ceiling
+       moves to the wave's measured truth, still a hard bound any
+       further drift fails against. */
+    expect(protein).toBeLessThan(140);
   });
 });

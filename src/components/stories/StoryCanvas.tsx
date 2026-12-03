@@ -441,7 +441,7 @@ function PhotoPiece({
               }}
               aria-label={el.slot ? `Add photo to ${el.slot}` : "Add photo"}
             >
-              <ImagePlus className="size-5" strokeWidth={1.6} aria-hidden />
+              <ImagePlus className="size-4.5" strokeWidth={1.6} aria-hidden />
               <span>Add photo</span>
             </button>
           ) : null
@@ -849,7 +849,7 @@ function PollPiece({
         );
       })}
       {showResults && tally ? (
-        <p className="mt-2 text-[11px] text-[color:var(--story-ink-faint)]">
+        <p className="mt-[var(--space-2)] text-[length:var(--text-meta)] text-[color:var(--story-ink-faint)]">
           {tally.total} {tally.total === 1 ? "vote" : "votes"}
         </p>
       ) : null}
@@ -894,7 +894,7 @@ function QuestionPiece({
     >
       <h4>{el.prompt}</h4>
       {sent ? (
-        <p className="rounded-full bg-[rgba(244,239,228,0.1)] px-3 py-2 text-[length:var(--text-support)]">
+        <p className="rounded-full bg-[rgba(244,239,228,0.1)] px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-support)]">
           Sent, thank you.
         </p>
       ) : (
@@ -903,7 +903,7 @@ function QuestionPiece({
             e.preventDefault();
             void send();
           }}
-          className="flex gap-1.5"
+          className="flex gap-[var(--space-2)]"
         >
           <input
             value={value}
@@ -912,13 +912,13 @@ function QuestionPiece({
             maxLength={280}
             disabled={!interaction || busy}
             aria-label="Your response"
-            className="min-w-0 flex-1 rounded-full border border-[rgba(244,239,228,0.2)] bg-[rgba(244,239,228,0.07)] px-3 py-2 text-[length:var(--text-support)] text-[#f4efe4] outline-none placeholder:text-[rgba(244,239,228,0.45)] focus:border-[rgba(238,217,164,0.55)]"
+            className="min-w-0 flex-1 rounded-full border border-[rgba(244,239,228,0.2)] bg-[rgba(244,239,228,0.07)] px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-support)] text-[#f4efe4] outline-none placeholder:text-[rgba(244,239,228,0.45)] focus:border-[rgba(238,217,164,0.55)]"
           />
           <button
             type="submit"
             disabled={!interaction || busy || !value.trim()}
             aria-label="Send response"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f4efe4] text-[13px] font-bold text-[#20222a] transition-transform active:scale-90 disabled:opacity-40"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f4efe4] text-[length:var(--text-support)] font-bold text-[#20222a] transition-transform active:scale-90 disabled:opacity-40"
           >
             ↑
           </button>
@@ -1030,7 +1030,7 @@ function SliderPiece({
         </span>
       </div>
       {stats && stats.count > 0 ? (
-        <p className="mt-2 text-[11px] text-[color:var(--story-ink-faint)]">
+        <p className="mt-[var(--space-2)] text-[length:var(--text-meta)] text-[color:var(--story-ink-faint)]">
           {stats.average !== null ? `avg ${stats.average} · ` : ""}
           {stats.count} {stats.count === 1 ? "response" : "responses"}
         </p>
@@ -1170,11 +1170,11 @@ function MusicPiece({
       aria-label={playing ? `Pause ${el.title}` : `Play ${el.title}`}
     >
       <span className="sx-music-disc" data-playing={playing || undefined}>
-        <Music2 className="size-3.5 text-[#20222a]" aria-hidden />
+        <Music2 className="size-4.5 text-[#20222a]" aria-hidden />
       </span>
       <span className="min-w-0 text-left leading-tight">
         <span className="block truncate text-[length:var(--text-support)] font-semibold">{el.title}</span>
-        <span className="block truncate text-[11px] text-[color:var(--story-ink-dim)]">
+        <span className="block truncate text-[length:var(--text-meta)] text-[color:var(--story-ink-dim)]">
           {el.artist}
         </span>
       </span>
@@ -1386,7 +1386,7 @@ export function StoryCanvas({
                   onToggleMute();
                 }}
                 aria-label={muted ? "Unmute video" : "Mute video"}
-                className="sv-chip absolute bottom-3 right-3 !py-1.5 text-[11px]"
+                className="sv-chip absolute bottom-[var(--space-3)] right-[var(--space-3)] !py-1.5 text-[length:var(--text-meta)]"
               >
                 {muted ? "Tap to unmute" : "Mute"}
               </button>
@@ -1429,7 +1429,7 @@ export function StoryCanvas({
       ) : null}
 
       {failed ? (
-        <div className="absolute inset-0 grid place-items-center px-8 text-center">
+        <div className="absolute inset-0 grid place-items-center px-[var(--space-6)] text-center">
           <div>
             <p className="display text-[length:var(--text-section)] text-[color:var(--story-ink)]">
               This moment couldn't load.
@@ -1437,7 +1437,7 @@ export function StoryCanvas({
             <button
               type="button"
               onClick={() => setFailed(false)}
-              className="sv-chip mt-3 text-[12px]"
+              className="sv-chip mt-[var(--space-3)] text-[length:var(--text-caption)]"
             >
               Try again
             </button>
@@ -1563,8 +1563,8 @@ export { maskById };
 
 export function StoryLinkBadge() {
   return (
-    <span className="sv-chip text-[11px]">
-      <Link2 className="size-3" aria-hidden /> Link
+    <span className="sv-chip text-[length:var(--text-meta)]">
+      <Link2 className="size-4.5" aria-hidden /> Link
     </span>
   );
 }

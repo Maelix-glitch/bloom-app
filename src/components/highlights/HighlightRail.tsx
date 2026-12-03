@@ -35,7 +35,7 @@ function Circle({
       type="button"
       onClick={onClick}
       aria-label={`Open ${highlight.name} highlight`}
-      className="group flex w-[92px] shrink-0 flex-col items-center gap-2 rounded-2xl px-1 pb-2 pt-1 transition-colors hover:bg-surface-2/50"
+      className="group flex w-[92px] shrink-0 flex-col items-center gap-[var(--space-2)] rounded-2xl px-[var(--space-1)] pb-[var(--space-2)] pt-[var(--space-1)] transition-colors hover:bg-surface-2/50"
     >
       <span
         className="relative grid place-items-center overflow-hidden rounded-full shadow-[0_12px_30px_-16px_rgba(0,0,0,0.95)] transition-transform duration-[var(--motion-med)] group-hover:scale-[1.05]"
@@ -66,11 +66,11 @@ function Circle({
         </span>
       </span>
       <span className="w-full text-center leading-tight">
-        <span className="block truncate text-[12px] font-medium text-foreground">
+        <span className="block truncate text-[length:var(--text-caption)] font-medium text-foreground">
           {highlight.name}
         </span>
         {highlight.stories.length > 0 ? (
-          <span className="mono block text-[length:var(--text-micro)] tracking-[0.04em] text-faint">
+          <span className="mono block text-[length:var(--text-micro)] tracking-[var(--tracking-label)] text-faint">
             {highlight.stories.length} {highlight.stories.length === 1 ? "story" : "stories"}
           </span>
         ) : null}
@@ -101,15 +101,15 @@ export function HighlightRail({
       <button
         type="button"
         onClick={onCreate}
-        className="group inline-flex items-center gap-3 rounded-xl border border-dashed border-border px-4 py-3 text-left transition-colors hover:border-[color:var(--profile-accent-border)]"
+        className="group inline-flex items-center gap-[var(--space-3)] rounded-xl border border-dashed border-border px-[var(--space-4)] py-[var(--space-3)] text-left transition-colors hover:border-[color:var(--profile-accent-border)]"
       >
         <Plus
-          className="size-4 text-faint transition-colors group-hover:text-foreground"
+          className="size-4.5 text-faint transition-colors group-hover:text-foreground"
           aria-hidden
         />
         <span>
-          <span className="block text-[13px] font-medium text-foreground">Create a highlight</span>
-          <span className="block text-[12px] text-muted-foreground">
+          <span className="block text-[length:var(--text-support)] font-medium text-foreground">Create a highlight</span>
+          <span className="block text-[length:var(--text-caption)] text-muted-foreground">
             Keep something worth remembering, choose the stories, name it, done.
           </span>
         </span>
@@ -121,8 +121,8 @@ export function HighlightRail({
     <div
       className={cn(
         showAll
-          ? "flex flex-wrap gap-2"
-          : "no-scrollbar -mx-1 flex items-start gap-2 overflow-x-auto px-1 pb-1",
+          ? "flex flex-wrap gap-[var(--space-2)]"
+          : "no-scrollbar -mx-[var(--space-1)] flex items-start gap-[var(--space-2)] overflow-x-auto px-[var(--space-1)] pb-[var(--space-1)]",
       )}
     >
       {highlights.map((highlight, i) => (
@@ -133,14 +133,14 @@ export function HighlightRail({
               type="button"
               onClick={() => onEdit(highlight)}
               aria-label={`Edit ${highlight.name} highlight`}
-              className="mono absolute -top-1 right-0 hidden rounded-full border border-border bg-surface-2 px-1.5 py-0.5 text-[length:var(--text-micro)] uppercase tracking-[0.06em] text-faint transition-colors hover:text-foreground group-hover/hi:block group-focus-within/hi:block"
+              className="mono absolute -top-[var(--space-1)] right-0 hidden rounded-full border border-border bg-surface-2 px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[0.06em] text-faint transition-colors hover:text-foreground group-hover/hi:block group-focus-within/hi:block"
             >
               Edit
             </button>
           ) : null}
         </div>
       ))}
-      <div className="flex w-[92px] shrink-0 flex-col items-center gap-2 px-1 pt-1">
+      <div className="flex w-[92px] shrink-0 flex-col items-center gap-[var(--space-2)] px-[var(--space-1)] pt-[var(--space-1)]">
         <button
           type="button"
           onClick={onCreate}
@@ -150,11 +150,11 @@ export function HighlightRail({
           )}
         >
           <Plus
-            className="size-4 text-faint transition-colors group-hover:text-foreground"
+            className="size-4.5 text-faint transition-colors group-hover:text-foreground"
             aria-hidden
           />
         </button>
-        <p className="text-[12px] text-faint">New</p>
+        <p className="text-[length:var(--text-caption)] text-faint">New</p>
       </div>
     </div>
   );

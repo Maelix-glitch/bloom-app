@@ -103,12 +103,26 @@ describe("sheet guard: every sheet family is height-capped", () => {
   });
 
   it("the Radix dialog and sheet primitives cap their panels", () => {
-    expect(read("components/ui/dialog.tsx")).toContain("max-h-[92dvh]");
+    /* M-294 re-contract: the dialog primitive carried 92dvh while
+       every BloomSheet family caps at 88dvh — the pin now holds the
+       dialog to the same 88dvh cap at the same strength. */
+    expect(read("components/ui/dialog.tsx")).toContain("max-h-[88dvh]");
+    expect(read("components/ui/dialog.tsx")).not.toContain("max-h-[92dvh]");
     const sheet = read("components/ui/sheet.tsx");
     /* bottom/top sheets grow from an edge, so the primitive itself must
        carry the cap — a call site that forgets cannot take the screen. */
     expect(sheet).toMatch(/top:\s*"[^"]*max-h-\[88dvh\]/);
     expect(sheet).toMatch(/bottom:\s*"[^"]*max-h-\[88dvh\]/);
+  });
+
+  it("the Radix dialog and sheet overlays are flat dims, never blur scrims (M-294)", () => {
+    /* The owner's standing rule: a sheet's panel is fully opaque over
+       a FLAT dim — the page must never read through a blur. The UI-kit
+       primitives were the last overlays still blurring (6px); the
+       glass dock's backdrop-filter is a different, sanctioned surface
+       and is not read here. */
+    expect(read("components/ui/dialog.tsx")).not.toContain("backdrop-blur");
+    expect(read("components/ui/sheet.tsx")).not.toContain("backdrop-blur");
   });
 
   it("responsive.css keeps the 88dvh phone net under dialogs and side sheets", () => {

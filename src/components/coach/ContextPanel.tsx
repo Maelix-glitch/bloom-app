@@ -195,7 +195,7 @@ function MemoryView({
                   aria-label={memory.pinned ? "Unpin memory" : "Pin memory"}
                   title={memory.pinned ? "Unpin" : "Pin"}
                 >
-                  <Pin className="size-3.5" aria-hidden="true" />
+                  <Pin className="size-4.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -204,7 +204,7 @@ function MemoryView({
                   aria-label="Forget memory"
                   title="Forget"
                 >
-                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  <Trash2 className="size-4.5" aria-hidden="true" />
                 </button>
               </span>
             </li>
@@ -273,7 +273,6 @@ export function CoachContextPanel({
       <div className="coach-overlay-stack">
         <div className="coach-panel-head">
           <div>
-            <p className="coach-panel-kicker">Bloom</p>
             <h2 className="coach-panel-title">{title}</h2>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">

@@ -112,7 +112,7 @@ function FoodPhotoLightbox({
             <p className="text-[length:var(--text-callout)] font-medium text-foreground">
               {name}
             </p>
-            <p className="mt-0.5 text-[length:var(--text-caption)] text-muted-foreground">
+            <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] text-muted-foreground">
               Photo by {photo.author} · {photo.license}
             </p>
             <a
@@ -131,7 +131,7 @@ function FoodPhotoLightbox({
             onClick={onClose}
             aria-label="Close"
           >
-            <X className="size-4" aria-hidden />
+            <X className="size-4.5" aria-hidden />
           </Button>
         </div>
       </div>

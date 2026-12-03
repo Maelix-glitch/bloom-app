@@ -55,8 +55,11 @@ describe("the milk-and-curd serving tally", () => {
        dairy food fails here until the set is re-judged. */
     /* 6 since PF-1 (2026-11-19): the lowfat Greek yogurt (the same
        curd as its nonfat sibling) and the skimmed milk powder (milk
-       in dry form) joined the set — see plan.ts at the set. */
-    expect(MILK_CURD_FOOD_IDS.size).toBe(6);
+       in dry form) joined the set — see plan.ts at the set. 11 since
+       W7 (M-273, 2026-11-29): the wave's fluid milks, buttermilk,
+       plain nonfat yogurt and whole-milk Greek yogurt, judged the
+       same way; its many cheeses stay out. */
+    expect(MILK_CURD_FOOD_IDS.size).toBe(11);
     expect(countsTowardMilkCurdFloor(food("usda-330137"))).toBe(true); // Greek yogurt (hung curd)
     expect(countsTowardMilkCurdFloor(food("usda-323444"))).toBe(false); // ricotta
     expect(countsTowardMilkCurdFloor(food("usda-328841"))).toBe(false); // cottage cheese
@@ -139,7 +142,7 @@ describe("the milk-and-curd serving tally", () => {
       behavioural: { ...EMPTY_BEHAVIOURAL, cookingAbility: "basic", prepTimeMaxMinutes: 20 },
     };
     const safety = classifySafety(toSafetyInput(profile));
-    const gated = targetsFor(profile, safety, "2026-11-21");
+    const gated = targetsFor(profile, safety, "2026-11-22");
     if (!gated.ok) throw new Error("gated refused");
     const outcome = generatePlan({
       profile,
@@ -147,7 +150,7 @@ describe("the milk-and-curd serving tally", () => {
       gatedOutcome: gated,
       foods: USDA_REFERENCE_FOODS,
       dishes: DISH_LIBRARY,
-      day: "2026-11-21",
+      day: "2026-11-22",
       now: "2026-11-19T03:00:00.000Z",
       id: "tally-e2e",
     });
@@ -158,10 +161,34 @@ describe("the milk-and-curd serving tally", () => {
        on the reference weight) the 2026-11-20 composition serves
        no dairy; on 2026-11-21 the day's dishes carry exactly
        100 g of milk and curd and the note states it — the tally
-       property pinned here is unchanged. */
+       property pinned here is unchanged.
+       M-268 re-pin: at the raised lose band (2.2 g/kg) the same
+       day's composition serves 150 g of milk and curd (the Greek
+       yogurt portion grows with the protein aim) and the note
+       states 150 g — the tally property is unchanged.
+       M-270 re-pin: the composition judge's day (method 18)
+       meets the milk-and-curd floor outright on 2026-11-21 —
+       three dairy shakes across the snack occasions carry the
+       day past 300 g, so no note fires there. On 2026-11-22 the
+       day serves 155 g and the note states 155 g — the tally
+       property is unchanged. Probed across 2026-11-16…23 and
+       verified at the re-pin, not assumed.
+       M-273 (W7) re-pin: with the 1,000-food wave in the pool the
+       same day's composition serves 180 g of milk and curd and
+       the note states 180 g — the tally property is unchanged.
+       Method 21 re-pin (M-275): the plan-quality guard's fuller
+       iteration re-shapes the same day; it now serves 130 g of
+       milk and curd (floorTotalsOf measures 130 g on the composed
+       day) and the note states 130 g — the tally property is
+       unchanged. Probed and verified at the re-pin.
+       Dish wave 3 re-pin (M-288): with the wave's 1,000 dishes in
+       the pool the same day's composition serves 190 g of milk
+       and curd (the wave's raitas and yogurt dishes join the day)
+       and the note states 190 g — the tally property is
+       unchanged. Probed and verified at the re-pin. */
     const milkNotes = outcome.plan.notes.filter((n) => n.includes("g of milk and curd"));
     expect(milkNotes).toEqual([
-      "Today's suggestions reach 100 g of milk and curd, the ICMR-NIN guideline aims for at least 300 g across the day.",
+      "Today's suggestions reach 190 g of milk and curd, the ICMR-NIN guideline aims for at least 300 g across the day.",
     ]);
     expect(outcome.plan.notes.some((n) => n.includes("reach 0 g of milk and curd"))).toBe(false);
   });

@@ -14,9 +14,11 @@
  *
  * The value is one of the composer's own placements
  * (SnackPlacement in ./plan): "widest_gap" — the widest-gap rule
- * that has placed the snack since P12 — is the default, and a
- * stored value that names neither placement reads as no
- * preference at all, never as a guess.
+ * that has placed the snack since P12 — is the default;
+ * "before_training" joins with method 18 (M-270) — the evening
+ * occasion seated ahead of the day's movement. A stored value
+ * that names no placement reads as no preference at all, never
+ * as a guess.
  */
 
 import type { SnackPlacement } from "./plan";
@@ -27,8 +29,8 @@ export const SNACK_PLACEMENT_KEY = "health.snackPlacement.v1";
  *  the timeline has always used, bit-for-bit. */
 export const DEFAULT_SNACK_PLACEMENT: SnackPlacement = "widest_gap";
 
-/** Parse a stored preference value. Only the two placements the
+/** Parse a stored preference value. Only the placements the
  *  composer speaks are a preference; anything else is not. */
 export function parseSnackPlacement(raw: unknown): SnackPlacement | null {
-  return raw === "widest_gap" || raw === "morning" ? raw : null;
+  return raw === "widest_gap" || raw === "morning" || raw === "before_training" ? raw : null;
 }

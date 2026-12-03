@@ -29,7 +29,8 @@ describe("mood de-box (M-180)", () => {
   });
 
   it("insights are hairline rows, not nested cards", () => {
-    expect(PAGE).toContain('className="mm-insights mt-10"');
+    /* M-295: mt-10 joins the spacing tokens (same 40px, token form). */
+    expect(PAGE).toContain('className="mm-insights mt-[var(--space-8)]"');
     expect(PAGE).not.toContain("bg-card/70");
     const marker = MOOD.indexOf("De-box (M-180");
     expect(marker).toBeGreaterThan(0);

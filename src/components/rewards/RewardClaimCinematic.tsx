@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Check, FastForward, Sparkles } from "lucide-react";
+import { Check, FastForward } from "lucide-react";
 
 import crownCrest from "@/assets/crown-crest.png";
 
@@ -86,7 +86,7 @@ export function RewardClaimCinematic({
       </div>
 
       <div className="claim-cinematic-copy claim-cinematic-copy-top">
-        <p className="eyebrow">
+        <p className="type-label claim-cinematic-status">
           <span className="claim-signal-dot" /> Reward claim sequence ·{" "}
           {stage === "charging"
             ? "signal detected"
@@ -108,14 +108,14 @@ export function RewardClaimCinematic({
       </div>
 
       <div className="claim-cinematic-copy claim-cinematic-copy-bottom">
-        <p className="mono claim-cinematic-kicker">{reward.rewardType} · reward published to you</p>
+        <p className="mono type-label">{reward.rewardType} · reward published to you</p>
         <h1 id="claim-title" className="display claim-cinematic-title">
           {reward.title}
         </h1>
         <p className="claim-cinematic-description">{reward.description}</p>
         <div className="claim-cinematic-reward">
           <span>
-            <Sparkles className="size-4" /> {reward.valueDetails || "A personal reward"}
+            {reward.valueDetails || "A personal reward"}
           </span>
           <span>
             <Check className="size-4" /> saved to your account

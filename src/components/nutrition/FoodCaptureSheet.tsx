@@ -26,7 +26,9 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Camera, Check, ImagePlus, X } from "lucide-react";
 
+import { AiConsentSheet } from "@/components/coach/AiConsentSheet";
 import { Button } from "@/components/ui/button";
+import { useAiConsentGate } from "@/hooks/useAiConsentGate";
 import { analyseCapturePhoto } from "@/lib/capture/analyse";
 import { logCaptureEstimate } from "@/lib/capture/log";
 import {
@@ -62,6 +64,11 @@ const FAILURE_COPY: Record<CaptureFailureReason, string> = {
 const SAVE_ERROR_COPY =
   "Bloom couldn't log that, the numbers may be beyond what one meal can carry. Try a smaller portion.";
 
+/** Client-side size gate (audit A8, client half): a photo over this
+ *  never leaves the device — it is refused here, before any upload. */
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const PHOTO_TOO_LARGE_COPY = "That photo is too large — please pick one under 10 MB.";
+
 export function FoodCaptureSheet({
   open,
   onClose,
@@ -73,10 +80,18 @@ export function FoodCaptureSheet({
   day: string;
 }) {
   const [state, dispatch] = useReducer(captureReducer, initialCaptureState);
+  /* AI consent (M-232): analysing a photo sends it to the Coach's AI
+     vision — the same provider call a Coach photo message makes — so
+     the ai_assistance gate every Coach and Vitalis send passes runs
+     here too, before the analysis starts. A refusal sends nothing:
+     the photo stays in the sheet and the quiet note below explains. */
+  const aiGate = useAiConsentGate("coach");
+  const [consentNote, setConsentNote] = useState(false);
   const fileRef = useRef<File | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   /* The confirm form — seeded from the estimate the moment one is
      ready, so what the user sees first is digit-for-digit what the
@@ -102,6 +117,8 @@ export function FoodCaptureSheet({
   useEffect(() => {
     if (open) {
       dispatch({ type: "RESET" });
+      setPhotoError(null);
+      setConsentNote(false);
       clearPhoto();
       return;
     }
@@ -130,6 +147,12 @@ export function FoodCaptureSheet({
 
   const choosePhoto = (file: File | undefined) => {
     if (!file) return;
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoError(PHOTO_TOO_LARGE_COPY);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    setPhotoError(null);
     fileRef.current = file;
     setPreviewUrl((url) => {
       if (url) URL.revokeObjectURL(url);
@@ -141,6 +164,12 @@ export function FoodCaptureSheet({
   const analyse = async () => {
     const file = fileRef.current;
     if (!file) return;
+    const allowed = await aiGate.ensure();
+    if (!allowed) {
+      setConsentNote(true);
+      return;
+    }
+    setConsentNote(false);
     dispatch({ type: "ANALYSIS_STARTED" });
     const controller = new AbortController();
     abortRef.current = controller;
@@ -194,7 +223,6 @@ export function FoodCaptureSheet({
       >
         <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-5 sm:px-7">
           <div>
-            <p className="eyebrow">Nutrition</p>
             <h2 className="mt-1.5 font-display text-[28px] leading-tight text-foreground">
               Log from a photo
             </h2>
@@ -219,6 +247,12 @@ export function FoodCaptureSheet({
             aria-label="Choose a meal photo"
             onChange={(e) => choosePhoto(e.target.files?.[0])}
           />
+
+          {photoError ? (
+            <p role="alert" className="mt-5 text-[length:var(--text-callout)] text-foreground">
+              {photoError}
+            </p>
+          ) : null}
 
           {state.status === "done" ? (
             <div className="mt-6 text-center">
@@ -261,6 +295,17 @@ export function FoodCaptureSheet({
                     </Button>
                   ) : null}
                 </div>
+              ) : null}
+
+              {consentNote ? (
+                <p
+                  role="status"
+                  data-testid="capture-consent-note"
+                  className="mt-5 text-[length:var(--text-callout)] leading-[var(--leading-body)] text-muted-foreground"
+                >
+                  Nothing was sent. Coach needs your permission to use AI first. You can turn
+                  it on any time in Profile → Privacy → Your consent.
+                </p>
               ) : null}
 
               {state.status === "analysing" ? (
@@ -398,6 +443,8 @@ export function FoodCaptureSheet({
             </>
           )}
         </div>
+
+        <AiConsentSheet open={aiGate.askOpen} onAllow={aiGate.allow} onNotNow={aiGate.notNow} />
       </div>
     </div>
   );

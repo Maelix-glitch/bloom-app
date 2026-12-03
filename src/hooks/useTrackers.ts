@@ -51,6 +51,7 @@ import {
   type BodyProfile,
 } from "@/lib/health/body";
 import { goalsWithWaterTarget, planWaterTargetMlOf } from "@/lib/trackers/waterTarget";
+import { WATER_HEAT_KEY, parseWaterHeatAllowance } from "@/lib/trackers/waterHeat";
 import {
   ASSESSMENT_KEY,
   EMPTY_ASSESSMENT_STATE,
@@ -171,13 +172,22 @@ export function useTrackers(): TrackerStore {
       );
       const bp = getPref(BODY_KEY, parseBodyProfile, DEFAULT_BODY);
       const as = getPref(ASSESSMENT_KEY, parseAssessmentState, EMPTY_ASSESSMENT_STATE);
+      /* M-268: the hot-day switch is part of the resolved figure,
+         so a flip of the switch alone must read as a target change
+         here — otherwise the card would keep the old number. */
+      const waterHeatAllowance = getPref(WATER_HEAT_KEY, parseWaterHeatAllowance, false);
       setAssessmentState((prev) =>
         as.updatedAt === prev.updatedAt && as.status === prev.status ? prev : as,
       );
       setBodyProfile((prev) =>
         bp.updatedAt === prev.updatedAt &&
-        planWaterTargetMlOf({ assessmentState: as, bodyProfile: bp, today: todayKey() }) ===
-          planWaterTargetMlOf({ assessmentState: as, bodyProfile: prev, today: todayKey() })
+        planWaterTargetMlOf({ assessmentState: as, bodyProfile: bp, today: todayKey(), waterHeatAllowance }) ===
+          planWaterTargetMlOf({
+            assessmentState: as,
+            bodyProfile: prev,
+            today: todayKey(),
+            waterHeatAllowance,
+          })
           ? prev
           : bp,
       );
@@ -448,7 +458,16 @@ export function useTrackers(): TrackerStore {
      profile) — the first cut read the body pref alone and returned
      null on Assessment-only accounts, which is most accounts. */
   const waterTargetMl = useMemo(
-    () => planWaterTargetMlOf({ assessmentState, bodyProfile, today }),
+    () =>
+      planWaterTargetMlOf({
+        assessmentState,
+        bodyProfile,
+        today,
+        /* M-268: read at compute time; the prefs-changed handler
+           above re-runs this memo (through the body-profile state)
+           when the switch flips and the figure moves. */
+        waterHeatAllowance: getPref(WATER_HEAT_KEY, parseWaterHeatAllowance, false),
+      }),
     [assessmentState, bodyProfile, today],
   );
   const effectiveGoals = useMemo(

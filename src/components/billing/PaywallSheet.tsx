@@ -398,7 +398,7 @@ export function PaywallSheet({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="bsheet-icon bill-close absolute right-4 top-4 z-10 sm:right-5"
+        className="bsheet-icon bill-close absolute right-[var(--space-4)] top-[var(--space-4)] z-10 sm:right-[var(--space-4)]"
       >
         <BloomIcon name="close" size={16} />
       </button>
@@ -410,11 +410,11 @@ export function PaywallSheet({
         <div className="bill-stack">
           <div className="bill-a-wrap">
             {/* Design A's head — the approved preview's composition
-                and words, verbatim: orb, eyebrow, serif headline.
+                and words, verbatim: orb, serif headline. (The head's
+                eyebrow line was removed later, M-284.)
                 (The invitation's own sub rides below the pill since
                 M-266 — see its note there.) */}
             <InvitationOrb />
-            <p className="bill-a-eyebrow">Bloom Membership</p>
             <h3 className="bill-a-title">
               Bloom, in
               <br />

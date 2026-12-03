@@ -37,8 +37,9 @@ const NOW = "2026-11-18T03:00:00.000Z";
 const PROVENANCE = { source: "user_reported", recordedAt: "2026-06-01T07:00:00Z" } as const;
 const OWNER_DAY = "2026-11-18";
 /** The gated engine's targets for the owner fixture (M-219):
- *  3,325 kcal / 116 g protein. */
-const OWNER_TARGETS = { kcal: 3325, proteinG: 116 };
+ *  3,325 kcal / 116 g protein. M-268: 3,508 kcal / 131 g — the
+ *  gain surplus is +15% of maintenance and the gain band 1.8. */
+const OWNER_TARGETS = { kcal: 3508, proteinG: 131 };
 
 /** The owner's shape (as planLearning.test.ts): eggetarian, 100 kg,
  *  gain. Since M-219 the safety questions are answered and the
@@ -149,9 +150,9 @@ describe("no usable learning — the P6 plan, unchanged", () => {
     const base = gen({ day: OWNER_DAY });
     const withEmpty = gen({ day: OWNER_DAY, recentLog: [], storedPlan: null });
     expect(withEmpty).toEqual(base);
-    /* Method 16 = the per-meal protein aim (M-244): version pin
+    /* Method 18 = the W3 composition rules (M-270): version pin
        moved; the inertness pinned here is unchanged. */
-    expect(base.methodVersion).toBe(16);
+    expect(base.methodVersion).toBe(22);
   });
 
   it("an on-target log with no dish history changes nothing", () => {

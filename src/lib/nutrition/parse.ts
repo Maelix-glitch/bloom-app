@@ -13,15 +13,20 @@ import {
   MEALS,
   type Amount,
   type CoachEstimateProvenance,
+  type ComboRole,
+  type DayMoment,
   type EntryProvenance,
   type EntrySource,
   type EstimateSnapshot,
   type Food,
   type FoodClassification,
+  type FoodCuration,
   type FoodGroup,
+  type FoodKind,
   type FoodProvenance,
   type FoodProvenanceKind,
   type FoodServing,
+  type GoalShelf,
   type LogEntry,
   type Meal,
   type Nutrients,
@@ -57,6 +62,29 @@ const ENTRY_SOURCES: readonly EntrySource[] = [
   "plan",
   "dish",
 ];
+const GOAL_SHELVES: readonly GoalShelf[] = ["lose", "gain", "muscle", "general_health"];
+const CURATION_KINDS: readonly FoodKind[] = ["food", "drink", "shake"];
+const DAY_MOMENTS: readonly DayMoment[] = [
+  "morning",
+  "pre_activity",
+  "mid_morning",
+  "lunch",
+  "post_lunch",
+  "evening",
+  "hunger_bridge",
+];
+const COMBO_ROLES: readonly ComboRole[] = [
+  "cereal",
+  "pulse",
+  "protein_anchor",
+  "iron_source",
+  "vitamin_c_source",
+  "calcium_source",
+  "vitamin_d_source",
+  "fat_carrier",
+  "leafy_green",
+  "slow_protein",
+];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A day key must name a day that exists. The shape regex alone waves
@@ -75,6 +103,12 @@ export function isRealDayKey(day: string): boolean {
 }
 
 export const MAX_FOODS = 500;
+/** The reference library's own cap (W7): the shipped reference sets are
+ *  curated data, not a user's stored list, and since the W7 wave they
+ *  run past a thousand records. parseFoodList keeps the user's cap;
+ *  the reference modules parse through parseReferenceFoodList so the
+ *  library is never truncated by the user-list limit. */
+export const MAX_REFERENCE_FOODS = 4096;
 export const MAX_LOG_ENTRIES = 5000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -289,6 +323,47 @@ export function parseFoodPreparation(raw: unknown): PreparationProfile | null {
   return out;
 }
 
+/**
+ * A food's curation (W7): shelves, kind, moments and pairing roles.
+ * Like the classification, it is data-layer fact (derived/pinned in
+ * the source generators), so it is validated the same way: a value
+ * outside any vocabulary — or a shelf list with a duplicate — drops
+ * the whole block, and the food survives uncurated rather than
+ * wearing a half-parsed curation a shelf filter might misread.
+ * Shelves may be empty (a shipped food that passes no shelf test is
+ * not shipped in W7, but the parser does not enforce curation policy).
+ */
+export function parseFoodCuration(raw: unknown): FoodCuration | null {
+  if (!isRecord(raw)) return null;
+  const kind = oneOf(raw["kind"], CURATION_KINDS);
+  if (!kind) return null;
+  const shelvesRaw = raw["shelves"];
+  const momentsRaw = raw["moments"];
+  const rolesRaw = raw["comboRoles"];
+  if (!Array.isArray(shelvesRaw) || !Array.isArray(momentsRaw) || !Array.isArray(rolesRaw)) {
+    return null;
+  }
+  const shelves: GoalShelf[] = [];
+  for (const value of shelvesRaw) {
+    const shelf = oneOf(value, GOAL_SHELVES);
+    if (!shelf || shelves.includes(shelf)) return null;
+    shelves.push(shelf);
+  }
+  const moments: DayMoment[] = [];
+  for (const value of momentsRaw) {
+    const moment = oneOf(value, DAY_MOMENTS);
+    if (!moment || moments.includes(moment)) return null;
+    moments.push(moment);
+  }
+  const comboRoles: ComboRole[] = [];
+  for (const value of rolesRaw) {
+    const role = oneOf(value, COMBO_ROLES);
+    if (!role || comboRoles.includes(role)) return null;
+    comboRoles.push(role);
+  }
+  return { shelves, kind, moments, comboRoles };
+}
+
 export function parseFood(raw: unknown): Food | null {
   if (!isRecord(raw)) return null;
   const id = text(raw["id"], 80);
@@ -303,11 +378,12 @@ export function parseFood(raw: unknown): Food | null {
   if (classification) food.classification = classification;
   const preparation = parseFoodPreparation(raw["preparation"]);
   if (preparation) food.preparation = preparation;
+  const curation = parseFoodCuration(raw["curation"]);
+  if (curation) food.curation = curation;
   return food;
 }
 
-/** Parse a stored food list: malformed entries drop, valid ones survive. */
-export function parseFoodList(raw: unknown): Food[] {
+function parseFoodListWithCap(raw: unknown, cap: number): Food[] {
   if (!Array.isArray(raw)) return [];
   const out: Food[] = [];
   const seen = new Set<string>();
@@ -316,9 +392,19 @@ export function parseFoodList(raw: unknown): Food[] {
     if (!food || seen.has(food.id)) continue;
     seen.add(food.id);
     out.push(food);
-    if (out.length >= MAX_FOODS) break;
+    if (out.length >= cap) break;
   }
   return out;
+}
+
+/** Parse a stored food list: malformed entries drop, valid ones survive. */
+export function parseFoodList(raw: unknown): Food[] {
+  return parseFoodListWithCap(raw, MAX_FOODS);
+}
+
+/** Parse a shipped reference set: same strictness, the library's cap. */
+export function parseReferenceFoodList(raw: unknown): Food[] {
+  return parseFoodListWithCap(raw, MAX_REFERENCE_FOODS);
 }
 
 export function parseAmount(raw: unknown): Amount | null {

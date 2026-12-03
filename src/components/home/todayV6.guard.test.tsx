@@ -170,7 +170,8 @@ describe("today v6 guard: rituals (M-120)", () => {
 
   it("keeps the row toggle as the 44px-plus hit area", () => {
     const section = read("components/home/HabitsSection.tsx");
-    expect(section).toContain("py-3.5");
+    /* M-295: py-3.5 joins the spacing tokens (14px -> --space-3 12px). */
+    expect(section).toContain("py-[var(--space-3)]");
     expect(section).toContain("size-10");
   });
 });

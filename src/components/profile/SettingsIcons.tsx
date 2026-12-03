@@ -101,11 +101,38 @@ export function IconSound({ className }: { className?: string }) {
   );
 }
 
-export function IconSparkles({ className }: { className?: string }) {
+export function IconSprout({ className }: { className?: string }) {
   return (
     <Glyph className={className}>
-      <path d="M11 4.2l1.6 4.3 4.3 1.6-4.3 1.6L11 16l-1.6-4.3L5.1 10l4.3-1.6L11 4.2Z" />
-      <path d="M18.4 14.8l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z" />
+      <path d="M12 21v-7.6" />
+      <path d="M12 13.4C8.9 13.7 6.2 12 5.2 8c3.9.1 6.5 2 6.8 5.4Z" />
+      <path d="M12 10.8c.3-3.4 2.5-5.6 6.1-6-.2 3.6-2.4 5.8-6.1 6Z" />
+      <path d="M5 21h14" opacity="0.55" />
+    </Glyph>
+  );
+}
+
+export function IconBloom({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      {[0, 72, 144, 216, 288].map((r) => (
+        <g key={r} transform={`rotate(${r} 12 11)`}>
+          <ellipse cx="12" cy="7.1" rx="2.7" ry="3.9" />
+        </g>
+      ))}
+      <circle cx="12" cy="11" r="1.7" />
+      <path d="M9.6 20.7C11 19.2 11.8 17.4 12 15.2" />
+      <path d="M10.4 18.4c-1.8.1-3.2-.7-4.1-2.3 1.8-.1 3.2.7 4.1 2.3Z" />
+    </Glyph>
+  );
+}
+
+export function IconImage({ className }: { className?: string }) {
+  return (
+    <Glyph className={className}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.6" />
+      <circle cx="9" cy="9.6" r="1.4" />
+      <path d="M4 17.8 10 12l3.4 3 2.8-2.4 3.8 3.6" />
     </Glyph>
   );
 }

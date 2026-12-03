@@ -511,6 +511,61 @@ export function completeAssessment(state: AssessmentState, now: string): Assessm
  * looking at a completed assessment can never demote it.
  */
 
+/**
+ * The body-data clear (M-279): remove exactly the answers that ARE body
+ * data — the identity measurements, the goal set and the activity —
+ * and preserve everything else exactly (status, step, consents, the
+ * safety, dietary, sleep and behavioural answers are not body data).
+ *
+ * This exists because the body values live HERE, not in the Trackers
+ * body pref: every target resolves from `toHealthProfile(state)` (the
+ * body pref only fills an unstated goal), so a clear that reset only
+ * the body pref left the plan, the water target and the starting-point
+ * card holding the cleared numbers — the clear button's own promise
+ * ("resets your body details, height, weight and goal") was false.
+ * The patch is surgical in the shape `usePlan.setGoal` set for the
+ * same reason: the Assessment's answers outrank the body profile in
+ * the engine's read, so a body change must move them too.
+ *
+ * Sex returns to "unspecified": it was seeded from the body profile
+ * and the flow never asks it, so it is body data by origin — the same
+ * value DEFAULT_BODY and EMPTY_ANSWERS carry. A state already clear
+ * is returned untouched (same reference), so the clear never stamps a
+ * phantom change.
+ */
+export function withoutBodyData(state: AssessmentState, now: string): AssessmentState {
+  const a = state.answers;
+  if (
+    a.ageYears === null &&
+    a.heightCm === null &&
+    a.weightKg === null &&
+    a.waistCm === null &&
+    a.sex === "unspecified" &&
+    a.goal === null &&
+    a.targetWeightKg === null &&
+    a.rateKgPerWeek === null &&
+    a.activity === null
+  ) {
+    return state;
+  }
+  return {
+    ...state,
+    answers: {
+      ...a,
+      ageYears: null,
+      heightCm: null,
+      weightKg: null,
+      waistCm: null,
+      sex: "unspecified",
+      goal: null,
+      targetWeightKg: null,
+      rateKgPerWeek: null,
+      activity: null,
+    },
+    updatedAt: now,
+  };
+}
+
 /** Restart: clear the answers. Consent decisions stand — they were separate choices. */
 export function restartAssessment(state: AssessmentState, now: string): AssessmentState {
   return {

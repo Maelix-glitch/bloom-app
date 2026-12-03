@@ -1,8 +1,8 @@
 /**
  * SectionHead — the one section head (Final Audit F-17, M-204).
  *
- * Anatomy: an optional kicker (the house `eyebrow`), a real heading
- * element in the Fraunces serif at the 24px step, an optional subline,
+ * Anatomy: a real heading element in the Fraunces serif at the
+ * 24px step, an optional subline,
  * and an optional right-hand slot. The treatment is the one Nutrition's
  * section system pinned first (`.section-head` in nutrition.css,
  * sectionSystem.guard); the same rules now also live in the global
@@ -22,7 +22,6 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export function SectionHead({
-  kicker,
   title,
   subline,
   right,
@@ -33,7 +32,6 @@ export function SectionHead({
   className,
   titleClassName,
 }: {
-  kicker?: ReactNode;
   title: ReactNode;
   subline?: ReactNode;
   right?: ReactNode;
@@ -58,10 +56,9 @@ export function SectionHead({
 
   const main = (
     <div className="section-head__main">
-      {kicker ? <div className="eyebrow">{kicker}</div> : null}
       <Heading
         id={titleId}
-        className={cn("section-head__title", kicker ? "mt-1.5" : undefined, titleClassName)}
+        className={cn("section-head__title", titleClassName)}
       >
         {title}
       </Heading>

@@ -368,7 +368,7 @@ export function PhaseWave({
               />
             </svg>
             <p
-              className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[12px] ci-muted"
+              className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-[length:var(--text-caption)] ci-muted"
               style={{ background: "transparent" }}
             >
               Your wave appears with your first entry
@@ -379,7 +379,7 @@ export function PhaseWave({
         {/* today label */}
         {ready && todayX !== null ? (
           <span
-            className="pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-[3px] text-[11px] font-medium"
+            className="pointer-events-none absolute top-0 -translate-x-1/2 whitespace-nowrap rounded-full px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-meta)] font-medium"
             style={{
               left: clamp(todayX, compact ? 34 : 46, Math.max(compact ? 34 : 46, width - 46)),
               background: "var(--ci-surface-2)",
@@ -395,7 +395,7 @@ export function PhaseWave({
         {/* next period label */}
         {ready ? (
           <span
-            className="pointer-events-none absolute right-0 whitespace-nowrap text-[11px]"
+            className="pointer-events-none absolute right-0 whitespace-nowrap text-[length:var(--text-meta)]"
             style={{
               top: model.top - (compact ? 22 : 28),
               color: "var(--ci-menstrual)",
@@ -409,7 +409,7 @@ export function PhaseWave({
 
       {/* phase ribbon */}
       <div
-        className="mt-2 flex gap-[3px]"
+        className="mt-[var(--space-2)] flex gap-[var(--space-1)]"
         aria-hidden={!ready}
         style={{ opacity: ready ? 1 : 0.35 }}
       >
@@ -422,7 +422,7 @@ export function PhaseWave({
                 style={{ background: `var(--ci-${b.phase})`, opacity: 0.85 }}
               />
               <p
-                className="mt-1.5 truncate text-[11px] tracking-tight ci-muted"
+                className="mt-[var(--space-2)] truncate text-[length:var(--text-meta)] tracking-tight ci-muted"
                 style={{ color: "var(--ci-text-mute)" }}
               >
                 {compact ? PHASE_LABEL[b.phase].slice(0, 4) : PHASE_LABEL[b.phase]}

@@ -4,8 +4,8 @@
  * that the journey exists.
  */
 
-import { Sparkles } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { rankFor } from "@/lib/progression/ranks";
 import { formatPoints } from "@/lib/progression/format";
 import { Emblem } from "./Emblem";
@@ -14,7 +14,9 @@ export function RankChip({ points }: { points: number | null }) {
   if (points === null) {
     return (
       <>
-        <Sparkles className="size-4" style={{ color: "var(--home-cycle)" }} />
+        <span style={{ display: "inline-flex", color: "var(--home-cycle)" }} aria-hidden>
+          <BloomIcon name="seedling" size={16} />
+        </span>
         Your journey
       </>
     );

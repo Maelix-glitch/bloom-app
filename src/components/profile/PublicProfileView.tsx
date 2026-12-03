@@ -76,24 +76,24 @@ export function PublicProfileView({
       type="button"
       onClick={() => setSafetyOpen(true)}
       data-testid="pub-safety-open"
-      className="mono inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-label)] text-muted-foreground transition-colors hover:text-foreground"
+      className="mono inline-flex items-center gap-[var(--space-2)] rounded-full border border-border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-label)] text-muted-foreground transition-colors hover:text-foreground"
     >
-      <Flag className="size-3" aria-hidden />
+      <Flag className="size-4.5" aria-hidden />
       Report or block
     </button>
   ) : null;
 
   if (!hasContent && !asPreview) {
     return (
-      <div className="mx-auto max-w-[480px] rounded-2xl border border-border bg-surface/40 p-8 text-center">
-        <Lock className="mx-auto size-5 text-faint" strokeWidth={1.5} aria-hidden />
-        <p className="display mt-4 text-[length:var(--text-title)]">This space is private.</p>
-        <p className="mx-auto mt-2 max-w-[42ch] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
+      <div className="mx-auto max-w-[480px] rounded-2xl border border-border bg-surface/40 p-[var(--space-6)] text-center">
+        <Lock className="mx-auto size-4.5 text-faint" strokeWidth={1.5} aria-hidden />
+        <p className="display mt-[var(--space-4)] text-[length:var(--text-title)]">This space is private.</p>
+        <p className="mx-auto mt-[var(--space-2)] max-w-[42ch] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
           {identity.username
             ? `${identity.displayName} keeps their Bloom to themselves right now, and that's okay.`
             : "This profile hasn't been shared yet."}
         </p>
-        {safetyButton ? <div className="mt-5 flex justify-center">{safetyButton}</div> : null}
+        {safetyButton ? <div className="mt-[var(--space-4)] flex justify-center">{safetyButton}</div> : null}
         {safetySheet}
       </div>
     );
@@ -101,7 +101,7 @@ export function PublicProfileView({
 
   return (
     <div
-      className="flex flex-col gap-9"
+      className="flex flex-col gap-[var(--space-8)]"
       style={{
         ["--profile-accent" as string]: accentVar[identity.accent],
         ["--profile-accent-soft" as string]: `color-mix(in oklab, ${accentVar[identity.accent]} 10%, transparent)`,
@@ -111,7 +111,7 @@ export function PublicProfileView({
       {asPreview ? (
         <p
           className={cn(
-            "mono mx-auto w-fit rounded-full border px-3.5 py-1 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)]",
+            "mono mx-auto w-fit rounded-full border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)]",
             model.canBeShared ? "border-sage/40 text-sage" : "border-amber/40 text-amber",
           )}
         >
@@ -148,16 +148,16 @@ export function PublicProfileView({
             />
           </button>
         </StoryRing>
-        <h1 className="display mt-4 text-[28px] leading-tight break-words sm:text-[32px]">
+        <h1 className="display mt-[var(--space-4)] text-[length:var(--text-page)] leading-tight break-words sm:text-[length:var(--text-display)]">
           {identity.displayName}
         </h1>
         {identity.username ? (
-          <p className="mono mt-1 text-[length:var(--text-caption)] text-faint">
+          <p className="mono mt-[var(--space-1)] text-[length:var(--text-caption)] text-faint">
             @{identity.username}
           </p>
         ) : null}
         {identity.bio ? (
-          <p className="mt-3 max-w-[44ch] text-[length:var(--text-callout)] leading-relaxed text-muted-foreground">
+          <p className="mt-[var(--space-3)] max-w-[44ch] text-[length:var(--text-callout)] leading-relaxed text-muted-foreground">
             {identity.bio}
           </p>
         ) : null}
@@ -165,7 +165,7 @@ export function PublicProfileView({
           <button
             type="button"
             onClick={() => setViewer(0)}
-            className="mono mt-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[length:var(--text-micro)] tracking-[var(--tracking-label)] text-muted-foreground uppercase transition-colors hover:text-foreground"
+            className="mono mt-[var(--space-4)] inline-flex items-center gap-[var(--space-2)] rounded-full border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-micro)] tracking-[var(--tracking-label)] text-muted-foreground uppercase transition-colors hover:text-foreground"
             style={{
               borderColor:
                 "color-mix(in oklab, var(--profile-accent, var(--amber)) 35%, transparent)",
@@ -178,7 +178,7 @@ export function PublicProfileView({
             {stories.length} {stories.length === 1 ? "story" : "stories"}
           </button>
         ) : null}
-        {safetyButton ? <div className="mt-3">{safetyButton}</div> : null}
+        {safetyButton ? <div className="mt-[var(--space-3)]">{safetyButton}</div> : null}
       </header>
 
       {highlights.length > 0 ? (

@@ -13,7 +13,7 @@ import { quantity } from "@/lib/vitalis/domain/units";
 import { classifySafety } from "@/lib/vitalis/safety/classify";
 import { targetsFor } from "@/lib/vitalis/calc/body";
 import { DISH_LIBRARY } from "./data/dishLibrary";
-import { dishIsGravyStyle } from "./gravyStyle";
+import { dishBaseFamilyOf, dishIsGravyStyle } from "./gravyStyle";
 import { generatePlan, type DailyPlan, type PlanMeal } from "./plan";
 import { dishRegion } from "./regions";
 import { USDA_REFERENCE_FOODS } from "./usdaReference";
@@ -137,15 +137,38 @@ describe("method 14 · the owner's day (2026-11-19)", () => {
      1,350/171 fallback guide); the accompaniment facts pinned
      are the same rule at work: the gravy dinner carries its
      base, the dry lunch does not, breakfast and the snack never
-     do, and the day lands on its guide with the base counted. */
+     do, and the day lands on its guide with the base counted.
+     M-268 re-pin: the guide is now 2,050 kcal / 137 g (the lose
+     band rose to 2.2 g/kg; the kcal are unchanged — the 1% rate
+     cap and the 40% deficit rail do not bind at 0.5 kg/wk on
+     95 kg). The even per-meal protein split re-ranked the
+     anchors: the gravy curry now anchors LUNCH with its base,
+     and a dry soya fry anchors dinner with none. The rule facts
+     pinned are the same.
+     M-270 re-pin: the composition judge re-ranks the anchors
+     again — lunch is now the roasted-coconut gravy (Kadala
+     Varutharacha Curry) with its base, and dinner is ALSO a
+     gravy today (Soybean & Tomato Chili) and carries its base
+     too. The dry-anchor branch of the rule is pinned by the
+     weeks loop below and the matrix's bad_base judge; on this
+     day both mains are gravy and both carry the base. Probed
+     and verified at the re-pin, not assumed.
+     M-289 re-pin (method 22, the base spread): dinner's anchor
+     is the Soybean & Tomato Chili again, but its base is now
+     the PHULKA — the accompaniment alternation serves the
+     day's second gravy plate the other base, where method 14
+     served rice beside both. The day's bases read {other-grain
+     (the oat shake at breakfast), rice, wheat}: a full spread,
+     no base-repeat named, quality 99.2. Probed and verified at
+     the re-pin, not assumed. */
   const plan = gen(ownerCornerProfile(), "2026-11-19", 1350, 171);
   const byMeal = new Map(plan.meals.map((m) => [m.meal, m]));
 
-  it("the gravy dinner (Kadala Mutta Curry) is served WITH a base", () => {
-    const dinner = byMeal.get("dinner")!;
-    expect(dinner.dishes[0]!.dishId).toBe("dish-kadala-mutta-curry");
-    expect(dinner.dishes.length).toBe(2);
-    const base = dinner.dishes[1]!;
+  it("the gravy lunch (Kadala Varutharacha Curry) is served WITH a base", () => {
+    const lunch = byMeal.get("lunch")!;
+    expect(lunch.dishes[0]!.dishId).toBe("dish-kadala-varutharacha-curry");
+    expect(lunch.dishes.length).toBe(2);
+    const base = lunch.dishes[1]!;
     expect(base.role).toBe("base");
     expect(base.servings).toBe(0.5);
     /* A South-Indian curry: the base is steamed rice, not phulka. */
@@ -153,24 +176,30 @@ describe("method 14 · the owner's day (2026-11-19)", () => {
   });
 
   it("the base is counted in the meal — its kcal are part of the meal's sum", () => {
-    const dinner = byMeal.get("dinner")!;
-    const anchor = dinner.dishes[0]!;
-    const base = dinner.dishes[1]!;
+    const lunch = byMeal.get("lunch")!;
+    const anchor = lunch.dishes[0]!;
+    const base = lunch.dishes[1]!;
     expect(base.nutrients.kcal).toBeGreaterThan(0);
-    expect(mealKcal(dinner)).toBeCloseTo(
+    expect(mealKcal(lunch)).toBeCloseTo(
       anchor.nutrients.kcal +
         base.nutrients.kcal +
-        dinner.suggestions.reduce((x, s) => x + s.nutrients.kcal, 0),
+        lunch.suggestions.reduce((x, s) => x + s.nutrients.kcal, 0),
       5,
     );
   });
 
-  it("the lunch (Mutta Thoran, a dry stir-fry) gets NO base", () => {
-    /* A thoran is not gravy-style — the derivation rightly
-       refuses it a base: the dish is already complete. */
-    const lunch = byMeal.get("lunch")!;
-    expect(lunch.dishes[0]!.dishId).toBe("dish-mutta-thoran");
-    expect(lunch.dishes.length).toBe(1);
+  it("the dinner (Soybean & Tomato Chili, also a gravy) carries its base too", () => {
+    /* M-270: today's dinner anchor is gravy-style under the
+       derivation, so the base rule serves it one — the dry-anchor
+       case (a pepper fry gets none) is pinned across the weeks
+       loop below, where every base is checked against its anchor.
+       M-289: the base is the phulka, not the rice lunch took —
+       the method-22 alternation (see the re-pin note above). */
+    const dinner = byMeal.get("dinner")!;
+    expect(dinner.dishes[0]!.dishId).toBe("dish-intl-soybean-tomato-chili");
+    expect(dinner.dishes.length).toBe(2);
+    expect(dinner.dishes[1]!.role).toBe("base");
+    expect(dinner.dishes[1]!.dishId).toBe("dish-phulka-roti");
   });
 
   it("breakfast and the snack never carry a base", () => {
@@ -195,9 +224,11 @@ describe("method 14 · the accompaniment rule's shape, over real weeks", () => {
   const weeks: { profile: HealthProfile; kcal: number; proteinG: number; days: string[] }[] = [
     {
       profile: ownerCornerProfile(),
-      /* The gated guide for this fixture (M-219). */
+      /* The gated guide for this fixture (M-219; protein 137
+         since M-268 — the figure rides the retired fallback
+         parameter and drives no assertion here). */
       kcal: 2050,
-      proteinG: 112,
+      proteinG: 137,
       days: ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20"],
     },
     {
@@ -224,9 +255,25 @@ describe("method 14 · the accompaniment rule's shape, over real weeks", () => {
             expect(base.role).toBe("base");
             expect(base.servings).toBe(0.5);
             expect(BASE_IDS.has(base.dishId), base.dishId).toBe(true);
-            /* Phulka is served only where the anchor is North Indian. */
-            if (base.dishId === "dish-phulka-roti") {
-              expect(dishRegion(anchor)).toBe("north_indian");
+            /* Phulka leads where the anchor is North Indian
+               (method 14). Method 22 (M-289) adds one more road:
+               the alternated second base — a non-North anchor may
+               take the phulka only when another main meal today
+               already sits on rice, the repeat the alternation
+               exists to break. */
+            if (base.dishId === "dish-phulka-roti" && dishRegion(anchor) !== "north_indian") {
+              const families = plan.meals
+                .filter((m) => m.meal !== "snack" && m.dishes.length > 0)
+                .map((m) => {
+                  const served = m.dishes.find((d) => d.role === "base");
+                  const servedDish = served ? BY_ID.get(served.dishId) : undefined;
+                  const anchorDish = BY_ID.get(m.dishes[0]!.dishId);
+                  return (
+                    (servedDish ? dishBaseFamilyOf(servedDish) : null) ??
+                    (anchorDish ? dishBaseFamilyOf(anchorDish) : null)
+                  );
+                });
+              expect(families).toContain("rice");
             }
           } else {
             expect(meal.dishes.length, meal.meal).toBe(1);

@@ -636,6 +636,26 @@ export async function listMyStories(userId: string): Promise<Story[]> {
     throw new StoryServiceError("Couldn't read your stories.");
   }
 
+  /* The canvas tier, mirroring createStory's write tiers (M-278, F-28):
+     a backend missing only `slides` must not drop every story back to
+     the legacy shape — fromRow would yield no elements, no canvas and
+     no background, and a composed story's Moments tile renders as the
+     blank accent card again. Only a backend missing the canvas columns
+     too falls through to the legacy read. */
+  const canvas = await supabase
+    .from("stories")
+    .select(STORY_COLUMNS_CANVAS)
+    .eq("author_id", userId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(160);
+
+  if (!canvas.error) return ((canvas.data ?? []) as StoryRow[]).map(fromRow);
+  if (!isMissingColumn(canvas.error)) {
+    report("story:list", canvas.error);
+    throw new StoryServiceError("Couldn't read your stories.");
+  }
+
   const legacy = await supabase
     .from("stories")
     .select(STORY_COLUMNS_LEGACY)
@@ -697,27 +717,47 @@ export async function reshareStory(userId: string, story: Story): Promise<Story>
     visibility: story.visibility,
     expires_at: new Date(Date.now() + 24 * 3600_000).toISOString(),
   };
+  /* The rich payload mirrors createStory's canvas tier — including the
+     canvas itself, which this insert used to omit, so a reshared story
+     silently lost its composed background on every backend. */
+  const canvasPayload = {
+    ...legacyPayload,
+    kind: story.kind,
+    media_type: story.mediaType,
+    duration_ms: story.durationMs,
+    elements: story.elements,
+    filter_id: story.filterId,
+    adjustments: story.adjustments,
+    background_id: story.backgroundId,
+    canvas: story.canvas,
+    music: story.music,
+    alt_text: story.altText,
+    audience: story.audience,
+  };
   const attempt = await supabase
     .from("stories")
-    .insert({
-      ...legacyPayload,
-      kind: story.kind,
-      media_type: story.mediaType,
-      duration_ms: story.durationMs,
-      elements: story.elements,
-      filter_id: story.filterId,
-      adjustments: story.adjustments,
-      background_id: story.backgroundId,
-      music: story.music,
-      alt_text: story.altText,
-      audience: story.audience,
-    })
+    .insert(canvasPayload)
     .select(STORY_COLUMNS_FULL)
     .single();
 
   if (!attempt.error) return fromRow(attempt.data as StoryRow);
   if (!isMissingColumn(attempt.error)) {
     report("story:reshare", attempt.error);
+    throw new StoryServiceError("Couldn't share that again.");
+  }
+
+  /* The canvas tier (M-278, F-28): a backend missing only `slides` must
+     not make a reshare drop the story's elements and canvas entirely —
+     the same middle tier createStory's write path already keeps. */
+  const withoutSlides = await supabase
+    .from("stories")
+    .insert(canvasPayload)
+    .select(STORY_COLUMNS_CANVAS)
+    .single();
+
+  if (!withoutSlides.error) return fromRow(withoutSlides.data as StoryRow);
+  if (!isMissingColumn(withoutSlides.error)) {
+    report("story:reshare", withoutSlides.error);
     throw new StoryServiceError("Couldn't share that again.");
   }
 

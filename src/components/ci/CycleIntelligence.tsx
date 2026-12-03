@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { PhaseWave } from "./PhaseWave";
 import { Atmosphere } from "./Atmosphere";
@@ -223,8 +223,7 @@ export function CycleIntelligence({
       <div className="ci-shell">
         {/* ------------------------------- header ------------------------------ */}
         <header className="ci-rise max-w-[62ch]">
-          <p className="ci-eyebrow">{greeting()} · Bloom Cycle Intelligence</p>
-          <h1 className="ci-display mt-2.5 text-[28px] leading-[1.1] sm:text-[36px]">
+          <h1 className="ci-display mt-2.5 text-[28px] leading-[var(--leading-page)] sm:text-[36px]">
             Your cycle, read from your record.
           </h1>
           <p className="mt-3 text-[length:var(--text-callout)] leading-relaxed ci-soft sm:text-[14px]">
@@ -273,7 +272,6 @@ export function CycleIntelligence({
             {!hasEntries ? (
               <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_1.05fr]">
                 <Card className="ci-rise ci-rise-1">
-                  <p className="ci-eyebrow">Start here</p>
                   <h2 className="ci-display mt-2 text-[22px] leading-tight sm:text-[26px]">
                     {intel.brief.headline}
                   </h2>
@@ -302,11 +300,6 @@ export function CycleIntelligence({
                   <Card className="lg:col-span-2">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <Sparkles
-                          size={16}
-                          aria-hidden
-                          style={{ color: "var(--ci-ovulation)", marginTop: 2 }}
-                        />
                         <div>
                           <p className="text-[length:var(--text-callout)] font-medium">
                             You have periods in an older Bloom log
@@ -356,7 +349,6 @@ export function CycleIntelligence({
                       </>
                     ) : store.mode === "tracking" && store.predictionsOff ? (
                       <Card data-testid="cycle-predictions-off-note">
-                        <p className="ci-eyebrow">Predictions off</p>
                         <h2 className="ci-display mt-2 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                           Estimates hidden, logging as usual.
                         </h2>
@@ -371,7 +363,6 @@ export function CycleIntelligence({
                       </Card>
                     ) : (
                       <Card data-testid="cycle-paused-note">
-                        <p className="ci-eyebrow">Predictions paused</p>
                         <h2 className="ci-display mt-2 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                           Nothing is due, nothing is late.
                         </h2>
@@ -415,7 +406,6 @@ export function CycleIntelligence({
                       <Card>
                         <div className="flex flex-wrap items-end justify-between gap-3">
                           <div>
-                            <p className="ci-eyebrow">This cycle</p>
                             <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                               {analysis.overdue
                                 ? `Day ${analysis.cycleDay} · ${analysis.overdueDays} past your usual cycle`
@@ -455,7 +445,6 @@ export function CycleIntelligence({
                     ) : null}
 
                     <Card>
-                      <p className="ci-eyebrow">Rhythm map</p>
                       <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                         Twelve weeks, one cell per day
                       </h2>
@@ -475,7 +464,6 @@ export function CycleIntelligence({
                     {expecting ? (
                       <div className="grid gap-4 lg:grid-cols-2">
                         <Card>
-                          <p className="ci-eyebrow">The four phases</p>
                           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                             This cycle, split into phases
                           </h2>
@@ -487,7 +475,6 @@ export function CycleIntelligence({
                           </div>
                         </Card>
                         <Card>
-                          <p className="ci-eyebrow">Forward look</p>
                           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                             The next three cycles
                           </h2>
@@ -508,7 +495,6 @@ export function CycleIntelligence({
                   <div className="mt-4 space-y-4" role="tabpanel" aria-label="Insights">
                     {/* 1 — the personal observations come first, and stay open. */}
                     <Card>
-                      <p className="ci-eyebrow">Cycle intelligence</p>
                       <h2 className="ci-display mt-1.5 text-[22px] leading-tight sm:text-[26px]">
                         Bloom understands your pattern.
                       </h2>
@@ -532,7 +518,6 @@ export function CycleIntelligence({
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="ci-eyebrow">Symptom patterns</p>
                           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
                             What shows up, and how often
                           </h2>
@@ -586,7 +571,6 @@ export function CycleIntelligence({
 
                     {/* Everything below is depth: kept, folded, one tap away. */}
                     <CollapsibleSection
-                      eyebrow="The numbers"
                       title="Cycle lengths, totals and flow mix"
                       summary="Open the charts and totals"
                     >
@@ -604,7 +588,7 @@ export function CycleIntelligence({
                         <div className="min-w-0">
                           <StatsStrip analysis={analysis} />
                           <div className="mt-5 border-t pt-4 ci-hair">
-                            <p className="ci-eyebrow">Flow mix</p>
+                            <p className="type-label">Flow mix</p>
                             <div className="mt-3">
                               <FlowBreakdown analysis={analysis} />
                             </div>
@@ -614,7 +598,6 @@ export function CycleIntelligence({
                     </CollapsibleSection>
 
                     <CollapsibleSection
-                      eyebrow="Averages"
                       title="Energy, mood, sleep and pain by phase"
                       summary="Open the phase averages"
                     >

@@ -194,10 +194,29 @@ describe("plan shell guard — brief v7 N5", () => {
     const header = sectionByLabel(container, "Your plan for today");
     const button = within(header).getByRole("button", { name: /Suggest different meals/ });
     expect(button.classList.contains("nut-btn-ghost")).toBe(true);
-    expect(header.querySelectorAll(".nut-btn-gold")).toHaveLength(0);
-    /* At most one gold in the whole fragment: the clock-primary
-       Log meal in the day card. */
-    expect(container.querySelectorAll(".nut-btn-gold").length).toBeLessThanOrEqual(1);
+    /* M-293 RE-CONTRACT (the Recipe Cards, owner-approved redesign):
+       the Day hero carries ONE primary action by design — "Log the
+       next course" — so gold may now appear in the header exactly
+       once, and only as that action (class rc-hero__action). The
+       discipline this pin protects is unchanged in kind: gold is
+       rationed to primary actions, never decoration. Time-agnostic:
+       whether a next course exists depends on the clock, so the pin
+       is a ceiling plus an identity check, not a fixed count. */
+    const headerGolds = header.querySelectorAll(".nut-btn-gold");
+    expect(headerGolds.length).toBeLessThanOrEqual(1);
+    headerGolds.forEach((el) => {
+      expect(el.classList.contains("rc-hero__action")).toBe(true);
+    });
+    /* At most two golds in the whole fragment: the hero's action
+       and the clock-primary Log meal in the courses. Every gold is
+       one of those two primary actions. */
+    const golds = container.querySelectorAll(".nut-btn-gold");
+    expect(golds.length).toBeLessThanOrEqual(2);
+    golds.forEach((el) => {
+      const isHeroAction = el.classList.contains("rc-hero__action");
+      const isLogMeal = /^Log meal/.test(el.textContent ?? "");
+      expect(isHeroAction || isLogMeal).toBe(true);
+    });
 
     /* Wiring: the renamed button still calls the same compose(). */
     const src = read("components/nutrition/NutritionPlanSection.tsx");

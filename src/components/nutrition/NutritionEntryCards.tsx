@@ -110,11 +110,11 @@ export function NutritionTodayCard() {
       <div
         className={
           hasData
-            ? "grid gap-6 px-2 pb-3 pt-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]"
-            : "px-2 pb-3 pt-2"
+            ? "grid gap-[var(--space-5)] px-[var(--space-2)] pb-[var(--space-3)] pt-[var(--space-2)] lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]"
+            : "px-[var(--space-2)] pb-[var(--space-3)] pt-[var(--space-2)]"
         }
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-[var(--space-3)]">
           <span
             aria-hidden
             className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"
@@ -123,7 +123,6 @@ export function NutritionTodayCard() {
           </span>
           <div className="min-w-0 flex-1">
             <SectionHead
-              kicker="Nutrition"
               title={
                 hasData
                   ? targets
@@ -138,25 +137,25 @@ export function NutritionTodayCard() {
               food exists. */}
           {nextMeal ? (
             <p
-              className="mt-1 text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground"
+              className="mt-[var(--space-1)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground"
               data-testid="home-nutrition-next"
             >
               Next: {nextMeal.label} · {nextMeal.name}
             </p>
           ) : planComplete ? (
             <p
-              className="mt-1 text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground"
+              className="mt-[var(--space-1)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground"
               data-testid="home-nutrition-next"
             >
               Every planned meal is in today's log.
             </p>
           ) : null}
-          <p className="mt-1 max-w-[52ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+          <p className="mt-[var(--space-1)] max-w-[52ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
             {hasData
               ? `${summaryLine(count, totals.kcal, totals.proteinG)}. Every value carries its source. USDA data, your labels, or a marked estimate.`
               : "Log meals and see them against your daily target. Every value is labelled with where it came from, nothing is presented as more certain than it is."}
           </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-2)]">
               <Button type="button" size="sm" asChild>
                 <Link to="/nutrition">{hasData ? "Open Nutrition" : "Log food"}</Link>
               </Button>
@@ -169,22 +168,22 @@ export function NutritionTodayCard() {
             from the same comparison the title and summary use —
             nothing new is computed. */}
         {hasData ? (
-          <dl className="home-nutrition-figures grid content-start gap-4 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+          <dl className="home-nutrition-figures grid content-start gap-[var(--space-4)] border-t border-border pt-[var(--space-4)] lg:border-l lg:border-t-0 lg:pl-[var(--space-5)] lg:pt-0">
             <div>
               <dt className="text-[length:var(--text-meta)] text-muted-foreground">Energy</dt>
-              <dd className="mt-1 font-display text-[22px] leading-tight text-foreground">
+              <dd className="mt-[var(--space-1)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
                 {fmtCount(totals.kcal)} kcal
               </dd>
-              <p className="mt-0.5 text-[length:var(--text-meta)] text-muted-foreground">
+              <p className="mt-[var(--space-1)] text-[length:var(--text-meta)] text-muted-foreground">
                 {targets ? `of your ${fmtKcalApprox(targets.kcal)} target` : "logged today"}
               </p>
             </div>
             <div>
               <dt className="text-[length:var(--text-meta)] text-muted-foreground">Protein</dt>
-              <dd className="mt-1 font-display text-[22px] leading-tight text-foreground">
+              <dd className="mt-[var(--space-1)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
                 {fmtGrams(totals.proteinG)} g
               </dd>
-              <p className="mt-0.5 text-[length:var(--text-meta)] text-muted-foreground">
+              <p className="mt-[var(--space-1)] text-[length:var(--text-meta)] text-muted-foreground">
                 {targets ? `of ${fmtGrams(targets.proteinG)} g target` : "logged today"}
               </p>
             </div>
@@ -212,7 +211,6 @@ export function NutritionProfileCard() {
     <div className="pf-card pf-card--pad">
       <div className="pf-section-head">
         <div>
-          <p className="pf-eyebrow">Nutrition</p>
           <h2 className="pf-title">Food &amp; your target</h2>
         </div>
       </div>
@@ -221,7 +219,7 @@ export function NutritionProfileCard() {
           and the action take the right, so the card is composed
           across its width. The words themselves are unchanged; the
           status sentence simply stands in its own column now. */}
-      <div className="pf-nutrition-cols mt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:gap-8">
+      <div className="pf-nutrition-cols mt-[var(--space-4)] grid gap-[var(--space-4)] sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:gap-[var(--space-6)]">
         <p className="max-w-[56ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
           What you eat, logged against the day. USDA reference values, your own packet labels,
           and Coach estimates, each labelled as what it is.
@@ -230,7 +228,7 @@ export function NutritionProfileCard() {
           <p className="text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground">
             {statusLine}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-[var(--space-4)] flex flex-wrap items-center gap-[var(--space-2)]">
             <Button type="button" size="sm" asChild>
               <Link to="/nutrition">{hasData ? "Open Nutrition" : "Log your first food"}</Link>
             </Button>

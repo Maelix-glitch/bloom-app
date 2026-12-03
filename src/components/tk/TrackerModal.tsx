@@ -247,7 +247,7 @@ export function TrackerModal({
       className="tk2-log-sheet"
       panelClassName="tk2-log-panel"
     >
-      <div className="relative px-5 pb-5 pt-5">
+      <div className="relative px-[var(--space-4)] pb-[var(--space-4)] pt-[var(--space-4)]">
         {/* The sheet family's visible way out — the same round × the mood
             composer and the snapshot sheet carry. Escape and the backdrop
             already closed this pop, but on desktop nothing on screen said
@@ -256,14 +256,14 @@ export function TrackerModal({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="bsheet-icon absolute right-4 top-4 z-10 sm:right-5"
+          className="bsheet-icon absolute right-[var(--space-4)] top-[var(--space-4)] z-10 sm:right-[var(--space-4)]"
         >
           <BloomIcon name="close" size={16} />
         </button>
         <p className="text-[length:var(--text-meta)] font-semibold uppercase tracking-[var(--tracking-caps)] text-muted-foreground">
           Log {def.name}
         </p>
-        <p className="mt-2 text-center text-[length:var(--text-meta)] font-semibold uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
+        <p className="mt-[var(--space-2)] text-center text-[length:var(--text-meta)] font-semibold uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
           Target · {def.format(targetValue)}
         </p>
 
@@ -271,7 +271,7 @@ export function TrackerModal({
           <Button
             type="button"
             variant="secondary"
-            className="mt-4 w-full justify-between"
+            className="mt-[var(--space-4)] w-full justify-between"
             onClick={() => {
               setError(null);
               setDraft(usualDraft);
@@ -286,7 +286,7 @@ export function TrackerModal({
 
         {hasChoice ? (
           <div
-            className="mt-3 flex justify-center gap-2"
+            className="mt-[var(--space-3)] flex justify-center gap-[var(--space-2)]"
             role="group"
             aria-label={`Unit: ${choice.altLabel} or ${choice.baseLabel}`}
           >
@@ -298,7 +298,7 @@ export function TrackerModal({
                 variant={unit === u ? "default" : "outline"}
                 aria-pressed={unit === u}
                 onClick={() => switchUnit(u)}
-                className="rounded-full px-[18px] text-xs font-semibold uppercase tracking-[var(--tracking-meta)]"
+                className="rounded-full px-[var(--space-4)] text-xs font-semibold uppercase tracking-[var(--tracking-meta)]"
               >
                 {u === "hrs" ? choice.altLabel : choice.baseLabel}
               </Button>
@@ -307,7 +307,7 @@ export function TrackerModal({
         ) : null}
 
         {tracker === "energy" ? (
-          <div className="tk2-numbers mt-4" role="group" aria-label="Energy out of five">
+          <div className="tk2-numbers mt-[var(--space-4)]" role="group" aria-label="Energy out of five">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -333,7 +333,7 @@ export function TrackerModal({
         ) : null}
 
         {usualValue !== null && usualEmpty && tracker === "energy" ? (
-          <p className="mt-2 text-center text-xs text-muted-foreground">
+          <p className="mt-[var(--space-2)] text-center text-xs text-muted-foreground">
             Usually a {usualValue}, from your last {usualSamples} logs.
           </p>
         ) : null}
@@ -355,17 +355,17 @@ export function TrackerModal({
           onKeyDown={(event) => {
             if (event.key === "Enter") commit(draft);
           }}
-          className="mt-4 h-[60px] text-center font-mono text-[28px] font-normal md:text-[28px]"
+          className="mt-[var(--space-4)] h-[60px] text-center font-mono text-[length:var(--text-page)] font-normal md:text-[length:var(--text-page)]"
         />
-        <p className="mt-2 text-center text-xs text-muted-foreground">{prompt}</p>
+        <p className="mt-[var(--space-2)] text-center text-xs text-muted-foreground">{prompt}</p>
 
         {error ? (
-          <p className="mt-3 text-center text-sm text-danger" role="alert">
+          <p className="mt-[var(--space-3)] text-center text-sm text-danger" role="alert">
             {error}
           </p>
         ) : null}
 
-        <Button type="button" size="lg" className="mt-5 w-full" onClick={() => commit(draft)}>
+        <Button type="button" size="lg" className="mt-[var(--space-4)] w-full" onClick={() => commit(draft)}>
           Save &amp; close
         </Button>
       </div>

@@ -69,38 +69,38 @@ export function TrustSection() {
       </button>
       {open ? (
         <div className="pf-confirm" data-testid="pf-trust-detail">
-          <ul className="flex flex-col gap-3.5">
+          <ul className="flex flex-col gap-[var(--space-3)]">
             {TRUST_CLAIMS.map((claim) => (
               <li key={claim.id}>
                 <p className="text-[length:var(--text-caption)] leading-snug text-foreground">
                   {claim.line}
                 </p>
-                <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                   Where to see it: {claim.surface}
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-3.5 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+          <p className="mt-[var(--space-3)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
             Every line above is checked by Bloom&rsquo;s own guard tests against the code that makes
             it true, a protection that stops being true takes its line with it.
           </p>
-          <div className="mt-5" data-testid="pf-evidence-detail">
+          <div className="mt-[var(--space-4)]" data-testid="pf-evidence-detail">
             <p className="text-[length:var(--text-caption)] font-medium leading-snug text-foreground">
               The evidence behind your numbers
             </p>
-            <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+            <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
               Every rule your targets and plan are built with, and where it stands. A rule is
               recorded even when its source is not verified yet, and labelled that way, not dressed
               up.
             </p>
-            <div className="mt-3 flex flex-col gap-3.5">
+            <div className="mt-[var(--space-3)] flex flex-col gap-[var(--space-3)]">
               {evidenceCoverage(CATALOG).map((row) => (
                 <div key={row.recommendationId}>
                   <p className="text-[length:var(--text-caption)] leading-snug text-foreground">
                     {row.statement}
                   </p>
-                  <p className="mt-0.5 text-[length:var(--text-caption)] leading-snug text-muted-foreground">
+                  <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-snug text-muted-foreground">
                     {EVIDENCE_STATE_LINE[row.state]}
                   </p>
                 </div>

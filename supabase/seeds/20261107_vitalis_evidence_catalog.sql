@@ -8,8 +8,8 @@
 --   verify           npm run seed:evidence:check
 --
 -- format version   2
--- catalogue hash   sha256:80767778703075cb94327edc1895dc706764b062be8800dddce1e175d847c519
--- rows             9 sources, 22 claims, 4 citations, 18 recommendations, 27 revisions
+-- catalogue hash   sha256:9a3ac3ab41e0764a787c2c0884ea230ff8120b5e4578c41d3212671d99b94576
+-- rows             9 sources, 25 claims, 4 citations, 21 recommendations, 36 revisions
 --
 -- What this file does, and does not do:
 --
@@ -149,7 +149,7 @@ begin
   -- 1. Rows the catalogue does not describe.
   select string_agg(d.id, ', ' order by d.id) into offenders
     from public.evidence_claims d
-   where d.id not in ('dga-whole-foods-emphasis', 'fao-energy-requirement-components', 'icmr-dgi-food-variety', 'rate-cap-1kg-per-week', 'rate-cap-0-75kg-per-week', 'usda-fdc-composition-source', 'mifflin-st-jeor-bmr', 'activity-factor-table', 'protein-recomp-2-2', 'protein-bands-by-goal', 'energy-per-kg-7700', 'calorie-floors', 'spectrum-rda-2020-references', 'plan-composition-derivations', 'water-35ml-per-kg', 'water-efsa-drinking-share', 'who-healthy-diet-principles', 'nice-ng246-individualisation', 'budget-tier-cost-bands', 'dish-region-markers', 'micro-gap-threshold', 'adaptation-ratios');
+   where d.id not in ('dga-whole-foods-emphasis', 'fao-energy-requirement-components', 'icmr-dgi-food-variety', 'rate-cap-1kg-per-week', 'rate-cap-0-75kg-per-week', 'usda-fdc-composition-source', 'mifflin-st-jeor-bmr', 'activity-factor-table', 'protein-recomp-2-2', 'protein-bands-by-goal', 'energy-per-kg-7700', 'calorie-floors', 'spectrum-rda-2020-references', 'plan-composition-derivations', 'water-35ml-per-kg', 'water-efsa-drinking-share', 'who-healthy-diet-principles', 'nice-ng246-individualisation', 'budget-tier-cost-bands', 'dish-region-markers', 'micro-gap-threshold', 'adaptation-ratios', 'protein-per-meal-distribution', 'gain-surplus-15-percent', 'weight-trend-target-proposals');
 
   if offenders is not null then
     raise exception 'seed refused: evidence_claims holds rows the catalogue does not describe: %', offenders
@@ -164,24 +164,27 @@ begin
             ('fao-energy-requirement-components', 1),
             ('icmr-dgi-food-variety', 1),
             ('rate-cap-1kg-per-week', 2),
-            ('rate-cap-0-75kg-per-week', 1),
+            ('rate-cap-0-75kg-per-week', 2),
             ('usda-fdc-composition-source', 1),
             ('mifflin-st-jeor-bmr', 1),
             ('activity-factor-table', 1),
-            ('protein-recomp-2-2', 1),
-            ('protein-bands-by-goal', 2),
-            ('energy-per-kg-7700', 1),
-            ('calorie-floors', 1),
+            ('protein-recomp-2-2', 2),
+            ('protein-bands-by-goal', 3),
+            ('energy-per-kg-7700', 2),
+            ('calorie-floors', 2),
             ('spectrum-rda-2020-references', 2),
             ('plan-composition-derivations', 1),
             ('water-35ml-per-kg', 2),
-            ('water-efsa-drinking-share', 1),
+            ('water-efsa-drinking-share', 2),
             ('who-healthy-diet-principles', 1),
             ('nice-ng246-individualisation', 1),
             ('budget-tier-cost-bands', 1),
             ('dish-region-markers', 1),
             ('micro-gap-threshold', 1),
-            ('adaptation-ratios', 1)
+            ('adaptation-ratios', 1),
+            ('protein-per-meal-distribution', 1),
+            ('gain-surplus-15-percent', 1),
+            ('weight-trend-target-proposals', 1)
          ) as c (id, version)
     join public.evidence_claims d on d.id = c.id
    where d.version > c.version;
@@ -215,7 +218,10 @@ begin
             ('budget-tier-cost-bands', null::text),
             ('dish-region-markers', null::text),
             ('micro-gap-threshold', null::text),
-            ('adaptation-ratios', null::text)
+            ('adaptation-ratios', null::text),
+            ('protein-per-meal-distribution', null::text),
+            ('gain-surplus-15-percent', null::text),
+            ('weight-trend-target-proposals', null::text)
          ) as c (id, superseded_by)
     join public.evidence_claims d on d.id = c.id
    where d.superseded_by is not null
@@ -250,7 +256,10 @@ begin
             ('budget-tier-cost-bands', 'draft'),
             ('dish-region-markers', 'draft'),
             ('micro-gap-threshold', 'draft'),
-            ('adaptation-ratios', 'draft')
+            ('adaptation-ratios', 'draft'),
+            ('protein-per-meal-distribution', 'draft'),
+            ('gain-surplus-15-percent', 'draft'),
+            ('weight-trend-target-proposals', 'draft')
          ) as c (id, review_status)
     join public.evidence_claims d on d.id = c.id
    where d.review_status not in ('draft', 'in_review')
@@ -292,7 +301,7 @@ declare
 begin
   select string_agg(d.id, ', ' order by d.id) into offenders
     from public.evidence_recommendations d
-   where d.id not in ('vitalis.guidance.whole-foods', 'vitalis.safety.rate-cap', 'vitalis.nutrition.composition-source', 'vitalis.body.bmr-equation', 'vitalis.body.activity-factors', 'vitalis.body.protein-recomp', 'vitalis.body.protein-bands', 'vitalis.body.energy-per-kg', 'vitalis.body.calorie-floor', 'vitalis.nutrition.spectrum-references', 'vitalis.plan.composition-caps', 'vitalis.body.hydration-target', 'vitalis.guidance.healthy-diet-principles', 'vitalis.safety.no-vlcd', 'vitalis.plan.budget-tiers', 'vitalis.plan.dish-regions', 'vitalis.plan.micro-gap-bias', 'vitalis.plan.log-adaptation');
+   where d.id not in ('vitalis.guidance.whole-foods', 'vitalis.safety.rate-cap', 'vitalis.nutrition.composition-source', 'vitalis.body.bmr-equation', 'vitalis.body.activity-factors', 'vitalis.body.protein-recomp', 'vitalis.body.protein-bands', 'vitalis.body.energy-per-kg', 'vitalis.body.calorie-floor', 'vitalis.nutrition.spectrum-references', 'vitalis.plan.composition-caps', 'vitalis.body.hydration-target', 'vitalis.guidance.healthy-diet-principles', 'vitalis.safety.no-vlcd', 'vitalis.plan.budget-tiers', 'vitalis.plan.dish-regions', 'vitalis.plan.micro-gap-bias', 'vitalis.plan.log-adaptation', 'vitalis.plan.protein-distribution', 'vitalis.body.gain-surplus', 'vitalis.plan.trend-proposal');
 
   if offenders is not null then
     raise exception 'seed refused: evidence_recommendations holds rows the catalogue does not describe: %', offenders
@@ -327,7 +336,10 @@ begin
             ('vitalis.plan.budget-tiers', 'budget-tier-cost-bands'),
             ('vitalis.plan.dish-regions', 'dish-region-markers'),
             ('vitalis.plan.micro-gap-bias', 'micro-gap-threshold'),
-            ('vitalis.plan.log-adaptation', 'adaptation-ratios')
+            ('vitalis.plan.log-adaptation', 'adaptation-ratios'),
+            ('vitalis.plan.protein-distribution', 'protein-per-meal-distribution'),
+            ('vitalis.body.gain-surplus', 'gain-surplus-15-percent'),
+            ('vitalis.plan.trend-proposal', 'weight-trend-target-proposals')
          );
 
   if offenders is not null then
@@ -690,7 +702,7 @@ insert into public.evidence_claims as target (
 insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
-  'calorie-floors', 'Bloom never sets a daily calorie target below a floor: 1,500 kcal for men, 1,200 kcal for women and 1,350 kcal when sex is not stated. When the floor is what sets the target, the app says so.', 'energy_requirement', 'insufficient', 0, 'Adults using Bloom''s body targets and plan generation', '["The code describes these as commonly used minimums (src/lib/health/body.ts, calorieFloor) with no source stated; recorded as TO VERIFY."]'::jsonb, '["A floor is a guardrail, not a finding that the resulting target is right for a given person."]'::jsonb, '["The floor does not make a target safe for someone the safety classifier flags; those people are directed to professional assessment instead."]'::jsonb, 'draft', 1, null, 12, null
+  'calorie-floors', 'Bloom never sets a daily calorie target below a floor: 1,500 kcal for men, 1,200 kcal for women and 1,350 kcal when sex is not stated. When the floor is what sets the target, the app says so. A weight-loss deficit is also railed (M-268): it may not exceed 40% of estimated daily needs, and because the floors are 1,200 to 1,500, no target ever falls below 1,000 kcal a day.', 'energy_requirement', 'insufficient', 0, 'Adults using Bloom''s body targets and plan generation', '["The code describes these as commonly used minimums (src/lib/health/body.ts, calorieFloor) with no source stated; recorded as TO VERIFY.","The Grand Phase evidence pass (2026-11-28) read the deficit rails in ICMR-NIN''s Dietary Guidelines for Indians 2024: a reducing diet''s deficit stays within about 40% of daily energy needs, beyond which higher protein can no longer protect muscle, and intake does not go below 1,000 kcal a day. Source TO REGISTER."]'::jsonb, '["A floor is a guardrail, not a finding that the resulting target is right for a given person."]'::jsonb, '["The floor does not make a target safe for someone the safety classifier flags; those people are directed to professional assessment instead."]'::jsonb, 'draft', 2, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -759,7 +771,7 @@ insert into public.evidence_claims as target (
 insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
-  'energy-per-kg-7700', 'Bloom''s energy-balance maths treats a kilogram of body-mass change as about 7,700 kcal, in the goal delta (rate × 7,700 ÷ 7) and in the expenditure estimate that learns from a person''s own weigh-ins and logged days.', 'energy_balance', 'insufficient', 0, 'Adults using Bloom''s goal timelines, targets or expenditure estimate', '["The constant is a stated approximation in the code (src/lib/nutrition/expenditure.ts, ENERGY_KCAL_PER_KG); its formal citation is TO VERIFY.","The real energy density of weight change varies with body composition and over time; the figure is a modelling assumption, not a measured constant."]'::jsonb, '["Estimates built on it, maintenance calories, goal timelines, inherit the approximation and are labelled estimates wherever they are shown."]'::jsonb, '["A projected weight or date is arithmetic on an approximation, never a promise."]'::jsonb, 'draft', 1, null, 12, null
+  'energy-per-kg-7700', 'Bloom''s energy-balance maths treats a kilogram of body-mass change as about 7,700 kcal, in the LOSS goal delta (rate × 7,700 ÷ 7), in the expenditure estimate that learns from a person''s own weigh-ins and logged days, and in the weight-trend proposal''s implied error. (Scoped at version 2, M-268: the GAIN delta no longer uses the constant; the surplus is a percentage of maintenance, see gain-surplus-15-percent.)', 'energy_balance', 'insufficient', 0, 'Adults using Bloom''s goal timelines, targets or expenditure estimate', '["The constant is a stated approximation in the code (src/lib/nutrition/expenditure.ts, ENERGY_KCAL_PER_KG); its formal citation is TO VERIFY.","The real energy density of weight change varies with body composition and over time; the figure is a modelling assumption, not a measured constant."]'::jsonb, '["Estimates built on it, maintenance calories, goal timelines, inherit the approximation and are labelled estimates wherever they are shown."]'::jsonb, '["A projected weight or date is arithmetic on an approximation, never a promise."]'::jsonb, 'draft', 2, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -783,6 +795,29 @@ insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
   'fao-energy-requirement-components', 'Human energy requirements are estimated from measured energy expenditure plus the additional energy needs for growth, pregnancy and lactation.', 'energy_requirement', 'strong', 0.95, 'Populations across the life cycle, as assessed by the 2001 joint expert consultation', '["The report estimates requirements for populations; individual requirements vary around those estimates."]'::jsonb, '["Published in 2004 from a consultation held in 2001; newer evidence may since have refined the figures.","Cannot be reproduced in a commercial product without written permission from FAO."]'::jsonb, '["Population estimates must not be applied as an individual''s clinical energy prescription."]'::jsonb, 'draft', 1, null, 12, null
+) on conflict (id) do update set
+    statement = excluded.statement,
+    topic = excluded.topic,
+    grade = excluded.grade,
+    confidence = excluded.confidence,
+    population = excluded.population,
+    uncertainty = excluded.uncertainty,
+    limitations = excluded.limitations,
+    contraindications = excluded.contraindications,
+    version = excluded.version,
+    review_interval_months = excluded.review_interval_months,
+    updated_at = now()
+  where excluded.version >= target.version
+    and to_jsonb(excluded) - 'created_at' - 'updated_at'
+        - 'review_status' - 'reviewed_on' - 'superseded_by'
+        is distinct from
+        to_jsonb(target) - 'created_at' - 'updated_at'
+        - 'review_status' - 'reviewed_on' - 'superseded_by';
+
+insert into public.evidence_claims as target (
+  id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
+) values (
+  'gain-surplus-15-percent', 'Bloom''s weight-gain surplus is 15% of estimated maintenance energy, not a flat calorie add: the same percentage scales the surplus to the body it feeds. (Registered at M-268, Grand Phase targets pass; the gain delta was previously the pace times the 7,700 kcal constant.)', 'energy_requirement', 'insufficient', 0, 'Adults with a weight-gain goal who pass Bloom''s safety screening', '["The Grand Phase evidence pass (2026-11-28) read the surplus literature in full text: Iraki et al. 2019 put the off-season surplus at 10 to 20% of maintenance for novice and intermediate lifters and 5 to 10% for advanced; Slater et al. 2019 found larger surpluses mainly add fat mass. 15% is the middle of the novice/intermediate band, taken for all gain users because Bloom does not assess training advancement. Sources TO REGISTER."]'::jsonb, '["A percentage of an estimated maintenance inherits the estimate''s error; the weight-trend proposal exists to correct the target against the person''s own record."]'::jsonb, '["Not a clinical refeeding prescription; the safety classifier directs anyone whose gain needs supervision to professional assessment instead."]'::jsonb, 'draft', 1, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -920,7 +955,7 @@ insert into public.evidence_claims as target (
 insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
-  'protein-bands-by-goal', 'Bloom''s other protein bands are 1.8 g per kg for weight loss, 1.6 g per kg for weight gain and 1.4 g per kg for maintenance. Above a BMI of 23 the bands multiply a reference weight, the healthy-ceiling weight for the person''s height (22.9 × height²), instead of current body weight; at or below it they apply to current body weight. (Corrected at version 2, M-219: the statement previously said the bands apply to current body weight throughout, which stopped being true when the dosing basis changed.)', 'protein', 'insufficient', 0, 'Adults using Bloom''s body targets who pass Bloom''s safety screening', '["No source is stated in the code for these three bands (src/lib/health/body.ts, bodyTargetsOf); recorded as TO VERIFY."]'::jsonb, '["Per-kilogram bands scale linearly with body weight, which overstates needs at high body weights; since M-219 the engine doses on the healthy-ceiling reference weight above a BMI of 23, but that reference is a BMI ceiling, not a measured lean-mass figure."]'::jsonb, '["Planning targets for the classifier''s cleared set, not therapeutic protein prescriptions."]'::jsonb, 'draft', 2, null, 12, null
+  'protein-bands-by-goal', 'Bloom''s other protein bands are 2.2 g per kg for weight loss, 1.8 g per kg for weight gain and 1.4 g per kg for maintenance. Above a BMI of 23 the bands multiply a reference weight, the healthy-ceiling weight for the person''s height (22.9 × height²), instead of current body weight; at or below it they apply to current body weight. (Bands re-set at version 3, M-268: loss rose from 1.8 and gain from 1.6; the basis is unchanged since the version 2 correction, M-219.)', 'protein', 'insufficient', 0, 'Adults using Bloom''s body targets who pass Bloom''s safety screening', '["No source is stated in the code for these three bands (src/lib/health/body.ts, bodyTargetsOf); recorded as TO VERIFY.","The Grand Phase evidence pass (2026-11-28) read the band sources in full text: the ISSN position stand (Jäger et al. 2017) puts hypocaloric retention at 2.3 to 3.1 g/kg of fat-free mass for resistance-trained dieters, and Morton et al. 2018 (49 studies) put the fat-free-mass breakpoint near 1.62 g/kg with the interval reaching about 2.2; Iraki et al. 2019 recommend 1.6 to 2.2 for gaining. Loss at 2.2 on the basis weight is the defensible middle for general users; gain at 1.8 centres its band. Sources TO REGISTER."]'::jsonb, '["Per-kilogram bands scale linearly with body weight, which overstates needs at high body weights; since M-219 the engine doses on the healthy-ceiling reference weight above a BMI of 23, but that reference is a BMI ceiling, not a measured lean-mass figure."]'::jsonb, '["Planning targets for the classifier''s cleared set, not therapeutic protein prescriptions."]'::jsonb, 'draft', 3, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -943,7 +978,7 @@ insert into public.evidence_claims as target (
 insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
-  'protein-recomp-2-2', 'For body recomposition, fat loss and muscle gain at the same weight. Bloom sets the protein target at 2.2 g per kg of body weight, the highest of its four goal bands.', 'protein', 'insufficient', 0, 'Adults with a recomposition goal who pass Bloom''s safety screening', '["The figure''s citations are recorded in the code comment (src/lib/health/body.ts) as Morton et al.''s 2018 meta-analysis of protein and lean mass (BJSM) and the ISSN position stand''s range for maximising lean mass; they have not yet been verified against those publications, so no source is linked."]'::jsonb, '["The code describes 2.2 g/kg as the upper confidence bound in the cited meta-analysis, the top of a range, chosen deliberately for the most protein-demanding goal, not a typical requirement."]'::jsonb, '["The safety classifier blocks this band from reaching anyone for whom a high-protein target needs a clinician (chronic kidney disease, pregnancy, eating-disorder history)."]'::jsonb, 'draft', 1, null, 12, null
+  'protein-per-meal-distribution', 'Bloom splits a day''s protein target across the meals present on protein''s own even shares, one equal share per meal, rather than in proportion to the meals'' calorie shares; and the per-meal protein aim the composer prefers at each main meal is 0.40 g per kg of the protein-basis weight for gain and recomposition goals, with 0.25 g per kg kept as the aim for loss and maintenance. (Registered at M-268, Grand Phase targets pass; the aim itself was introduced at M-244 at a flat 0.25.)', 'protein', 'insufficient', 0, 'Adults receiving a generated meal plan', '["The Grand Phase evidence pass (2026-11-28) read the distribution literature in full text: Mamerow et al. 2014 found an even split gave about 25% higher 24-hour muscle protein synthesis than a dinner-skewed one at the same daily total; Schoenfeld and Aragon 2018 argue for even distribution across at least four meals; Iraki et al. 2019 put the per-meal figure at 0.40 to 0.55 g/kg and Helms et al. 2014 at 0.4 to 0.5 for recomposition; the ISSN position stand''s 0.25 (Jäger et al. 2017) is a floor, not the optimum. Sources TO REGISTER.","The per-meal studies are small and short; the effect is on synthesis rates, not yet on long-term outcomes a person can feel."]'::jsonb, '["Even shares are the slot targets the composer aims at; the served day is judged by the day''s own protein-spread cost, and a two-meal day cannot honour both an even split and the spread bounds at once, so the aim guides picks rather than guaranteeing the split."]'::jsonb, '["A distribution preference never overrides the safety classifier or a condition mode; it re-orders credible dishes, nothing more."]'::jsonb, 'draft', 1, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -966,7 +1001,30 @@ insert into public.evidence_claims as target (
 insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
-  'rate-cap-0-75kg-per-week', 'Bloom caps planned weight change at 0.75 kg per week.', 'weight_change_rate', 'insufficient', 0, 'Anyone using Bloom''s body-target calculator', '["The M-219 engine evidence audit (2026-11-22) set this cap against the published ranges it verified. CDC''s 1-2 lb per week and the AHA/ACC/TOS 500-750 kcal/day prescription the old 1 kg/week cap exceeded. Those sources are not yet registered in this catalogue, so the claim stays a draft: TO VERIFY, TO REGISTER.","How the ceiling should differ by body size remains unresolved."]'::jsonb, '["Deliberately recorded with no citation rather than attaching a plausible-looking reference to a number nobody checked.","Until a source is verified, this claim must not be presented to a person as evidence-based."]'::jsonb, '["A cap does not make an aggressive target safe for someone with a history of disordered eating; the safety classifier handles that separately."]'::jsonb, 'draft', 1, null, 12, null
+  'protein-recomp-2-2', 'For body recomposition, fat loss and muscle gain at the same weight, Bloom sets the protein target at 2.2 g per kg of its protein-basis weight (the healthy-ceiling reference weight above a BMI of 23, current body weight at or below it), jointly the highest of its four goal bands. Recomposition energy is maintenance: no deficit, no surplus, and no weekly weight target; progress is judged over about 12-week windows by waist and strength. (Statement corrected at version 2, M-268: it previously said per kg of body weight, which stopped being the dosing basis at M-219.)', 'protein', 'insufficient', 0, 'Adults with a recomposition goal who pass Bloom''s safety screening', '["The figure''s citations are recorded in the code comment (src/lib/health/body.ts) as Morton et al.''s 2018 meta-analysis of protein and lean mass (BJSM) and the ISSN position stand''s range for maximising lean mass; they have not yet been verified against those publications, so no source is linked.","The Grand Phase evidence pass (2026-11-28) read the recomposition literature in full text: Barakat et al. 2020 place effective recomposition protein in a 1.6 to 2.4 g/kg band, and Longland et al. 2016 used 2.4 g/kg under deficit conditions. 2.2 sits inside the band. Sources TO REGISTER."]'::jsonb, '["The code describes 2.2 g/kg as the upper confidence bound in the cited meta-analysis, the top of a range, chosen deliberately for the most protein-demanding goal, not a typical requirement."]'::jsonb, '["The safety classifier blocks this band from reaching anyone for whom a high-protein target needs a clinician (chronic kidney disease, pregnancy, eating-disorder history)."]'::jsonb, 'draft', 2, null, 12, null
+) on conflict (id) do update set
+    statement = excluded.statement,
+    topic = excluded.topic,
+    grade = excluded.grade,
+    confidence = excluded.confidence,
+    population = excluded.population,
+    uncertainty = excluded.uncertainty,
+    limitations = excluded.limitations,
+    contraindications = excluded.contraindications,
+    version = excluded.version,
+    review_interval_months = excluded.review_interval_months,
+    updated_at = now()
+  where excluded.version >= target.version
+    and to_jsonb(excluded) - 'created_at' - 'updated_at'
+        - 'review_status' - 'reviewed_on' - 'superseded_by'
+        is distinct from
+        to_jsonb(target) - 'created_at' - 'updated_at'
+        - 'review_status' - 'reviewed_on' - 'superseded_by';
+
+insert into public.evidence_claims as target (
+  id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
+) values (
+  'rate-cap-0-75kg-per-week', 'Bloom caps planned weight change at 0.75 kg per week and, for weight loss, at no more than 1% of the person''s body weight per week, whichever is slower. (Extended at version 2, M-268: the flat cap alone let a lighter person plan faster than 1% of themselves.)', 'weight_change_rate', 'insufficient', 0, 'Anyone using Bloom''s body-target calculator', '["The M-219 engine evidence audit (2026-11-22) set this cap against the published ranges it verified. CDC''s 1-2 lb per week and the AHA/ACC/TOS 500-750 kcal/day prescription the old 1 kg/week cap exceeded. Those sources are not yet registered in this catalogue, so the claim stays a draft: TO VERIFY, TO REGISTER.","The Grand Phase evidence pass (2026-11-28) read the body-size question in full text: Helms et al. 2014 put loss at 0.5 to 1% of body weight per week, and Garthe et al. 2011 found athletes at 1.4% per week gained no lean mass where 0.7% gained both fat loss and lean mass. The 1% ceiling is the top of that supported band. Sources TO REGISTER."]'::jsonb, '["Deliberately recorded with no citation rather than attaching a plausible-looking reference to a number nobody checked.","Until a source is verified, this claim must not be presented to a person as evidence-based."]'::jsonb, '["A cap does not make an aggressive target safe for someone with a history of disordered eating; the safety classifier handles that separately."]'::jsonb, 'draft', 2, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -1058,7 +1116,7 @@ insert into public.evidence_claims as target (
 insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
-  'water-efsa-drinking-share', 'Bloom''s daily water target is a drinking-water figure: a base of 1,900 ml for men, 1,500 ml for women and 1,700 ml when sex is unstated, plus an activity allowance of 0 to 700 ml, clamped between 1,200 and 3,000 ml. The base is set at roughly three quarters of EFSA''s total-water adequate intake (2.5 L a day for men, 2.0 L for women), the share ordinarily drunk rather than taken in food.', 'hydration', 'insufficient', 0, 'Adults using Bloom''s hydration tracker', '["The EFSA adequate-intake basis was verified by the M-219 engine evidence audit (2026-11-22) against EFSA''s 2010 opinion; the source is not yet registered in this catalogue, so the claim stays a draft: TO VERIFY, TO REGISTER.","The roughly-three-quarters drinking share is an estimate of how total water ordinarily splits between drink and food moisture, not an EFSA figure."]'::jsonb, '["EFSA''s adequate intake assumes a temperate climate; heat, illness and medication can move real needs well past any fixed figure."]'::jsonb, '["People whose condition or medication restricts fluid must follow their clinician, not this target."]'::jsonb, 'draft', 1, null, 12, null
+  'water-efsa-drinking-share', 'Bloom''s daily water target is a drinking-water figure: a base of 1,900 ml for men, 1,500 ml for women and 1,700 ml when sex is unstated, plus an activity allowance of 0 to 700 ml, clamped between 1,200 and 3,000 ml. The base is set at roughly three quarters of EFSA''s total-water adequate intake (2.5 L a day for men, 2.0 L for women), the share ordinarily drunk rather than taken in food. A person can switch on a hot-day allowance of 500 ml (the health.waterHeat.v1 preference), added after the clamp, so the effective ceiling with it on is 3,500 ml; it is presented as a guide for hot days, not a measurement. (Extended at version 2, M-268.)', 'hydration', 'insufficient', 0, 'Adults using Bloom''s hydration tracker', '["The EFSA adequate-intake basis was verified by the M-219 engine evidence audit (2026-11-22) against EFSA''s 2010 opinion; the source is not yet registered in this catalogue, so the claim stays a draft: TO VERIFY, TO REGISTER.","The roughly-three-quarters drinking share is an estimate of how total water ordinarily splits between drink and food moisture, not an EFSA figure.","No authority publishes a fixed heat figure: EFSA''s adequate intake is scoped to moderate temperature and physical activity, and ICMR-NIN 2024 confirms the need rises in very hot weather without naming a number (both read in the Grand Phase evidence pass, 2026-11-28). The 500 ml allowance is a user-switched guide, sized by judgement, not a sourced dose. Sources TO REGISTER."]'::jsonb, '["EFSA''s adequate intake assumes a temperate climate; heat, illness and medication can move real needs well past any fixed figure."]'::jsonb, '["People whose condition or medication restricts fluid must follow their clinician, not this target."]'::jsonb, 'draft', 2, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -1082,6 +1140,29 @@ insert into public.evidence_claims as target (
   id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
 ) values (
   'water-35ml-per-kg', 'Bloom''s hydration target is 35 ml per kg of body weight plus an activity allowance of 0 to 1,000 ml, capped between 1,500 and 4,500 ml a day.', 'hydration', 'insufficient', 0, 'Adults using Bloom''s hydration tracker', '["The code calls 35 ml/kg the common adult maintenance estimate (src/lib/health/body.ts) with no source stated; recorded as TO VERIFY."]'::jsonb, '["A single per-kilogram figure ignores climate, illness and medication; heat alone can move real needs well past it."]'::jsonb, '["People whose condition or medication restricts fluid must follow their clinician, not this target."]'::jsonb, 'draft', 2, null, 12, null
+) on conflict (id) do update set
+    statement = excluded.statement,
+    topic = excluded.topic,
+    grade = excluded.grade,
+    confidence = excluded.confidence,
+    population = excluded.population,
+    uncertainty = excluded.uncertainty,
+    limitations = excluded.limitations,
+    contraindications = excluded.contraindications,
+    version = excluded.version,
+    review_interval_months = excluded.review_interval_months,
+    updated_at = now()
+  where excluded.version >= target.version
+    and to_jsonb(excluded) - 'created_at' - 'updated_at'
+        - 'review_status' - 'reviewed_on' - 'superseded_by'
+        is distinct from
+        to_jsonb(target) - 'created_at' - 'updated_at'
+        - 'review_status' - 'reviewed_on' - 'superseded_by';
+
+insert into public.evidence_claims as target (
+  id, statement, topic, grade, confidence, population, uncertainty, limitations, contraindications, review_status, version, reviewed_on, review_interval_months, superseded_by
+) values (
+  'weight-trend-target-proposals', 'When a person''s weigh-ins span at least 14 days with at least 4 entries, Bloom compares the actual weekly weight trend with the pace the current target was built to deliver (loss and gain goals only) and, if the gap implies the calorie target is off by more than 75 kcal a day, proposes an adjustment toward closing it, capped at 200 kcal per proposal. The implied error is (expected minus actual kg per week) times 1,100 kcal. Nothing applies without the person''s confirmation, through the same stored adjustment record the expenditure proposal uses. (Registered at M-268, Grand Phase targets pass.)', 'energy_balance', 'insufficient', 0, 'Adults with loss or gain goals who weigh in regularly', '["The Grand Phase evidence pass (2026-11-28) read the dynamics literature in full text: Hall et al. 2011 (Lancet) showed static arithmetic over-promises because expenditure adapts as weight changes, and Leibel et al. 1995 (NEJM) measured expenditure falling beyond prediction after a 10% loss. The proposal is therefore framed to the person as an estimate that re-checks, never a measurement or a promise. Sources TO REGISTER.","The trigger numbers (14 days, 4 entries, 75 kcal a day, the 200 kcal step cap) are engineering judgement, chosen conservatively against noise; no trial validates those exact thresholds.","The trend is read first-to-last over the window, the engine''s house method, not a fitted regression; a single outlying weigh-in moves it."]'::jsonb, '["Weigh-ins alone cannot say whether a gap is expenditure, intake the log never saw, or water; the proposal names the trend and the step, and the person decides.","Recomposition and maintenance never receive a trend proposal: neither carries a weekly pace to judge against."]'::jsonb, '["A proposal must never be worded as the person failing their pace; it is the target being corrected against the record."]'::jsonb, 'draft', 1, null, 12, null
 ) on conflict (id) do update set
     statement = excluded.statement,
     topic = excluded.topic,
@@ -1201,7 +1282,7 @@ on conflict (id) do update set
   where target.rationale is distinct from excluded.rationale;
 
 insert into public.evidence_recommendations as target (id, rationale)
-values ('vitalis.body.protein-bands', 'Implemented in src/lib/health/body.ts, bodyTargetsOf proteinPerKg: 1.8 (lose), 1.6 (gain), 1.4 (maintain).')
+values ('vitalis.body.protein-bands', 'Implemented in src/lib/health/body.ts, bodyTargetsOf proteinPerKg: 2.2 (lose), 1.8 (gain), 1.4 (maintain), dosed on the protein-basis weight (M-219; bands re-set at M-268).')
 on conflict (id) do update set
     rationale = excluded.rationale,
     updated_at = now()
@@ -1236,7 +1317,7 @@ on conflict (id) do update set
   where target.rationale is distinct from excluded.rationale;
 
 insert into public.evidence_recommendations as target (id, rationale)
-values ('vitalis.body.hydration-target', 'Implemented in src/lib/health/body.ts, bodyTargetsOf computes waterMl as weightKg × 35 plus the activity bonus, clamped to [1500, 4500] and rounded to 50 ml.')
+values ('vitalis.body.hydration-target', 'Implemented in src/lib/health/body.ts, bodyTargetsOf computes waterMl as the sex-based drinking base (1900 / 1500 / 1700 ml) plus the activity bonus (0 to 700 ml), clamped to [1200, 3000] and rounded to 50 ml, with the switched-on hot-day allowance (HEAT_ALLOWANCE_ML = 500, health.waterHeat.v1) added after the clamp (M-219 formula; M-268 allowance). This rationale previously described the retired 35 ml/kg formula and is corrected with the claim''s version 2.')
 on conflict (id) do update set
     rationale = excluded.rationale,
     updated_at = now()
@@ -1279,6 +1360,27 @@ on conflict (id) do update set
 
 insert into public.evidence_recommendations as target (id, rationale)
 values ('vitalis.plan.log-adaptation', 'Implemented in src/lib/nutrition/planAdaptation.ts, planAdaptationFor applies PROTEIN_SHORTFALL_RATIO = 0.85 and ENERGY_OVERSHOOT_RATIO = 1.1 over the last two to three logged days; targets are read, never written.')
+on conflict (id) do update set
+    rationale = excluded.rationale,
+    updated_at = now()
+  where target.rationale is distinct from excluded.rationale;
+
+insert into public.evidence_recommendations as target (id, rationale)
+values ('vitalis.plan.protein-distribution', 'Implemented in src/lib/nutrition/plan.ts: splitTargets splits protein on even shares across the slots present (calories keep MEAL_SHARE), and PER_MEAL_PROTEIN_AIM_G_PER_KG is per-goal (0.40 gain/recomp, 0.25 lose/maintain) in perMealProteinAimG (M-268).')
+on conflict (id) do update set
+    rationale = excluded.rationale,
+    updated_at = now()
+  where target.rationale is distinct from excluded.rationale;
+
+insert into public.evidence_recommendations as target (id, rationale)
+values ('vitalis.body.gain-surplus', 'Implemented in src/lib/health/body.ts, bodyTargetsOf applies GAIN_SURPLUS_SHARE = 0.15 of the estimated maintenance (tdee) as the gain delta (M-268).')
+on conflict (id) do update set
+    rationale = excluded.rationale,
+    updated_at = now()
+  where target.rationale is distinct from excluded.rationale;
+
+insert into public.evidence_recommendations as target (id, rationale)
+values ('vitalis.plan.trend-proposal', 'Implemented in src/lib/nutrition/trendAdjustment.ts, trendProposalFor applies TREND_MIN_POINTS = 4, TREND_MIN_SPAN_DAYS = 14, TREND_TOLERANCE_KCAL_PER_DAY = 75 and TREND_MAX_STEP_KCAL = 200, and the confirmed step lands through targetAdjustment.ts''s confirmTargetAdjustment, the same record the expenditure proposal uses (M-268).')
 on conflict (id) do update set
     rationale = excluded.rationale,
     updated_at = now()
@@ -1357,6 +1459,18 @@ insert into public.evidence_recommendation_claims (recommendation_id, claim_id)
 values ('vitalis.plan.log-adaptation', 'adaptation-ratios')
 on conflict (recommendation_id, claim_id) do nothing;
 
+insert into public.evidence_recommendation_claims (recommendation_id, claim_id)
+values ('vitalis.plan.protein-distribution', 'protein-per-meal-distribution')
+on conflict (recommendation_id, claim_id) do nothing;
+
+insert into public.evidence_recommendation_claims (recommendation_id, claim_id)
+values ('vitalis.body.gain-surplus', 'gain-surplus-15-percent')
+on conflict (recommendation_id, claim_id) do nothing;
+
+insert into public.evidence_recommendation_claims (recommendation_id, claim_id)
+values ('vitalis.plan.trend-proposal', 'weight-trend-target-proposals')
+on conflict (recommendation_id, claim_id) do nothing;
+
 -- section: claims-final
 -- Only now, with citations in place, may a claim take its recorded status.
 update public.evidence_claims
@@ -1418,18 +1532,18 @@ update public.evidence_claims
 
 update public.evidence_claims
    set review_status = 'draft',
-       version = 1,
+       version = 2,
        reviewed_on = null,
        review_interval_months = 12,
        superseded_by = null,
        updated_at = now()
  where id = 'calorie-floors'
-   and version <= 1
+   and version <= 2
    and (superseded_by is null or superseded_by = null)
    and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
        is distinct from row(
          'draft',
-         1,
+         2,
          null::date,
          12::smallint,
          null::text
@@ -1475,18 +1589,18 @@ update public.evidence_claims
 
 update public.evidence_claims
    set review_status = 'draft',
-       version = 1,
+       version = 2,
        reviewed_on = null,
        review_interval_months = 12,
        superseded_by = null,
        updated_at = now()
  where id = 'energy-per-kg-7700'
-   and version <= 1
+   and version <= 2
    and (superseded_by is null or superseded_by = null)
    and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
        is distinct from row(
          'draft',
-         1,
+         2,
          null::date,
          12::smallint,
          null::text
@@ -1507,6 +1621,25 @@ update public.evidence_claims
          'in_review',
          1,
          '2026-11-05'::date,
+         12::smallint,
+         null::text
+       );
+
+update public.evidence_claims
+   set review_status = 'draft',
+       version = 1,
+       reviewed_on = null,
+       review_interval_months = 12,
+       superseded_by = null,
+       updated_at = now()
+ where id = 'gain-surplus-15-percent'
+   and version <= 1
+   and (superseded_by is null or superseded_by = null)
+   and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
+       is distinct from row(
+         'draft',
+         1,
+         null::date,
          12::smallint,
          null::text
        );
@@ -1608,12 +1741,50 @@ update public.evidence_claims
 
 update public.evidence_claims
    set review_status = 'draft',
-       version = 2,
+       version = 3,
        reviewed_on = null,
        review_interval_months = 12,
        superseded_by = null,
        updated_at = now()
  where id = 'protein-bands-by-goal'
+   and version <= 3
+   and (superseded_by is null or superseded_by = null)
+   and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
+       is distinct from row(
+         'draft',
+         3,
+         null::date,
+         12::smallint,
+         null::text
+       );
+
+update public.evidence_claims
+   set review_status = 'draft',
+       version = 1,
+       reviewed_on = null,
+       review_interval_months = 12,
+       superseded_by = null,
+       updated_at = now()
+ where id = 'protein-per-meal-distribution'
+   and version <= 1
+   and (superseded_by is null or superseded_by = null)
+   and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
+       is distinct from row(
+         'draft',
+         1,
+         null::date,
+         12::smallint,
+         null::text
+       );
+
+update public.evidence_claims
+   set review_status = 'draft',
+       version = 2,
+       reviewed_on = null,
+       review_interval_months = 12,
+       superseded_by = null,
+       updated_at = now()
+ where id = 'protein-recomp-2-2'
    and version <= 2
    and (superseded_by is null or superseded_by = null)
    and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
@@ -1627,37 +1798,18 @@ update public.evidence_claims
 
 update public.evidence_claims
    set review_status = 'draft',
-       version = 1,
-       reviewed_on = null,
-       review_interval_months = 12,
-       superseded_by = null,
-       updated_at = now()
- where id = 'protein-recomp-2-2'
-   and version <= 1
-   and (superseded_by is null or superseded_by = null)
-   and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
-       is distinct from row(
-         'draft',
-         1,
-         null::date,
-         12::smallint,
-         null::text
-       );
-
-update public.evidence_claims
-   set review_status = 'draft',
-       version = 1,
+       version = 2,
        reviewed_on = null,
        review_interval_months = 12,
        superseded_by = null,
        updated_at = now()
  where id = 'rate-cap-0-75kg-per-week'
-   and version <= 1
+   and version <= 2
    and (superseded_by is null or superseded_by = null)
    and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
        is distinct from row(
          'draft',
-         1,
+         2,
          null::date,
          12::smallint,
          null::text
@@ -1722,18 +1874,18 @@ update public.evidence_claims
 
 update public.evidence_claims
    set review_status = 'draft',
-       version = 1,
+       version = 2,
        reviewed_on = null,
        review_interval_months = 12,
        superseded_by = null,
        updated_at = now()
  where id = 'water-efsa-drinking-share'
-   and version <= 1
+   and version <= 2
    and (superseded_by is null or superseded_by = null)
    and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
        is distinct from row(
          'draft',
-         1,
+         2,
          null::date,
          12::smallint,
          null::text
@@ -1756,6 +1908,25 @@ update public.evidence_claims
          null::date,
          12::smallint,
          'water-efsa-drinking-share'
+       );
+
+update public.evidence_claims
+   set review_status = 'draft',
+       version = 1,
+       reviewed_on = null,
+       review_interval_months = 12,
+       superseded_by = null,
+       updated_at = now()
+ where id = 'weight-trend-target-proposals'
+   and version <= 1
+   and (superseded_by is null or superseded_by = null)
+   and row(review_status, version, reviewed_on, review_interval_months, superseded_by)
+       is distinct from row(
+         'draft',
+         1,
+         null::date,
+         12::smallint,
+         null::text
        );
 
 update public.evidence_claims
@@ -2047,4 +2218,94 @@ select 'claim', 'spectrum-rda-2020-references', 2, '2026-11-22'::date, 'vitalis-
     where entity_type = 'claim'
       and entity_id = 'spectrum-rda-2020-references'
       and version = 2
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'protein-bands-by-goal', 3, '2026-11-28'::date, 'vitalis-evidence-registry', 'Bands re-set (M-268, Grand Phase targets pass): loss 1.8 to 2.2 g/kg and gain 1.6 to 1.8 g/kg on the unchanged M-219 basis weight, against ISSN 2017, Morton et al. 2018 and Iraki et al. 2019 read in full text during the phase''s evidence pass. Sources remain TO REGISTER; the claim stays a draft.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'protein-bands-by-goal'
+      and version = 3
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'protein-recomp-2-2', 2, '2026-11-28'::date, 'vitalis-evidence-registry', 'Statement corrected (M-268): the band is dosed on the protein-basis weight, not body weight (the M-219 basis, misstated here since), and the claim now records that recomposition is maintenance energy with no weekly weight target, judged over about 12-week windows. The 2.2 figure is unchanged, confirmed inside Barakat et al. 2020''s 1.6 to 2.4 band.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'protein-recomp-2-2'
+      and version = 2
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'rate-cap-0-75kg-per-week', 2, '2026-11-28'::date, 'vitalis-evidence-registry', 'Extended (M-268): loss pace is also capped at 1% of body weight per week (Helms et al. 2014; Garthe et al. 2011), closing the question version 1 left open about how the ceiling should differ by body size.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'rate-cap-0-75kg-per-week'
+      and version = 2
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'calorie-floors', 2, '2026-11-28'::date, 'vitalis-evidence-registry', 'Extended (M-268): the statement now records the deficit rails shipped with the floors, a deficit of at most 40% of estimated needs (ICMR-NIN 2024) and no target below 1,000 kcal a day, which the 1,200 to 1,500 floors already guarantee.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'calorie-floors'
+      and version = 2
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'water-efsa-drinking-share', 2, '2026-11-28'::date, 'vitalis-evidence-registry', 'Extended (M-268): the user-switched hot-day allowance (+500 ml after the clamp, health.waterHeat.v1) is recorded, with its standing stated honestly: no authority publishes a fixed heat figure, so it is a guide, not a dose. The linked recommendation''s rationale, which still described the retired 35 ml/kg formula, is corrected in the same pass.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'water-efsa-drinking-share'
+      and version = 2
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'energy-per-kg-7700', 2, '2026-11-28'::date, 'vitalis-evidence-registry', 'Scoped (M-268): the gain goal delta no longer uses the constant (the surplus is a percentage of maintenance, gain-surplus-15-percent); the constant still drives the loss delta, the expenditure estimate and the trend proposal''s implied error.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'energy-per-kg-7700'
+      and version = 2
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'protein-per-meal-distribution', 1, '2026-11-28'::date, 'vitalis-evidence-registry', 'Registered (M-268): protein splits on its own even shares across the day''s meals, and the per-meal aim is 0.40 g/kg for gain and recomp with the 0.25 floor kept for loss and maintenance. Draft: Mamerow et al. 2014, Schoenfeld and Aragon 2018, Iraki et al. 2019 and Helms et al. 2014 were read in the phase''s evidence pass but are TO REGISTER as sources.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'protein-per-meal-distribution'
+      and version = 1
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'gain-surplus-15-percent', 1, '2026-11-28'::date, 'vitalis-evidence-registry', 'Registered (M-268): the gain surplus is +15% of estimated maintenance, the middle of Iraki et al. 2019''s 10 to 20% novice/intermediate band; Slater et al. 2019 bounds the top. Draft, sources TO REGISTER.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'gain-surplus-15-percent'
+      and version = 1
+ );
+
+insert into public.evidence_revisions
+  (entity_type, entity_id, version, changed_on, changed_by, summary)
+select 'claim', 'weight-trend-target-proposals', 1, '2026-11-28'::date, 'vitalis-evidence-registry', 'Registered (M-268): the confirm-first trend proposal (at least 14 days and 4 weigh-ins, an implied error over 75 kcal a day, a step capped at 200 kcal) extending the existing target-adjustment machinery. Draft: Hall et al. 2011 and Leibel et al. 1995 ground the framing; the thresholds are recorded as engineering judgement.'
+ where not exists (
+   select 1 from public.evidence_revisions
+    where entity_type = 'claim'
+      and entity_id = 'weight-trend-target-proposals'
+      and version = 1
  );

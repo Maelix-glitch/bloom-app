@@ -148,7 +148,6 @@ export function CoachCamera({
         >
           <div className="coach-camera-head">
             <div>
-              <p className="coach-camera-kicker">Camera input</p>
               <h2 className="coach-camera-title">Bring a moment into focus.</h2>
               <p className="coach-camera-sub">Nothing is captured until you press Capture.</p>
             </div>

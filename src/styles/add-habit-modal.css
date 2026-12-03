@@ -171,14 +171,6 @@
   gap: var(--space-4);
   padding: var(--space-6) var(--space-6) var(--space-4);
 }
-.bloom-add-habit .modal-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  letter-spacing: var(--tracking-meta);
-  text-transform: uppercase;
-  color: var(--ahm-text-faint);
-  margin-bottom: 6px;
-}
 .bloom-add-habit .modal-title {
   font-family: var(--font-display);
   font-weight: 500;
@@ -495,7 +487,7 @@
 }
 
 .bloom-add-habit .dropzone {
-  border: 1.5px dashed var(--ahm-border);
+  border: var(--border-emphasis) dashed var(--ahm-border);
   border-radius: var(--radius-sm);
   padding: var(--space-6) var(--space-4);
   text-align: center;
@@ -561,7 +553,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 2px solid transparent;
+  border: var(--border-emphasis) solid transparent;
   cursor: pointer;
   padding: 0;
   position: relative;

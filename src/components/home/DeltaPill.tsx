@@ -19,7 +19,7 @@
  * percentage here would need numbers it does not hand over.
  */
 
-import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, Sprout } from "lucide-react";
 
 import type { DeltaDirection } from "@/lib/overview/synthesis";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,7 @@ const DIRECTION_ICON = {
   up: ArrowUpRight,
   down: ArrowDownRight,
   flat: Minus,
-  new: Sparkles,
+  new: Sprout,
 } as const;
 
 const DIRECTION_WORD: Record<DeltaDirection, string> = {
@@ -69,7 +69,7 @@ export function DeltaPill({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[length:var(--text-caption)] font-medium tabular-nums",
+        "inline-flex shrink-0 items-center gap-[var(--space-1)] rounded-full px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-caption)] font-medium tabular-nums",
         TONE_CLASS[tone],
       )}
       aria-label={`${label}: ${DIRECTION_WORD[direction].toLowerCase()}`}

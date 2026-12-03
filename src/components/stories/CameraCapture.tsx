@@ -236,9 +236,9 @@ export function CameraCapture({
             aria-label="Camera preview"
           />
         ) : (
-          <div className="grid size-full place-items-center px-8 text-center">
+          <div className="grid size-full place-items-center px-[var(--space-6)] text-center">
             {permission === "prompting" ? (
-              <div className="flex flex-col items-center gap-3">
+              <div className="flex flex-col items-center gap-[var(--space-3)]">
                 <span
                   className="size-10 animate-spin rounded-full border-2 border-white/20 border-t-white/80"
                   aria-hidden
@@ -246,14 +246,14 @@ export function CameraCapture({
                 <p className="text-[length:var(--text-callout)] text-white/70">Opening your camera…</p>
               </div>
             ) : (
-              <div className="flex max-w-[300px] flex-col items-center gap-3">
+              <div className="flex max-w-[300px] flex-col items-center gap-[var(--space-3)]">
                 <span className="grid size-12 place-items-center rounded-full bg-white/10 text-white/80">
-                  <CameraOff className="size-5" aria-hidden />
+                  <CameraOff className="size-4.5" aria-hidden />
                 </span>
-                <p className="display text-[18px] text-white">
+                <p className="display text-[length:var(--text-section)] text-white">
                   {permission === "denied" ? "Camera access is off" : "No camera here"}
                 </p>
-                <p className="text-[13px] leading-relaxed text-white/60">
+                <p className="text-[length:var(--text-support)] leading-relaxed text-white/60">
                   {permission === "denied"
                     ? "Bloom needs camera permission to take story photos. You can still share from your gallery."
                     : "This device doesn't have a camera Bloom can use. Your gallery works beautifully instead."}
@@ -262,9 +262,9 @@ export function CameraCapture({
                   <button
                     type="button"
                     onClick={() => void startStream()}
-                    className="se-chip-btn mt-1"
+                    className="se-chip-btn mt-[var(--space-1)]"
                   >
-                    <RefreshCcw className="size-3.5" aria-hidden /> Try again
+                    <RefreshCcw className="size-4.5" aria-hidden /> Try again
                   </button>
                 ) : null}
               </div>
@@ -276,16 +276,16 @@ export function CameraCapture({
         ) : null}
 
         {/* top chrome */}
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-[max(14px,env(safe-area-inset-top))]">
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between px-[var(--space-4)] pt-[max(14px,env(safe-area-inset-top))]">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close camera"
             className="sv-icon-btn scam-scrim-t"
           >
-            <X className="size-5" />
+            <X className="size-4.5" />
           </button>
-          <div className="flex items-center gap-1 rounded-full scam-scrim-b p-1 backdrop-blur-md">
+          <div className="flex items-center gap-[var(--space-1)] rounded-full scam-scrim-b p-[var(--space-1)] backdrop-blur-md">
             {(["photo", "video"] as const).map((m) => (
               <button
                 key={m}
@@ -293,7 +293,7 @@ export function CameraCapture({
                 onClick={() => !recording && setMode(m)}
                 aria-pressed={mode === m}
                 className={cn(
-                  "rounded-full px-4 py-1.5 text-[length:var(--text-support)] font-semibold transition-colors",
+                  "rounded-full px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-support)] font-semibold transition-colors",
                   mode === m ? "bg-white text-black" : "text-white/75",
                 )}
               >
@@ -309,7 +309,7 @@ export function CameraCapture({
               aria-pressed={torch}
               className="sv-icon-btn scam-scrim-t"
             >
-              {torch ? <Zap className="size-5" /> : <ZapOff className="size-5" />}
+              {torch ? <Zap className="size-4.5" /> : <ZapOff className="size-4.5" />}
             </button>
           ) : (
             <span className="w-[38px]" aria-hidden />
@@ -318,7 +318,7 @@ export function CameraCapture({
 
         {/* recording indicator */}
         {recording ? (
-          <div className="absolute left-1/2 top-[max(70px,calc(env(safe-area-inset-top)+56px))] flex -translate-x-1/2 items-center gap-2 rounded-full scam-scrim-b/50 px-3.5 py-1.5 backdrop-blur-md">
+          <div className="absolute left-1/2 top-[max(70px,calc(env(safe-area-inset-top)+56px))] flex -translate-x-1/2 items-center gap-[var(--space-2)] rounded-full scam-scrim-b/50 px-[var(--space-3)] py-[var(--space-2)] backdrop-blur-md">
             <span className="scam-rec-dot size-2 rounded-full bg-[#e0685e]" aria-hidden />
             <span className="mono text-[length:var(--text-caption)] tracking-wide text-white" role="timer">
               {(recordMs / 1000).toFixed(1)}s / 30s
@@ -329,7 +329,7 @@ export function CameraCapture({
 
       {/* shutter row */}
       {permission === "granted" ? (
-        <div className="flex items-center justify-around px-10 pb-[max(28px,env(safe-area-inset-bottom))] pt-5">
+        <div className="flex items-center justify-around px-[var(--space-8)] pb-[max(28px,env(safe-area-inset-bottom))] pt-[var(--space-4)]">
           <button
             type="button"
             onClick={flip}
@@ -337,7 +337,7 @@ export function CameraCapture({
             aria-label="Flip camera"
             className="sv-icon-btn disabled:opacity-30"
           >
-            {mode === "video" ? <Video className="size-5" /> : <SwitchCamera className="size-5" />}
+            {mode === "video" ? <Video className="size-4.5" /> : <SwitchCamera className="size-4.5" />}
           </button>
           <button
             type="button"
@@ -355,7 +355,7 @@ export function CameraCapture({
             <span />
           </button>
           <span className="grid size-[38px] place-items-center text-white/50" aria-hidden>
-            <Aperture className="size-5" />
+            <Aperture className="size-4.5" />
           </span>
         </div>
       ) : null}

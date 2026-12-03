@@ -30,21 +30,20 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
 
   return (
     <section
-      className="home-panel home-open home-rise p-5 sm:p-7"
+      className="home-panel home-open home-rise p-[var(--space-4)] sm:p-[var(--space-6)]"
       style={{ animationDelay: "110ms" }}
       aria-labelledby="home-week-title"
       aria-busy={!ready}
     >
       <SectionHead
-        kicker="Overview · last 7 days"
         title="Your week in ticks"
         titleId="home-week-title"
         right={
-          <div className="hidden items-center gap-4 pt-1 text-[length:var(--text-meta)] text-muted-foreground sm:flex">
-            <span className="flex items-center gap-2">
+          <div className="hidden items-center gap-[var(--space-4)] pt-[var(--space-1)] text-[length:var(--text-meta)] text-muted-foreground sm:flex">
+            <span className="flex items-center gap-[var(--space-2)]">
               <span className="size-2 rounded-full bg-sage" aria-hidden /> This week
             </span>
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-[var(--space-2)]">
               <span className="size-2 rounded-full bg-white/20" aria-hidden /> Before
             </span>
           </div>
@@ -59,11 +58,11 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
            painted as the record. `ready` is latched by the caller, so
            once the real chart mounts it never unmounts again. */
         <div data-testid="home-week-chart-skeleton" aria-hidden="true">
-          <div className="mt-5 flex items-baseline gap-3">
+          <div className="mt-[var(--space-4)] flex items-baseline gap-[var(--space-3)]">
             <span className="block h-9 w-14 animate-pulse rounded-lg bg-surface-2/50" />
             <span className="block h-4 w-24 animate-pulse rounded-full bg-surface-2/50" />
           </div>
-          <div className="mt-6 flex h-40 items-end justify-between gap-2 sm:gap-3">
+          <div className="mt-[var(--space-5)] flex h-40 items-end justify-between gap-[var(--space-2)] sm:gap-[var(--space-3)]">
             {[0, 1, 2, 3, 4, 5, 6].map((i) => (
               <span
                 key={i}
@@ -72,11 +71,11 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
               />
             ))}
           </div>
-          <div className="mt-3 h-3" />
+          <div className="mt-[var(--space-3)] h-3" />
         </div>
       ) : (
         <>
-          <div className="mt-5 flex flex-wrap items-baseline gap-3">
+          <div className="mt-[var(--space-4)] flex flex-wrap items-baseline gap-[var(--space-3)]">
             <span className="font-display text-4xl leading-none tabular-nums">
               <CountUp value={totalThis} id="week-ticks-total" />
             </span>
@@ -86,7 +85,7 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
             <DeltaPill id="habit-ticks" label="Habit ticks" direction={direction} />
           </div>
 
-          <div className="relative mt-6 h-40">
+          <div className="relative mt-[var(--space-5)] h-40">
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
@@ -95,7 +94,7 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
                 aria-hidden
               />
             ))}
-            <div className="relative flex h-full items-end justify-between gap-2 sm:gap-3">
+            <div className="relative flex h-full items-end justify-between gap-[var(--space-2)] sm:gap-[var(--space-3)]">
               {thisWeek.map((v, i) => (
                 <div
                   key={i}
@@ -105,7 +104,7 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
                 >
                   <div
                     className={cn(
-                      "pointer-events-none absolute z-10 whitespace-nowrap rounded-lg border border-white/10 bg-surface-2 px-2.5 py-1.5 text-[length:var(--text-micro)] shadow-xl transition-opacity duration-200",
+                      "pointer-events-none absolute z-10 whitespace-nowrap rounded-lg border border-white/10 bg-surface-2 px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-micro)] shadow-xl transition-opacity duration-200",
                       hover === i ? "opacity-100" : "opacity-0",
                     )}
                     style={{
@@ -116,7 +115,7 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
                     <span className={v > 0 ? "text-sage" : "text-muted-foreground"}>{v}</span>{" "}
                     <span className="text-muted-foreground">vs {prevWeek[i]} before</span>
                   </div>
-                  <div className="flex h-full w-full items-end justify-center gap-1">
+                  <div className="flex h-full w-full items-end justify-center gap-[var(--space-1)]">
                     <div
                       className="w-1/2 max-w-[18px] rounded-t-md bg-white/[0.12] transition-all duration-[var(--motion-page)]"
                       style={{ height: `${(prevWeek[i]! / max) * 100}%`, minHeight: 3 }}
@@ -156,7 +155,7 @@ export function WeekChart({ data, ready = true }: { data: WeekTicks; ready?: boo
               className="absolute inset-x-0 bottom-0 border-b border-border"
             />
           </div>
-          <div className="mt-3 flex justify-between gap-2 sm:gap-3" aria-hidden>
+          <div className="mt-[var(--space-3)] flex justify-between gap-[var(--space-2)] sm:gap-[var(--space-3)]" aria-hidden>
             {labels.map((l, i) => (
               <div
                 key={i}

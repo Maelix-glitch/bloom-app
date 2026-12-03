@@ -30,13 +30,19 @@ function logOf(food: Food, grams: number): LogEntry {
 
 const egg = findUsdaReference("usda-171287")!;
 const eggWhite = findUsdaReference("usda-172183")!;
+/* W7 (M-273): the wave added dried egg white (usda-170895, 84 g
+   protein per 100 g) — on the swap surface's own rule (same group,
+   calorie-matched, ranked by protein gain) it beats fresh egg white
+   (23.5 vs 21 g protein per 100 kcal), so it is the top swap now.
+   It is still egg white; the record is what changed. */
+const driedEggWhite = findUsdaReference("usda-170895")!;
 
 describe("swapsFor", () => {
   it("offers same-group, calorie-matched options ranked by protein gain", () => {
     const entry = logOf(egg, 100); /* 143 kcal, 12.6 g protein */
     const options = swapsFor(entry, egg, USDA_REFERENCE_FOODS, "protein");
     expect(options.length).toBeGreaterThan(0);
-    expect(options[0]!.food.id).toBe(eggWhite.id);
+    expect(options[0]!.food.id).toBe(driedEggWhite.id);
     for (const option of options) {
       expect(option.food.classification?.group).toBe("eggs");
       expect(Math.abs(option.nutrients.kcal - entry.nutrients.kcal)).toBeLessThanOrEqual(
@@ -118,7 +124,7 @@ describe("buildSwapEntry", () => {
     expect(swapped!.day).toBe(entry.day);
     expect(swapped!.meal).toBe(entry.meal);
     expect(swapped!.createdAt).toBe(entry.createdAt);
-    expect(swapped!.foodId).toBe(eggWhite.id);
+    expect(swapped!.foodId).toBe(driedEggWhite.id);
     expect(swapped!.provenance.kind).toBe("usda");
     expect(swapped!.nutrients.kcal).toBe(option.nutrients.kcal);
   });

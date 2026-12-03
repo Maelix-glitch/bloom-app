@@ -24,13 +24,13 @@ import {
   USDA_REFERENCE_RETRIEVED_ON,
   USDA_REFERENCE_VERSION,
 } from "./data/usdaReferenceData";
-import { parseFoodList } from "./parse";
+import { parseReferenceFoodList } from "./parse";
 import type { Food, FoodProvenance, FoodProvenanceKind } from "./types";
 
 export { USDA_REFERENCE_FINGERPRINT, USDA_REFERENCE_RETRIEVED_ON, USDA_REFERENCE_VERSION };
 
 /** The reference foods, parsed. Stable order: the generator's curation. */
-export const USDA_REFERENCE_FOODS: readonly Food[] = parseFoodList(USDA_REFERENCE_FOODS_RAW);
+export const USDA_REFERENCE_FOODS: readonly Food[] = parseReferenceFoodList(USDA_REFERENCE_FOODS_RAW);
 
 export function findUsdaReference(id: string): Food | null {
   return USDA_REFERENCE_FOODS.find((f) => f.id === id) ?? null;

@@ -60,11 +60,11 @@ function AttachmentPreview({
         <img className="coach-attachment-thumb" src={attachment.previewUrl} alt="" />
       ) : isAudio && attachment.previewUrl ? (
         <span className="coach-attachment-thumb coach-attachment-thumb-audio" aria-hidden="true">
-          <Mic className="size-4" />
+          <Mic className="size-4.5" />
         </span>
       ) : (
         <span className="coach-attachment-thumb" aria-hidden="true">
-          <FileText className="size-4" />
+          <FileText className="size-4.5" />
         </span>
       )}
       <span className="coach-attachment-copy">

@@ -415,7 +415,6 @@ function AccountSettingsInner({
       <section id="pf-account-data" className="pf-section pf-jump" aria-label="Account and data">
         <div className="pf-section-head">
           <div>
-            <p className="pf-eyebrow">Account</p>
             <h2 className="pf-title">Account &amp; data</h2>
           </div>
         </div>
@@ -459,7 +458,7 @@ function AccountSettingsInner({
         />
 
         {/* The other half of "Download everything". */}
-        <section aria-label="Backup" className="pf-group mt-8">
+        <section aria-label="Backup" className="pf-group mt-[var(--space-6)]">
           <h2 className="pf-group-label">Backup</h2>
           <div className="pf-group-rows">
             <button type="button" className="pf-row" onClick={() => ui.setRestoreOpen(true)}>
@@ -480,7 +479,7 @@ function AccountSettingsInner({
 
         {/* The Mood record's own data control (F-41, M-204) — moved
             here from the foot of Mood Intelligence. */}
-        <section aria-label="Mood record" className="pf-group mt-8">
+        <section aria-label="Mood record" className="pf-group mt-[var(--space-6)]">
           <h2 className="pf-group-label">Mood record</h2>
           <div className="pf-group-rows">
             <button type="button" className="pf-row" onClick={() => setMoodResetOpen(true)}>
@@ -541,7 +540,6 @@ function AccountSettingsInner({
       >
         <div className="pf-section-head">
           <div>
-            <p className="pf-eyebrow">Control</p>
             <h2 className="pf-title">Sessions &amp; devices</h2>
           </div>
         </div>

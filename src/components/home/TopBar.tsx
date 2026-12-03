@@ -33,6 +33,7 @@
 import { Link } from "@tanstack/react-router";
 import { Gift } from "lucide-react";
 
+import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { NotificationBell } from "@/components/notifications/NotificationCenter";
 import type { TrackerSyncState } from "@/hooks/useTrackers";
 import { longDate } from "@/lib/home/today";
@@ -167,11 +168,15 @@ export function TopBar({
       </div>
 
       {/* The phone shell already carries the bell (header) and rewards
-          (tab bar) — the toolbar pair is a desktop affordance. */}
+          (tab bar) — the toolbar pair is a desktop affordance. M-291:
+          on Today this row sits inside the hero scene, and the pair
+          are its caps — the gift link is a pane itself; the bell's
+          wrap is (glassPane), its button keeping the glyph. */}
       <div className="hidden items-center gap-2 lg:flex">
-        <NotificationBell className="hidden lg:grid" />
+        <NotificationBell className="hidden lg:grid" glassPane />
         <Link
           to="/rewards"
+          {...glassAttr}
           aria-label="Rewards"
           title="Rewards"
           className="bloom-icon-btn hidden lg:grid"

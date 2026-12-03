@@ -34,6 +34,7 @@ export * from "./planView";
 export * from "./planAdaptation";
 export * from "./expenditure";
 export * from "./targetAdjustment";
+export * from "./trendAdjustment";
 export * from "./snackPlacement";
 export * from "./dayRhythm";
 export * from "./dayView";

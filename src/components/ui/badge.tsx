@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * --surface-3 chip; `gold` is the one accent badge (points, rank).
  */
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-[length:var(--text-meta)] font-medium transition-colors duration-[var(--motion-standard)] ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+  "inline-flex items-center gap-[var(--space-1)] rounded-pill border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-meta)] font-medium transition-colors duration-[var(--motion-standard)] ease-out-expo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   {
     variants: {
       variant: {

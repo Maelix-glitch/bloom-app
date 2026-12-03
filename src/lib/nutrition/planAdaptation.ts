@@ -201,6 +201,10 @@ export interface FavouredDish {
 export interface DeprioritisedDish {
   dishId: string;
   name: string;
+  /** How many distinct recent plan days served this dish and saw
+   *  it go unlogged (W9 E1). One is the soft signal it always was;
+   *  two or more is the repeat skip the composer prices harder. */
+  timesShown: number;
 }
 
 /** Per-dish acceptance over the window before `day`: how often each
@@ -238,26 +242,118 @@ export function offeredButUnloggedFor(
   storedPlan: DailyPlan | null,
   day: string,
 ): DeprioritisedDish[] {
-  if (!storedPlan || storedPlan.day >= day) return [];
-  const acceptance = new Map(dishAcceptanceFor(entries, day).map((d) => [d.dishId, d.count]));
-  const loggedOnPlanDay = new Set<string>();
-  for (const entry of entries) {
-    if (entry.day !== storedPlan.day) continue;
-    const dishId = dishIdOf(entry);
-    if (dishId !== null) loggedOnPlanDay.add(dishId);
+  if (!storedPlan) return [];
+  return offeredButUnloggedAcrossPlans(entries, [storedPlan], day);
+}
+
+/**
+ * The skip signal across the recent plan window (W9 E1): the same
+ * offered-but-unlogged judgement as `offeredButUnloggedFor`, counted
+ * over up to three distinct completed plan days (the stored plan
+ * plus the recent plans behind it, deduplicated by day). A dish
+ * earns one count per plan day that served it and saw it go
+ * unlogged that day; a dish logged at all in the window is never
+ * counted (it is a dish the person eats, just not that day — the
+ * standing exclusion). `timesShown` is the count: one day is the
+ * soft signal it always was, two or more is the repeat skip.
+ */
+export function offeredButUnloggedAcrossPlans(
+  entries: readonly LogEntry[],
+  plans: readonly DailyPlan[],
+  day: string,
+): DeprioritisedDish[] {
+  const windowPlans: DailyPlan[] = [];
+  const seenDays = new Set<string>();
+  for (const plan of plans) {
+    if (plan.day >= day || seenDays.has(plan.day)) continue;
+    seenDays.add(plan.day);
+    windowPlans.push(plan);
+    if (windowPlans.length >= 3) break;
   }
-  const out: DeprioritisedDish[] = [];
-  const seen = new Set<string>();
-  for (const meal of storedPlan.meals) {
-    for (const dish of meal.dishes) {
-      if (seen.has(dish.dishId)) continue;
-      seen.add(dish.dishId);
-      if (loggedOnPlanDay.has(dish.dishId)) continue;
-      if ((acceptance.get(dish.dishId) ?? 0) > 0) continue;
-      out.push({ dishId: dish.dishId, name: dish.name });
+  if (windowPlans.length === 0) return [];
+  const acceptance = new Map(dishAcceptanceFor(entries, day).map((d) => [d.dishId, d.count]));
+  const loggedByDay = new Map<string, Set<string>>();
+  for (const entry of entries) {
+    const dishId = dishIdOf(entry);
+    if (dishId === null) continue;
+    let set = loggedByDay.get(entry.day);
+    if (!set) {
+      set = new Set();
+      loggedByDay.set(entry.day, set);
+    }
+    set.add(dishId);
+  }
+  const skipped = new Map<string, { name: string; timesShown: number }>();
+  for (const plan of windowPlans) {
+    const served = new Map<string, string>();
+    for (const meal of plan.meals) {
+      for (const dish of meal.dishes) {
+        if (!served.has(dish.dishId)) served.set(dish.dishId, dish.name);
+      }
+    }
+    const logged = loggedByDay.get(plan.day) ?? new Set<string>();
+    for (const [dishId, name] of served) {
+      if (logged.has(dishId)) continue;
+      if ((acceptance.get(dishId) ?? 0) > 0) continue;
+      const seen = skipped.get(dishId) ?? { name, timesShown: 0 };
+      seen.timesShown += 1;
+      skipped.set(dishId, seen);
     }
   }
-  return out.sort((a, b) => a.name.localeCompare(b.name) || (a.dishId < b.dishId ? -1 : 1));
+  return [...skipped.entries()]
+    .map(([dishId, v]) => ({ dishId, name: v.name, timesShown: v.timesShown }))
+    .sort((a, b) => a.name.localeCompare(b.name) || (a.dishId < b.dishId ? -1 : 1));
+}
+
+/** A dish the person's own swaps spoke about (W9 E2): swapped in is
+ *  a stated preference, swapped away is a stated rejection — each
+ *  read off the plans' swap events, never inferred. */
+export interface SwappedDish {
+  dishId: string;
+  name: string;
+}
+
+/**
+ * The swap signals across the plan window: every swap event the
+ * window's plans carry, resolved to dish names — from the event's
+ * own recorded names first (the swapped-away dish is in no stored
+ * plan's meals once its own plan was rewritten), then from any
+ * window plan that serves the dish. An event whose dish cannot be
+ * named is skipped for the named lists; the bias reads these lists,
+ * so an unnameable dish simply gets no swap bias.
+ */
+export function swapSignalsFor(plans: readonly DailyPlan[]): {
+  swappedIn: SwappedDish[];
+  swappedAway: SwappedDish[];
+} {
+  const servedNames = new Map<string, string>();
+  for (const plan of plans) {
+    for (const meal of plan.meals) {
+      for (const dish of meal.dishes) {
+        if (!servedNames.has(dish.dishId)) servedNames.set(dish.dishId, dish.name);
+      }
+    }
+  }
+  const inMap = new Map<string, SwappedDish>();
+  const awayMap = new Map<string, SwappedDish>();
+  for (const plan of plans) {
+    for (const event of plan.swapEvents ?? []) {
+      const toName = event.toName ?? servedNames.get(event.toDishId);
+      if (toName && !inMap.has(event.toDishId)) {
+        inMap.set(event.toDishId, { dishId: event.toDishId, name: toName });
+      }
+      const fromName = event.fromName ?? servedNames.get(event.fromDishId);
+      if (fromName && !awayMap.has(event.fromDishId)) {
+        awayMap.set(event.fromDishId, { dishId: event.fromDishId, name: fromName });
+      }
+    }
+  }
+  const byName = (a: SwappedDish, b: SwappedDish) =>
+    a.name.localeCompare(b.name) || (a.dishId < b.dishId ? -1 : 1);
+  return {
+    swappedIn: [...inMap.values()].sort(byName),
+    swappedAway: [...awayMap.values()].sort(byName),
+  };
 }
 
 export interface MicroGap {
@@ -391,6 +487,75 @@ export function portionSignalsFor(
   return out.sort((a, b) => a.name.localeCompare(b.name) || (a.foodId < b.foodId ? -1 : 1));
 }
 
+export interface DishPortionSignal {
+  dishId: string;
+  name: string;
+  /** The servings the most recent window plan served for this dish. */
+  plannedServings: number;
+  /** The median servings actually logged, over the window. */
+  typicalServings: number;
+  /** How many serving-logs the median rests on. */
+  logs: number;
+}
+
+/**
+ * Portion realism for dishes (W9 E3b): the dish analogue of
+ * `portionSignalsFor` — dishes the window's plans served whose
+ * typical logged serving count (the median over the last
+ * PORTION_WINDOW_DAYS days) sits more than PORTION_DIVERGENCE away
+ * from the servings the plan served. Read from dish log entries,
+ * whose amounts carry servings; a dish never logged has no signal
+ * and nothing is inferred about it.
+ */
+export function dishPortionSignalsFor(
+  entries: readonly LogEntry[],
+  plans: readonly DailyPlan[],
+  day: string,
+): DishPortionSignal[] {
+  const planned = new Map<string, { name: string; servings: number }>();
+  const seenDays = new Set<string>();
+  for (const plan of plans) {
+    if (plan.day >= day || seenDays.has(plan.day)) continue;
+    seenDays.add(plan.day);
+    for (const meal of plan.meals) {
+      for (const dish of meal.dishes) {
+        if (!planned.has(dish.dishId)) {
+          planned.set(dish.dishId, { name: dish.name, servings: dish.servings });
+        }
+      }
+    }
+  }
+  if (planned.size === 0) return [];
+  const windowStart = shiftDay(day, -PORTION_WINDOW_DAYS);
+  const servingsByDish = new Map<string, number[]>();
+  for (const entry of entries) {
+    if (entry.day < windowStart || entry.day >= day) continue;
+    const dishId = dishIdOf(entry);
+    if (dishId === null || !planned.has(dishId)) continue;
+    if (!("servings" in entry.amount)) continue;
+    const list = servingsByDish.get(dishId) ?? [];
+    list.push(entry.amount.servings);
+    servingsByDish.set(dishId, list);
+  }
+  const out: DishPortionSignal[] = [];
+  for (const [dishId, seen] of servingsByDish) {
+    if (seen.length < PORTION_MIN_LOGS) continue;
+    const plan = planned.get(dishId)!;
+    if (!(plan.servings > 0)) continue;
+    const typical = median(seen);
+    if (Math.abs(typical - plan.servings) / plan.servings > PORTION_DIVERGENCE) {
+      out.push({
+        dishId,
+        name: plan.name,
+        plannedServings: plan.servings,
+        typicalServings: Math.round(typical * 100) / 100,
+        logs: seen.length,
+      });
+    }
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name) || (a.dishId < b.dishId ? -1 : 1));
+}
+
 export interface PlanLearning {
   /** The P6 totals adaptation, when the recent days speak to one. */
   adaptation: PlanAdaptation | null;
@@ -400,8 +565,19 @@ export interface PlanLearning {
   adherence: { days: number; avgKcal: number; avgProteinG: number } | null;
   favouredDishes: FavouredDish[];
   deprioritisedDishes: DeprioritisedDish[];
+  /** W9 E2: the dishes the person's own swaps spoke about across
+   *  the plan window. Swapped-in joins the favoured pull at the
+   *  bias (never the favoured-dishes reason — that reason counts
+   *  LOGS, and a swap is not a log); swapped-away joins the strong
+   *  deprioritised group at once. */
+  swappedInDishes: SwappedDish[];
+  swappedAwayDishes: SwappedDish[];
   microGaps: MicroGap[];
   portionSignals: PortionSignal[];
+  /** W9 E3b: the dish portion signals, measured over the plan
+   *  window. Like the food signals they are data until the
+   *  composer acts on a mature one (≥ 3 logs). */
+  dishPortionSignals: DishPortionSignal[];
   /** Explanations for the behavioural and micronutrient biases, as
    *  STRUCTURED reasons (brief v4: words live in src/lib/reasons.ts).
    *  They join the plan's reasons after the P6 adaptation reasons.
@@ -422,7 +598,11 @@ export function planLearningFor(
   entries: readonly LogEntry[],
   day: string,
   targets: NutritionTargets,
-  opts: { storedPlan?: DailyPlan | null; sex?: SpectrumSex } = {},
+  opts: {
+    storedPlan?: DailyPlan | null;
+    recentPlans?: readonly DailyPlan[];
+    sex?: SpectrumSex;
+  } = {},
 ): PlanLearning | null {
   const adaptation = planAdaptationFor(entries, day, targets);
   const recent = recentLoggedDays(entries, day);
@@ -437,16 +617,29 @@ export function planLearningFor(
   const favouredDishes = dishAcceptanceFor(entries, day).filter(
     (d) => d.count >= FAVOURED_MIN_LOGS,
   );
-  const deprioritisedDishes = offeredButUnloggedFor(entries, opts.storedPlan ?? null, day);
+  /* W9 E1/E2: the plan window the skip and swap signals read —
+   *  the stored plan first (it is the most recent), then the
+   *  recent plans behind it; the readers deduplicate by day and
+   *  cap the window themselves. */
+  const windowPlans: DailyPlan[] = [
+    ...(opts.storedPlan ? [opts.storedPlan] : []),
+    ...(opts.recentPlans ?? []),
+  ];
+  const deprioritisedDishes = offeredButUnloggedAcrossPlans(entries, windowPlans, day);
+  const { swappedIn, swappedAway } = swapSignalsFor(windowPlans);
   const microGaps = microGapsFor(entries, day, opts.sex ?? null);
   const portionSignals = portionSignalsFor(entries, opts.storedPlan ?? null, day);
+  const dishPortionSignals = dishPortionSignalsFor(entries, windowPlans, day);
   if (
     !adaptation &&
     !adherence &&
     favouredDishes.length === 0 &&
     deprioritisedDishes.length === 0 &&
+    swappedIn.length === 0 &&
+    swappedAway.length === 0 &&
     microGaps.length === 0 &&
-    portionSignals.length === 0
+    portionSignals.length === 0 &&
+    dishPortionSignals.length === 0
   ) {
     return null;
   }
@@ -458,12 +651,21 @@ export function planLearningFor(
       windowDays: LEARNING_WINDOW_DAYS,
     });
   }
-  if (deprioritisedDishes.length > 0 && opts.storedPlan) {
+  if (deprioritisedDishes.length > 0 && windowPlans.length > 0) {
+    /* W9 E1: the reason names the most-skipped dishes first and
+       carries the lead dish's count — a dish skipped on two or
+       more plan days is a different fact from a one-day skip, and
+       the copy says so. planDay stays the most recent plan day
+       the signal read (the stored plan's, as before). */
+    const bySkips = [...deprioritisedDishes].sort(
+      (a, b) => b.timesShown - a.timesShown || a.name.localeCompare(b.name),
+    );
     reasons.push({
       kind: "deprioritised-dishes",
-      names: deprioritisedDishes.slice(0, 3).map((d) => d.name),
-      planDay: opts.storedPlan.day,
+      names: bySkips.slice(0, 3).map((d) => d.name),
+      planDay: windowPlans[0]!.day,
       windowDays: LEARNING_WINDOW_DAYS,
+      timesShown: bySkips[0]!.timesShown,
     });
   }
   for (const gap of microGaps) {
@@ -481,8 +683,11 @@ export function planLearningFor(
     adherence,
     favouredDishes,
     deprioritisedDishes,
+    swappedInDishes: swappedIn,
+    swappedAwayDishes: swappedAway,
     microGaps,
     portionSignals,
+    dishPortionSignals,
     reasons,
   };
 }

@@ -292,8 +292,12 @@ describe("source pins, mobile scoping and the untouched desktop", () => {
     expect(
       index.match(/feel-in grid gap-\[var\(--bloom-section-gap\)\] lg:grid-cols-12/g),
     ).toHaveLength(3);
+    /* M-295 RE-CONTRACT (owner-authorised, UI micro-audit #18): the hero's
+       leading-[1.02] literal joins the token system as --leading-tight;
+       the computed line-height changes 1.02 -> 1.00. The pin keeps its
+       exact-full-string strength on the new class string. */
     expect(index).toContain(
-      'className="font-display text-4xl font-light leading-[1.02] tracking-tight sm:text-6xl"',
+      'className="font-display text-4xl font-light leading-[var(--leading-tight)] tracking-tight sm:text-6xl"',
     );
     expect(index).toContain("<StatTiles overview={overview} ready={overviewReady} />");
   });
@@ -306,7 +310,8 @@ describe("source pins, mobile scoping and the untouched desktop", () => {
 
   it("StatTiles prose yields on mobile; the facts are a telemetry strip at every width", () => {
     const band = read("components/home/OverviewBand.tsx");
-    expect(band).toContain("hidden max-w-[62ch] px-1 font-display");
+    /* M-295: px-1 joins the spacing tokens (same 4px, token form). */
+    expect(band).toContain("hidden max-w-[62ch] px-[var(--space-1)] font-display");
     expect(band).toContain('className="home-fact"');
     const css = read("styles.css");
     expect(css).toContain(".home-fact");

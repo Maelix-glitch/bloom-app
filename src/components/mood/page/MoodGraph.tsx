@@ -38,19 +38,19 @@ const MOBILE = { width: 360, height: 440 };
  */
 export function MoodGraphSkeleton() {
   return (
-    <section className="mp-panel p-6 sm:p-9 lg:p-11" aria-label="Loading mood web">
-      <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 items-start gap-3.5">
-          <span className="mt-1 size-5 shrink-0 animate-pulse rounded-full bg-gold/25" />
+    <section className="mp-panel p-[var(--space-5)] sm:p-[var(--space-8)] lg:p-[var(--space-10)]" aria-label="Loading mood web">
+      <div className="flex flex-col items-start gap-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--space-4)]">
+        <div className="flex min-w-0 items-start gap-[var(--space-3)]">
+          <span className="mt-[var(--space-1)] size-5 shrink-0 animate-pulse rounded-full bg-gold/25" />
           <div className="min-w-0">
             <div className="h-7 w-40 animate-pulse rounded-md bg-surface-3" />
-            <div className="mt-2 h-4 w-64 max-w-full animate-pulse rounded-md bg-surface-3" />
+            <div className="mt-[var(--space-2)] h-4 w-64 max-w-full animate-pulse rounded-md bg-surface-3" />
           </div>
         </div>
         <span className="h-4 w-36 shrink-0 animate-pulse rounded-md bg-surface-3" />
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] lg:items-stretch lg:gap-12">
+      <div className="mt-[var(--space-8)] grid gap-[var(--space-6)] lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] lg:items-stretch lg:gap-[var(--space-10)]">
         <div className="relative flex min-h-[380px] flex-col overflow-hidden rounded-2xl">
           <div className="mg-canvas-bg absolute inset-0" aria-hidden />
           <div className="relative grid flex-1 animate-pulse place-items-center" aria-hidden>
@@ -59,7 +59,7 @@ export function MoodGraphSkeleton() {
             <span className="absolute size-24 rounded-full border border-gold/15" />
             <span className="size-12 rounded-full bg-gold/25" />
           </div>
-          <div className="relative flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border px-5 py-3">
+          <div className="relative flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-t border-border px-[var(--space-4)] py-[var(--space-3)]">
             {[72, 96, 64, 80].map((w) => (
               <span
                 key={w}
@@ -72,13 +72,13 @@ export function MoodGraphSkeleton() {
 
         <aside className="flex flex-col" aria-hidden>
           <div className="h-3 w-16 animate-pulse rounded-md bg-surface-3" />
-          <div className="mt-4 h-7 w-48 max-w-full animate-pulse rounded-md bg-surface-3" />
-          <div className="mt-3 h-4 w-full animate-pulse rounded-md bg-surface-3" />
-          <div className="mt-2 h-4 w-5/6 animate-pulse rounded-md bg-surface-3" />
-          <div className="mt-auto pt-8">
+          <div className="mt-[var(--space-4)] h-7 w-48 max-w-full animate-pulse rounded-md bg-surface-3" />
+          <div className="mt-[var(--space-3)] h-4 w-full animate-pulse rounded-md bg-surface-3" />
+          <div className="mt-[var(--space-2)] h-4 w-5/6 animate-pulse rounded-md bg-surface-3" />
+          <div className="mt-auto pt-[var(--space-6)]">
             <span className="block h-px w-10 bg-gold/50" />
-            <div className="mt-6 h-3 w-full animate-pulse rounded-md bg-surface-3" />
-            <div className="mt-2 h-3 w-2/3 animate-pulse rounded-md bg-surface-3" />
+            <div className="mt-[var(--space-5)] h-3 w-full animate-pulse rounded-md bg-surface-3" />
+            <div className="mt-[var(--space-2)] h-3 w-2/3 animate-pulse rounded-md bg-surface-3" />
           </div>
         </aside>
       </div>
@@ -120,15 +120,15 @@ export function MoodGraph({
   }, [pinned]);
 
   return (
-    <section className="mp-panel p-6 sm:p-9 lg:p-11" data-testid="mood-graph">
-      <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 items-start gap-3.5">
-          <Network className="mt-1 h-5 w-5 shrink-0 text-gold" strokeWidth={1.5} />
+    <section className="mp-panel p-[var(--space-5)] sm:p-[var(--space-8)] lg:p-[var(--space-10)]" data-testid="mood-graph">
+      <div className="flex flex-col items-start gap-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--space-4)]">
+        <div className="flex min-w-0 items-start gap-[var(--space-3)]">
+          <Network className="mt-[var(--space-1)] h-5 w-5 shrink-0 text-gold" strokeWidth={1.5} />
           <div className="min-w-0">
-            <h2 className="font-display text-2xl leading-tight text-foreground sm:text-[1.75rem]">
+            <h2 className="font-display text-2xl leading-tight text-foreground sm:text-[length:var(--text-page)]">
               Your mood web
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-[var(--space-2)] text-sm leading-relaxed text-muted-foreground">
               How everything you log pulls on your mood, measured from your own days, never
               guessed.
             </p>
@@ -138,14 +138,14 @@ export function MoodGraph({
           to="/mood/intelligence"
           hash="relationships"
           preload="intent"
-          className="inline-flex shrink-0 items-center gap-2 text-sm text-gold transition-opacity hover:opacity-80"
+          className="inline-flex shrink-0 items-center gap-[var(--space-2)] text-sm text-gold transition-opacity hover:opacity-80"
         >
           Open in Intelligence
           <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
         </Link>
       </div>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] lg:items-stretch lg:gap-12">
+      <div className="mt-[var(--space-8)] grid gap-[var(--space-6)] lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] lg:items-stretch lg:gap-[var(--space-10)]">
         <div className="mg-canvas relative flex flex-col overflow-hidden rounded-2xl">
           <div className="mg-canvas-bg absolute inset-0" aria-hidden />
           {/* my-auto keeps the web vertically centred if the reading column
@@ -427,20 +427,20 @@ function Satellite({
 
 function HowToRead() {
   return (
-    <ul className="mt-6 space-y-2.5 text-xs leading-relaxed text-muted-foreground">
-      <li className="flex gap-2.5">
-        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+    <ul className="mt-[var(--space-5)] space-y-[var(--space-3)] text-xs leading-relaxed text-muted-foreground">
+      <li className="flex gap-[var(--space-3)]">
+        <span className="mt-[var(--space-2)] h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
         Closer to the centre and thicker line = stronger pull on your mood.
       </li>
-      <li className="flex gap-2.5">
+      <li className="flex gap-[var(--space-3)]">
         <span
-          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+          className="mt-[var(--space-2)] h-1.5 w-1.5 shrink-0 rounded-full"
           style={{ background: "var(--mp-angry)" }}
         />
         Rose lines lower it; gold lines lift it. Particles flow along the strongest links.
       </li>
-      <li className="flex gap-2.5">
-        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full border border-foreground/40" />
+      <li className="flex gap-[var(--space-3)]">
+        <span className="mt-[var(--space-2)] h-1.5 w-1.5 shrink-0 rounded-full border border-foreground/40" />
         Dotted rings are emotions, how often you name them and the mood they arrive with.
       </li>
     </ul>
@@ -449,24 +449,24 @@ function HowToRead() {
 
 function Legend() {
   return (
-    <div className="relative mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border px-5 py-3 text-[length:var(--text-meta)] text-muted-foreground">
-      <span className="inline-flex items-center gap-2">
+    <div className="relative mt-auto flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-t border-border px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-meta)] text-muted-foreground">
+      <span className="inline-flex items-center gap-[var(--space-2)]">
         <span className="h-2.5 w-2.5 rounded-full bg-gold" /> Mood
       </span>
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-[var(--space-2)]">
         <span className="h-2.5 w-2.5 rounded-full border border-foreground/50" /> Signals you log
       </span>
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-[var(--space-2)]">
         <span className="h-2 w-2 rounded-full bg-foreground/35" /> Emotions
       </span>
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-[var(--space-2)]">
         <span className="h-0.5 w-6 rounded-full bg-gold/80" /> lifts mood
       </span>
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-[var(--space-2)]">
         <span className="h-0.5 w-6 rounded-full" style={{ background: "var(--mp-angry)" }} /> lowers
         it
       </span>
-      <span className="inline-flex items-center gap-2">
+      <span className="inline-flex items-center gap-[var(--space-2)]">
         <span className="h-px w-6 border-t border-dashed border-foreground/40" /> not enough days
         yet
       </span>
@@ -506,13 +506,13 @@ function Reading({
   if (!node) {
     return (
       <aside className="mg-reading flex flex-col" aria-live="polite">
-        <p className="mp-eyebrow">Reading</p>
+        <p className="type-label">Reading</p>
         {graph.days === 0 ? (
           <>
-            <p className="mt-4 font-display text-xl leading-snug text-foreground">
+            <p className="mt-[var(--space-4)] font-display text-xl leading-snug text-foreground">
               Log a few days and the web appears.
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-[var(--space-3)] text-sm leading-relaxed text-muted-foreground">
               Energy and stress come with every check-in. Add sleep, exercise or screen time in the
               composer and the map shows what actually moves your mood, with the strength measured
               on your own days.
@@ -520,10 +520,10 @@ function Reading({
           </>
         ) : graph.headline ? (
           <>
-            <p className="mt-4 font-display text-xl leading-snug text-foreground">
+            <p className="mt-[var(--space-4)] font-display text-xl leading-snug text-foreground">
               {headline(graph.headline.statement)}
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-[var(--space-3)] text-sm leading-relaxed text-muted-foreground">
               Your strongest measured link right now, r {graph.headline.r > 0 ? "+" : ""}
               {graph.headline.r.toFixed(2)} over {graph.headline.n} days, {graph.headline.evidence}{" "}
               evidence.{" "}
@@ -533,18 +533,18 @@ function Reading({
           </>
         ) : (
           <>
-            <p className="mt-4 font-display text-xl leading-snug text-foreground">
+            <p className="mt-[var(--space-4)] font-display text-xl leading-snug text-foreground">
               {graph.days} day{graph.days === 1 ? "" : "s"} in the web so far.
             </p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-[var(--space-3)] text-sm leading-relaxed text-muted-foreground">
               Relationships need at least 8 paired days before they count. Keep logging, and add
               sleep, exercise or screen time in the composer to give the map more to connect.
             </p>
           </>
         )}
-        <div className="mt-auto pt-8">
+        <div className="mt-auto pt-[var(--space-6)]">
           <span className="block h-px w-10 bg-gold/50" />
-          <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-[var(--space-5)] text-xs leading-relaxed text-muted-foreground">
             Line weight is the strength of the relationship (Pearson r) on days both were logged.
             Correlation is not causation.
           </p>
@@ -556,32 +556,32 @@ function Reading({
 
   return (
     <aside className="mg-reading flex flex-col" aria-live="polite">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-[var(--space-4)]">
         <div className="min-w-0">
-          <p className="mp-eyebrow">
+          <p className="type-label">
             {node.kind === "hub" ? "Centre" : node.kind === "signal" ? "Signal" : "Emotion"}
           </p>
-          <p className="mt-3 font-display text-2xl leading-tight text-foreground">{node.label}</p>
-          <p className="mt-1.5 text-sm text-muted-foreground">{node.reading}</p>
+          <p className="mt-[var(--space-3)] font-display text-2xl leading-tight text-foreground">{node.label}</p>
+          <p className="mt-[var(--space-2)] text-sm text-muted-foreground">{node.reading}</p>
         </div>
         {pinned ? (
           <button
             type="button"
             onClick={onClear}
-            className="shrink-0 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:border-gold/50 hover:text-foreground"
+            className="shrink-0 rounded-full border border-border px-[var(--space-3)] py-[var(--space-1)] text-xs text-muted-foreground transition-colors hover:border-gold/50 hover:text-foreground"
           >
             Unpin
           </button>
         ) : null}
       </div>
 
-      <ul className="mt-6 space-y-3">
+      <ul className="mt-[var(--space-5)] space-y-[var(--space-3)]">
         {links.slice(0, 6).map(({ e, other }) => {
           const weak = e.evidence === "insufficient";
           const pct = Math.min(100, Math.abs(e.r) * 100);
           return (
-            <li key={e.id} className="rounded-xl border border-border bg-card/60 p-3.5">
-              <div className="flex items-center justify-between gap-3">
+            <li key={e.id} className="rounded-xl border border-border bg-card/60 p-[var(--space-3)]">
+              <div className="flex items-center justify-between gap-[var(--space-3)]">
                 <span className="text-sm text-foreground">{other.label}</span>
                 <span
                   className="text-xs tabular-nums"
@@ -598,7 +598,7 @@ function Reading({
                     : `r ${e.r > 0 ? "+" : ""}${e.r.toFixed(2)}`}
                 </span>
               </div>
-              <div className="relative mt-2.5 h-1 overflow-hidden rounded-full bg-secondary">
+              <div className="relative mt-[var(--space-3)] h-1 overflow-hidden rounded-full bg-secondary">
                 <span className="absolute left-1/2 top-0 h-full w-px bg-border" />
                 {!weak ? (
                   <span
@@ -611,7 +611,7 @@ function Reading({
                   />
                 ) : null}
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{e.statement}</p>
+              <p className="mt-[var(--space-2)] text-xs leading-relaxed text-muted-foreground">{e.statement}</p>
             </li>
           );
         })}
@@ -624,7 +624,7 @@ function Reading({
         to="/mood/intelligence"
         hash="relationships"
         preload="intent"
-        className="mt-auto inline-flex items-center gap-2 pt-6 text-sm text-gold transition-opacity hover:opacity-80"
+        className="mt-auto inline-flex items-center gap-[var(--space-2)] pt-[var(--space-5)] text-sm text-gold transition-opacity hover:opacity-80"
       >
         See the full analysis
         <ArrowRight className="h-4 w-4" strokeWidth={1.5} />

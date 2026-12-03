@@ -16,7 +16,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
-import { Camera, Plus, Sparkles, Undo2, X } from "lucide-react";
+import { Camera, ChevronDown, Plus, Undo2, X } from "lucide-react";
 
 import { FeelIn } from "@/components/system/FeelIn";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,8 @@ import { AddFoodSheet } from "./AddFoodSheet";
 import { DateNav, NutritionHero } from "./NutritionHero";
 import { FoodCaptureSheet } from "./FoodCaptureSheet";
 import { DishesSection } from "./DishesSection";
+import { FoodIndexSection } from "./FoodIndexSection";
+import { measuresSummary, recipeCardsCopy } from "@/lib/reasons";
 import { PatternLab, Spectrum, WeekPanel } from "./NutritionPanels";
 import { MetabolicTwinSection } from "./MetabolicTwinSection";
 import { GrocerySection } from "./GrocerySection";
@@ -193,6 +195,10 @@ export function NutritionPage() {
   const [day, setDay] = useState(nutrition.today);
   const [sheet, setSheet] = useState<SheetState>({ open: false, meal: null, editing: null });
   const [captureOpen, setCaptureOpen] = useState(false);
+  /* M-293 (the Recipe Cards): Fine Measures is collapsed by default —
+     its one-line summary is the tier-3 surface; the spectrum itself
+     mounts on Expand. */
+  const [measuresOpen, setMeasuresOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const [undoable, setUndoable] = useState<(Undoable & { entry: LogEntry }) | null>(null);
   const [activeAnchor, setActiveAnchor] = useState<string | null>(null);
@@ -217,6 +223,23 @@ export function NutritionPage() {
     () => spectrumForDay(dayLog.entries, nutrition.spectrumSex),
     [dayLog.entries, nutrition.spectrumSex],
   );
+  /* M-293: the Fine Measures collapsed line — the day's measured
+     nutrients against their lines, the closest and the lowest named
+     (the words are reasons.ts'; the ratios are the spectrum's own). */
+  const measuresLine = useMemo(() => {
+    const measured = spectrum.filter((r) => r.value !== null);
+    const aimed = measured.filter((r) => !r.limit && r.reference > 0);
+    let closest: string | null = null;
+    let lowest: string | null = null;
+    if (aimed.length > 0) {
+      const byRatio = [...aimed].sort(
+        (a, b) => a.value! / a.reference - b.value! / b.reference,
+      );
+      lowest = byRatio[0]!.label;
+      closest = byRatio[byRatio.length - 1]!.label;
+    }
+    return measuresSummary(measured.length, closest, lowest);
+  }, [spectrum]);
 
   /* PatternLab inputs: the last 28 days of real food logs joined with
      the mood module's own day aggregation (mean check-in, 1–10). Days
@@ -319,9 +342,8 @@ export function NutritionPage() {
       data-nut-view-active={isToday ? view : undefined}
     >
       <header className="nut-rise">
-        <p className="eyebrow">Nutrition</p>
-        <h1 className="mt-2 font-display text-[clamp(30px,4.6vw,44px)] leading-[1.05] text-foreground">
-          What you eat, <em className="nut-gold-text">honestly labelled</em>
+        <h1 className="mt-2 font-display text-[clamp(30px,4.6vw,44px)] leading-[var(--leading-display)] text-foreground">
+          What you eat, honestly labelled
         </h1>
         <p className="mt-2.5 max-w-[58ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
           Every value carries its source. USDA reference data, your own packet labels, or a
@@ -445,9 +467,6 @@ export function NutritionPage() {
                keeps the full EmptyState — there the empty state IS
                the page's main content. */
             <div className="empty-row nut-rise mt-4" role="status">
-              <span className="empty-row-icon" aria-hidden>
-                <Sparkles className="size-4" />
-              </span>
               <p className="empty-row-text">
                 <strong>Nothing logged yet</strong>, when you log a food, it appears here with
                 its source attached, and your totals above start to move.
@@ -463,15 +482,51 @@ export function NutritionPage() {
           ) : null}
 
           <FeelIn className="mt-4 grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
-            <NutritionTimeline
-              entries={dayLog.entries}
-              onAdd={(meal) => setSheet({ open: true, meal, editing: null })}
-              onEdit={(entry) => setSheet({ open: true, meal: null, editing: entry })}
-              onRemove={remove}
-            />
+            {/* M-293 (the owner's graded de-box steer): the day's log
+                is a BARE-INK section — a kicker and a hairline over
+                the timeline, no card chrome. The timeline itself is
+                untouched (its open rows and borderless add buttons
+                are contract-pinned elsewhere). */}
+            <div>
+              <span className="rc-wkicker">{recipeCardsCopy.logKicker}</span>
+              <div className="rc-bare">
+                <NutritionTimeline
+                  entries={dayLog.entries}
+                  onAdd={(meal) => setSheet({ open: true, meal, editing: null })}
+                  onEdit={(entry) => setSheet({ open: true, meal: null, editing: entry })}
+                  onRemove={remove}
+                />
+              </div>
+            </div>
             <div className="space-y-8">
-              <WeekPanel week={week} targets={targets} reportDay={day} />
-              <Spectrum rows={spectrum} sex={nutrition.spectrumSex} />
+              <WeekPanel week={week} targets={targets} reportDay={day} today={nutrition.today} />
+              {/* M-293: Fine Measures, bare-ink and collapsed by
+                  default — the summary line and the toggle are the
+                  surface; the spectrum mounts on Expand (its own
+                  card and contracts unchanged inside). */}
+              <div>
+                <span className="rc-wkicker">{recipeCardsCopy.measuresKicker}</span>
+                <div className="rc-bare rc-measures">
+                  <p className="rc-measures__line">{measuresLine}</p>
+                  <button
+                    type="button"
+                    className="rc-expand"
+                    aria-expanded={measuresOpen}
+                    onClick={() => setMeasuresOpen((v) => !v)}
+                  >
+                    {measuresOpen ? "Collapse" : "Expand"}
+                    <ChevronDown
+                      className={`size-4 rc-expand__chev${measuresOpen ? " is-open" : ""}`}
+                      aria-hidden
+                    />
+                  </button>
+                  {measuresOpen ? (
+                    <div className="rc-measures__body">
+                      <Spectrum rows={spectrum} sex={nutrition.spectrumSex} />
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
           </FeelIn>
         </div>
@@ -551,6 +606,11 @@ export function NutritionPage() {
       <div data-nut-view="dishes">
         <FeelIn id="nut-dishes" className="nut-jump" delay={300}>
           <DishesSection day={day} />
+        </FeelIn>
+        {/* M-293: the Larder Index — the database card of the Recipe
+            Cards stack, under the shelf it indexes. */}
+        <FeelIn className="mt-4" delay={300}>
+          <FoodIndexSection />
         </FeelIn>
       </div>
 

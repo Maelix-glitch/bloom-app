@@ -80,7 +80,7 @@ export function WaterBloomPanel({ targetMl }: { targetMl: number }) {
   };
 
   return (
-    <div className="mt-5">
+    <div className="mt-[var(--space-4)]">
       <p className="nut-group-label">Water</p>
       <div className="water-bloom">
         <div

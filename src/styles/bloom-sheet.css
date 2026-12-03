@@ -127,7 +127,7 @@
   max-height: inherit;
   height: 100%;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: var(--radius-card);
   /*
    * The rim is doing real work. A single 12% hairline disappears against a
    * photograph, which is what made the sheet look unfinished at the top: the
@@ -199,6 +199,20 @@
    */
   transform: translate(-50%, 0);
   background: color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+/*
+ * Swipe-to-dismiss starts on this handle, so its touch box is taller than
+ * the bar you see: an invisible ::before gives ~24px of grab height
+ * centred on the 5px bar, without changing the bar's visible size.
+ */
+.bsheet-grab::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 
 .bsheet-scroll {
@@ -343,19 +357,11 @@
 .bsheet-ghost:active {
   transform: var(--press);
 }
-
-.bsheet-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--foreground) 55%, transparent);
-}
 .bsheet-h1 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 32px;
-  line-height: 1.06;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   color: var(--foreground);
   text-wrap: balance;
@@ -375,12 +381,12 @@
 
 .bmoment-hero {
   position: relative;
-  padding: 30px 26px var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-2);
   isolation: isolate;
 }
 @media (max-width: 640px) {
   .bmoment-hero {
-    padding: 34px var(--space-5) 6px;
+    padding: var(--space-8) var(--space-5) var(--space-2);
   }
 }
 
@@ -448,12 +454,12 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  padding: 14px 26px 6px;
+  padding: var(--space-3) var(--space-6) var(--space-2);
 }
 @media (max-width: 640px) {
   .bmoment-grid {
-    gap: 10px;
-    padding: 10px var(--space-4) var(--space-1);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-1);
   }
 }
 
@@ -465,7 +471,7 @@
   justify-content: flex-end;
   gap: var(--space-1);
   min-height: 176px;
-  padding: var(--space-4) var(--space-4) 14px;
+  padding: var(--space-4) var(--space-4) var(--space-3);
   overflow: hidden;
   border-radius: var(--radius-panel);
   /* Over a photograph a foreground-mix hairline reads as nothing, so the tile
@@ -548,8 +554,8 @@
 @media (max-width: 640px) {
   .bmoment-tile {
     min-height: 128px;
-    padding: var(--space-3) var(--space-3) 10px;
-    border-radius: 18px;
+    padding: var(--space-3) var(--space-3) var(--space-3);
+    border-radius: var(--radius);
   }
   .bmoment-orb {
     width: 42px;
@@ -593,11 +599,11 @@
   transform: scale(1.05);
 }
 .bmoment-title {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: var(--text-title);
-  line-height: 1.05;
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-heading);
   color: white;
 }
@@ -606,7 +612,7 @@
   line-height: var(--leading-caption);
   color: rgba(255, 255, 255, 0.72);
   text-wrap: pretty;
-  padding-right: 26px;
+  padding-right: var(--space-6);
 }
 .bmoment-arrow {
   position: absolute;
@@ -623,9 +629,9 @@
 .bmoment-foot {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 10px 26px 22px;
-  padding: var(--space-3) 14px var(--space-3) var(--space-3);
+  gap: var(--space-3);
+  margin: var(--space-3) var(--space-6) var(--space-5);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
   border-radius: var(--radius-dialog);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   background: linear-gradient(
@@ -636,8 +642,8 @@
 }
 @media (max-width: 640px) {
   .bmoment-foot {
-    margin: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-    padding: 10px var(--space-3) 10px 10px;
+    margin: var(--space-2) var(--space-3) calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
   }
   .bmoment-foot-title {
     font-size: var(--text-callout);
@@ -690,9 +696,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin: 14px 26px 0;
-  padding: 10px var(--space-3) 10px 14px;
+  gap: var(--space-3);
+  margin: var(--space-3) var(--space-6) 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
   border-radius: var(--radius-card);
   border: 1px solid color-mix(in oklab, var(--amber) 35%, transparent);
   background: color-mix(in oklab, var(--amber) 8%, transparent);
@@ -709,14 +715,14 @@
 
 .bedit-hero {
   position: relative;
-  padding: 26px 26px 22px;
+  padding: var(--space-6) var(--space-6) var(--space-5);
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
 }
 @media (max-width: 640px) {
   .bedit-hero {
-    padding: 34px var(--space-5) var(--space-4);
+    padding: var(--space-8) var(--space-5) var(--space-4);
   }
 }
 /* the photograph behind the header, faded into the glass below */
@@ -771,14 +777,14 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-top: 14px;
+  margin-top: var(--space-3);
 }
 .bedit-avatar {
   position: relative;
   width: 132px;
   height: 132px;
   border-radius: var(--radius-pill);
-  padding: 3px;
+  padding: var(--space-1);
   background: linear-gradient(
     135deg,
     color-mix(in oklab, var(--profile-accent, var(--amber)) 70%, white),
@@ -807,7 +813,7 @@
   width: 38px;
   height: 38px;
   border-radius: var(--radius-pill);
-  border: 2px solid color-mix(in oklab, var(--surface) 90%, transparent);
+  border: var(--border-emphasis) solid color-mix(in oklab, var(--surface) 90%, transparent);
   background: color-mix(in oklab, var(--profile-accent, var(--amber)) 35%, var(--sheet-accent-deep));
   color: white;
   box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.9);
@@ -820,10 +826,10 @@
   transform: scale(0.96);
 }
 .bedit-name {
-  margin-top: 14px;
+  margin-top: var(--space-3);
   font-family: var(--font-display);
-  font-size: 26px;
-  line-height: 1.1;
+  font-size: var(--text-page);
+  line-height: var(--leading-page);
   letter-spacing: var(--tracking-heading);
   overflow-wrap: anywhere;
 }
@@ -831,7 +837,7 @@
   display: inline-flex;
   align-items: center;
   margin-top: var(--space-2);
-  padding: 5px var(--space-3);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
   background: color-mix(in oklab, var(--background) 42%, transparent);
@@ -862,8 +868,8 @@
 
 /* grouped settings, mockup-style */
 .bedit-group {
-  margin: 0 26px var(--space-3);
-  padding: 14px var(--space-3) var(--space-3);
+  margin: 0 var(--space-6) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3);
   border-radius: var(--radius-panel);
   /* Lifted from 10% — at 10% these groups had no visible edge on a phone, so
      the sections ran together and the sheet looked unfinished. */
@@ -875,7 +881,7 @@
 }
 @media (max-width: 640px) {
   .bedit-group {
-    margin-inline: 14px;
+    margin-inline: var(--space-3);
   }
 }
 .bedit-group-head {
@@ -890,7 +896,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   background: color-mix(in oklab, var(--background) 40%, transparent);
   color: color-mix(in oklab, var(--foreground) 78%, transparent);
@@ -901,7 +907,7 @@
   line-height: var(--leading-page);
 }
 .bedit-group-sub {
-  margin-top: 2px;
+  margin-top: var(--space-1);
   font-size: var(--text-caption);
   color: color-mix(in oklab, var(--foreground) 58%, transparent);
 }
@@ -911,7 +917,7 @@
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--space-3);
-  padding: 10px var(--space-3);
+  padding: var(--space-3) var(--space-3);
   border-radius: var(--radius-card);
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
   background: color-mix(in oklab, var(--background) 42%, transparent);
@@ -952,7 +958,7 @@
 .bedit-field-input {
   display: block;
   width: 100%;
-  margin-top: 5px;
+  margin-top: var(--space-1);
   background: transparent;
   border: 0;
   outline: none;
@@ -973,7 +979,7 @@ textarea.bedit-field-input {
 }
 .bedit-field-aside {
   align-self: start;
-  padding-top: 2px;
+  padding-top: var(--space-1);
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   letter-spacing: var(--tracking-label);
@@ -981,7 +987,7 @@ textarea.bedit-field-input {
   white-space: nowrap;
 }
 .bedit-field-note {
-  padding: 6px var(--space-1) 0 58px;
+  padding: var(--space-2) var(--space-1) 0 var(--space-12);
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
   color: color-mix(in oklab, var(--foreground) 52%, transparent);
@@ -993,9 +999,9 @@ textarea.bedit-field-input {
 /* photo row: add + presets, mockup-style */
 .bedit-photos {
   display: flex;
-  gap: 14px;
+  gap: var(--space-3);
   overflow-x: auto;
-  padding: var(--space-1) var(--space-1) 6px;
+  padding: var(--space-1) var(--space-1) var(--space-2);
   scrollbar-width: none;
 }
 .bedit-photos::-webkit-scrollbar {
@@ -1006,7 +1012,7 @@ textarea.bedit-field-input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   width: 78px;
   font-size: var(--text-meta);
   color: color-mix(in oklab, var(--foreground) 60%, transparent);
@@ -1059,8 +1065,8 @@ textarea.bedit-field-input {
 .bedit-accents {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 2px var(--space-1);
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1);
 }
 .bedit-accent {
   position: relative;
@@ -1119,9 +1125,9 @@ textarea.bedit-field-input {
 
 /* crop stage for a chosen photo */
 .bedit-crop {
-  margin-top: 10px;
+  margin-top: var(--space-3);
   padding: var(--space-3);
-  border-radius: 18px;
+  border-radius: var(--radius);
   border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   background: color-mix(in oklab, var(--background) 40%, transparent);
 }
@@ -1131,8 +1137,8 @@ textarea.bedit-field-input {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: 0 26px var(--space-3);
-  padding: 10px var(--space-3) 10px 14px;
+  margin: 0 var(--space-6) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3);
   border-radius: var(--radius-card);
   border: 1px solid color-mix(in oklab, var(--rose) 40%, transparent);
   background: color-mix(in oklab, var(--rose) 8%, transparent);
@@ -1141,7 +1147,7 @@ textarea.bedit-field-input {
 }
 @media (max-width: 640px) {
   .bedit-error {
-    margin-inline: 14px;
+    margin-inline: var(--space-3);
   }
 }
 
@@ -1150,7 +1156,7 @@ textarea.bedit-field-input {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) 26px var(--space-4);
+  padding: var(--space-3) var(--space-6) var(--space-4);
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
   background: color-mix(in oklab, var(--surface) 70%, transparent);
   backdrop-filter: blur(12px);
@@ -1162,7 +1168,7 @@ textarea.bedit-field-input {
 @media (max-width: 640px) {
   .bedit-footer {
     justify-content: flex-end;
-    padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    padding: var(--space-3) var(--space-3) calc(12px + env(safe-area-inset-bottom));
   }
   .bedit-footer-note {
     display: none;
@@ -1203,9 +1209,9 @@ textarea.bedit-field-input {
 }
 .bedit-presets-rail {
   display: flex;
-  gap: 9px;
+  gap: var(--space-2);
   overflow-x: auto;
-  padding: 3px var(--space-1) 5px;
+  padding: var(--space-1) var(--space-1) var(--space-1);
   scrollbar-width: none;
   scroll-snap-type: x proximity;
 }

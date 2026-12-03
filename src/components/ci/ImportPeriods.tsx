@@ -97,21 +97,21 @@ export function ImportPeriods({
           onClose();
         }}
         aria-label="Close"
-        className="bsheet-icon absolute right-4 top-4 z-10 sm:right-5"
+        className="bsheet-icon absolute right-[var(--space-4)] top-[var(--space-4)] z-10 sm:right-[var(--space-4)]"
       >
         <BloomIcon name="close" size={16} />
       </button>
-      <SheetBody className="pb-5">
-        <SheetItem className="px-5 pb-1 pr-14 pt-1 sm:px-6 sm:pr-16">
+      <SheetBody className="pb-[var(--space-4)]">
+        <SheetItem className="px-[var(--space-4)] pb-[var(--space-1)] pr-[var(--space-12)] pt-[var(--space-1)] sm:px-[var(--space-5)] sm:pr-[var(--space-12)]">
           <h2 className="display text-[length:var(--text-title)] leading-tight">Bring your history in</h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="mt-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
             Paste the start days from your old app, or drop its CSV here. Bloom shows you what it
             understood before anything is saved, three or four cycles are enough to stop the
             predictions being generic.
           </p>
         </SheetItem>
 
-        <SheetItem className="px-5 pt-4 sm:px-6">
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
           <textarea
             data-testid="cycle-import-text"
             value={text}
@@ -129,9 +129,9 @@ export function ImportPeriods({
             rows={7}
             spellCheck={false}
             placeholder={EXAMPLE}
-            className="mono w-full resize-y rounded-xl border border-border bg-background px-3 py-2.5 text-[length:var(--text-support)] leading-relaxed outline-none focus:border-foreground/30"
+            className="mono w-full resize-y rounded-xl border border-border bg-background px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-support)] leading-relaxed outline-none focus:border-foreground/30"
           />
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-[var(--space-2)] flex flex-wrap items-center gap-[var(--space-2)]">
             <input
               ref={fileRef}
               type="file"
@@ -147,12 +147,12 @@ export function ImportPeriods({
               type="button"
               data-testid="cycle-import-file"
               onClick={() => fileRef.current?.click()}
-              className="pf-btn h-9 px-3 text-[length:var(--text-support)]"
+              className="pf-btn h-9 px-[var(--space-3)] text-[length:var(--text-support)]"
             >
-              <FileUp className="size-3.5" aria-hidden /> Choose a file
+              <FileUp className="size-4.5" aria-hidden /> Choose a file
             </button>
             {ambiguous ? (
-              <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
+              <label className="flex items-center gap-[var(--space-2)] text-[length:var(--text-caption)] text-muted-foreground">
                 <input
                   type="checkbox"
                   data-testid="cycle-import-dayfirst"
@@ -166,12 +166,12 @@ export function ImportPeriods({
         </SheetItem>
 
         {added !== null ? (
-          <SheetItem className="px-5 pt-4 sm:px-6">
+          <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
             <p
               data-testid="cycle-import-done"
-              className="flex items-center gap-2 rounded-xl border border-border bg-surface/50 px-4 py-3 text-[13px]"
+              className="flex items-center gap-[var(--space-2)] rounded-xl border border-border bg-surface/50 px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-support)]"
             >
-              <Check className="size-4" aria-hidden />
+              <Check className="size-4.5" aria-hidden />
               {added} {added === 1 ? "period" : "periods"} added. Every prediction below has been
               recalculated.
             </p>
@@ -180,14 +180,14 @@ export function ImportPeriods({
 
         {text.trim() !== "" ? (
           <>
-            <SheetItem className="px-5 pt-4 sm:px-6">
-              <p className="text-[12px] uppercase tracking-[0.08em] text-faint">
+            <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+              <p className="text-[length:var(--text-caption)] uppercase tracking-[0.08em] text-faint">
                 {describePreview(plan, plan.problems)}
               </p>
             </SheetItem>
 
             {plan.rows.length > 0 ? (
-              <SheetItem className="px-5 pt-2 sm:px-6">
+              <SheetItem className="px-[var(--space-4)] pt-[var(--space-2)] sm:px-[var(--space-5)]">
                 <ul
                   data-testid="cycle-import-preview"
                   className="max-h-64 overflow-y-auto rounded-xl border border-border bg-surface/50"
@@ -195,7 +195,7 @@ export function ImportPeriods({
                   {plan.rows.map((row) => (
                     <li
                       key={`${row.line}-${row.start}`}
-                      className="flex items-baseline justify-between gap-3 border-b border-border/60 px-4 py-2 last:border-b-0"
+                      className="flex items-baseline justify-between gap-[var(--space-3)] border-b border-border/60 px-[var(--space-4)] py-[var(--space-2)] last:border-b-0"
                     >
                       <span className="mono text-[length:var(--text-support)]">
                         {formatDate(row.start)}
@@ -217,16 +217,16 @@ export function ImportPeriods({
             ) : null}
 
             {plan.problems.length > 0 ? (
-              <SheetItem className="px-5 pt-3 sm:px-6">
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
-                  <p className="flex items-center gap-2 text-[length:var(--text-support)]">
-                    <AlertTriangle className="size-3.5" aria-hidden />
+              <SheetItem className="px-[var(--space-4)] pt-[var(--space-3)] sm:px-[var(--space-5)]">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-[var(--space-4)] py-[var(--space-3)]">
+                  <p className="flex items-center gap-[var(--space-2)] text-[length:var(--text-support)]">
+                    <AlertTriangle className="size-4.5" aria-hidden />
                     {plan.problems.length} {plan.problems.length === 1 ? "line" : "lines"} couldn't
                     be read, nothing here is guessed at.
                   </p>
-                  <ul className="mt-2 space-y-1">
+                  <ul className="mt-[var(--space-2)] space-y-[var(--space-1)]">
                     {plan.problems.slice(0, 8).map((p) => (
-                      <li key={p.line} className="text-[12px] text-muted-foreground">
+                      <li key={p.line} className="text-[length:var(--text-caption)] text-muted-foreground">
                         <span className="mono">line {p.line}</span> · {p.raw.slice(0, 40)} -{" "}
                         {p.reason}
                       </li>
@@ -236,20 +236,20 @@ export function ImportPeriods({
               </SheetItem>
             ) : null}
 
-            <SheetItem className="px-5 pt-4 sm:px-6">
+            <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
               <button
                 type="button"
                 data-testid="cycle-import-go"
                 disabled={plan.counts.add === 0}
                 onClick={commit}
                 className={cn(
-                  "inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-[length:var(--text-callout)] transition-colors",
+                  "inline-flex h-11 w-full items-center justify-center gap-[var(--space-2)] rounded-xl border text-[length:var(--text-callout)] transition-colors",
                   plan.counts.add > 0
                     ? "border-border bg-foreground/5 hover:bg-foreground/10"
                     : "cursor-not-allowed border-border text-faint",
                 )}
               >
-                <Upload className="size-4" aria-hidden />
+                <Upload className="size-4.5" aria-hidden />
                 {plan.counts.add > 0
                   ? `Add ${plan.counts.add} ${plan.counts.add === 1 ? "period" : "periods"}`
                   : "Nothing new to add"}

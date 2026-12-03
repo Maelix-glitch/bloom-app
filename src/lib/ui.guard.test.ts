@@ -1140,18 +1140,25 @@ describe("UI guard: reskin foundation (R-1)", () => {
     expect(STYLES.text).toContain("background: rgba(255, 255, 255, 0.08)");
   });
 
-  it("keeps the eyebrow recipe on the prototype values via tokens", () => {
-    const eyebrow = blockFor(STYLES.text, "@utility eyebrow")!;
-    expect(eyebrow.body).toContain("font-size: var(--text-meta)");
-    expect(eyebrow.body).toContain("font-weight: 500");
-    expect(eyebrow.body).toContain("letter-spacing: var(--tracking-eyebrow)");
-    expect(eyebrow.body).toContain("text-transform: uppercase");
+  /* M-284 re-contract (owner order 2026-12-02, the AI-tell slice): the
+     eyebrow recipe and the display-em gesture were removed from the
+     product. The pin flips from presence to absence — neither utility
+     may return. The --tracking-eyebrow token itself stays (the
+     chapter-mark divider still reads it). */
+  it("the eyebrow recipe and the display-em gesture stay deleted (M-284)", () => {
+    expect(STYLES.text).not.toContain("@utility eyebrow");
+    expect(STYLES.text).not.toContain("@utility display-em");
   });
 
   it("mounts the ambient background once at the root, behind everything", () => {
     expect(ROOT.text).toContain('className="bloom-ambient"');
-    expect(STYLES.text).toContain(".bloom-ambient-gold");
-    expect(STYLES.text).toContain(".bloom-ambient-sage");
+    /* M-284 re-contract: the gold and sage glow pools were removed on
+       the owner's order; only the film grain stays, and the pools must
+       not return to either the sheet or the root mount. */
+    expect(STYLES.text).not.toContain(".bloom-ambient-gold");
+    expect(STYLES.text).not.toContain(".bloom-ambient-sage");
+    expect(ROOT.text).not.toContain("bloom-ambient-gold");
+    expect(ROOT.text).not.toContain("bloom-ambient-sage");
     expect(STYLES.text).toContain(".bloom-ambient-grain");
     const ambient = blockFor(STYLES.text, ".bloom-ambient")!;
     expect(ambient.body).toContain("position: fixed");
@@ -1271,9 +1278,12 @@ describe("UI guard: reskin chrome (R-2)", () => {
   });
 
   it("floats the mobile nav as a white-glass pill with a white 15% active item (M-249)", () => {
-    expect(SIDEBAR.text).toContain("app-mobile-nav fixed inset-x-3");
+    /* M-295: inset-x-3 joins the spacing tokens (same 12px, token form). */
+    expect(SIDEBAR.text).toContain("app-mobile-nav fixed inset-x-[var(--space-3)]");
     const bar = blockFor(RESPONSIVE.text, "nav.app-mobile-nav")!;
-    expect(bar.body).toContain("border-radius: var(--radius-lg)");
+    /* M-295: the bar's radius names the base token directly now
+       (--radius-lg bridges to var(--radius) — the same 16px). */
+    expect(bar.body).toContain("border-radius: var(--radius)");
     /* M-249 (owner, 2026-11-25): white glass — a pale foreground tint at
        16% replaces the ink panel at 90%. */
     expect(bar.body).toContain("color-mix(in oklab, var(--foreground) 16%, transparent)");
@@ -1505,6 +1515,7 @@ describe("UI guard: overnight S1 — Today alignment rhythm", () => {
      other cards on phones. These pins keep the rhythm single-sourced. */
   const TODAY = ALL_SOURCES.find((f) => f.rel === "routes/index.tsx")!;
   const STYLES = ALL_SOURCES.find((f) => f.rel === "styles.css")!;
+  const LIQUID = ALL_SOURCES.find((f) => f.rel === "styles/liquid-glass.css")!;
 
   it("gaps every paired Today row with the section-gap token", () => {
     expect(TODAY.text).not.toContain("grid gap-6 lg:grid-cols-12");
@@ -1521,15 +1532,23 @@ describe("UI guard: overnight S1 — Today alignment rhythm", () => {
 
   it("wears the card radius on the hero photo panel", () => {
     expect(TODAY.text).not.toContain("rounded-[1.75rem]");
-    expect(TODAY.text).toContain("overflow-hidden rounded-card border");
-    expect(TODAY.text).toContain("absolute inset-0 rounded-card ring-1");
+    /* M-291 re-pin (equal strength): the photo panel is the hero
+       scene now — the figure's classes retired with the figure, and
+       the frame lives in the scene's own rule: the card radius and
+       the inset ring, worn by the scene the hero renders. */
+    expect(TODAY.text).toContain('className="ov-scene lg-scene"');
+    expect(LIQUID.text).toContain("liquid-glass.ov-scene {");
+    expect(LIQUID.text).toContain("border-radius: var(--radius-card)");
+    expect(LIQUID.text).toContain("box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)");
   });
 
   it("keeps the assessment band's effective inset on the card rhythm", () => {
     const band = STYLES.text.slice(STYLES.text.indexOf("\n.home-band {"));
     const bandBody = band.slice(0, band.indexOf("}"));
     expect(bandBody).toContain("padding: var(--space-3) var(--space-3) var(--space-2)");
-    expect(STYLES.text).toContain("padding: 20px var(--space-5) 16px");
+    /* M-295: the band's literal 20px/16px insets join the token rhythm
+       (18px / 24px / 18px) — the pin keeps its exact-string strength. */
+    expect(STYLES.text).toContain("padding: var(--space-4) var(--space-5) var(--space-4)");
   });
 });
 
@@ -1619,5 +1638,45 @@ describe("UI guard: legacy engines — layered surfaces carry a no-color-mix fal
         expect(fallback, `${FILES[key]} ${selector}: color-mix background has no plain fallback before it`).toBe(true);
       }
     }
+  });
+});
+
+describe("UI guard: micro-audit token discipline (M-294)", () => {
+  /* The 2026-12-02 micro-audit found two literal classes living outside
+     the token system in EVERY stylesheet, migrated or not: unitless
+     line-height numbers (118 sites, 24 distinct values against ten
+     --leading-* tokens) and 1.5px/2px border widths (27 sites against
+     the 1px hairline). Both classes are now tokenised corpus-wide, so
+     these pins scan the whole styles tree, not just the R7-migrated
+     set. Recorded exceptions: `line-height: 0` (the glyph-box
+     technique) and px-valued line-heights (the slider knob's
+     centring line) — neither is a prose leading. */
+  const styleFiles = [
+    join(SRC, "styles.css"),
+    ...walk(join(SRC, "styles"), (n) => n.endsWith(".css")),
+  ];
+  const clean = (f: string) =>
+    readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ");
+
+  it("no unitless numeric line-height literal ships in any stylesheet", () => {
+    const bad: string[] = [];
+    for (const f of styleFiles) {
+      for (const m of clean(f).matchAll(/line-height:\s*(\d+\.?\d*)\s*[;!]/g)) {
+        if (m[1] !== "0") bad.push(`${f.split(sep).pop()}: line-height ${m[1]}`);
+      }
+    }
+    expect(bad, "line-heights must read var(--leading-*)").toEqual([]);
+  });
+
+  it("border widths are the hairline or var(--border-emphasis)", () => {
+    const bad: string[] = [];
+    for (const f of styleFiles) {
+      for (const m of clean(f).matchAll(
+        /border(?:-top|-bottom|-left|-right)?:\s*(1\.5|2)px/g,
+      )) {
+        bad.push(`${f.split(sep).pop()}: border ${m[1]}px`);
+      }
+    }
+    expect(bad, "emphasis borders must read var(--border-emphasis)").toEqual([]);
   });
 });

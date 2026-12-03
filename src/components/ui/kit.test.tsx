@@ -274,7 +274,7 @@ describe("EmptyState (§5.5)", () => {
       <EmptyState
         title={
           <>
-            Nothing logged <span className="display-em">yet</span>
+            Nothing logged yet
           </>
         }
         description="Your first entry starts the record."

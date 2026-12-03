@@ -5,7 +5,7 @@
  *
  *   · `StatTiles` — the state's headline and lines, then its facts
  *     (Days logged, This week, Day streak, Points when the record
- *     carries a balance) as one telemetry strip: eyebrow label, big
+ *     carries a balance) as one telemetry strip: label, big
  *     tabular serif number, counting up where the value is one
  *     stable integer.
  *   · `ChangesCard` — "What changed": each real delta as its own row —
@@ -71,7 +71,7 @@ export function StatTiles({
               with the synthesis's next action — so the tiles here
               keep only their numbers on phones. At lg both render
               exactly as they always have. */}
-          <p className="hidden max-w-[62ch] px-1 font-display text-[length:var(--text-body)] italic leading-snug text-muted-foreground lg:block">
+          <p className="hidden max-w-[62ch] px-[var(--space-1)] font-display text-[length:var(--text-body)] italic leading-snug text-muted-foreground lg:block">
             {state.headline}
           </p>
           {state.lines.length > 0 ? (
@@ -95,7 +95,7 @@ export function StatTiles({
                  holds it at lg too, by the owner's order. */
               return (
                 <div key={fact.id} className="home-fact">
-                  <dt className="home-eyebrow">{fact.label}</dt>
+                  <dt className="type-label">{fact.label}</dt>
                   <dd className="mt-auto whitespace-nowrap pt-3 font-display text-4xl font-light leading-none tracking-tight tabular-nums text-foreground">
                     {NUMERIC_FACT.test(fact.value) ? (
                       <CountUp value={Number(fact.value)} id={`overview-fact-${fact.id}`} />
@@ -145,7 +145,6 @@ export function ChangesCard({ overview, ready }: { overview: OverviewSynthesis; 
       aria-busy={!ready}
     >
       <SectionHead
-        kicker="What changed"
         title="Momentum, week over week"
         titleId="home-changes-title"
       />

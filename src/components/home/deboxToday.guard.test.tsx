@@ -148,7 +148,8 @@ describe("Today de-box (M-183) — the bottom overview sits on the canvas", () =
     const mediaStart = flow.indexOf("@media (min-width: 1024px)");
     const split = ruleBlock(flow.slice(mediaStart), ".home-page .home-open-split");
     expect(split).toContain("border-left: 1px solid var(--dbx-hairline);");
-    expect(split).toContain("padding-left: 16px;");
+    /* M-295: the 16px inset joins the spacing tokens (--space-4, 18px). */
+    expect(split).toContain("padding-left: var(--space-4);");
   });
 });
 
@@ -188,7 +189,8 @@ describe("Today de-box (M-183) — the facts strip and its 40% dividers", () => 
        became a centred ::before at the same hairline value — the
        cell's inset (padding-left 16px) is unchanged. */
     const even = ruleBlock(CSS, ".home-fact:nth-child(even)");
-    expect(even).toContain("padding-left: 16px;");
+    /* M-295: the 16px inset joins the spacing tokens (--space-4, 18px). */
+    expect(even).toContain("padding-left: var(--space-4);");
     expect(even).not.toContain("border-left");
     const divider = ruleBlock(CSS, ".home-fact:nth-child(even)::before");
     expect(divider).toContain("height: 40%;");
@@ -216,7 +218,14 @@ describe("Today de-box (M-183) — the hero floats openly", () => {
   });
 
   it("the hero photo keeps its media frame, without the drop shadow", () => {
-    expect(INDEX).toContain("overflow-hidden rounded-card border");
+    /* M-291 re-pin (equal strength): the photo is the hero scene's
+       backdrop now — its frame is the scene's dress in
+       liquid-glass.css (card radius, one inset ring) and there is
+       still no drop shadow on it, in either file. */
+    const liquid = read("styles/liquid-glass.css");
+    expect(liquid).toContain("border-radius: var(--radius-card)");
+    expect(liquid).toContain("box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08)");
+    expect(liquid).not.toContain("0_40px_80px");
     expect(INDEX).not.toContain("0_40px_80px");
   });
 });

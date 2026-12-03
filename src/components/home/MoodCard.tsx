@@ -60,7 +60,7 @@ export function MoodCard({
 
   return (
     <section
-      className="home-panel home-mood-card home-rise flex flex-col p-5 sm:p-7"
+      className="home-panel home-mood-card home-rise flex flex-col p-[var(--space-4)] sm:p-[var(--space-6)]"
       style={{ animationDelay: "150ms" }}
       aria-labelledby="home-mood-title"
       data-testid="home-mood-card"
@@ -69,16 +69,15 @@ export function MoodCard({
           by side and the card's height follows its content — the old
           column stretched to the habits card's height and pushed the
           faces to the bottom across a dead void. */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-[var(--space-4)] sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
           <SectionHead
-            kicker="Check-in"
             title={
               selected ? `Feeling ${MOOD_LABELS[selected].toLowerCase()}.` : "How does today feel?"
             }
             titleId="home-mood-title"
           />
-          <p className="mt-3 text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+          <p className="mt-[var(--space-3)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
             {selected
               ? "Logged, thank you. Tap a face to change it, any time today."
               : "One tap. It takes five seconds, and it is what your week is read from."}
@@ -86,14 +85,14 @@ export function MoodCard({
           <button
             type="button"
             onClick={onOpenComposer}
-            className="mt-4 inline-flex min-h-9 items-center self-start text-[length:var(--text-caption)] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            className="mt-[var(--space-4)] inline-flex min-h-9 items-center self-start text-[length:var(--text-caption)] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
             data-testid="home-mood-more"
           >
             {selected ? "Add words or detail" : "More than a face? Add words"}
           </button>
         </div>
 
-        <div className="grid shrink-0 grid-cols-6 gap-1.5 sm:w-[11.5rem] sm:grid-cols-3 sm:gap-2">
+        <div className="grid shrink-0 grid-cols-6 gap-[var(--space-2)] sm:w-[11.5rem] sm:grid-cols-3 sm:gap-[var(--space-2)]">
           {PAGE_MOODS.map((face) => {
             const tone = MOOD_TONES[face];
             const isSelected = selected === face;
@@ -105,7 +104,7 @@ export function MoodCard({
                 aria-pressed={isSelected}
                 data-testid={`home-mood-face-${face}`}
                 className={cn(
-                  "group flex flex-col items-center gap-2 rounded-2xl border px-1 py-3.5 transition-[transform,background-color,border-color] duration-[var(--motion-standard)] ease-[var(--ease-out-expo)] hover:-translate-y-1 sm:py-4",
+                  "group flex flex-col items-center gap-[var(--space-2)] rounded-2xl border px-[var(--space-1)] py-[var(--space-3)] transition-[transform,background-color,border-color] duration-[var(--motion-standard)] ease-[var(--ease-out-expo)] hover:-translate-y-1 sm:py-[var(--space-4)]",
                   isSelected
                     ? "bg-white/[0.07]"
                     : "border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.05]",

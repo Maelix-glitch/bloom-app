@@ -33,7 +33,7 @@
 .dbx-surface {
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 26px;
+  border-radius: var(--radius-card);
   box-shadow: var(--dbx-specular);
 }
 
@@ -42,7 +42,7 @@
    the box-in-a-box this programme exists to remove). */
 .dbx-module {
   background-color: var(--dbx-tone);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   box-shadow: var(--dbx-specular);
 }
 
@@ -62,19 +62,19 @@
 }
 .dbx-cell + .dbx-cell {
   border-left: 1px solid var(--dbx-hairline);
-  padding-left: 16px;
-  margin-left: 16px;
+  padding-left: var(--space-4);
+  margin-left: var(--space-4);
 }
 /* The strip's figures: big, light, tabular — the number is the design. */
 .dbx-num {
-  font-size: 30px;
+  font-size: var(--text-page);
   font-weight: 300;
-  line-height: 1.1;
+  line-height: var(--leading-page);
   font-variant-numeric: tabular-nums;
 }
 /* Eyebrow / metric label: one style app-wide. */
 .dbx-label {
-  font-size: 11px;
+  font-size: var(--text-meta);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -89,7 +89,7 @@
   flex-direction: column;
 }
 .dbx-row {
-  padding-block: 14px;
+  padding-block: var(--space-3);
 }
 .dbx-row + .dbx-row {
   border-top: 1px solid var(--dbx-hairline);

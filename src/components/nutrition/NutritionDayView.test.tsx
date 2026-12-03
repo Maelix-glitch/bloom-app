@@ -133,13 +133,18 @@ describe("Timeline, swaps", () => {
     expect(screen.getByText(/Calorie-matched swaps/)).toBeTruthy();
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Swap Egg for Egg white",
+        /* W7 (M-273): the wave's dried egg whites outrank the
+           fresh white on the panel's own rule (same group,
+           calorie-matched, ranked by protein gain — the same
+           re-pin as swaps.test.ts); the top offer is usda-170895
+           at the same 143 kcal. */
+        name: "Swap Egg for Egg, white, stabilized, glucose reduced",
       }),
     );
     const stored = readFoodLog();
     expect(stored).toHaveLength(1);
     expect(stored[0]!.id).toBe(before.id);
-    expect(stored[0]!.foodId).toBe("usda-172183");
+    expect(stored[0]!.foodId).toBe("usda-170895");
     expect(stored[0]!.provenance.kind).toBe("usda");
     expect(stored[0]!.nutrients.kcal).toBe(143);
   });
@@ -183,6 +188,11 @@ describe("Spectrum", () => {
     log(oats, 100, todayLocal());
 
     render(<NutritionPage />);
+    /* M-293 RE-CONTRACT (the Recipe Cards, owner-approved): Fine
+       Measures is collapsed by default — the spectrum mounts on
+       Expand. The assertions below are unchanged; the surface is
+       reached the way a reader reaches it. */
+    fireEvent.click(screen.getByRole("button", { name: /Expand/ }));
     const heading = screen.getByText("Beyond the macros");
     const card = heading.closest("section") as HTMLElement;
     expect(within(card).getByText(/3,876 \/ 2,000 mg/)).toBeTruthy();

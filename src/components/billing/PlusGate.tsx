@@ -23,22 +23,22 @@ import { requestPaywall } from "@/lib/billing/paywall";
 export function PlusGate({ title, body }: { title: string; body: string }) {
   return (
     <div className="app-shell min-h-screen bg-background text-foreground">
-      <main className="min-w-0 px-5 pb-28 pt-5 sm:px-8 sm:pt-6 lg:px-10 lg:pb-16 lg:pt-7">
+      <main className="min-w-0 px-[var(--space-4)] pb-28 pt-[var(--space-4)] sm:px-[var(--space-6)] sm:pt-[var(--space-5)] lg:px-[var(--space-8)] lg:pb-[var(--space-12)] lg:pt-[var(--space-6)]">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-[length:var(--text-callout)] text-muted-foreground"
+          className="inline-flex items-center gap-[var(--space-2)] text-[length:var(--text-callout)] text-muted-foreground"
         >
           <BloomLogo size={20} /> Back to Today
         </Link>
-        <h1 className="display mt-10 max-w-[22ch] text-[length:var(--text-display)] leading-[var(--leading-display)]">
+        <h1 className="display mt-[var(--space-8)] max-w-[22ch] text-[length:var(--text-display)] leading-[var(--leading-display)]">
           {title}
         </h1>
-        <p className="mt-4 max-w-[58ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-4)] max-w-[58ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
           {body}
         </p>
         <button
           type="button"
-          className="bill-btn bill-btn-gold mt-8"
+          className="bill-btn bill-btn-gold mt-[var(--space-6)]"
           onClick={() => requestPaywall("premium_plus")}
         >
           See Premium Plus

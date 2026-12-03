@@ -1,0 +1,202 @@
+/* Liquid Glass scenes (M-291) — the bridge between Bloom and the
+   vendored <liquid-glass> library (src/lib/glass/vendor/, MIT,
+   Copyright (c) 2026 zerowing).
+ *
+ * The library owns the refraction: in WebGL mode it draws the scene's
+ * backdrop through every [glass] pane and the panes' own CSS material
+ * must stand down, or the two would stack. Where WebGL is missing —
+ * or before the lazy chunk lands — the library falls back to a
+ * generic frost; the rules below re-assert Bloom's own Night Glass
+ * recipe (glass.css) over it at higher specificity, so the fallback
+ * is the material Bloom already had, never the library's demo frost.
+ *
+ * Scenes exist ONLY where the owner's glass law allows them: the
+ * invitation gate, the Welcome flow, the Overview hero, the Mood
+ * hero. Sheets and modal panels stay solid (the census in
+ * glass.guard.test.tsx keeps them so); the orb, dock and top bar are
+ * not scenes and keep the CSS material.
+ */
+
+/* ------------------------------------------------------------- host */
+
+liquid-glass {
+  /* The library's :host defaults to white text on a violet ink; the
+     scene inherits Bloom's ink and words instead. */
+  background: var(--background);
+  color: inherit;
+}
+
+/* The gate scenes are full-screen: the scene fills the gate root and
+   its content box becomes the flex column the shell already expects,
+   so .wl-shell / .ag-scene keep their exact layout inside it. */
+liquid-glass.wl-scene,
+liquid-glass.ag-scene-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+liquid-glass.wl-scene::part(content),
+liquid-glass.ag-scene-wrap::part(content) {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Aurora scenes (the two gates): when the library runs in CSS mode
+   its fallback would paint its own demo gradient — Bloom's pools
+   take that seat instead: gold, sage and rose light over deep ink,
+   the mesh the gates wore before, in gradient form. In WebGL mode
+   the canvas covers the fallback entirely and this never shows. */
+liquid-glass.lg-scene--aurora {
+  background: var(--background);
+}
+liquid-glass.lg-scene--aurora::part(fallback) {
+  background:
+    radial-gradient(300px 300px at 18% 6%, rgba(220, 192, 143, 0.5), transparent 72%),
+    radial-gradient(280px 280px at 88% 20%, rgba(143, 199, 162, 0.4), transparent 72%),
+    radial-gradient(320px 320px at 80% 90%, rgba(227, 145, 159, 0.36), transparent 72%),
+    radial-gradient(280px 280px at 10% 84%, rgba(34, 57, 42, 0.85), transparent 75%),
+    var(--background);
+}
+
+/* The Overview hero scene: a rounded art panel in the page flow —
+   the seat the hero's side figure used to hold, widened to the
+   whole hero. Content gets the panel's inner air. */
+liquid-glass.ov-scene {
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  width: 100%;
+}
+liquid-glass.ov-scene::part(content) {
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+@media (min-width: 640px) {
+  liquid-glass.ov-scene::part(content) {
+    padding: var(--space-6) var(--space-7) var(--space-7);
+  }
+}
+
+/* The rank strip becomes a wide lens: a radius for the shader to
+   follow and a breath of padding, pulled out by the same amount so
+   the words never move. */
+liquid-glass.ov-scene [glass][data-testid="home-level-strip"] {
+  border-radius: 18px;
+  padding: 10px var(--space-3);
+  margin-left: calc(-1 * var(--space-3));
+  margin-right: calc(-1 * var(--space-3));
+}
+/* The bell's wrap is the pane (the button inside keeps its glyph and
+   badge); it needs the disc's radius for the lens to read round. */
+liquid-glass.ov-scene [glass].bloom-bell-wrap {
+  border-radius: var(--radius-pill);
+}
+
+/* ------------------------------------- WebGL mode: material stands down */
+
+liquid-glass.lg-scene[data-renderer="webgl"] [glass] {
+  background: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Bloom's hover lift / press scale belong to the CSS material; the
+   library's own press swell (--glass-press) does that work now. */
+liquid-glass.lg-scene[data-renderer="webgl"] [glass]:hover,
+liquid-glass.lg-scene[data-renderer="webgl"] [glass]:active {
+  transform: none;
+  filter: none;
+}
+/* A pane that wraps chrome (the bell) clears the chrome's own disc
+   too — one material per surface, never two stacked. */
+liquid-glass.lg-scene[data-renderer="webgl"] [glass] .bloom-icon-btn {
+  background: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The chosen answer keeps its weight in WebGL mode as a dark lens —
+   the shader tints the pane ink-deep while its gold words stay. */
+liquid-glass.lg-scene[data-renderer="webgl"] [glass][data-on="true"],
+liquid-glass.lg-scene[data-renderer="webgl"] [glass][aria-pressed="true"] {
+  --glass-tint: rgba(10, 11, 14, 0.66);
+}
+
+/* ----------------------- fallback mode: Bloom's recipe, re-asserted */
+/* The library's CSS-mode frost (specificity 0,2,1) would otherwise
+   override the Night Glass utilities; these selectors (0,4,1 and up)
+   put Bloom's recipe back on every pane the scenes use. They also
+   dress the panes in the moments before the library upgrades the
+   scene, and in the test environment, where it never loads. */
+
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill,
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cap,
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-field {
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06));
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cta {
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+/* The rim shadows are per-class in glass.css; the library's flat
+   shadow would replace them all with one generic lift. */
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 28px rgba(0, 0, 0, 0.2);
+}
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cap {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 10px 24px rgba(0, 0, 0, 0.22);
+}
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-field {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 14px 28px rgba(0, 0, 0, 0.18);
+}
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cta {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 18px 36px rgba(0, 0, 0, 0.28);
+}
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill[data-on="true"],
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill[aria-pressed="true"] {
+  background-color: var(--background);
+  background-image: none;
+  border-color: rgba(246, 233, 205, 0.5);
+  color: var(--gold-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 14px 28px rgba(0, 0, 0, 0.3);
+}
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].home-chip {
+  background-color: var(--lg-fallback);
+  background-color: var(--lg-tint);
+  background-image: var(--lg-lens);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-rim-soft);
+}
+/* Panes that wore no material before the scene (the rank strip, the
+   bell's wrap) wear none in fallback either — plain, as they were. */
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass][data-testid="home-level-strip"],
+liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].bloom-bell-wrap {
+  background: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

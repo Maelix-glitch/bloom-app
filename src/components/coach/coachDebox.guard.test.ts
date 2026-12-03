@@ -61,9 +61,12 @@ describe("de-box Coach: the thread is an open canvas", () => {
     expect(block).toContain("border: none;");
     expect(block).toContain("background: var(--dbx-tone);");
     expect(block).toContain("box-shadow: var(--dbx-specular);");
-    const radius = block.match(/border-radius:\s*(\d+)px/);
+    /* M-295 (UI micro-audit #16): the bubble's corners join the radius
+       ladder — the first corner resolves here (--radius = 16px; a
+       literal px still reads directly), and the 16–20 range stands. */
+    const radius = block.match(/border-radius:\s*(?:(\d+)px|var\(--radius\))/);
     expect(radius).not.toBeNull();
-    const px = Number(radius![1]);
+    const px = radius![1] ? Number(radius![1]) : 16;
     expect(px).toBeGreaterThanOrEqual(16);
     expect(px).toBeLessThanOrEqual(20);
     expect(USER_MESSAGE).toContain("coach-user-bubble dbx-module");

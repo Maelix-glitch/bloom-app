@@ -14,8 +14,8 @@
  */
 
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWallet } from "@/hooks/useWallet";
 import { formatPoints } from "@/lib/progression/format";
@@ -52,7 +52,7 @@ export function PointsChip({
       )}
       data-testid="points-chip"
     >
-      <Sparkles className="size-3.5 text-primary" strokeWidth={1.8} aria-hidden />
+      <BloomIcon name="rewards" size={14} className="text-primary" />
       {wallet.loading ? (
         <Skeleton className="inline-block h-[0.95em] w-10" aria-hidden />
       ) : (

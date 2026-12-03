@@ -1,7 +1,8 @@
 import { memo, useMemo, useState } from "react";
 import dayjs from "dayjs";
-import { Download, Pencil, Search, Sparkles, Trash2 } from "lucide-react";
+import { Download, Pencil, Search, Trash2 } from "lucide-react";
 
+import { BloomIcon } from "@/components/icons/BloomIcon";
 import { bucketOf } from "@/lib/mood/analytics";
 import { EMOTION_MAP, type MoodEntry, type Valence } from "@/lib/mood/types";
 import { Insufficient, Panel, SectionHead, accentVar, type Accent } from "./primitives";
@@ -53,7 +54,6 @@ function HistoryImpl({
   return (
     <Panel className="p-6" glow="amber">
       <SectionHead
-        eyebrow="Records"
         title="Entry history"
         sub="Every raw record, searchable and editable. The analytics layer never mutates these."
         right={
@@ -145,7 +145,7 @@ function HistoryImpl({
                       title="Share as story"
                       className="rounded-full border border-border p-2 text-faint opacity-0 transition-all hover:border-border-strong hover:text-foreground focus:opacity-100 group-hover:opacity-100"
                     >
-                      <Sparkles className="size-3.5" />
+                      <BloomIcon name="image" size={14} />
                     </button>
                   ) : null}
                   <button

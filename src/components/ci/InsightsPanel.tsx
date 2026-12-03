@@ -52,7 +52,6 @@ export function InsightsPanel({
   return (
     <Card>
       <SectionHead
-        eyebrow="Insights"
         title="What stands out in your record"
         note={
           flags.length > 0
@@ -61,13 +60,13 @@ export function InsightsPanel({
         }
       />
 
-      <div className={compact ? "mt-3 space-y-2.5" : "mt-4 space-y-3"}>
+      <div className={compact ? "mt-[var(--space-3)] space-y-[var(--space-3)]" : "mt-[var(--space-4)] space-y-[var(--space-3)]"}>
         {flags.length === 0 ? (
           <div className="ci-flag" data-tone="calm">
             <Check size={16} className="ci-flag__icon" aria-hidden />
             <div>
               <p className="text-[length:var(--text-callout)] font-medium">Nothing to flag right now</p>
-              <p className="mt-1 text-[length:var(--text-support)] leading-relaxed ci-soft">
+              <p className="mt-[var(--space-1)] text-[length:var(--text-support)] leading-relaxed ci-soft">
                 No missing entries, no impossible gaps, no lateness. Your predictions below are
                 doing what they can with what you've logged.
               </p>
@@ -81,11 +80,11 @@ export function InsightsPanel({
                 <Icon size={16} className="ci-flag__icon" aria-hidden />
                 <div>
                   <p className="text-[length:var(--text-callout)] font-medium leading-snug">{flag.title}</p>
-                  <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed ci-soft">{flag.body}</p>
+                  <p className="mt-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed ci-soft">{flag.body}</p>
                   {flag.action && onAddSuggested ? (
                     <button
                       type="button"
-                      className="ci-btn ci-btn--sm mt-3"
+                      className="ci-btn ci-btn--sm mt-[var(--space-3)]"
                       onClick={() => onAddSuggested(flag.action!.start)}
                     >
                       <CalendarPlus size={13} aria-hidden />

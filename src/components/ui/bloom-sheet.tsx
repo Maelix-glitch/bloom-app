@@ -24,7 +24,14 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useDragControls,
+  useReducedMotion,
+  type PanInfo,
+  type Variants,
+} from "motion/react";
 import { Loader2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -60,6 +67,17 @@ export const sheetItemReduced: Variants = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { duration: 0.25 } },
 };
+
+/**
+ * Swipe-to-dismiss threshold for a phone bottom sheet: a deliberate drag
+ * past ~110 px, or a quick downward flick (> 450 px/s) even over a short
+ * distance. Upward drags and slow, short drags never dismiss — the panel
+ * springs back to y: 0 instead. Pure, so the gesture policy is unit-pinned
+ * without simulating a real drag.
+ */
+export function shouldDismissSheetDrag(offsetY: number, velocityY: number): boolean {
+  return offsetY > 110 || velocityY > 450;
+}
 
 export function useSheetItemVariants(): Variants {
   const reduced = useReducedMotion();
@@ -97,6 +115,28 @@ export function BloomSheet({
   /** A pop is a phone that chose the centred card — card motion, no grabber. */
   const pop = phone && placement === "pop";
   const bottomSheet = phone && !pop;
+  /*
+   * Swipe-to-dismiss (phone bottom sheets only, and never under reduced
+   * motion): the panel drags on Y but can only be STARTED from the grab
+   * handle (dragListener off), so content scrolling is untouched. A
+   * non-dismiss drag settles back via animate={panelShow} (y: 0);
+   * dragMomentum is off so release velocity can't overshoot that settle.
+   * Dismissal calls the same onClose as every other route, so a caller
+   * that locks dismissal (BloomConfirm passes a no-op onClose while busy)
+   * locks the drag for free.
+   *
+   * The drag-controls hook itself lives in DragControlsSource below,
+   * mounted only when a drag can actually happen: suites that stub
+   * motion/react with a partial export list render sheets constantly
+   * (and always stub reduced motion on, so they never take the drag
+   * path) — an unconditional hook here would demand the export from
+   * every one of those stubs. The controls arrive via state one frame
+   * after mount; until then the panel renders exactly as before.
+   */
+  const canDragDismiss = bottomSheet && !reduced;
+  const [dragControls, setDragControls] = React.useState<
+    ReturnType<typeof useDragControls> | undefined
+  >(undefined);
 
   /*
    * Keyboard: phones don't shrink the layout viewport when it opens, so a
@@ -197,7 +237,23 @@ export function BloomSheet({
                 exit={panelExit}
                 transition={{ duration: reduced ? 0.25 : 0.62, ease: EASE }}
                 {...(panelStyle ? { style: panelStyle } : {})}
+                {...(canDragDismiss && dragControls
+                  ? {
+                      drag: "y" as const,
+                      dragListener: false,
+                      dragControls,
+                      dragConstraints: { top: 0, bottom: 0 },
+                      dragElastic: { top: 0, bottom: 0.55 },
+                      dragMomentum: false,
+                      onDragEnd: (_event: unknown, info: PanInfo) => {
+                        if (shouldDismissSheetDrag(info.offset.y, info.velocity.y)) onClose();
+                      },
+                    }
+                  : {})}
               >
+                {canDragDismiss ? (
+                  <DragControlsSource onReady={setDragControls} />
+                ) : null}
                 <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
                 {description ? (
                   <DialogPrimitive.Description className="sr-only">
@@ -205,7 +261,19 @@ export function BloomSheet({
                   </DialogPrimitive.Description>
                 ) : null}
                 <div className={cn("bsheet-panel", panelClassName)}>
-                  {bottomSheet ? <span className="bsheet-grab" aria-hidden /> : null}
+                  {bottomSheet ? (
+                    <span
+                      className="bsheet-grab"
+                      aria-hidden
+                      {...(canDragDismiss && dragControls
+                        ? {
+                            onPointerDown: (e: React.PointerEvent) =>
+                              dragControls.start(e.nativeEvent),
+                            style: { touchAction: "none" } as React.CSSProperties,
+                          }
+                        : {})}
+                    />
+                  ) : null}
                   {children}
                 </div>
               </motion.div>
@@ -215,6 +283,24 @@ export function BloomSheet({
       </AnimatePresence>
     </DialogPrimitive.Root>
   );
+}
+
+/**
+ * Mounts the drag-controls hook and hands the controls up — rendered
+ * only when a sheet can actually be drag-dismissed, so the hook never
+ * runs for desktop cards, pops, reduced motion, or the partial
+ * motion/react stubs the test suites render sheets under.
+ */
+function DragControlsSource({
+  onReady,
+}: {
+  onReady: (controls: ReturnType<typeof useDragControls>) => void;
+}) {
+  const dragControls = useDragControls();
+  React.useEffect(() => {
+    onReady(dragControls);
+  }, [dragControls, onReady]);
+  return null;
 }
 
 /** A staggering container for the panel's content. */
@@ -300,20 +386,20 @@ export function BloomConfirm({
       description={description}
       onEscapeKeyDown={busy ? (e) => e.preventDefault() : undefined}
     >
-      <div className="flex flex-col px-6 pb-6 pt-7 sm:px-7">
+      <div className="flex flex-col px-[var(--space-5)] pb-[var(--space-5)] pt-[var(--space-6)] sm:px-[var(--space-6)]">
         <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
           {tone === "danger" ? "Before you go" : "Just checking"}
         </p>
-        <h2 className="mt-3 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+        <h2 className="mt-[var(--space-3)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
           {title}
         </h2>
         {description ? (
-          <p className="mt-2.5 max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+          <p className="mt-[var(--space-3)] max-w-[46ch] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
             {description}
           </p>
         ) : null}
 
-        <div className="mt-7 flex items-center justify-end gap-2.5">
+        <div className="mt-[var(--space-6)] flex items-center justify-end gap-[var(--space-3)]">
           <Button type="button" variant="ghost" onClick={onClose} disabled={busy}>
             {cancelLabel}
           </Button>

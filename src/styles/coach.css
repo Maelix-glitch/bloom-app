@@ -225,8 +225,10 @@
 
 .coach-mode-chip {
   flex: 1;
-  height: 30px;
-  border-radius: 9px;
+  /* M-295 (UI micro-audit #23): control chips draw at the 44px floor —
+     the M-202 ::after tap-area expansion below is retired for chips. */
+  min-height: 44px;
+  border-radius: var(--radius-control);
   border: none;
   color: var(--faint-strong);
   font-size: var(--text-caption);
@@ -703,8 +705,8 @@
 .coach-palette-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
+  gap: var(--space-2);
+  min-height: 44px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: none;
@@ -732,9 +734,9 @@
 .coach-context-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 32px;
-  padding: 0 13px;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: none;
   background: var(--dbx-tone);
@@ -919,7 +921,7 @@
   box-shadow: var(--dbx-specular);
   color: var(--foreground);
   font-size: var(--text-callout);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   text-wrap: pretty;
 }
@@ -1031,7 +1033,7 @@
 
 .coach-msg-copy {
   font-size: var(--text-body);
-  line-height: 1.78;
+  line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   color: rgb(240 236 230 / 0.92);
   text-wrap: pretty;
@@ -1370,30 +1372,17 @@
   box-shadow: var(--dbx-specular);
 }
 
-.coach-welcome-kicker {
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--faint-strong);
-  margin: 0 0 14px;
-}
 
 .coach-welcome-title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(34px, 4.4vw, 52px);
-  line-height: 1.06;
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   color: var(--foreground);
 }
 
-/* the second line leans into Fraunces italic — the editorial signature
-   of the welcome (OTT creative pass, 2026-11-19) */
-.coach-welcome-title em {
-  font-style: italic;
-}
 
 .coach-welcome-greeting {
   margin: 14px auto 0;
@@ -1416,7 +1405,7 @@
   max-width: 52ch;
   margin: 10px auto 0;
   font-size: var(--text-caption);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -1424,7 +1413,7 @@
   max-width: 46ch;
   margin: var(--space-4) auto 0;
   font-size: var(--text-callout);
-  line-height: 1.75;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -1587,7 +1576,7 @@
   font-size: var(--text-title);
   letter-spacing: var(--tracking-heading);
   color: var(--foreground);
-  line-height: 1.1;
+  line-height: var(--leading-page);
 }
 
 .coach-metric-detail {
@@ -2510,14 +2499,6 @@
   padding: var(--space-6) var(--space-6) var(--space-4);
 }
 
-.coach-panel-kicker {
-  margin: 0 0 5px;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--coach-gold);
-}
 
 .coach-panel-title {
   margin: 0;
@@ -2562,9 +2543,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 32px;
-  border-radius: 9px;
+  gap: var(--space-2);
+  min-height: 44px;
+  border-radius: var(--radius-control);
   border: none;
   background: transparent;
   color: var(--faint-strong);
@@ -2591,7 +2572,7 @@
 .coach-panel-lede {
   margin: 0 0 var(--space-4);
   font-size: var(--text-support);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2672,7 +2653,7 @@
 .coach-panel-empty p {
   margin: 0;
   font-size: var(--text-support);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2929,7 +2910,7 @@
 .coach-log-note {
   margin: 0;
   font-size: var(--text-support);
-  line-height: 1.62;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -3010,7 +2991,7 @@
 .coach-log-error {
   margin: 0;
   font-size: var(--text-support);
-  line-height: 1.62;
+  line-height: var(--leading-body);
   color: var(--rose);
 }
 
@@ -3221,14 +3202,6 @@
   gap: 14px;
 }
 
-.coach-camera-kicker {
-  margin: 0 0 var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--coach-gold);
-}
 
 .coach-camera-title {
   margin: 0;
@@ -3533,7 +3506,7 @@
 
   .coach-msg-copy {
     font-size: var(--text-body);
-    line-height: 1.72;
+    line-height: var(--leading-body);
   }
 
   .coach-actions {
@@ -3682,37 +3655,15 @@
   position: absolute;
   inset: -7px;
 }
-.coach-mode-chip {
+/* M-294: the rail fab (36×36) was the one Coach control with no
+   floor at all — it takes the same tap-area expansion here. */
+.coach-rail-fab {
   position: relative;
 }
-.coach-mode-chip::after {
+.coach-rail-fab::after {
   content: "";
   position: absolute;
-  inset: -7px 0;
-}
-.coach-palette-btn {
-  position: relative;
-}
-.coach-palette-btn::after {
-  content: "";
-  position: absolute;
-  inset: -5px 0;
-}
-.coach-context-chip {
-  position: relative;
-}
-.coach-context-chip::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
-}
-.coach-panel-tab {
-  position: relative;
-}
-.coach-panel-tab::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
+  inset: -4px;
 }
 .coach-log-chip {
   min-height: 44px;

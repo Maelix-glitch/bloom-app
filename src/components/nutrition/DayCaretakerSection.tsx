@@ -352,7 +352,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
   const pctY = (y: number): string => `${(y / ARC_VIEW_H) * 100}%`;
 
   return (
-    <section className="nut-card nut-rise section nut-care" aria-label="Your whole day">
+    <section className="nut-card nut-rise section nut-care spread" aria-label="Your whole day">
       <SectionHead title="Your whole day" />
       <p className="nut-note">
         Sleep, movement and the evening, set from the same numbers as your plan.
@@ -462,7 +462,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
 
       {/* The walk line, tied to the arc — the movement sentences,
           verbatim. */}
-      <p className="nut-care-walk">
+      <p className="nut-care-walk" data-care="movement-target">
         Your movement target is {durationText(care.movementMinutes)} in the day.
         {care.largestMeal ? (
           <>
@@ -476,11 +476,11 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
       </p>
 
       <div className="nut-care-block">
-        <p className="nut-care-kicker">
-          <IconMoon className="nut-care-kicker-icon" /> Sleep
+        <p className="type-label mb-5 flex items-center gap-2">
+          <IconMoon className="nut-care-sleep-icon" /> Sleep
         </p>
         <p className="nut-care-figures">
-          <span className="nut-care-fig nut-care-fig-bed">
+          <span className="nut-care-fig nut-care-fig-bed" data-care="bedtime">
             <span className="nut-care-fig-label">In bed by</span>{" "}
             <span className="nut-care-fig-value">{clock(care.bedTime)}</span>
           </span>
@@ -488,7 +488,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
             {" "}
             ·{" "}
           </span>
-          <span className="nut-care-fig nut-care-fig-up">
+          <span className="nut-care-fig nut-care-fig-up" data-care="wake">
             <span className="nut-care-fig-label">Up at</span>{" "}
             <span className="nut-care-fig-value">{clock(care.wakeTime)}</span>
           </span>
@@ -496,7 +496,7 @@ export function DayCaretakerSection({ plan }: { plan: DailyPlan }) {
             {" "}
             ·{" "}
           </span>
-          <span className="nut-care-fig nut-care-fig-hero">
+          <span className="nut-care-fig nut-care-fig-hero" data-care="sleep-duration">
             <span className="nut-care-fig-value">{durationText(care.sleepMinutes)}.</span>
           </span>
         </p>

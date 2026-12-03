@@ -35,7 +35,7 @@ export function ProgressPanel({
   logging?: boolean | undefined;
 }) {
   return (
-    <section className="home-panel flex flex-col gap-4 p-5" aria-labelledby="home-progress-title">
+    <section className="home-panel flex flex-col gap-[var(--space-4)] p-[var(--space-4)]" aria-labelledby="home-progress-title">
       <h2 id="home-progress-title" className="font-display text-xl">
         Today's progress
       </h2>
@@ -46,7 +46,7 @@ export function ProgressPanel({
           label={`${score.overall}% ${score.caption}`}
         />
       </div>
-      <dl className="grid grid-cols-3 gap-2 text-center text-[length:var(--text-micro)] text-muted-foreground">
+      <dl className="grid grid-cols-3 gap-[var(--space-2)] text-center text-[length:var(--text-micro)] text-muted-foreground">
         <div>
           <dt>Habits</dt>
           <dd className="tabular-nums text-foreground">{score.habitPct}%</dd>
@@ -60,7 +60,7 @@ export function ProgressPanel({
           <dd className="tabular-nums text-foreground">{score.moodPct}%</dd>
         </div>
       </dl>
-      <div className="mt-auto flex items-end justify-between gap-3">
+      <div className="mt-auto flex items-end justify-between gap-[var(--space-3)]">
         <p className="font-display text-lg leading-snug text-muted-foreground">{score.note}</p>
         <button
           type="button"
@@ -70,9 +70,9 @@ export function ProgressPanel({
           className="grid size-9 shrink-0 place-items-center rounded-full border border-border bg-surface-2/60 transition-colors hover:border-primary/60"
         >
           {logging ? (
-            <Loader2 className="size-4 animate-spin" />
+            <Loader2 className="size-4.5 animate-spin" />
           ) : (
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4.5" />
           )}
         </button>
       </div>
@@ -92,7 +92,7 @@ export function FocusPanel({
   onAddHabit: () => void;
 }) {
   return (
-    <section className="home-panel p-5" aria-labelledby="home-focus-title">
+    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-focus-title">
       <header className="flex items-center justify-between">
         <h2 id="home-focus-title" className="font-display text-xl">
           Today's focus
@@ -100,17 +100,17 @@ export function FocusPanel({
         <button
           type="button"
           onClick={onAddHabit}
-          className="flex items-center gap-1 text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          className="flex items-center gap-[var(--space-1)] text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
-          <Plus className="size-3.5" /> Habit
+          <Plus className="size-4.5" /> Habit
         </button>
       </header>
       {items.length === 0 ? (
-        <p className="mt-4 text-sm leading-snug text-muted-foreground">
+        <p className="mt-[var(--space-4)] text-sm leading-snug text-muted-foreground">
           Everything you track is logged for today. Nothing left to chase.
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-[var(--space-4)] space-y-[var(--space-3)]">
           {items.map((f, i) => {
             const Icon: LucideIcon =
               f.kind === "habit"
@@ -137,12 +137,12 @@ export function FocusPanel({
               </>
             );
             return (
-              <li key={f.id} className="flex items-center gap-3">
+              <li key={f.id} className="flex items-center gap-[var(--space-3)]">
                 {f.habitId ? (
                   <button
                     type="button"
                     onClick={() => onToggleHabit(f.habitId!)}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
+                    className="flex min-w-0 flex-1 items-center gap-[var(--space-3)] rounded-lg text-left"
                     aria-pressed={f.done}
                     aria-label={`${f.done ? "Undo" : "Complete"} ${f.title}`}
                   >
@@ -155,16 +155,16 @@ export function FocusPanel({
                         f.done ? { backgroundImage: "var(--gold-gradient)" } : undefined
                       }
                     >
-                      {f.done ? <Check className="size-3" strokeWidth={3} /> : null}
+                      {f.done ? <Check className="size-4.5" strokeWidth={3} /> : null}
                     </span>
                   </button>
                 ) : (
                   <Link
                     to={f.to ?? "/"}
-                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg"
+                    className="flex min-w-0 flex-1 items-center gap-[var(--space-3)] rounded-lg"
                   >
                     {body}
-                    <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-muted-foreground" />
+                    <ArrowUpRight className="ml-auto size-4.5 shrink-0 text-muted-foreground" />
                   </Link>
                 )}
               </li>
@@ -180,19 +180,19 @@ export function FocusPanel({
 
 export function TrackersPanel({ readings }: { readings: SignalReading[] }) {
   return (
-    <section className="home-panel p-5" aria-labelledby="home-trackers-title">
+    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-trackers-title">
       <header className="flex items-center justify-between">
         <h2 id="home-trackers-title" className="font-display text-xl">
           Trackers at a glance
         </h2>
         <Link
           to="/trackers"
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-[var(--space-1)] text-xs text-muted-foreground hover:text-foreground"
         >
-          View all <ArrowUpRight className="size-3.5" />
+          View all <ArrowUpRight className="size-4.5" />
         </Link>
       </header>
-      <ul className="mt-5 grid grid-cols-3 gap-y-6 sm:grid-cols-6">
+      <ul className="mt-[var(--space-4)] grid grid-cols-3 gap-y-[var(--space-5)] sm:grid-cols-6">
         {readings.map((t) => {
           const Icon = SIGNAL_ICON[t.id];
           const color = SIGNAL_COLOR[t.id];
@@ -201,7 +201,7 @@ export function TrackersPanel({ readings }: { readings: SignalReading[] }) {
           return (
             <li
               key={t.id}
-              className="group flex flex-col items-center gap-1.5"
+              className="group flex flex-col items-center gap-[var(--space-2)]"
               data-testid={`home-ring-${t.id}`}
             >
               <Link
@@ -275,8 +275,8 @@ export function FlowPanel({
   const [editing, setEditing] = useState(false);
   const editable = Boolean(times && onTimeChange);
   return (
-    <section className="home-panel p-5" aria-labelledby="home-flow-title">
-      <header className="flex items-center justify-between gap-3">
+    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-flow-title">
+      <header className="flex items-center justify-between gap-[var(--space-3)]">
         <h2 id="home-flow-title" className="font-display text-xl">
           Today's flow
         </h2>
@@ -286,35 +286,35 @@ export function FlowPanel({
             onClick={() => setEditing((v) => !v)}
             aria-expanded={editing}
             aria-controls="home-flow-times"
-            className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            className="flex items-center gap-[var(--space-1)] text-xs text-muted-foreground transition-colors hover:text-foreground"
             data-testid="home-flow-times-toggle"
           >
-            <Clock3 className="size-3.5" /> {editing ? "Done" : "Times"}
+            <Clock3 className="size-4.5" /> {editing ? "Done" : "Times"}
           </button>
         ) : null}
       </header>
       {editable && editing && times && onTimeChange ? (
         <div
           id="home-flow-times"
-          className="mt-3 rounded-xl border border-dashed border-border p-3"
+          className="mt-[var(--space-3)] rounded-xl border border-dashed border-border p-[var(--space-3)]"
           data-testid="home-flow-times"
         >
           <p className="text-[length:var(--text-meta)] leading-snug text-muted-foreground">
             When your day happens. Anything past its time reads as "missed", so set these to your
             own rhythm, a night shift can start at 21:00.
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-[var(--space-2)] grid grid-cols-2 gap-[var(--space-2)]">
             {FLOW_TIME_LABELS.map(({ key, label }) => (
               <label
                 key={key}
-                className="flex flex-col gap-1 text-[length:var(--text-meta)] text-muted-foreground"
+                className="flex flex-col gap-[var(--space-1)] text-[length:var(--text-meta)] text-muted-foreground"
               >
                 {label}
                 <input
                   type="time"
                   value={times[key]}
                   onChange={(e) => e.target.value && onTimeChange(key, e.target.value)}
-                  className="rounded-lg border border-border bg-surface-2/40 px-2 py-1 text-sm tabular-nums text-foreground"
+                  className="rounded-lg border border-border bg-surface-2/40 px-[var(--space-2)] py-[var(--space-1)] text-sm tabular-nums text-foreground"
                   data-testid={`home-flow-time-${key}`}
                 />
               </label>
@@ -324,19 +324,19 @@ export function FlowPanel({
             <button
               type="button"
               onClick={onResetTimes}
-              className="mt-2 text-[length:var(--text-meta)] text-muted-foreground underline-offset-2 hover:underline"
+              className="mt-[var(--space-2)] text-[length:var(--text-meta)] text-muted-foreground underline-offset-2 hover:underline"
             >
               Back to the defaults
             </button>
           ) : null}
         </div>
       ) : null}
-      <ol className="relative mt-4 space-y-5 pl-1">
+      <ol className="relative mt-[var(--space-4)] space-y-[var(--space-4)] pl-[var(--space-1)]">
         {items.map((f, i) => {
           const state = flowState(f, now);
           return (
-            <li key={f.id} className="relative flex gap-4">
-              <span className="w-11 pt-0.5 text-[length:var(--text-meta)] tabular-nums text-muted-foreground">
+            <li key={f.id} className="relative flex gap-[var(--space-4)]">
+              <span className="w-11 pt-[var(--space-1)] text-[length:var(--text-meta)] tabular-nums text-muted-foreground">
                 {state === "now" ? <span className="text-primary">Now</span> : f.time}
               </span>
               <span className="relative flex flex-col items-center">
@@ -355,14 +355,14 @@ export function FlowPanel({
                   }
                 />
                 {i < items.length - 1 ? (
-                  <span className="mt-1 w-px flex-1 border-l border-dashed border-border" />
+                  <span className="mt-[var(--space-1)] w-px flex-1 border-l border-dashed border-border" />
                 ) : null}
               </span>
               {f.habitId ? (
                 <button
                   type="button"
                   onClick={() => onToggleHabit(f.habitId!)}
-                  className="pb-1 text-left"
+                  className="pb-[var(--space-1)] text-left"
                   aria-pressed={f.done}
                   aria-label={`${f.done ? "Undo" : "Complete"} ${f.title}`}
                 >
@@ -370,7 +370,7 @@ export function FlowPanel({
                   <span className="block text-xs text-muted-foreground">{f.sub}</span>
                 </button>
               ) : (
-                <span className="pb-1">
+                <span className="pb-[var(--space-1)]">
                   <span className={`block text-sm ${f.done ? "opacity-60" : ""}`}>{f.title}</span>
                   <span className="block text-xs text-muted-foreground">{f.sub}</span>
                 </span>
@@ -393,24 +393,24 @@ export function InsightsPanel({
   loading?: boolean | undefined;
 }) {
   return (
-    <section className="home-panel p-5" aria-labelledby="home-insights-title">
+    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-insights-title">
       <h2 id="home-insights-title" className="font-display text-xl">
         Bloom noticed
       </h2>
       {items.length === 0 ? (
-        <p className="mt-4 text-sm leading-snug text-muted-foreground">
+        <p className="mt-[var(--space-4)] text-sm leading-snug text-muted-foreground">
           {loading
             ? "Reading your record…"
             : "Patterns surface once a few days of logs overlap, runs, drifts, the shape of your week. Nothing here is ever a guess."}
         </p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-[var(--space-4)] space-y-[var(--space-3)]">
           {items.map((ins) => {
             const Icon = SIGNAL_ICON[ins.signal];
             return (
               <li
                 key={ins.id}
-                className="flex gap-3 rounded-xl border border-border bg-surface-2/40 p-3 transition-colors hover:border-primary/40"
+                className="flex gap-[var(--space-3)] rounded-xl border border-border bg-surface-2/40 p-[var(--bloom-card-pad)] transition-colors hover:border-primary/40"
               >
                 <span
                   className="home-node-glow grid size-9 shrink-0 place-items-center rounded-lg border bg-surface/70"
@@ -422,7 +422,7 @@ export function InsightsPanel({
                   <span className="block text-[length:var(--text-support)] leading-snug">
                     {ins.title}
                   </span>
-                  <span className="mt-1 block text-[length:var(--text-meta)] leading-snug text-muted-foreground">
+                  <span className="mt-[var(--space-1)] block text-[length:var(--text-meta)] leading-snug text-muted-foreground">
                     {ins.sub}
                   </span>
                 </span>
@@ -439,28 +439,28 @@ export function InsightsPanel({
 
 export function ActivityPanel({ items }: { items: ActivityItem[] }) {
   return (
-    <section className="home-panel p-5" aria-labelledby="home-activity-title">
+    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-activity-title">
       <header className="flex items-center justify-between">
         <h2 id="home-activity-title" className="font-display text-xl">
           Recent activity
         </h2>
         <Link
           to="/profile"
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-[var(--space-1)] text-xs text-muted-foreground hover:text-foreground"
         >
-          See all <ArrowUpRight className="size-3.5" />
+          See all <ArrowUpRight className="size-4.5" />
         </Link>
       </header>
       {items.length === 0 ? (
-        <p className="mt-4 text-sm leading-snug text-muted-foreground">
+        <p className="mt-[var(--space-4)] text-sm leading-snug text-muted-foreground">
           Your first log will show up here.
         </p>
       ) : (
-        <ul className="mt-4 space-y-4">
+        <ul className="mt-[var(--space-4)] space-y-[var(--space-4)]">
           {items.map((a) => {
             const Icon = SIGNAL_ICON[a.signal];
             return (
-              <li key={a.id} className="flex items-center gap-3">
+              <li key={a.id} className="flex items-center gap-[var(--space-3)]">
                 <span
                   className="grid size-8 shrink-0 place-items-center rounded-lg border bg-surface/70"
                   style={{ color: SIGNAL_COLOR[a.signal], borderColor: "currentColor" }}

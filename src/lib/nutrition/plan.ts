@@ -138,14 +138,47 @@ import {
   type DishCategory,
 } from "./dishes";
 import { PROTEIN_WAVE_DISH_IDS } from "./data/dishLibrary";
+import { DRINK_LIBRARY } from "./data/drinkLibrary";
+import { composeDrinkSlots, type DrinkSlot } from "./drinks";
 import { declaredAllergens, foodExcludedByAllergens } from "./allergens";
 import { newNutritionId } from "./ids";
 import { nutrientsForGrams } from "./math";
 import { dishRegion, type DishRegion } from "./regions";
 import { countryNameOf, dishCountry, dishOnShelf, isCountryCode } from "./countries";
 import { FOOD_SIDE_LABEL } from "@/lib/assessment/questions";
-import { dishIsGravyStyle } from "./gravyStyle";
+import { dishBaseFamilyOf, dishIsGravyStyle } from "./gravyStyle";
+import {
+  COCONUT_FOOD_IDS,
+  countsTowardMilkCurdFloor,
+  dayCompositionFacts,
+  emptyCompositionFacts,
+  mealCompositionFacts,
+  MILK_CURD_FOOD_IDS,
+  PLAN_QUALITY_DIMENSIONS,
+  planQualityOf,
+  CEREAL_ENERGY_LIMIT,
+  DAY_SODIUM_CEILING_MG,
+  FAT_ENERGY_LIMIT,
+  FAT_KCAL_PER_G,
+  FIBRE_FLOOR_G,
+  SALTY_DISHES_PER_DAY,
+  STYLE_PER_DAY,
+  STYLE_PER_DAY_LOSS,
+  type CompositionFacts,
+  type CompositionJudge,
+  type PlanQualityDimension,
+  type PlanQualityContext,
+  type PlanQualityRecord,
+  type PlanQualityUnmet,
+} from "./composition";
+
+/* Method 21 (W9): the milk-and-curd tally predicate and its pinned
+   id set live in ./composition now, beside the facts that tally
+   them; re-exported here so every existing importer (balance.ts,
+   the tally tests, this module's own composer) keeps its path. */
+export { countsTowardMilkCurdFloor, MILK_CURD_FOOD_IDS };
 import { isRealDayKey, parseEntryNutrients, parseFoodProvenance } from "./parse";
+import { pairingFacts, pairingScore, pairingWants } from "./pairings";
 import { MICRO_RICH_SHARE, planLearningFor, type PlanLearning } from "./planAdaptation";
 import { isRawBasisFood } from "./preparation";
 import { adjustedTargets } from "./targetAdjustment";
@@ -288,8 +321,19 @@ export interface PlanDish {
   provenance: FoodProvenance;
 }
 
+/** One of the day's snack occasions (method 18): the snack's share
+ *  of the day is served as two small occasions — mid-morning and
+ *  evening — and gain/recomp days carry a third, the pre-sleep
+ *  slow-protein serving. Only snack meals carry an occasion; a
+ *  snack meal without one is a pre-method-18 plan's single snack,
+ *  read exactly as it was written. */
+export type SnackOccasion = "mid_morning" | "evening" | "pre_sleep";
+
 export interface PlanMeal {
   meal: Meal;
+  /** The snack occasion this meal is, on snack meals composed by
+   *  method 18+. Absent on main meals and on pre-18 snack meals. */
+  occasion?: SnackOccasion;
   /** This meal's share of the day's targets. Meals sum exactly to them. */
   kcal: number;
   proteinG: number;
@@ -319,7 +363,8 @@ export interface PlanMorning {
 }
 
 /** The day's water, scheduled (P11): the in-app water target — the
- *  body-targets figure (35 ml/kg + activity, the number Trackers
+ *  body-targets figure (a drinking-water share of EFSA's total-water
+ *  adequate intake plus an activity allowance, the number Trackers
  *  shows) — split into the wake-up glass and a with-meals amount
  *  per meal slot. `wakeMl + Σ perMeal.ml === targetMl === totalMl`
  *  exactly; the parser refuses a schedule that does not sum. */
@@ -344,6 +389,16 @@ export interface PlanTimelineItem {
   kind: PlanTimelineKind;
   /** The meal slot, on meal items. */
   meal?: Meal;
+  /** The snack occasion, on a snack meal item composed by method
+   *  18+ — the item is THAT occasion's seat, not the snack slot in
+   *  general. Absent on main-meal items and pre-18 snack items. */
+  occasion?: SnackOccasion;
+  /** True on the pre-sleep occasion's item (method 18): the one
+   *  eating item the day deliberately places inside the last two
+   *  hours before bed, on gain and recomp plans only. The Day Arc
+   *  reads it to keep the planned serving out of its last-meal
+   *  judgement — the exception is the plan's, stated on the plan. */
+  preSleep?: boolean;
   /** Clock time "HH:MM" on a sleep-log-anchored day; null on a
    *  relative day — no clock was known, so none is shown. */
   time: string | null;
@@ -364,11 +419,28 @@ export interface PlanTimeline {
 /** Where the day's snack sits (P14): the widest-gap rule that has
  *  placed it since P12 ("widest_gap", the default), or the
  *  person's morning preference ("morning") — the snack in the
- *  breakfast→lunch gap when that gap can hold it. A day-structure
- *  preference, stored in the prefs document like every other
- *  preference (see snackPlacement.ts); it shapes the timeline
- *  only — never a target, a split, or a portion. */
-export type SnackPlacement = "widest_gap" | "morning";
+ *  breakfast→lunch gap when that gap can hold it. Method 18 adds
+ *  "before_training": the evening occasion seated ahead of the
+ *  day's movement, in the early-evening window (see
+ *  dayTimelineFor). A day-structure preference, stored in the
+ *  prefs document like every other preference (see
+ *  snackPlacement.ts); it shapes the timeline only — never a
+ *  target, a split, or a portion. */
+export type SnackPlacement = "widest_gap" | "morning" | "before_training";
+
+/** One dish swap the person made on a stored plan (method 21, W9
+ *  E2): the dish they swapped away, the dish they chose instead,
+ *  and the plan's day. The names ride along as served, so the
+ *  learning pass can name both dishes without the dish library —
+ *  the swapped-away dish is in no stored plan's meals once its own
+ *  plan has been rewritten by the swap itself. */
+export interface PlanSwapEvent {
+  fromDishId: string;
+  toDishId: string;
+  day: string;
+  fromName?: string;
+  toName?: string;
+}
 
 export interface DailyPlan {
   id: string;
@@ -417,6 +489,28 @@ export interface DailyPlan {
    *  waking to sleep. Absent on plans stored before P12 — those
    *  plans are stale by method and regenerate into it. */
   timeline?: PlanTimeline;
+  /** The day's drink slots (method 20, W8): drinks seated at
+   *  their moments beside the meals — a morning drink, a
+   *  post-activity drink on training days, an evening wind-down,
+   *  a pre-authorised hunger-bridge drink — each spending from
+   *  the day's remaining budget under the bridge law (see
+   *  ./drinks). Absent on plans stored before method 20, and on
+   *  days whose remaining budget seats nothing. */
+  drinks?: DrinkSlot[];
+  /** The day's quality verdict (method 21, W9): the plan-quality
+   *  judge's score, per-dimension scores and unmet lines, computed
+   *  once at compose time by planQualityOf (./composition) — the
+   *  same judge the day guard accepts on, so the stored verdict
+   *  and the composer's own acceptance can never disagree.
+   *  Absent on plans stored before method 21. */
+  quality?: PlanQualityRecord;
+  /** The dish swaps the person made on this plan (method 21, W9
+   *  E2), appended by planWithDishSwapped at the moment of the
+   *  swap and carried through storage, so the next days' learning
+   *  can read a stated preference and a stated rejection off the
+   *  record instead of inferring either. Absent on plans stored
+   *  before method 21 and on days never swapped. */
+  swapEvents?: PlanSwapEvent[];
   meals: PlanMeal[];
   inputs: PlanInputsSnapshot;
   fingerprint: string;
@@ -537,8 +631,117 @@ export interface DailyPlan {
  *  the pick cost: a main-meal pick under 0.25 g/kg of the
  *  engine's protein-basis weight pays a bounded shortfall cost,
  *  so the day's protein is distributed across its meals instead
- *  of landing wherever the fit leaves it. */
-export const PLAN_METHOD_VERSION = 16;
+ *  of landing wherever the fit leaves it. Method 17 (M-268,
+ *  Grand Phase targets pass) re-sets the target rules the
+ *  composer serves: the protein bands rise (lose 2.2, gain
+ *  1.8 g/kg — PROTEIN_BAND_G_PER_KG below, mirroring body.ts),
+ *  the loss pace is capped at 1% of body weight per week, the
+ *  deficit rails land (never over 40% of estimated needs), the
+ *  gain surplus becomes +15% of maintenance, and the day's
+ *  protein is split on its OWN even shares across the meals
+ *  present (the calorie split is unchanged) with the per-meal
+ *  aim at 0.40 g/kg for gain and recomp.
+ *  18 = the composition + meal-timing pass (M-270, Grand Phase
+ *  W3): the day guard's objective learns the composition terms
+ *  (./composition — total fat's share of energy, one fat source
+ *  anchoring at most one main meal, a spread of cooking styles,
+ *  the fibre floor and sodium ceiling judged during solving,
+ *  salty dishes at most one a day, cereals' share capped on
+ *  Indian plans, the vegetable/fruit floors priced at day
+ *  level), each a soft term below the band terms, named by a
+ *  reason when the pool cannot satisfy it; top-ups fill the
+ *  BINDING gap (a protein gap never buys a saturated filler —
+ *  coconut is out of the energy pool — and a cooked pulse joins
+ *  the protein pool when the meal carries a cereal, the
+ *  ICMR-NIN cereal+pulse pairing); the mains re-tilt toward the
+ *  ICMR-NIN day shape (breakfast 25 / lunch 40 / dinner 25);
+ *  the snack's 10% becomes TWO occasions (mid-morning + evening,
+ *  ~5% each); gain and recomp days gain a third, pre-sleep
+ *  occasion — a slow-protein serving inside the last two hours
+ *  before bed, a deliberate doctrine exception for those two
+ *  goals, sized to the day's remaining protein gap (≤ 40 g);
+ *  and the snack placement gains "before_training" (the evening
+ *  occasion seated ahead of the day's movement, in the early-
+ *  evening window the field's plans feed from). The saturated-
+ *  fat ceiling itself is NOT encoded: the food data carries no
+ *  saturated-fat values, and Bloom does not judge on numbers it
+ *  does not hold (see ./composition).
+ *  19 = the food-system pass (M-273, Grand Phase W7): the food
+ *  pool grows from 168 reference foods to 1,168 (1,000 new USDA
+ *  FoodData Central foods, measured and deduped by the
+ *  generator's scan; the existing sets retro-tagged by the same
+ *  derivation), and every reference food carries a curation
+ *  block — goal shelves DERIVED from its own published values
+ *  (./curation), a kind, its day moments and its combo roles.
+ *  Generated plans change because the pool did: cooked-basis
+ *  cereals make the grain base layer servable again (a base is
+ *  only ever a cooked-basis food), uncooked flesh carries the
+ *  raw basis and is never served, and the top-up sort gains a
+ *  last-key pairing tie-break (./pairings — a candidate that
+ *  completes a pairing the meal is missing wins a true tie).
+ *  The finished day is judged for the pairings it landed
+ *  (cereal+pulse, vitamin C + plant iron, calcium + vitamin D,
+ *  fat with vegetables, the tea/iron keep-apart nudge), each
+ *  named once by its reason. The hunger bridge (./hungerBridge)
+ *  ships as a pure helper for the Day Arc surface: bridge foods
+ *  are derivation-proven (≤150 kcal servings with a satiety
+ *  leg) and spend from the day's remaining budget.
+ *  20 = the drinks pass (M-274, Grand Phase W8): a drinks layer
+ *  beside the meals. 252 drinks ship as recipes over the food
+ *  library (./data/drinkLibrary) with shelves derived from their
+ *  computed panels (./drinks) — lose, gain (its leg labelled
+ *  protein or energy), general health. After every meal pass,
+ *  the day gains drink slots at their moments (morning,
+ *  post-activity on before-training days, evening, hunger
+ *  bridge), each spending from the day's remaining budget under
+ *  the bridge law and named by its reason; the evening slot is
+ *  caffeine-free and juice is never seated. No target, split or
+ *  meal changes: the layer spends only what the composed day
+ *  leaves unspent.
+ *  21 = the plan-quality pass (M-275, Grand Phase W9): the day is
+ *  measured by ONE plan-quality judge (./composition — 11
+ *  dimensions over the finished day) and the verdict is stored
+ *  on the plan. The layered composer doses by remaining energy
+ *  (fixed layers first, flexible layers from what is left; the
+ *  grain's share is a ceiling), both guards iterate against the
+ *  judge (the dish guard's acceptance is the judge's bands-plus-
+ *  score bar; the layered guard gains its bounded move menu),
+ *  and the finished day is judged against the prior two days
+ *  (the window dimension) when the caller threads them in.
+ *  Learning deepens inside the Adaptation V2 rails: skips count
+ *  across three plan days with a stronger bias at two, swaps
+ *  leave events on the plan and bias the next days at once,
+ *  mature portion signals move served portions toward the logged
+ *  ones (named, both figures), and a dislike that matches no
+ *  food name is named instead of silently doing nothing. No
+ *  target formula changes; the protein basis is untouched.
+ *  22 = the base-spread pass (M-289, owner order 2026-12-02 —
+ *  "fix it in the main engine"): an audit over 216 real composed
+ *  days found the monotony the owner saw in a hand-picked
+ *  preview fixture living in the engine too — 70% of main meals
+ *  gravy-style, 26% of days curry-only, 68% of days with one
+ *  base anchoring two or more mains, rice alone on 44% of
+ *  mains, millet and corn never served as a base. Nothing in
+ *  the engine could see a base: the style ceiling watched the
+ *  cooking style, and the accompaniment rule (method 14) serves
+ *  the SAME base beside every gravy anchor by design. Method 22
+ *  teaches the composition facts to count the day's bases
+ *  (./gravyStyle dishBaseFamilyOf — the plate's base is the
+ *  accompaniment beside a gravy anchor, else the anchor's own
+ *  grain), prices a single-base day in the composition cost at
+ *  the fat-source repeat's weight, adds the spread as the
+ *  variety dimension's fourth leg in the plan-quality judge,
+ *  and names a day that still lands on one base by its reason
+ *  ("base-repeat"). And the accompaniment itself alternates:
+ *  the day's second gravy plate is served the OTHER base when
+ *  the pool holds it (the region default still leads for the
+ *  first based plate) — on the audit batch the single-base day
+ *  count fell from 98 of 216 to 2, and rice's share of mains
+ *  from 44% to 38% with wheat's rising to meet it. A soft term
+ *  throughout: a pool that honestly offers no second base pays
+ *  it and still composes. No target formula changes; the
+ *  protein basis is untouched. */
+export const PLAN_METHOD_VERSION = 22;
 
 export type PlanRefusal =
   | {
@@ -708,11 +911,16 @@ export function planStaleness(plan: DailyPlan, current: PlanInputsSnapshot): Pla
 /* ------------------------------- meal splits ------------------------------- */
 
 /** Base shares of the day per meal slot, before renormalising over the
- *  slots a person's meal count actually uses. */
+ *  slots a person's meal count actually uses. Method 18 re-tilts
+ *  the mains toward the ICMR-NIN day shape (its 2024 sample days
+ *  run lunch at 41–45% of energy and dinner at 24–25%): lunch is
+ *  the day's biggest meal, dinner the lightest main. The snack's
+ *  10% is unchanged — method 18 serves it as two occasions (see
+ *  snackOccasionSplits). */
 const MEAL_SHARE: Record<Meal, number> = {
   breakfast: 0.25,
-  lunch: 0.35,
-  dinner: 0.3,
+  lunch: 0.4,
+  dinner: 0.25,
   snack: 0.1,
 };
 
@@ -753,6 +961,8 @@ function splitUnits(total: number, shares: readonly number[]): number[] {
 
 export interface MealSplit {
   meal: Meal;
+  /** The snack occasion, on snack splits composed by method 18+. */
+  occasion?: SnackOccasion;
   kcal: number;
   proteinG: number;
 }
@@ -779,7 +989,16 @@ const HUNGER_SLOT: Record<Exclude<HungerPattern, "steady">, Meal> = {
  *  shares. The day's totals never move (splitUnits still reconciles
  *  exactly), and a pattern whose slot is not in the day — nights on
  *  a day with no snack slot — changes nothing: there is nowhere
- *  honest to put the weight. */
+ *  honest to put the weight.
+ *  M-268 (Grand Phase targets pass): PROTEIN no longer rides the
+ *  calorie shares — it splits on its own EVEN shares, one equal
+ *  share per slot present, and the hunger tilt does not touch it.
+ *  Protein distributed evenly across the day's meals stimulates
+ *  muscle protein synthesis more than the same protein skewed
+ *  toward one meal (Mamerow et al. 2014: an even split gave ~25%
+ *  higher 24-hour synthesis than a dinner-skewed one; Schoenfeld
+ *  & Aragon 2018), so the protein guide follows the evidence, not
+ *  the calorie shape. The calorie split is unchanged. */
 export function splitTargets(
   targets: NutritionTargets,
   slots: readonly Meal[],
@@ -800,12 +1019,69 @@ export function splitTargets(
     }
   }
   const kcals = splitUnits(Math.round(targets.kcal), shares);
-  const proteinTenths = splitUnits(Math.round(targets.proteinG * 10), shares);
+  /* M-268: protein's own even shares (see the note above). */
+  const proteinShares = slots.map(() => 1 / slots.length);
+  const proteinTenths = splitUnits(Math.round(targets.proteinG * 10), proteinShares);
   return slots.map((meal, i) => ({
     meal,
     kcal: kcals[i]!,
     proteinG: Math.round(proteinTenths[i]!) / 10,
   }));
+}
+
+/** How the snack slot's share divides across its occasions
+ *  (method 18): two occasions share it evenly; when a pre-sleep
+ *  occasion joins (gain and recomp days), it takes a third of the
+ *  snack's share and the evening occasion yields the difference —
+ *  the mid-morning occasion keeps the larger seat, the one the
+ *  ICMR-NIN day shape fills with fruit or nuts. */
+const SNACK_OCCASION_SHARE: Record<SnackOccasion, number> = {
+  mid_morning: 0.5,
+  evening: 0.5,
+  pre_sleep: 0,
+};
+const SNACK_OCCASION_SHARE_PRE_SLEEP: Record<SnackOccasion, number> = {
+  mid_morning: 0.4,
+  evening: 0.3,
+  pre_sleep: 0.3,
+};
+
+/**
+ * Expand the snack slot's single split into its occasions
+ * (method 18). The occasions' kcal and protein sum EXACTLY to the
+ * snack split's — the split invariant (meals sum to the targets)
+ * is preserved by construction, splitting whole kcal and protein
+ * tenths by the largest remainder, the splitUnits discipline.
+ * Days without a snack slot pass through untouched, as do all
+ * main-meal splits.
+ */
+export function expandSnackOccasionSplits(
+  splits: readonly MealSplit[],
+  withPreSleep: boolean,
+): MealSplit[] {
+  const shares = withPreSleep ? SNACK_OCCASION_SHARE_PRE_SLEEP : SNACK_OCCASION_SHARE;
+  const occasions: SnackOccasion[] = withPreSleep
+    ? ["mid_morning", "evening", "pre_sleep"]
+    : ["mid_morning", "evening"];
+  const out: MealSplit[] = [];
+  for (const split of splits) {
+    if (split.meal !== "snack") {
+      out.push(split);
+      continue;
+    }
+    const weights = occasions.map((o) => shares[o]);
+    const kcalParts = splitUnits(split.kcal, weights);
+    const proteinTenths = splitUnits(Math.round(split.proteinG * 10), weights);
+    occasions.forEach((occasion, i) => {
+      out.push({
+        meal: "snack",
+        occasion,
+        kcal: kcalParts[i]!,
+        proteinG: proteinTenths[i]! / 10,
+      });
+    });
+  }
+  return out;
 }
 
 /* --------------------- dietary patterns (ingredient facts) ------------------ */
@@ -919,6 +1195,22 @@ export function eligiblePool(profile: HealthProfile, foods: readonly Food[]): Fo
   ]
     .map((t) => t.trim().toLowerCase())
     .filter((t) => t.length >= 3);
+  return poolBeforeNameMatch(profile, foods, declared).filter((food) => {
+    const name = food.name.toLowerCase();
+    return !terms.some((term) => name.includes(term));
+  });
+}
+
+/** The identity pool before the name-match leg: provenance,
+ *  pattern and structural-allergen gates applied, the person's own
+ *  words not yet matched against names. Shared by eligiblePool
+ *  (which applies the leg) and unmatchedDislikeTerms (which judges
+ *  whether the leg could have bitten at all). */
+function poolBeforeNameMatch(
+  profile: HealthProfile,
+  foods: readonly Food[],
+  declared: ReturnType<typeof declaredAllergens>,
+): Food[] {
   const pattern = planPatternOf(profile.dietary.pattern);
   return foods.filter((food) => {
     if (food.provenance.kind !== "usda" && food.provenance.kind !== "user_entered") return false;
@@ -926,9 +1218,31 @@ export function eligiblePool(profile: HealthProfile, foods: readonly Food[]): Fo
       return false;
     }
     if (foodExcludedByAllergens(food, declared.structured)) return false;
-    const name = food.name.toLowerCase();
-    return !terms.some((term) => name.includes(term));
+    return true;
   });
+}
+
+/**
+ * The stated dislikes that match nothing (method 21, W9 §3.1): a
+ * dislike term (the person's own words, trimmed, at least 3 chars —
+ * the filter's own normalisation) that no food in the pool it
+ * would have filtered carries in its name. Such a dislike silently
+ * did nothing — "spicy", "oily", a spelling the library does not
+ * use — and the plan names it rather than letting the person
+ * believe it worked. Matching itself is unchanged: no synonyms
+ * are invented here or anywhere else in the gate.
+ */
+export function unmatchedDislikeTerms(
+  profile: HealthProfile,
+  foods: readonly Food[],
+): string[] {
+  const terms = profile.dietary.dislikedFoods
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 3);
+  if (terms.length === 0) return [];
+  const declared = declaredAllergens(profile.dietary.allergies);
+  const names = poolBeforeNameMatch(profile, foods, declared).map((f) => f.name.toLowerCase());
+  return terms.filter((term) => !names.some((name) => name.includes(term.toLowerCase())));
 }
 
 /* ------------------------------ rotation ---------------------------------- */
@@ -1084,6 +1398,7 @@ function sizedPortion(
   food: Food,
   aim: { kcal?: number; proteinG?: number },
   capG: number,
+  scale = 1,
 ): SizedPortion | null {
   let grams: number | null = null;
   if (aim.proteinG !== undefined && food.per100g.proteinG > 0) {
@@ -1092,6 +1407,11 @@ function sizedPortion(
     grams = (aim.kcal / food.per100g.kcal) * 100;
   }
   if (grams === null || !Number.isFinite(grams)) return null;
+  /* W9 E3: a mature portion signal scales the aim by the logged ÷
+     planned ratio (clamped to [0.6, 1.4] where the map is built) —
+     the portion moves toward what the person demonstrably eats,
+     and the layer cap below still binds exactly as before. */
+  if (scale !== 1) grams *= scale;
   grams = roundToStep(grams, capG);
   if (grams < MIN_PORTION_G) return null;
   return { grams, nutrients: nutrientsForGrams(food.per100g, grams) };
@@ -1109,37 +1429,12 @@ const groupOf = (food: Food): FoodGroup | null => food.classification?.group ?? 
 const isMilkOrCurd = (food: Food): boolean =>
   groupOf(food) === "dairy" && food.per100g.proteinG < 5;
 
-/** The reference milk-and-curd foods, pinned by id (the
- *  COOKED_SOY_FORM_IDS pattern): the dairy group's milks and
- *  curd/yogurts. No nutrient threshold separates them honestly —
- *  Greek yogurt (hung curd) carries 10.3 g of protein per 100 g,
- *  more than cottage cheese, yet it IS curd; the cheeses and
- *  cottage cheese are protein foods. A census test pins this set
- *  against the reference data so a data refresh cannot drift it. */
-export const MILK_CURD_FOOD_IDS: ReadonlySet<string> = new Set([
-  "usda-322559", // Milk, nonfat, fluid
-  "usda-322892", // Milk, whole, 3.25% milkfat
-  "usda-2259793", // Yogurt, plain, whole milk
-  "usda-330137", // Yogurt, Greek, plain, nonfat (hung curd)
-  /* PF-1 (2026-11-19): the lowfat Greek yogurt is the same curd at a
-     lower fat level — it joins its nonfat sibling; the skimmed milk
-     powder is milk in dry form (36 g of protein per 100 g, so the
-     protein heuristic alone would miss it) — it is milk, and a
-     serving made from it tallies as milk. */
-  "usda-170903", // Yogurt, Greek, plain, lowfat (hung curd)
-  "usda-172195", // Milk, dry, nonfat (skimmed milk powder)
-]);
-
-/** Whether a SERVED portion counts toward the day's milk-and-curd
- *  floor tally (P12 fix). Composition keeps using isMilkOrCurd —
- *  Greek yogurt is a protein-layer food when the composer places
- *  it — but the TALLY measures what the person actually ate, and a
- *  bowl of curd is curd however it was composed: before this fix a
- *  day serving the Enriched Fruit and Curd Bowl (125 g of Greek
- *  yogurt a serving) tallied 0 g and the note said so, falsely.
- *  Own foods keep the protein heuristic — there are no ids to pin. */
-export const countsTowardMilkCurdFloor = (food: Food): boolean =>
-  MILK_CURD_FOOD_IDS.has(food.id) || isMilkOrCurd(food);
+/* The pinned milk-and-curd id set and the served-portion tally
+   predicate (MILK_CURD_FOOD_IDS / countsTowardMilkCurdFloor) live
+   in ./composition since method 21 and are imported + re-exported
+   above; isMilkOrCurd stays here — it is the COMPOSER's finishing
+   rule (which dairy may be placed as a finishing extra), a
+   different question from the tally's (what the person ate). */
 
 /** Shared composition state for one day: the pool in rotation order, the
  *  foods already suggested (variety prefers the unused), and the running
@@ -1167,6 +1462,50 @@ interface ComposeContext {
    *  composition reads them — a stated sweet craving makes the
    *  snack's flexible item prefer fruit. Empty = nothing stated. */
   cravingKinds: readonly CravingKind[];
+  /** W9 E3: the mature portion scales, by food id — the logged ÷
+   *  planned ratio for foods whose portion signal matured (≥ 3
+   *  logs, ≥ 25% divergence), clamped to [0.6, 1.4] where the map
+   *  is built in generatePlan. Absent food = scale 1, the
+   *  behaviour every plan had before method 21. */
+  portionScale: ReadonlyMap<string, number>;
+  /** Method 21 (W9 §1.4): the foods that anchored a main meal on
+   *  a prior window day (their meal's top protein suggestion).
+   *  The protein pick prices them at half the used-today weight,
+   *  so the layered day's anchors rotate across the window the
+   *  judge scores — the layered form of the dish path's
+   *  served-yesterday memory. Empty when no window was threaded. */
+  windowAnchorFoodIds: ReadonlySet<string>;
+  /** W9 E3: the foods whose served portion the scale actually
+   *  MOVED in this composition (the scaled sizing rounded to
+   *  different grams than the unscaled one — a cap-bound food's
+   *  portion does not move, and is never claimed as learned). The
+   *  portion-learned reasons read this set, so the plan names an
+   *  application only where one happened. */
+  portionApplied: Set<string>;
+}
+
+/** A food's mature portion scale in this composition (1 when the
+ *  log has said nothing mature about it). */
+const portionScaleOf = (ctx: ComposeContext, foodId: string): number =>
+  ctx.portionScale.get(foodId) ?? 1;
+
+/** sizedPortion under the food's mature portion scale, recording
+ *  the application on the context when the scale truly moved the
+ *  portion (see ComposeContext.portionApplied). */
+function sizedPortionScaled(
+  ctx: ComposeContext,
+  food: Food,
+  aim: { kcal?: number; proteinG?: number },
+  capG: number,
+): SizedPortion | null {
+  const scale = portionScaleOf(ctx, food.id);
+  if (scale === 1) return sizedPortion(food, aim, capG);
+  const portion = sizedPortion(food, aim, capG, scale);
+  if (portion) {
+    const unscaled = sizedPortion(food, aim, capG);
+    if (!unscaled || unscaled.grams !== portion.grams) ctx.portionApplied.add(food.id);
+  }
+  return portion;
 }
 
 function recordSuggestion(
@@ -1347,19 +1686,7 @@ function composeMainMeal(
     kcalTally += portion.nutrients.kcal;
   };
 
-  /* (a) Grain base — ~35% of the meal's energy (derivation, §3). */
-  const grain = pickFood(ctx, inMeal, isGrainBase);
-  const grainPortion =
-    grain &&
-    sizedPortion(
-      grain,
-      { kcal: GRAIN_SHARE_OF_MEAL * split.kcal },
-      groupOf(grain) === "cereals_grains" ? CAP_GRAIN_DRY_G : CAP_UNCLASSIFIED_BASE_G,
-    );
-  if (grain && grainPortion) add(grain, grainPortion, "base");
-  else missing.push("a grain base");
-
-  /* (b) Protein layer — up to four sources, distinct kinds first, each
+  /* (a) Protein layer — up to four sources, distinct kinds first, each
      sized toward the protein still owed and clamped to its group cap.
      Items after the first are also sized down so the layer stays within
      its share of the meal's energy. The meal's protein split is the
@@ -1404,21 +1731,21 @@ function composeMainMeal(
       const kind = proteinKindOf(food);
       if (kind === null) continue;
       const score =
-        (ctx.used.has(food.id) ? 4 : 0) + (kindsUsed.has(kind) ? 2 : 0) + (isEggPart(food) ? 1 : 0);
+        (ctx.used.has(food.id) ? 4 : 0) +
+        (ctx.windowAnchorFoodIds.has(food.id) ? 2 : 0) +
+        (kindsUsed.has(kind) ? 2 : 0) +
+        (isEggPart(food) ? 1 : 0);
       if (!best || score < best.score) best = { food, kind, score };
     }
     if (!best) break;
-    let portion = sizedPortion(
-      best.food,
-      { proteinG: proteinLeft },
-      proteinCapG(best.food, best.kind),
-    );
+    let portion = sizedPortionScaled(ctx, best.food, { proteinG: proteinLeft }, proteinCapG(best.food, best.kind));
     if (
       portion &&
       slot > 0 &&
       proteinKcal + portion.nutrients.kcal > PROTEIN_LAYER_MAX_MEAL_SHARE * split.kcal
     ) {
-      portion = sizedPortion(
+      portion = sizedPortionScaled(
+        ctx,
         best.food,
         { kcal: PROTEIN_LAYER_MAX_MEAL_SHARE * split.kcal - proteinKcal },
         proteinCapG(best.food, best.kind),
@@ -1435,7 +1762,7 @@ function composeMainMeal(
   }
   if (!suggestions.some((s) => s.layer === "protein")) missing.push("a protein food");
 
-  /* (c) Vegetables — at least two distinct when the pool allows, sized
+  /* (b) Vegetables — at least two distinct when the pool allows, sized
      by grams toward the day's 400 g floor spread across the main meals:
      volume first, energy second (§3). Seasoning-class vegetables (the
      hot chillies) are excluded: they sit in the vegetables group in
@@ -1456,54 +1783,33 @@ function composeMainMeal(
   }
   if (vegTotal === 0) missing.push("vegetables");
 
-  /* (d) Measured fat — ~10% of the meal's energy (derivation, §3),
-     inside the ~1 tbsp cap. Butter and ghee live in this group too;
-     the pattern filter has already judged them. */
-  const fat = pickFood(ctx, inMeal, (f) => groupOf(f) === "fats_oils");
-  const fatPortion = fat && sizedPortion(fat, { kcal: FAT_SHARE_OF_MEAL * split.kcal }, CAP_FAT_G);
-  if (fat && fatPortion) add(fat, fatPortion, "finishing");
-  else missing.push("a cooking fat");
+  /* (d) The flexible layers, dosed from what the meal has LEFT
+     (method 21, W9 F1/F2). Until method 20 the layers were aimed
+     in different currencies and never summed — the grain at 35%
+     of the split, the protein in grams, the vegetables in grams,
+     the finishing extras forced to their floors whenever the meal
+     sat within a loose 1.25× tolerance — so on a small (lose)
+     guide the stack overshot by construction and no closing pass
+     could trim it back. Now the fixed layers (protein to its gram
+     aim, vegetables to their gram target) are placed first, and
+     every flexible layer sizes from the meal's remaining energy
+     (split.kcal − kcalTally): the grain's 35% share is a CEILING,
+     not an aim; the measured fat likewise; and a floor-chase may
+     spend only the energy this meal still has — the unmet
+     remainder of a floor passes to the next meal, whose own
+     remaining energy may carry it. `withinTolerance` is retired
+     as a sizing gate. */
 
-  /* (e) Finishing — the day's floor-carrying extras, lightest first so a
-     heavy extra cannot crowd the others out of the meal's tolerance:
-     at breakfast, fruit (when the day has no snack slot to carry the
-     fruit floor) and a small nuts/seeds item; then, at every main meal,
-     the dairy extra when the pattern allows it — milk or curd sized to
-     the meal's remaining energy, and sized up toward the 300 ml ICMR
-     floor while the day is short of it, provided the meal is not
-     already far over its split (both are aims; the floor is the one a
-     guideline numbers). When the pattern excludes dairy the dairy layer
-     is empty BY PATTERN, which is not a gap and is never noted as one.
-     Research §3 places fruit and nuts/seeds at breakfast/snacks. */
-  const withinTolerance = () => kcalTally <= 1.25 * split.kcal;
-  if (opts.isBreakfast) {
-    if (opts.fruitAtBreakfast) {
-      const fruit = pickFood(ctx, inMeal, (f) => groupOf(f) === "fruits");
-      if (fruit) {
-        const remaining = split.kcal - kcalTally;
-        let portion = remaining > 0 ? sizedPortion(fruit, { kcal: remaining }, CAP_FRUIT_G) : null;
-        if (ctx.fruitG < FLOOR_FRUIT_G && withinTolerance()) {
-          const want = Math.min(CAP_FRUIT_G, FLOOR_FRUIT_G - ctx.fruitG);
-          if (!portion || portion.grams < want) {
-            const grams = roundToStep(want, CAP_FRUIT_G);
-            if (grams >= 50)
-              portion = { grams, nutrients: nutrientsForGrams(fruit.per100g, grams) };
-          }
-        }
-        if (portion && portion.grams >= 50) add(fruit, portion, "finishing");
-      }
-    }
-    const nuts = pickFood(ctx, inMeal, (f) => groupOf(f) === "nuts_seeds");
-    if (nuts) {
-      const remaining = split.kcal - kcalTally;
-      let portion =
-        remaining >= 60 ? sizedPortion(nuts, { kcal: Math.min(remaining, 120) }, CAP_NUTS_G) : null;
-      if (!portion && withinTolerance()) {
-        portion = { grams: 15, nutrients: nutrientsForGrams(nuts.per100g, 15) };
-      }
-      if (portion) add(nuts, portion, "finishing");
-    }
-  }
+  /* (d1) The dairy extra FIRST among the flexible layers: it
+     carries a guideline floor (the ICMR 300 g), and a floor is
+     served before a share — on a protein-dense day the grain's
+     share would otherwise take the whole remainder and the floor
+     would pass from meal to meal and die at dinner (the first
+     method-21 fixture run poured 0 g of milk all day). Sized
+     toward the day's floor gap (the P12 cap below), from the
+     meal's remaining energy, its chase capped at what the meal
+     affords. When the pattern excludes dairy the layer is empty
+     BY PATTERN, which is not a gap and is never noted as one. */
   const dairyAllowed = ctx.pattern === null || PATTERN_ALLOWANCES[ctx.pattern].dairy;
   if (dairyAllowed) {
     const dairy = pickFood(ctx, inMeal, isMilkOrCurd);
@@ -1524,15 +1830,88 @@ function composeMainMeal(
         ctx.milkCurdG >= FLOOR_MILK_CURD_G
           ? 100
           : Math.min(CAP_FINISHING_DAIRY_G, Math.max(100, FLOOR_MILK_CURD_G - ctx.milkCurdG));
-      let portion = remaining >= 60 ? sizedPortion(dairy, { kcal: remaining }, dairyCapG) : null;
-      if (ctx.milkCurdG < FLOOR_MILK_CURD_G && withinTolerance()) {
+      let portion =
+        remaining >= 60 ? sizedPortionScaled(ctx, dairy, { kcal: remaining }, dairyCapG) : null;
+      if (ctx.milkCurdG < FLOOR_MILK_CURD_G && remaining > 0 && dairy.per100g.kcal > 0) {
         const want = Math.min(CAP_FINISHING_DAIRY_G, FLOOR_MILK_CURD_G - ctx.milkCurdG);
-        if (!portion || portion.grams < want) {
-          const grams = roundToStep(want, CAP_FINISHING_DAIRY_G);
-          if (grams >= 50) portion = { grams, nutrients: nutrientsForGrams(dairy.per100g, grams) };
+        const affordable = (remaining / dairy.per100g.kcal) * 100;
+        const grams = roundToStep(Math.min(want, affordable), CAP_FINISHING_DAIRY_G);
+        if (grams >= 50 && (!portion || portion.grams < grams)) {
+          portion = { grams, nutrients: nutrientsForGrams(dairy.per100g, grams) };
         }
       }
       if (portion && portion.grams >= 50) add(dairy, portion, "finishing");
+    }
+  }
+
+  /* (d2) Measured fat — min(~10% of the meal's energy, what is
+     left), inside the ~1 tbsp cap, dosed BEFORE the grain: the
+     fat layer is the smallest flexible layer and the one a meal
+     may not honestly lack (fat with the vegetables is a pairing
+     rule, and every main meal carries a measured fat — the
+     layered composition pin), while the grain is the meal's
+     residual energy claimant and takes what remains after it.
+     Butter and ghee live in this group too; the pattern filter
+     has already judged them. */
+  const fat = pickFood(ctx, inMeal, (f) => groupOf(f) === "fats_oils");
+  const fatAim = Math.min(FAT_SHARE_OF_MEAL * split.kcal, split.kcal - kcalTally);
+  const fatPortion =
+    fat && fatAim > 0 && sizedPortionScaled(ctx, fat, { kcal: fatAim }, CAP_FAT_G);
+  if (fat && fatPortion) add(fat, fatPortion, "finishing");
+  else missing.push("a cooking fat");
+
+  /* (d3) Grain base — min(35% of the meal, what is left). */
+  const grain = pickFood(ctx, inMeal, isGrainBase);
+  const grainAim = Math.min(GRAIN_SHARE_OF_MEAL * split.kcal, split.kcal - kcalTally);
+  const grainPortion =
+    grain &&
+    grainAim > 0 &&
+    sizedPortionScaled(
+      ctx,
+      grain,
+      { kcal: grainAim },
+      groupOf(grain) === "cereals_grains" ? CAP_GRAIN_DRY_G : CAP_UNCLASSIFIED_BASE_G,
+    );
+  if (grain && grainPortion) add(grain, grainPortion, "base");
+  else missing.push("a grain base");
+
+  /* (d4) Breakfast finishing — fruit (when the day has no snack
+     slot to carry the fruit floor) and a small nuts/seeds item,
+     each sized from the meal's remaining energy, each floor-chase
+     capped at what that remaining energy affords (the composer's
+     own 5 g rounding aside) — a floor this meal cannot carry
+     passes to the next. Research §3 places fruit and nuts/seeds
+     at breakfast/snacks. */
+  if (opts.isBreakfast) {
+    if (opts.fruitAtBreakfast) {
+      const fruit = pickFood(ctx, inMeal, (f) => groupOf(f) === "fruits");
+      if (fruit) {
+        const remaining = split.kcal - kcalTally;
+        let portion =
+          remaining > 0 ? sizedPortionScaled(ctx, fruit, { kcal: remaining }, CAP_FRUIT_G) : null;
+        if (ctx.fruitG < FLOOR_FRUIT_G && remaining > 0 && fruit.per100g.kcal > 0) {
+          const want = Math.min(CAP_FRUIT_G, FLOOR_FRUIT_G - ctx.fruitG);
+          const affordable = (remaining / fruit.per100g.kcal) * 100;
+          const grams = roundToStep(Math.min(want, affordable), CAP_FRUIT_G);
+          if (grams >= 50 && (!portion || portion.grams < grams)) {
+            portion = { grams, nutrients: nutrientsForGrams(fruit.per100g, grams) };
+          }
+        }
+        if (portion && portion.grams >= 50) add(fruit, portion, "finishing");
+      }
+    }
+    const nuts = pickFood(ctx, inMeal, (f) => groupOf(f) === "nuts_seeds");
+    if (nuts) {
+      const remaining = split.kcal - kcalTally;
+      let portion =
+        remaining >= 60
+          ? sizedPortionScaled(ctx, nuts, { kcal: Math.min(remaining, 120) }, CAP_NUTS_G)
+          : null;
+      if (!portion && remaining > 0) {
+        const fixed = { grams: 15, nutrients: nutrientsForGrams(nuts.per100g, 15) };
+        if (fixed.nutrients.kcal <= remaining) portion = fixed;
+      }
+      if (portion) add(nuts, portion, "finishing");
     }
   }
 
@@ -1580,7 +1959,8 @@ function composeSnack(ctx: ComposeContext, split: MealSplit): PlanSuggestion[] {
     (split.proteinG >= 10 &&
       pickFood(ctx, inMeal, (f) => isSnackFood(f) && f.per100g.proteinG >= 5)) ||
     pickFood(ctx, inMeal, isSnackFood);
-  const firstPortion = first && sizedPortion(first, { kcal: 0.6 * split.kcal }, snackCapG(first));
+  const firstPortion =
+    first && sizedPortionScaled(ctx, first, { kcal: 0.6 * split.kcal }, snackCapG(first));
   if (first && firstPortion) add(first, firstPortion);
 
   const remaining = split.kcal - kcalTally;
@@ -1596,7 +1976,8 @@ function composeSnack(ctx: ComposeContext, split: MealSplit): PlanSuggestion[] {
       (ctx.cravingKinds.includes("sweet") &&
         pickFood(ctx, inMeal, (f) => groupOf(f) === "fruits")) ||
       pickFood(ctx, inMeal, isSnackFood);
-    const portion = second && sizedPortion(second, { kcal: remaining }, snackCapG(second));
+    const portion =
+      second && sizedPortionScaled(ctx, second, { kcal: remaining }, snackCapG(second));
     if (second && portion) add(second, portion);
   }
   return suggestions;
@@ -1849,6 +2230,45 @@ export function floorTotalsOf(
     }
   }
   return { vegG, fruitG, milkCurdG };
+}
+
+/* W7 (M-273): the pairing pass's judgement of the finished day.
+   The rules are data in pairings.ts; this resolves each meal's
+   portions (suggestions plus dish ingredient lines, at the
+   servings actually served) and turns the facts that landed
+   into reasons. Positive pairings only — a missing pairing is
+   not a shortfall and is never named as one; the keep-apart
+   nudge (P5) is the one advisory. At most one reason per rule. */
+function pairingReasons(
+  meals: readonly PlanMeal[],
+  pool: readonly Food[],
+  dishById: ReadonlyMap<string, Dish> = new Map(),
+): PlanReason[] {
+  const byId = new Map(pool.map((f) => [f.id, f]));
+  const resolved = meals.map((meal) => {
+    const portions: { food: Food; grams: number }[] = [];
+    for (const s of meal.suggestions) {
+      const food = byId.get(s.foodId);
+      if (food) portions.push({ food, grams: s.grams });
+    }
+    for (const planDish of meal.dishes) {
+      const dish = dishById.get(planDish.dishId);
+      if (!dish) continue;
+      for (const line of dish.lines) {
+        const food = byId.get(line.foodId);
+        if (food) portions.push({ food, grams: (line.grams / dish.servings) * planDish.servings });
+      }
+    }
+    return { isMain: meal.meal !== "snack", portions };
+  });
+  const facts = pairingFacts(resolved);
+  const reasons: PlanReason[] = [];
+  if (facts.cerealPulse) reasons.push({ kind: "pairing-cereal-pulse" });
+  if (facts.vitaminCIron) reasons.push({ kind: "pairing-vitamin-c-iron" });
+  if (facts.calciumVitaminD) reasons.push({ kind: "pairing-calcium-vitamin-d" });
+  if (facts.fatVegetable) reasons.push({ kind: "pairing-fat-vegetable" });
+  if (facts.teaNearIron) reasons.push({ kind: "pairing-tea-iron-spacing" });
+  return reasons;
 }
 
 /** Replace a suggestion's portion, recomputing its nutrients through
@@ -2153,17 +2573,27 @@ function closeProteinGap(
  * (within a food, the least protein per kcal goes first), then grain
  * bases (never below 60 g), then measured oils (never below 5 g). A
  * day under −3% is fed back up: oils to their cap, then nuts/seeds,
- * then dairy extras, then bases. Vegetables and protein items are
- * never trimmed, and a floor once met is never broken by trimming.
+ * then dairy extras, then bases. Vegetables are never trimmed, and
+ * a floor once met is never broken by trimming.
+ * Method 21 (W9 F3): a bounded SECOND gear for the days gear 1
+ * cannot reach — when the day still sits above the +5% note band
+ * after gear 1, grain bases may go to a 40 g floor and protein
+ * items may resize down toward their meal's per-meal aim, never
+ * below that aim and never below the day's 95% protein floor.
+ * Before method 21 the excess on a small lose guide (180–280 kcal
+ * of stacked layers) exceeded everything gear 1 could legally
+ * trim, so the day landed over its band and named it; the floors
+ * and the protein guide themselves are never shrunk.
  */
 function reconcileEnergy(
   meals: PlanMeal[],
   byId: ReadonlyMap<string, Food>,
   targets: NutritionTargets,
   dishById: ReadonlyMap<string, Dish> = new Map(),
+  opts: { perMealProteinAimG?: number } = {},
 ): void {
   const kcal = dayKcalOf(meals);
-  if (kcal > ENERGY_TRIM_TRIGGER * targets.kcal) trimEnergy(meals, byId, targets, dishById);
+  if (kcal > ENERGY_TRIM_TRIGGER * targets.kcal) trimEnergy(meals, byId, targets, dishById, opts);
   else if (kcal < ENERGY_ADD_TRIGGER * targets.kcal) addEnergy(meals, byId, targets);
 }
 
@@ -2172,6 +2602,7 @@ function trimEnergy(
   byId: ReadonlyMap<string, Food>,
   targets: NutritionTargets,
   dishById: ReadonlyMap<string, Dish> = new Map(),
+  opts: { perMealProteinAimG?: number } = {},
 ): void {
   let excess = dayKcalOf(meals) - ENERGY_TRIM_TRIGGER * targets.kcal;
   const kcalPerGram = (food: Food) => food.per100g.kcal / 100;
@@ -2286,6 +2717,64 @@ function trimEnergy(
       0,
     );
   }
+
+  /* 4. SECOND GEAR (method 21, W9 F3): only when gear 1 leaves the
+     day above the +5% note band. The excess is re-measured against
+     that band — gear 2 exists to land the day inside the band the
+     notes judge, not to chase the +3% aim gear 1 already served. */
+  let gear2Excess = dayKcalOf(meals) - (1 + ENERGY_NOTE_BAND) * targets.kcal;
+  if (gear2Excess > 0) {
+    /* 4a. Grain bases to the deeper 40 g floor. */
+    excess = gear2Excess;
+    cutCategory(
+      refsWhere((s) => s.layer === "base").sort(byProteinPerKcal),
+      (s) => s.grams - 40,
+      40,
+      0,
+    );
+    gear2Excess = excess;
+    /* 4b. Protein items resize down toward their meal's per-meal
+       aim — never below the aim, never below the day's 95%
+       protein floor, never removed, never under a 15 g portion.
+       The meal most over its aim is worked first; every figure is
+       re-measured after each cut, so the bounds hold exactly. */
+    const aim = opts.perMealProteinAimG;
+    if (aim !== undefined && gear2Excess > 0) {
+      const dayFloor = PROTEIN_CLOSE_FRACTION * targets.proteinG;
+      const mealProtein = (meal: PlanMeal): number =>
+        meal.suggestions.reduce((a, s) => a + s.nutrients.proteinG, 0) +
+        meal.dishes.reduce((a, d) => a + d.nutrients.proteinG, 0);
+      const mains = meals
+        .filter((m) => m.meal !== "snack")
+        .sort((a, b) => mealProtein(b) - mealProtein(a));
+      for (const meal of mains) {
+        if (gear2Excess <= 0) break;
+        const items = meal.suggestions
+          .filter((s) => s.layer === "protein")
+          .sort((a, b) => b.nutrients.kcal - a.nutrients.kcal);
+        for (const s of items) {
+          if (gear2Excess <= 0) break;
+          const idx = meal.suggestions.indexOf(s);
+          if (idx < 0) continue;
+          const food = byId.get(s.foodId);
+          if (!food || food.per100g.proteinG <= 0 || kcalPerGram(food) <= 0) continue;
+          const proteinRoom = Math.min(
+            mealProtein(meal) - aim,
+            dayProteinOf(meals) - dayFloor,
+          );
+          if (proteinRoom <= 0) continue;
+          const gramsByProtein = proteinRoom / (food.per100g.proteinG / 100);
+          const gramsByKcal = gear2Excess / kcalPerGram(food);
+          const wanted = Math.floor(Math.min(gramsByProtein, gramsByKcal) / 5) * 5;
+          const newGrams = s.grams - wanted;
+          if (wanted <= 0 || newGrams < 15) continue;
+          const before = s.nutrients.kcal;
+          setPortion(meal, idx, food, newGrams);
+          gear2Excess -= before - meal.suggestions[idx]!.nutrients.kcal;
+        }
+      }
+    }
+  }
 }
 
 function addEnergy(
@@ -2350,6 +2839,7 @@ function compositionReasons(
   pool: readonly Food[],
   targets: NutritionTargets,
   dishById: ReadonlyMap<string, Dish> = new Map(),
+  judge: CompositionJudge = { india: false, loss: false },
 ): PlanReason[] {
   const reasons: PlanReason[] = [];
   const byId = new Map(pool.map((f) => [f.id, f]));
@@ -2460,6 +2950,100 @@ function compositionReasons(
       actualKcal: kcal,
       targetKcal: targets.kcal,
       direction: "under",
+    });
+  }
+  /* Method 18: the composition qualities the day guard priced
+     during solving (./composition), named when the final day
+     still sits outside them — the same honesty as the target
+     judgements above: the reason states the measured figure,
+     never a claim the line was met. Fibre and sodium are judged
+     on REPORTED values only: a sodium total over its ceiling on
+     reported values alone is certain (unreported items can only
+     add), and a fibre total is a floor — the copy says "at
+     least" whenever any served item stays silent on the field. */
+  const facts = dayCompositionFacts(meals, byId, dishById);
+  const fieldComplete = (pick: (n: Nutrients) => number | undefined): boolean => {
+    let panels = 0;
+    let complete = true;
+    for (const meal of meals) {
+      for (const d of meal.dishes) {
+        panels++;
+        if (pick(d.nutrients) === undefined) complete = false;
+      }
+      for (const s of meal.suggestions) {
+        panels++;
+        if (pick(s.nutrients) === undefined) complete = false;
+      }
+    }
+    return panels > 0 && complete;
+  };
+  if (facts.kcal > 0) {
+    const fatPct = Math.round(((facts.fatG * FAT_KCAL_PER_G) / facts.kcal) * 100);
+    if (fatPct > Math.round(FAT_ENERGY_LIMIT * 100)) {
+      reasons.push({
+        kind: "fat-share-over",
+        actualPct: fatPct,
+        limitPct: Math.round(FAT_ENERGY_LIMIT * 100),
+      });
+    }
+    if (judge.india) {
+      const cerealPct = Math.round((facts.cerealKcal / facts.kcal) * 100);
+      if (cerealPct > Math.round(CEREAL_ENERGY_LIMIT * 100)) {
+        reasons.push({
+          kind: "cereal-share-over",
+          actualPct: cerealPct,
+          limitPct: Math.round(CEREAL_ENERGY_LIMIT * 100),
+        });
+      }
+    }
+  }
+  const fatRepeat = [...facts.fatSourceCounts.entries()]
+    .filter(([, count]) => count > 1)
+    .sort((a, b) => b[1] - a[1])[0];
+  if (fatRepeat) {
+    reasons.push({
+      kind: "fat-source-repeat",
+      sourceName: facts.fatSourceNames.get(fatRepeat[0]) ?? null,
+      count: fatRepeat[1],
+    });
+  }
+  const styleCeiling = judge.loss ? STYLE_PER_DAY_LOSS : STYLE_PER_DAY;
+  const styleRepeat = [...facts.styleCounts.entries()]
+    .filter(([style, count]) => count > styleCeiling && style !== "other")
+    .sort((a, b) => b[1] - a[1])[0];
+  if (styleRepeat) {
+    reasons.push({
+      kind: "style-repeat",
+      style: styleRepeat[0] as "gravy" | "grilled" | "fried" | "steamed" | "roasted" | "simmered",
+      count: styleRepeat[1],
+    });
+  }
+  /* Method 22 (M-289): a day whose based main meals all sit on
+     one base is named the same way — the measured figure, never
+     a claim the spread was met. */
+  const baseEntries = [...facts.baseCounts.entries()];
+  const basedMains = baseEntries.reduce((a, [, count]) => a + count, 0);
+  if (basedMains >= 2 && baseEntries.length === 1) {
+    reasons.push({
+      kind: "base-repeat",
+      base: baseEntries[0]![0] as "rice" | "wheat" | "corn" | "millet" | "other-grain",
+      count: baseEntries[0]![1],
+    });
+  }
+  if (facts.fibreReported && facts.fibreG < FIBRE_FLOOR_G) {
+    reasons.push({
+      kind: "fibre-shortfall",
+      actualG: round1(facts.fibreG),
+      guidelineG: FIBRE_FLOOR_G,
+      complete: fieldComplete((n) => n.fibreG),
+    });
+  }
+  if (facts.sodiumReported && facts.sodiumMg >= DAY_SODIUM_CEILING_MG) {
+    reasons.push({
+      kind: "sodium-over",
+      actualMg: Math.round(facts.sodiumMg),
+      ceilingMg: DAY_SODIUM_CEILING_MG,
+      complete: fieldComplete((n) => n.sodiumMg),
     });
   }
   return reasons;
@@ -2993,19 +3577,28 @@ const PROTEIN_WAVE_GUIDE_DENSITY = 0.09;
  *  about. Groups, in the order they lead: dishes the person logs
  *  repeatedly; dishes rich in a micronutrient the logged week runs
  *  short of; everything else; dishes a completed plan served that
- *  the log never took up. A dish in several groups takes its best
- *  group — a micro-rich dish is never pushed back for going
- *  unlogged, and a favourite is never demoted. */
+ *  the log never took up; and (method 21) the repeat skips and the
+ *  swapped-away, one group further back again. A dish in several
+ *  groups takes its best group — a micro-rich dish is never pushed
+ *  back for going unlogged, and a favourite is never demoted. */
 interface DishBias {
   favoured: ReadonlySet<string>;
   microRich: ReadonlySet<string>;
   deprioritised: ReadonlySet<string>;
+  /** Method 21 (W9 E1/E2): the repeat skips — dishes served
+   *  unlogged on two or more recent plan days — and the dishes
+   *  the person swapped away: priced one group below the plain
+   *  deprioritised. Still a finite price, never an exclusion: a
+   *  thin pool can still serve them, and a favoured or micro-rich
+   *  dish keeps its better group (the best-group rule above). */
+  deprioritisedStrong: ReadonlySet<string>;
 }
 
 function dishBiasGroup(bias: DishBias | undefined, dishId: string): number {
   if (!bias) return 2;
   if (bias.favoured.has(dishId)) return 0;
   if (bias.microRich.has(dishId)) return 1;
+  if (bias.deprioritisedStrong.has(dishId)) return 4;
   if (bias.deprioritised.has(dishId)) return 3;
   return 2;
 }
@@ -3040,11 +3633,13 @@ interface DishPickOpts {
   /** The preferred region, or null when the preference does not
    *  name one (both / no preference / unanswered). */
   cuisine: DishRegion | null;
-  /** The dishes the previous day's plan served, by meal slot:
-   *  a dish the person was served yesterday in the same slot
+  /** The dishes the window's plans served, by meal slot: a dish
+   *  the person was served on a prior window day in the same slot
    *  carries the served-yesterday penalty in today's pick (see
-   *  SERVED_YESTERDAY_PENALTY). Absent when there is no earlier
-   *  stored plan to learn from. */
+   *  SERVED_YESTERDAY_PENALTY). Until method 21 the map read the
+   *  stored plan alone (one day); it now reads the whole window
+   *  (up to two prior days). Absent when there is no earlier plan
+   *  to learn from. */
   servedYesterday?: ReadonlyMap<Meal, ReadonlySet<string>> | undefined;
   /** P10: the person cooks at a basic level — dishes whose method
    *  runs past BASIC_METHOD_STEP_CAP pay the complexity cost. */
@@ -3062,16 +3657,22 @@ interface DishPickOpts {
    *  gets its bounded pick preference. */
   proteinWaveBonus?: boolean | undefined;
   /** M-244 (research R-2511-04): the per-meal protein aim in grams —
-   *  0.25 g per kg of the engine's own protein-basis weight, derived
+   *  per kg of the engine's own protein-basis weight (0.40 for gain
+   *  and recomp, 0.25 for lose and maintain since M-268), derived
    *  from the resolved targets by `perMealProteinAimG`. A main-meal
    *  pick under the aim pays a bounded shortfall cost in the pick
    *  (see PER_MEAL_PROTEIN_AIM_COST). Absent = the aim is off. */
   perMealProteinAimG?: number | undefined;
+  /** W9 E3b: dishes whose logged portion runs consistently small
+   *  on a mature signal (≥ 3 logs) — their pick's scale penalty
+   *  centres one quarter-step down. Absent = every dish centres
+   *  on its natural serving, as before method 21. */
+  portionStepDown?: ReadonlySet<string> | undefined;
 }
 
 /** M-244 (research R-2511-04, ISSN 2017 position stand): the per-meal
- *  protein aim — 0.25 g per kg body weight per meal, the stand's
- *  per-meal figure for distributing the day's protein. The weight is
+ *  protein aim — per kg body weight per meal, the stand's per-meal
+ *  figure for distributing the day's protein. The weight is
  *  the engine's OWN protein basis, recovered from the resolved
  *  targets: body.ts doses the day's protein on a reference weight
  *  above BMI 23 (M-219, audit F-05) at a goal band of 1.4–2.2 g/kg,
@@ -3079,12 +3680,25 @@ interface DishPickOpts {
  *  computation and no change to the basis itself (the basis is a
  *  human-review item, M-82 — this derivation only reads it). The
  *  bands below mirror body.ts `bodyTargetsOf`; a test pins the two
- *  together. */
-export const PER_MEAL_PROTEIN_AIM_G_PER_KG = 0.25;
+ *  together.
+ *  M-268 (Grand Phase targets pass): the aim is per-goal now. The
+ *  0.25 figure M-244 shipped is the ISSN FLOOR; the muscle goals
+ *  aim at 0.40 — the even-distribution literature's working figure
+ *  (Iraki et al. 2019: 0.40–0.55 g/kg per meal across 4 meals;
+ *  Helms et al. 2014: 0.4–0.5 for recomposition; Mamerow et al.
+ *  2014: even beats skewed). Lose and maintain keep the 0.25
+ *  floor: a deficit day already asks the most of its protein, and
+ *  the day total (the band) is what protects it there. */
+export const PER_MEAL_PROTEIN_AIM_G_PER_KG: Record<PlanGoalProfile, number> = {
+  lose: 0.25,
+  gain: 0.4,
+  maintain: 0.25,
+  recomp: 0.4,
+};
 
 const PROTEIN_BAND_G_PER_KG: Record<PlanGoalProfile, number> = {
-  lose: 1.8,
-  gain: 1.6,
+  lose: 2.2,
+  gain: 1.8,
   maintain: 1.4,
   recomp: 2.2,
 };
@@ -3094,7 +3708,7 @@ export function perMealProteinAimG(
   goalProfile: PlanGoalProfile,
 ): number {
   const basisKg = targets.proteinG / PROTEIN_BAND_G_PER_KG[goalProfile];
-  return Math.round(basisKg * PER_MEAL_PROTEIN_AIM_G_PER_KG * 10) / 10;
+  return Math.round(basisKg * PER_MEAL_PROTEIN_AIM_G_PER_KG[goalProfile] * 10) / 10;
 }
 
 /** The per-meal aim's pick cost at a total shortfall — deliberately
@@ -3194,7 +3808,16 @@ function dishDayJitter(day: string, dishId: string): number {
  * the swap re-fit so both judge a portion the same way.
  */
 function scalePenalty(servings: number): number {
-  const d = Math.abs(servings - 1);
+  return scalePenaltyFrom(servings, 1);
+}
+
+/** The scale penalty around a centre other than the natural
+ *  serving (W9 E3b): a dish whose logged portion runs consistently
+ *  small has its centre one quarter-step down, so the pick STARTS
+ *  there — the day guard still repairs scales against the bands
+ *  afterwards, exactly as it does for a natural-centre pick. */
+function scalePenaltyFrom(servings: number, centre: number): number {
+  const d = Math.abs(servings - centre);
   return 0.1 * d + 0.3 * d * d;
 }
 
@@ -3246,7 +3869,12 @@ function dishPickCost(
   /* P10: at low stated confidence the variety jitter eases — the
    *  day reshuffles near-equals less, so familiar fits repeat. */
   cost += dishDayJitter(day, candidate.dish.id) * (opts.lowConfidence ? LOW_CONFIDENCE_VARIETY_SCALE : 1);
-  cost += scalePenalty(servings);
+  /* W9 E3b: a mature small-portion signal moves this dish's
+     natural centre one quarter-step down. */
+  cost += scalePenaltyFrom(
+    servings,
+    opts.portionStepDown?.has(candidate.dish.id) ? 1 - DISH_SCALE_STEP : 1,
+  );
   /* Protein-first: the anchor criterion — the dish carries the
    *  slot's protein aim in a single serving (the protein waves'
    *  own bar), or is dense enough that scaling it buys protein
@@ -3499,7 +4127,21 @@ export function planWithDishSwapped(
   };
   const dishes = target.dishes.map((d, i) => (i === dishIndex ? replacement : d));
   const meals = plan.meals.map((m, i) => (i === mealIndex ? { ...m, dishes } : m));
-  return { ...plan, meals };
+  /* Method 21 (W9 E2): the swap is recorded on the plan it
+     changed, so the next days' learning reads a stated rejection
+     and a stated preference off the record. Nothing else about
+     the plan moves — the event is an annotation, not a recompose. */
+  const swapEvents: PlanSwapEvent[] = [
+    ...(plan.swapEvents ?? []),
+    {
+      fromDishId,
+      toDishId: dish.id,
+      day: plan.day,
+      fromName: old.name,
+      toName: dish.name.en,
+    },
+  ];
+  return { ...plan, meals, swapEvents };
 }
 
 /**
@@ -3593,17 +4235,66 @@ const BASE_SERVINGS = 0.5;
  * the plate, and may shrink the anchor to hold the bands — the
  * protein band's priority is unchanged.
  */
+/** The base family one composed main meal sits on (method 22,
+ *  M-289): the family of the base served beside its anchor when
+ *  one is served, else the anchor's own grain family — the same
+ *  reading ./composition's baseCounts takes of the finished
+ *  day, used here while the day is still being composed. */
+function mealBaseFamilyOf(
+  meal: Meal,
+  dishes: readonly PlanDish[],
+  dishById: ReadonlyMap<string, Dish>,
+): string | null {
+  if (meal === "snack" || dishes.length === 0) return null;
+  const basePlanDish = dishes.find((d) => d.role === "base");
+  const baseDish = basePlanDish ? dishById.get(basePlanDish.dishId) : undefined;
+  if (baseDish) {
+    const family = dishBaseFamilyOf(baseDish);
+    if (family) return family;
+  }
+  const anchorDish = dishById.get(dishes[0]!.dishId);
+  return anchorDish ? dishBaseFamilyOf(anchorDish) : null;
+}
+
 function accompanimentFor(
   anchor: Dish,
   meal: Meal,
   ordered: readonly DishCandidate[],
+  servedBases?: ReadonlySet<string>,
 ): PlanDish | null {
   if (meal !== "lunch" && meal !== "dinner") return null;
   if (!dishIsGravyStyle(anchor)) return null;
-  const order =
+  const preferred =
     dishRegion(anchor) === "north_indian"
       ? [PHULKA_DISH_ID, STEAMED_RICE_DISH_ID]
       : [STEAMED_RICE_DISH_ID, PHULKA_DISH_ID];
+  let order = preferred;
+  /* Method 22 (M-289): the day's second gravy plate does not
+     automatically repeat the first plate's base. When the
+     preferred base's family is already served at another main
+     meal today and the other base is in the pool and unserved,
+     the other base leads — a curry with roti beside a curry
+     with rice is the spread the day's bases are counted on
+     (./composition baseCounts). The region default still leads
+     for the day's first based plate, and a pool that gates the
+     alternate out falls back to it unchanged: alternation is a
+     preference between two servable bases, never a gate. */
+  if (servedBases && servedBases.size > 0) {
+    const familyOf = (id: string): string | null => {
+      const candidate = ordered.find((c) => c.dish.id === id);
+      return candidate ? dishBaseFamilyOf(candidate.dish) : null;
+    };
+    const firstFamily = familyOf(preferred[0]!);
+    const secondFamily = familyOf(preferred[1]!);
+    if (
+      firstFamily !== null &&
+      servedBases.has(firstFamily) &&
+      secondFamily !== null &&
+      !servedBases.has(secondFamily)
+    ) {
+      order = [preferred[1]!, preferred[0]!];
+    }
+  }
   for (const id of order) {
     const candidate = ordered.find((c) => c.dish.id === id);
     if (candidate) return toPlanDish(candidate, "base", BASE_SERVINGS);
@@ -3674,6 +4365,21 @@ function plateKcalOf(meal: PlanMeal): number {
 function mealSanityTerm(dishKcal: number, mealKcal: number): number {
   if (mealKcal <= 0) return 0;
   const cov = dishKcal / mealKcal;
+  /* Two-tier since method 21 (M-275): the soft tier keeps method
+     20's 0.5 slope inside the 1.3–1.6 trade zone the composer was
+     tuned in; beyond 1.6 — the 500-cell matrix's own hard line —
+     the slope steepens to 6.0. At the flat 0.5 the plan-quality
+     cost (which runs to ~4.75, against method 20's handful of
+     capped ~0.5 terms) traded a sane plate away for marginal
+     quality deltas and the matrix's zero-sanity contract broke on
+     8 thin-pool days (a breakfast plate at 1.77× its meal); at a
+     flat 2.0 the pressure leaked into the trade zone and moved
+     unrelated pins (the week rotation, the lean fixture, the
+     vegan powder day). At 6.0 the pressure at the observed
+     violations (1.61–1.77×) matches the flat 2.0 that fixed them,
+     while the 1.3–1.6 zone keeps method 20's slope. The tier
+     boundary is the matrix's line, not a new invention. */
+  if (cov > 1.6) return 0.5 * 0.3 + 6.0 * (cov - 1.6);
   if (cov > 1.3) return 0.5 * (cov - 1.3);
   if (cov < 0.6) return 0.5 * (0.6 - cov);
   return 0;
@@ -3688,64 +4394,92 @@ function mealSanityCost(meals: readonly PlanMeal[]): number {
   return cost;
 }
 
+/* Meal-share note (method 21, M-275): a mealShareCost term was
+   tried here — pricing each main's served energy against its
+   split share outside the matrices' 0.45–1.6 window — and
+   REVERTED the same day: it fixed one 1000-matrix spot cell,
+   moved another out, and left the thinnest vegan cell standing.
+   The split's enforcement on the dish path stays what it was
+   (per-meal composition against shares + the scale repair's band
+   pressure); the two cells the judge cannot land are carried as
+   bounded named exceptions in the matrices, recorded for the
+   next solver wave. Noted so the lever is not re-pulled blind. */
+
 /** One meal's served protein: its dish plus any top-up suggestions
  *  riding on the meal. */
 const mealProteinServed = (meal: PlanMeal): number =>
   meal.dishes.reduce((a, d) => a + d.nutrients.proteinG, 0) +
   meal.suggestions.reduce((a, s) => a + s.nutrients.proteinG, 0);
 
-/** The protein-spread shares (P13; research R7/R8): each main meal
- *  should carry a real share of the day's protein guide — at least
- *  about a fifth — and no main meal should carry the day — over
- *  about 45% means the other meals were left thin, the skewed
- *  pattern the distribution studies measure against. The even
- *  split the meal shares already aim at (25 / 35 / 30) sits inside
- *  both bounds; the term prices only the excursions. */
-const PROTEIN_SPREAD_MIN_SHARE = 0.2;
-const PROTEIN_SPREAD_MAX_SHARE = 0.45;
-/** The spread term's weight: below the band terms (1× / 2.5×), so
- *  it shapes the repair's choices among near-equal days and never
- *  outvotes landing the day itself. */
-const PROTEIN_SPREAD_WEIGHT = 0.4;
+/* Method 21 (W9 §1.1): the protein-spread term that priced the day
+ * guard until method 20 is retired — the judge's proteinSpread
+ * dimension carries it now, for both paths (the old term silently
+ * zeroed food-composed meals). The shares it priced (a main meal
+ * carries at least about a fifth of the guide, no main over about
+ * 45%) survive as the judge's proteinSpread bounds in
+ * ./composition. The meal-SANITY term is NOT retired: it prices a
+ * single plate's energy share of its meal, a figure no judge
+ * dimension sees (the judge's energy dimension is the DAY's), and
+ * the standing matrix contract forbids insane plates (a lunch at
+ * 0.3× or 2× its share) — the stage-3 retirement let the re-pick
+ * install exactly those, so the term stays in dayCost as the one
+ * additive term beside the judge's cost form. */
 
-/** One dish-composed main meal's spread term: how far its share of
- *  the day's protein guide sits outside the spread shares, priced
- *  relative to the bound it crossed. */
-function proteinSpreadTerm(mealProteinG: number, targets: NutritionTargets): number {
-  if (targets.proteinG <= 0) return 0;
-  const share = mealProteinG / targets.proteinG;
-  if (share < PROTEIN_SPREAD_MIN_SHARE) {
-    return PROTEIN_SPREAD_WEIGHT * ((PROTEIN_SPREAD_MIN_SHARE - share) / PROTEIN_SPREAD_MIN_SHARE);
-  }
-  if (share > PROTEIN_SPREAD_MAX_SHARE) {
-    return PROTEIN_SPREAD_WEIGHT * ((share - PROTEIN_SPREAD_MAX_SHARE) / PROTEIN_SPREAD_MAX_SHARE);
-  }
-  return 0;
+/** The day guard's judging context (method 18): the food and dish
+ *  maps the composition facts are measured over, and the person's
+ *  two facts the composition terms need — whether the plan's
+ *  country is India (the cereal-share term is an Indian plate's
+ *  rule) and whether the day is a loss day (the style ceiling
+ *  relaxes by one there). Method 21 (W9) adds the two facts the
+ *  plan-quality judge reads: the day's goal profile (the loss-day
+ *  energy asymmetry, the pre-sleep fork) and the engine's per-meal
+ *  protein aim, consumed exactly as composed. */
+export interface DayJudgeContext {
+  byFoodId: ReadonlyMap<string, Food>;
+  dishById: ReadonlyMap<string, Dish>;
+  composition: CompositionJudge;
+  goalProfile: PlanGoalProfile;
+  perMealProteinAimG: number;
 }
 
-/** The day's spread cost over its dish-composed main meals. Zero
- *  for food-composed meals, like the sanity term — the layered
- *  composer has its own distribution discipline, and the repair
- *  cannot move a food-composed meal anyway. A based meal counts
- *  its whole served protein (anchor + base + top-ups, as
- *  mealProteinServed already sums it). */
-function proteinSpreadCost(meals: readonly PlanMeal[], targets: NutritionTargets): number {
-  let cost = 0;
-  for (const meal of meals) {
-    if (meal.meal === "snack" || !isDishMeal(meal)) continue;
-    cost += proteinSpreadTerm(mealProteinServed(meal), targets);
-  }
-  return cost;
+/** The plan-quality context the guards judge with, built from the
+ *  day judge: no timeline, no drink attempts, no window — those
+ *  inputs belong to the finished day's stored verdict, and their
+ *  dimensions stay unscored here rather than failing a day for
+ *  an absent input (the judge's own rule). */
+function qualityContextOf(judge: DayJudgeContext): PlanQualityContext {
+  return {
+    byFoodId: judge.byFoodId,
+    dishById: judge.dishById,
+    judge: judge.composition,
+    goalProfile: judge.goalProfile,
+    perMealProteinAimG: judge.perMealProteinAimG,
+  };
 }
 
-/** The repair/guard objective: the day's band cost plus the
- *  meal-sanity term plus the protein-spread term, judged on the
- *  composed meals as they stand. */
-function dayCost(meals: readonly PlanMeal[], targets: NutritionTargets): number {
+/** The repair/guard objective (method 21, W9 §1.1): the day's band
+ *  cost plus the plan-quality judge's cost form — ONE measurement
+ *  read by the dish guard, the layered guard and the corpus, so
+ *  the composer's acceptance and the stored verdict can never
+ *  drift into two systems. Until method 20 the scalar was the
+ *  band cost plus the meal-sanity, protein-spread and composition
+ *  terms; the judge's dimensions subsume the spread and
+ *  composition terms (its proteinSpread is scored for both paths,
+ *  where the old term silently zeroed food-composed meals). The
+ *  meal-sanity term rides beside the judge's form, not inside
+ *  it: it prices a single plate's share of its meal, which no
+ *  dimension sees, and the matrix contract forbids insane
+ *  plates. A day the pool cannot compose inside a line stays at
+ *  its closest, named by a reason. */
+function dayCost(
+  meals: readonly PlanMeal[],
+  targets: NutritionTargets,
+  judge: DayJudgeContext,
+): number {
   return (
     dayBandCost(dayKcalOf(meals), dayProteinOf(meals), targets) +
     mealSanityCost(meals) +
-    proteinSpreadCost(meals, targets)
+    planQualityOf(meals, targets, qualityContextOf(judge)).cost
   );
 }
 
@@ -3777,6 +4511,7 @@ function repairDishScales(
   meals: PlanMeal[],
   candidateById: ReadonlyMap<string, DishCandidate>,
   targets: NutritionTargets,
+  judge: DayJudgeContext,
 ): void {
   const dishMeals = meals.filter(isDishMeal);
   if (dishMeals.length === 0) return;
@@ -3795,7 +4530,7 @@ function repairDishScales(
       planDish.servings = servings;
       planDish.nutrients = scaleNutrientPanel(candidate.nutrients, servings);
     }
-    const next = dayCost(meals, targets);
+    const next = dayCost(meals, targets, judge);
     for (const s of saved) {
       s.planDish.nutrients = s.nutrients;
       s.planDish.servings = s.servings;
@@ -3806,7 +4541,7 @@ function repairDishScales(
     const servings = Math.round((meal.dishes[0]!.servings + delta) * 100) / 100;
     return servings < DISH_SCALE_MIN || servings > DISH_SCALE_MAX ? null : servings;
   };
-  let cost = dayCost(meals, targets);
+  let cost = dayCost(meals, targets, judge);
   for (let round = 0; round < 60 && cost > 0; round++) {
     let best: Move | null = null;
     const consider = (changes: Move["changes"]) => {
@@ -3859,9 +4594,10 @@ const DAY_REPICK_FIT_WEIGHT = 0.3;
 
 /**
  * The day-aware re-pick (P12): judge every candidate at every
- * scale by what the swap does to the DAY — its band cost, with
- * the swapped meal's sanity term — plus the pick cost at the
- * tie-break weight. Before P12 the guard re-picked the worst
+ * scale by what the swap does to the DAY — its day cost (method
+ * 21: the band cost plus the plan-quality judge's cost form) —
+ * plus the pick cost at the tie-break weight. Before P12 the
+ * guard re-picked the worst
  * meal against its own split alone, which is blind to the day's
  * actual deficit: a protein-short day re-picked its worst meal
  * toward the meal's protein share even when another slot — or a
@@ -3894,20 +4630,22 @@ function bestDayAwarePick(
   opts: DishPickOpts,
   day: string,
   ordered: readonly DishCandidate[],
+  dayJudge: DayJudgeContext,
 ): { candidate: DishCandidate; servings: number; judge: number; base: PlanDish | null } | null {
   const current = meal.dishes[0]!;
+  /* Method 22 (M-289): the bases the day's OTHER mains already
+     sit on — a re-picked gravy anchor is served the alternated
+     base exactly as at first composition, so the base the judge
+     counts below is the base the swap serves (the P14 rule). */
+  const servedBases = new Set<string>();
+  for (const other of meals) {
+    if (other === meal) continue;
+    const family = mealBaseFamilyOf(other.meal, other.dishes, dayJudge.dishById);
+    if (family) servedBases.add(family);
+  }
   const split: MealSplit = { meal: meal.meal, kcal: meal.kcal, proteinG: meal.proteinG };
   const restKcal = dayKcalOf(meals) - current.nutrients.kcal;
   const restProtein = dayProteinOf(meals) - current.nutrients.proteinG;
-  const otherSanity =
-    mealSanityCost(meals) - mealSanityTerm(current.nutrients.kcal, meal.kcal);
-  /* P13: the spread term, split the same way — the other meals'
-   *  spread is a constant of the swap; this meal's is re-judged on
-   *  the candidate's panel (its top-up suggestions ride along,
-   *  exactly as mealProteinServed counts them). */
-  const otherSpread =
-    proteinSpreadCost(meals, targets) - proteinSpreadTerm(mealProteinServed(meal), targets);
-  const mealTopUpProtein = meal.suggestions.reduce((a, s) => a + s.nutrients.proteinG, 0);
   /* The Pareto guard: a re-pick may trade freely INSIDE the
      bands, but it may never deepen either band's excess — a
      protein fix bought with energy, or an energy fix bought
@@ -3922,7 +4660,7 @@ function bestDayAwarePick(
      *  accompaniment (fixed serving, candidate-independent), so
      *  the base's nutrients ride in every total below, and the
      *  base the judge counted is the base the swap serves. */
-    const base = accompanimentFor(candidate.dish, meal.meal, ordered);
+    const base = accompanimentFor(candidate.dish, meal.meal, ordered, servedBases);
     const baseKcal = base?.nutrients.kcal ?? 0;
     const baseProtein = base?.nutrients.proteinG ?? 0;
     const panels = scaledPanels(candidate);
@@ -3938,12 +4676,23 @@ function bestDayAwarePick(
       ) {
         continue;
       }
+      /* Method 21 (W9 §1.1): the candidate is judged as the day
+       *  it would actually make — the trial meal (anchor, plus
+       *  its base when it earns one, its top-up suggestions
+       *  riding along) swapped into the day and read by the ONE
+       *  dayCost, the same scalar the repair walks and the
+       *  acceptance checks. Until method 20 this judge was a
+       *  split-facts reconstruction of that scalar (band cost
+       *  plus sanity, spread and composition terms over rest
+       *  facts); the plan-quality judge cannot be split that
+       *  way without becoming a second system, so the trial day
+       *  is composed and measured whole. */
+      const anchor = toPlanDish(candidate, "anchor", servings);
+      const trialMeals = meals.map((m) =>
+        m === meal ? { ...meal, dishes: base ? [anchor, base] : [anchor] } : m,
+      );
       const judge =
-        dayBandCost(restKcal + plateKcal, restProtein + plateProtein, targets) +
-        otherSanity +
-        mealSanityTerm(plateKcal, meal.kcal) +
-        otherSpread +
-        proteinSpreadTerm(plateProtein + mealTopUpProtein, targets) +
+        dayCost(trialMeals, targets, dayJudge) +
         DAY_REPICK_FIT_WEIGHT * dishPickCost(candidate, panel, servings, split, opts, day);
       if (best === null || judge < best.judge - 1e-9) {
         best = { candidate, servings, judge, base };
@@ -3984,10 +4733,22 @@ function enforceDayBands(
   targets: NutritionTargets,
   day: string,
   opts: DishPickOpts,
+  dayJudge: DayJudgeContext,
 ): void {
   for (let attempt = 0; attempt < 4; attempt++) {
-    repairDishScales(meals, candidateById, targets);
-    if (dayCost(meals, targets) <= 0) return;
+    repairDishScales(meals, candidateById, targets, dayJudge);
+    /* Method 21 (W9 §1.3): acceptance is the judge's — the bands
+     *  clean at full marks (energy inside the ±3% aim, protein
+     *  inside 95–110%) and the day's score at 85 or better. The
+     *  loop does not exit AT acceptance while an improving swap
+     *  remains: a fat-source repeat costs only a few score points
+     *  inside one dimension, so a day can sit accepted at 90 with
+     *  a W3 composition rule (one fat source anchoring two mains)
+     *  still broken — the stage-3 matrices caught exactly that.
+     *  The attempts and the monotonicity are the spec's; the loop
+     *  spends them, and a day no swap can improve stands at its
+     *  closest, named. Until method 20 the loop exited on
+     *  dayCost <= 0. */
     let bestSwap: {
       meal: PlanMeal;
       candidate: DishCandidate;
@@ -4007,14 +4768,15 @@ function enforceDayBands(
       const currentPickCost = currentCandidate
         ? dishPickCost(currentCandidate, current.nutrients, current.servings, split, opts, day)
         : mealFitCost(current.nutrients, split);
-      const currentJudge = dayCost(meals, targets) + DAY_REPICK_FIT_WEIGHT * currentPickCost;
+      const currentJudge =
+        dayCost(meals, targets, dayJudge) + DAY_REPICK_FIT_WEIGHT * currentPickCost;
       const usedElsewhere = new Set(
         meals.filter((m) => m !== meal).flatMap((m) => m.dishes.map((d) => d.dishId)),
       );
       const cands = slotCandidates(ordered, meal.meal, usedElsewhere).filter(
         (c) => c.dish.id !== current.dishId,
       );
-      const pick = bestDayAwarePick(cands, meal, meals, targets, opts, day, ordered);
+      const pick = bestDayAwarePick(cands, meal, meals, targets, opts, day, ordered, dayJudge);
       if (!pick) continue;
       if (pick.judge >= currentJudge - 1e-9) continue;
       if (bestSwap === null || pick.judge < bestSwap.judge - 1e-9) {
@@ -4035,13 +4797,510 @@ function enforceDayBands(
   }
 }
 
+/* --------------------- W9 layered guard (method 21) --------------------- */
+
+/** The layered guard's bounds (W9 spec §3): at most three improving
+ *  moves per day, and a protein-layer re-pick considers at most
+ *  eight candidates per slot. */
+const LAYERED_GUARD_ATTEMPTS = 3;
+const LAYERED_GUARD_CANDIDATES = 8;
+
+/** The largest single food's protein across the day, in grams —
+ *  the dominance measurement `applyProteinDominanceCap` enforces,
+ *  read here so a guard move can prove it never deepens it. */
+function maxSingleFoodProteinG(
+  meals: readonly PlanMeal[],
+  byId: ReadonlyMap<string, Food>,
+  dishById: ReadonlyMap<string, Dish>,
+): number {
+  const perFood = new Map<string, number>();
+  const add = (foodId: string, proteinG: number) =>
+    perFood.set(foodId, (perFood.get(foodId) ?? 0) + proteinG);
+  for (const meal of meals) {
+    for (const s of meal.suggestions) add(s.foodId, s.nutrients.proteinG);
+    for (const planDish of meal.dishes) {
+      const dish = dishById.get(planDish.dishId);
+      if (!dish) continue;
+      for (const line of dish.lines) {
+        const food = byId.get(line.foodId);
+        if (!food) continue;
+        add(
+          line.foodId,
+          ((line.grams / dish.servings) * planDish.servings * food.per100g.proteinG) / 100,
+        );
+      }
+    }
+  }
+  let max = 0;
+  for (const v of perFood.values()) if (v > max) max = v;
+  return max;
+}
+
+/**
+ * The layered guard (method 21, W9 spec §3): the dish path has
+ * iterated since P8; the layered composer composed once and
+ * stopped, so a layered day the first pass landed thin stayed
+ * thin. This guard gives it the same discipline, in its own
+ * currency: at most three attempts, each finds the weakest scored
+ * dimension of the day and applies the cheapest applicable move
+ * from a fixed menu, re-scores, and keeps the move only when the
+ * score improves AND every hard line holds (no day-floor total
+ * drops below the lesser of its current value and its floor, the
+ * day's protein never drops below the lesser of its current value
+ * and 95% of the guide, and single-food protein dominance never
+ * deepens past the standing 40% cap or its current value).
+ * Moves never touch a dish meal (the dish guard owns those) and
+ * never leave the pattern-gated pool the composer drew from, so
+ * the pattern cannot break. A day that cannot improve stands at
+ * its closest, and the plan's notes name the true figures.
+ *
+ * The move menu (cheapest first within each dimension):
+ *  (1) re-dose a flexible layer — shrink or grow a base or
+ *      finishing item in 5 g steps (grain floor 40 g);
+ *  (2) resize a protein item toward its meal's aim;
+ *  (3) re-pick one meal's protein layer — the next candidates in
+ *      the day's rotation order, re-sized by the standing rules
+ *      (the layered form of bestDayAwarePick);
+ *  (4) swap a repeated anchor — move (3) aimed at the meal whose
+ *      anchor repeats across the window (live once the caller
+ *      passes the window's meals; without a window the dimension
+ *      is unscored and this move never fires).
+ * The timing and drinks dimensions have no move: their levers
+ * belong to passes that run after this guard, so a day weakest
+ * there stops here and is finished by those passes.
+ */
+function improveLayeredDay(
+  meals: PlanMeal[],
+  ctx: ComposeContext,
+  targets: NutritionTargets,
+  judge: DayJudgeContext,
+  windowMeals?: readonly (readonly PlanMeal[])[],
+): void {
+  const isFoodMain = (m: PlanMeal): boolean =>
+    m.meal !== "snack" && m.dishes.length === 0 && m.suggestions.length > 0;
+  if (!meals.some(isFoodMain)) return;
+  const qctx: PlanQualityContext = {
+    ...qualityContextOf(judge),
+    window: windowMeals ?? null,
+  };
+  const measure = () => planQualityOf(meals, targets, qctx);
+  const aim = judge.perMealProteinAimG;
+
+  const snapshot = () =>
+    meals.map((m) => ({
+      dishes: [...m.dishes],
+      suggestions: m.suggestions.map((s) => ({ ...s })),
+    }));
+  const restore = (snap: ReturnType<typeof snapshot>) => {
+    meals.forEach((m, i) => {
+      m.dishes = snap[i]!.dishes;
+      m.suggestions = snap[i]!.suggestions;
+    });
+  };
+  interface HardState {
+    floors: { vegG: number; fruitG: number; milkCurdG: number };
+    proteinG: number;
+    dominanceG: number;
+  }
+  const hardState = (): HardState => ({
+    floors: floorTotalsOf(meals, judge.byFoodId, judge.dishById),
+    proteinG: dayProteinOf(meals),
+    dominanceG: maxSingleFoodProteinG(meals, judge.byFoodId, judge.dishById),
+  });
+  const hardLinesHold = (before: HardState): boolean => {
+    const after = hardState();
+    if (after.floors.vegG < Math.min(before.floors.vegG, FLOOR_VEGETABLES_G) - 1e-9) return false;
+    if (after.floors.fruitG < Math.min(before.floors.fruitG, FLOOR_FRUIT_G) - 1e-9) return false;
+    if (after.floors.milkCurdG < Math.min(before.floors.milkCurdG, FLOOR_MILK_CURD_G) - 1e-9) {
+      return false;
+    }
+    if (after.proteinG < Math.min(before.proteinG, DAY_PROTEIN_MIN * targets.proteinG) - 1e-9) {
+      return false;
+    }
+    if (
+      after.dominanceG >
+      Math.max(before.dominanceG, MAX_SINGLE_FOOD_PROTEIN_SHARE * targets.proteinG) + 1e-9
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  /* Move (1): re-dose a flexible layer. Shrink spends down the
+   * day's energy excess on the largest base/finishing items; grow
+   * spends the deficit on the largest base, inside its cap. */
+  const moveRedose = (shrink: boolean): boolean => {
+    const excessKcal = Math.abs(dayKcalOf(meals) - targets.kcal);
+    if (excessKcal <= 0) return false;
+    const candidates: { meal: PlanMeal; idx: number; kcal: number }[] = [];
+    for (const meal of meals) {
+      if (!isFoodMain(meal)) continue;
+      meal.suggestions.forEach((s, idx) => {
+        if (s.layer === "base" || s.layer === "finishing") {
+          candidates.push({ meal, idx, kcal: s.nutrients.kcal });
+        }
+      });
+    }
+    candidates.sort((a, b) => b.kcal - a.kcal);
+    for (const { meal, idx } of candidates.slice(0, 3)) {
+      const s = meal.suggestions[idx]!;
+      const food = judge.byFoodId.get(s.foodId);
+      if (!food || food.per100g.kcal <= 0) continue;
+      const floorG = s.layer === "base" ? 40 : 15;
+      let grams = s.grams;
+      if (shrink) {
+        while (grams - 5 >= floorG && ((s.grams - grams) / 100) * food.per100g.kcal < excessKcal) {
+          grams -= 5;
+        }
+        if (grams === s.grams) continue;
+      } else {
+        const capG =
+          s.layer === "base"
+            ? groupOf(food) === "cereals_grains"
+              ? CAP_GRAIN_DRY_G
+              : CAP_UNCLASSIFIED_BASE_G
+            : s.grams;
+        if (capG <= s.grams) continue;
+        while (grams + 5 <= capG && ((grams - s.grams) / 100) * food.per100g.kcal < excessKcal) {
+          grams += 5;
+        }
+        if (grams === s.grams) continue;
+      }
+      setPortion(meal, idx, food, grams);
+      return true;
+    }
+    return false;
+  };
+
+  /* Move (2): resize a meal's largest protein item toward the
+   * meal's aim, in 5 g steps, inside the item's cap and the day's
+   * own bounds. */
+  const moveResizeProtein = (meal: PlanMeal, direction: "up" | "down"): boolean => {
+    let bestIdx = -1;
+    let bestProtein = -1;
+    meal.suggestions.forEach((s, idx) => {
+      if (s.layer === "protein" && s.nutrients.proteinG > bestProtein) {
+        bestProtein = s.nutrients.proteinG;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx < 0) return false;
+    const s = meal.suggestions[bestIdx]!;
+    const food = judge.byFoodId.get(s.foodId);
+    if (!food || food.per100g.proteinG <= 0) return false;
+    const kind = proteinKindOf(food);
+    if (kind === null) return false;
+    let grams = s.grams;
+    if (direction === "up") {
+      const capG = proteinCapG(food, kind);
+      const gapG = aim - mealProteinServed(meal);
+      if (gapG <= 0) return false;
+      while (
+        grams + 5 <= capG &&
+        ((grams - s.grams) / 100) * food.per100g.proteinG < gapG &&
+        dayKcalOf(meals) + (5 / 100) * food.per100g.kcal <= targets.kcal * 1.05
+      ) {
+        grams += 5;
+      }
+    } else {
+      const overG = mealProteinServed(meal) - aim;
+      if (overG <= 0) return false;
+      while (
+        grams - 5 >= 15 &&
+        ((s.grams - grams) / 100) * food.per100g.proteinG < overG &&
+        dayProteinOf(meals) - (5 / 100) * food.per100g.proteinG >=
+          DAY_PROTEIN_MIN * targets.proteinG &&
+        dayKcalOf(meals) - (5 / 100) * food.per100g.kcal >= targets.kcal * 0.95
+      ) {
+        grams -= 5;
+      }
+    }
+    if (grams === s.grams) return false;
+    setPortion(meal, bestIdx, food, grams);
+    return true;
+  };
+
+  /* Move (3): re-pick a meal's protein layer. The layer is rebuilt
+   * by the composer's own loop shape (distinct kinds first, sized
+   * toward the protein still owed, inside the group caps and the
+   * layer's energy share), with the candidate scan rotated to
+   * start after the layer's current first food and capped at the
+   * first eight eligible candidates per slot — so the re-pick
+   * genuinely moves on instead of re-choosing the same layer. */
+  const moveRepickProtein = (meal: PlanMeal): boolean => {
+    const oldLayer = meal.suggestions.filter((s) => s.layer === "protein");
+    if (oldLayer.length === 0) return false;
+    const incidentalG = meal.suggestions
+      .filter((s) => s.layer !== "protein")
+      .reduce((a, s) => a + s.nutrients.proteinG, 0);
+    let proteinLeft = ctx.lowProteinDensity
+      ? Math.max(8, meal.proteinG - incidentalG)
+      : meal.proteinG;
+    const startIdx = Math.max(
+      0,
+      ctx.ordered.findIndex((f) => f.id === oldLayer[0]!.foodId),
+    );
+    const rotated: Food[] = [];
+    for (let i = 1; i <= ctx.ordered.length; i++) {
+      rotated.push(ctx.ordered[(startIdx + i) % ctx.ordered.length]!);
+    }
+    const insertAt = meal.suggestions.findIndex((s) => s.layer === "protein");
+    meal.suggestions = meal.suggestions.filter((s) => s.layer !== "protein");
+    const rebuilt: PlanSuggestion[] = [];
+    const inMeal = new Set(meal.suggestions.map((s) => s.foodId));
+    const kindsUsed = new Set<ProteinKind>();
+    let proteinKcal = 0;
+    let placed = 0;
+    for (
+      let slot = 0;
+      slot < MAX_PROTEIN_ITEMS_PER_MEAL && proteinLeft > PROTEIN_CLOSE_ENOUGH_G;
+      slot++
+    ) {
+      const eligible: { food: Food; kind: ProteinKind; score: number }[] = [];
+      for (const food of rotated) {
+        if (inMeal.has(food.id)) continue;
+        const kind = proteinKindOf(food);
+        if (kind === null) continue;
+        eligible.push({
+          food,
+          kind,
+          score:
+            (ctx.used.has(food.id) ? 4 : 0) +
+            (ctx.windowAnchorFoodIds.has(food.id) ? 2 : 0) +
+            (kindsUsed.has(kind) ? 2 : 0) +
+            (isEggPart(food) ? 1 : 0),
+        });
+        if (eligible.length >= LAYERED_GUARD_CANDIDATES * 4) break;
+      }
+      const best = eligible
+        .slice(0, LAYERED_GUARD_CANDIDATES)
+        .reduce<{ food: Food; kind: ProteinKind; score: number } | null>(
+          (acc, e) => (acc === null || e.score < acc.score ? e : acc),
+          null,
+        );
+      if (!best) break;
+      let portion = sizedPortionScaled(
+        ctx,
+        best.food,
+        { proteinG: proteinLeft },
+        proteinCapG(best.food, best.kind),
+      );
+      if (
+        portion &&
+        slot > 0 &&
+        proteinKcal + portion.nutrients.kcal > PROTEIN_LAYER_MAX_MEAL_SHARE * meal.kcal
+      ) {
+        portion = sizedPortionScaled(
+          ctx,
+          best.food,
+          { kcal: PROTEIN_LAYER_MAX_MEAL_SHARE * meal.kcal - proteinKcal },
+          proteinCapG(best.food, best.kind),
+        );
+      }
+      if (portion && slot > 0 && portion.grams < 15) portion = null;
+      if (!portion) break;
+      rebuilt.push({
+        foodId: best.food.id,
+        name: best.food.name,
+        grams: portion.grams,
+        nutrients: portion.nutrients,
+        provenance: best.food.provenance,
+        layer: "protein",
+      });
+      inMeal.add(best.food.id);
+      kindsUsed.add(best.kind);
+      proteinLeft -= portion.nutrients.proteinG;
+      proteinKcal += portion.nutrients.kcal;
+      placed++;
+    }
+    if (placed > 0) {
+      /* The rebuilt layer takes the old layer's place in the
+       * meal's list — the composer's order (protein first) is
+       * part of how the plate reads. */
+      meal.suggestions.splice(insertAt < 0 ? meal.suggestions.length : insertAt, 0, ...rebuilt);
+    }
+    return placed > 0;
+  };
+
+  /* The weakest food-composed main: the one the verdict names for
+   * the dimension when it names one, else the main furthest under
+   * its protein aim. */
+  const weakestFoodMain = (verdict: ReturnType<typeof measure>): PlanMeal | null => {
+    const named = verdict.unmet.find((u) => u.meal !== undefined);
+    if (named) {
+      const meal = meals.find((m) => m.meal === named.meal && isFoodMain(m));
+      if (meal) return meal;
+    }
+    let worst: PlanMeal | null = null;
+    let worstRatio = Infinity;
+    for (const meal of meals) {
+      if (!isFoodMain(meal)) continue;
+      const ratio = aim > 0 ? mealProteinServed(meal) / aim : 1;
+      if (ratio < worstRatio) {
+        worstRatio = ratio;
+        worst = meal;
+      }
+    }
+    return worst;
+  };
+
+  /* Move (4): the meal whose anchor repeats on every window day —
+   * its top protein food served as an anchor today and present as
+   * an anchor (dish or food) on each prior day. */
+  const repeatedAnchorMeal = (): PlanMeal | null => {
+    if (!windowMeals || windowMeals.length === 0) return null;
+    const anchorIdsOf = (dayMeals: readonly PlanMeal[]): Set<string> => {
+      const ids = new Set<string>();
+      for (const m of dayMeals) {
+        if (m.meal === "snack") continue;
+        if (m.dishes.length > 0) {
+          ids.add(m.dishes[0]!.dishId);
+        } else {
+          let top: PlanSuggestion | null = null;
+          for (const s of m.suggestions) {
+            if (s.layer === "protein" && (top === null || s.nutrients.proteinG > top.nutrients.proteinG)) {
+              top = s;
+            }
+          }
+          if (top) ids.add(top.foodId);
+        }
+      }
+      return ids;
+    };
+    const priorSets = windowMeals.map(anchorIdsOf);
+    for (const meal of meals) {
+      if (!isFoodMain(meal)) continue;
+      let top: PlanSuggestion | null = null;
+      for (const s of meal.suggestions) {
+        if (s.layer === "protein" && (top === null || s.nutrients.proteinG > top.nutrients.proteinG)) {
+          top = s;
+        }
+      }
+      if (top && priorSets.every((set) => set.has(top!.foodId))) return meal;
+    }
+    return null;
+  };
+
+  const movesFor = (
+    weakest: PlanQualityDimension,
+    verdict: ReturnType<typeof measure>,
+  ): (() => boolean)[] => {
+    const weakMeal = weakestFoodMain(verdict);
+    switch (weakest) {
+      case "energy": {
+        const over = dayKcalOf(meals) > targets.kcal;
+        if (over) {
+          return [
+            ...(weakMeal && dayProteinOf(meals) > targets.proteinG
+              ? [() => moveResizeProtein(weakMeal, "down" as const)]
+              : []),
+            () => moveRedose(true),
+          ];
+        }
+        return [
+          () => moveRedose(false),
+          ...(weakMeal ? [() => moveResizeProtein(weakMeal, "up" as const)] : []),
+        ];
+      }
+      case "proteinDay": {
+        const under = dayProteinOf(meals) < targets.proteinG;
+        if (!weakMeal) return [];
+        return under
+          ? [() => moveResizeProtein(weakMeal, "up"), () => moveRepickProtein(weakMeal)]
+          : [() => moveResizeProtein(weakMeal, "down"), () => moveRedose(true)];
+      }
+      case "proteinPerMeal":
+      case "proteinSpread":
+        if (!weakMeal) return [];
+        return [
+          () =>
+            moveResizeProtein(
+              weakMeal,
+              mealProteinServed(weakMeal) < aim ? "up" : "down",
+            ),
+          () => moveRepickProtein(weakMeal),
+        ];
+      case "variety":
+      case "coverage":
+      case "fatCereal":
+      case "sodiumFibre":
+        return weakMeal
+          ? [
+              () => moveRepickProtein(weakMeal),
+              () => moveRedose(dayKcalOf(meals) > targets.kcal),
+            ]
+          : [];
+      case "window": {
+        const repeated = repeatedAnchorMeal();
+        const target = repeated ?? weakMeal;
+        return target ? [() => moveRepickProtein(target)] : [];
+      }
+      default:
+        return [];
+    }
+  };
+
+  let verdict = measure();
+  for (let attempt = 0; attempt < LAYERED_GUARD_ATTEMPTS; attempt++) {
+    if (verdict.score >= 100) return;
+    let weakest: PlanQualityDimension | null = null;
+    let weakestScore = Infinity;
+    for (const dim of PLAN_QUALITY_DIMENSIONS) {
+      const score = verdict.dimensions[dim];
+      if (score !== null && score < weakestScore) {
+        weakestScore = score;
+        weakest = dim;
+      }
+    }
+    if (weakest === null || weakestScore >= 100) return;
+    /* A full three-day anchor repeat is the window dimension at
+       its worst leg — the swap move goes first when one stands,
+       ahead of the weakest-dimension menu (the menu's own window
+       case remains for partial repeats). */
+    const fullRepeat = verdict.unmet.some(
+      (u) => u.dimension === "window" && u.measured === 3,
+    );
+    const moves = fullRepeat
+      ? [
+          ...(() => {
+            const repeated = repeatedAnchorMeal();
+            return repeated ? [() => moveRepickProtein(repeated)] : [];
+          })(),
+          ...movesFor(weakest, verdict),
+        ]
+      : movesFor(weakest, verdict);
+    if (moves.length === 0) return;
+    let improved = false;
+    for (const move of moves) {
+      const snap = snapshot();
+      const before = hardState();
+      if (!move()) {
+        restore(snap);
+        continue;
+      }
+      if (!hardLinesHold(before)) {
+        restore(snap);
+        continue;
+      }
+      const next = measure();
+      if (next.score > verdict.score + 1e-9) {
+        verdict = next;
+        improved = true;
+        break;
+      }
+      restore(snap);
+    }
+    if (!improved) return;
+  }
+}
+
 /**
  * The hard pattern post-condition (P8): every dish the plan serves
  * must suit the person's dietary pattern — re-verified here, on the
  * composed meals, against `dishPatterns` itself, not trusted from
- * the pool's construction. Returns the names of any meals whose
- * dish violates the pattern; the caller replaces those meals with
- * the layered food composition. With the pool's own gate upstream
+ * the pool's construction. Returns any meals whose dish violates
+ * the pattern; the caller replaces those meals with the layered
+ * food composition. With the pool's own gate upstream
  * this cannot fire — it exists so that "cannot fire" is a checked
  * property of every generated plan, not an assumption.
  */
@@ -4049,13 +5308,16 @@ function patternViolations(
   meals: readonly PlanMeal[],
   dishById: ReadonlyMap<string, Dish>,
   pattern: PlanPattern | null,
-): string[] {
+): PlanMeal[] {
   if (pattern === null) return [];
-  const bad: string[] = [];
+  const bad: PlanMeal[] = [];
   for (const meal of meals) {
     for (const planDish of meal.dishes) {
       const dish = dishById.get(planDish.dishId);
-      if (!dish || !dishPatterns(dish).includes(pattern)) bad.push(meal.meal);
+      if (!dish || !dishPatterns(dish).includes(pattern)) {
+        bad.push(meal);
+        break;
+      }
     }
   }
   return bad;
@@ -4093,12 +5355,42 @@ const MAX_TOPUPS_PER_MEAL = 3;
  * and stays what it is — the over-guide corner's last resort,
  * invoked through its own flag below.)
  */
+/**
+ * The top-up pools, as a predicate (method 18 extracts it from
+ * addOneTopUp so the pools are pinnable on their own): protein
+ * mode draws on the protein-bearing dairy and egg foods, the
+ * protein powders, and — when the meal carries a cereal — cooked
+ * pulses (C6, the ICMR-NIN pairing); energy mode draws on
+ * milk/curd and the nuts/seeds with coconut removed (C4: a
+ * calorie gap never buys the pool's one predominantly-saturated
+ * filler). Egg parts are excluded from both: a top-up is a food
+ * a person eats, never a separated component.
+ */
+export function topUpPoolFood(
+  food: Food,
+  proteinMode: boolean,
+  cerealPairing: boolean,
+): boolean {
+  const group = groupOf(food);
+  if (proteinMode) {
+    return (
+      ((group === "dairy" || group === "eggs") &&
+        proteinKindOf(food) !== null &&
+        !isEggPart(food)) ||
+      (cerealPairing && group === "pulses_legumes" && proteinKindOf(food) !== null) ||
+      isProteinPowder(food)
+    );
+  }
+  if (COCONUT_FOOD_IDS.has(food.id)) return false;
+  return isMilkOrCurd(food) || group === "nuts_seeds";
+}
+
 function addOneTopUp(
   ctx: ComposeContext,
   meal: PlanMeal,
   aim: { kcal?: number; proteinG?: number },
   roomKcal: number,
-  opts?: { powderScoop?: boolean; leanEnergy?: boolean },
+  opts?: { powderScoop?: boolean; leanEnergy?: boolean; cerealPairing?: boolean },
 ): boolean {
   if (roomKcal < 25) return false;
   /* A main meal never grows past ten suggestions (P12): the plate
@@ -4112,24 +5404,16 @@ function addOneTopUp(
   const proteinMode = aim.proteinG !== undefined;
   const eligibleAll = ctx.ordered.filter((food) => {
     if (inMeal.has(food.id)) return false;
-    const group = groupOf(food);
-    if (proteinMode) {
-      /* Egg parts are excluded outright: a top-up is a food a person
-         eats (a yogurt, an egg), never a separated component — the
-         P3 parts principle, held at the top-up layer too. P11: the
-         protein powders join this pool — a powder is a top-up food
-         by nature (it closes a protein gap; it is never a meal),
-         and at 0.14–0.16 g of protein per kcal it is the densest
-         honest closing the set offers. The pool's pattern gate has
-         already judged it (a vegan's pool holds no whey). */
-      return (
-        ((group === "dairy" || group === "eggs") &&
-          proteinKindOf(food) !== null &&
-          !isEggPart(food)) ||
-        isProteinPowder(food)
-      );
-    }
-    return isMilkOrCurd(food) || group === "nuts_seeds";
+    /* The pools themselves — protein mode's dairy/eggs, powders
+       and (with a cereal on the meal) pulses; energy mode's
+       milk/curd and unsaturated-leaning nuts/seeds — are
+       topUpPoolFood's, extracted above so they pin on their own.
+       P11's note stands: a powder is a top-up food by nature (it
+       closes a protein gap; it is never a meal), and at 0.14–0.16
+       g of protein per kcal it is the densest honest closing the
+       set offers; the pool's pattern gate has already judged it
+       (a vegan's pool holds no whey). */
+    return topUpPoolFood(food, proteinMode, opts?.cerealPairing === true);
   });
   /* The gap scoop (P12) is powder-only by construction: the caller
      passes the scoop's own kcal cap as roomKcal, and the protein-mode
@@ -4138,6 +5422,19 @@ function addOneTopUp(
   const density = (food: Food): number =>
     food.per100g.kcal > 0 ? food.per100g.proteinG / food.per100g.kcal : 0;
   const bestDensity = eligible.reduce((max, f) => Math.max(max, density(f)), 0);
+  /* W7 (M-273): the pairing tie-break. The roles this meal is
+     missing a partner for (pairings.ts) are computed once; a
+     candidate carrying a wanted role wins ONLY after every
+     existing key ties — density bands, used and egg-part order
+     all still decide first, so the preference can never
+     destabilise the ranked pools, it just spends a true tie on
+     the food that completes a pairing. */
+  const poolById = new Map(ctx.ordered.map((f) => [f.id, f]));
+  const mealFoods = meal.suggestions
+    .map((s) => poolById.get(s.foodId))
+    .filter((f): f is Food => f !== undefined);
+  const wants = pairingWants(mealFoods);
+  const pairScore = (food: Food): number => pairingScore(food, wants);
   const candidates = eligible.sort((a, b) => {
     if (proteinMode) {
       /* Protein-first (P6): density decides outright, not just beyond
@@ -4164,7 +5461,8 @@ function addOneTopUp(
     }
     return (
       Number(ctx.used.has(a.id)) - Number(ctx.used.has(b.id)) ||
-      Number(isEggPart(a)) - Number(isEggPart(b))
+      Number(isEggPart(a)) - Number(isEggPart(b)) ||
+      pairScore(b) - pairScore(a)
     );
   });
   /* P13: whole foods before powders — the ranked order above holds
@@ -4226,11 +5524,33 @@ function addTopUps(
   meals: PlanMeal[],
   targets: NutritionTargets,
   skipEnergyTopUps = false,
+  dayJudge?: DayJudgeContext,
 ): void {
   const mains = meals.filter((m) => m.meal !== "snack");
   const topUpCount = (m: PlanMeal) => m.suggestions.filter((s) => s.layer === "topup").length;
   const byDeficit = (key: (m: PlanMeal) => number) =>
     mains.filter((m) => topUpCount(m) < MAX_TOPUPS_PER_MEAL).sort((a, b) => key(b) - key(a));
+
+  /* Method 18 (C6): whether a meal carries a cereal — in a dish's
+     lines (the rice in the curry plate, the wheat in the bread)
+     or among its own suggestions — which is what admits a cooked
+     pulse to that meal's protein top-ups (the ICMR-NIN pairing).
+     Read from the dish and food records, never from names. */
+  const mealCarriesCereal = (meal: PlanMeal): boolean => {
+    if (!dayJudge) return false;
+    for (const planDish of meal.dishes) {
+      const dish = dayJudge.dishById.get(planDish.dishId);
+      if (!dish) continue;
+      for (const line of dish.lines) {
+        const food = dayJudge.byFoodId.get(line.foodId);
+        if (food && groupOf(food) === "cereals_grains") return true;
+      }
+    }
+    return meal.suggestions.some((s) => {
+      const food = dayJudge.byFoodId.get(s.foodId);
+      return food !== undefined && groupOf(food) === "cereals_grains";
+    });
+  };
 
   /* Protein top-ups may spend the day up to its note band (+5%) —
      the same tolerance the day's energy is judged at — and no
@@ -4249,7 +5569,11 @@ function addTopUps(
     );
     let added = false;
     for (const meal of ordered) {
-      if (addOneTopUp(ctx, meal, { proteinG: gap }, room)) {
+      if (
+        addOneTopUp(ctx, meal, { proteinG: gap }, room, {
+          cerealPairing: mealCarriesCereal(meal),
+        })
+      ) {
         added = true;
         break;
       }
@@ -4344,6 +5668,78 @@ function addTopUps(
   }
 }
 
+/* --------------------- method 18: the pre-sleep serving --------------------- */
+
+/** The pre-sleep serving closes at most this much protein — the
+ *  studied pre-sleep dose (Trommelen & van Loon 2016: ~40 g). */
+const PRE_SLEEP_PROTEIN_CAP_G = 40;
+/** Below this remaining gap the occasion keeps the small snack it
+ *  was composed as — a closing serving exists to close a gap, not
+ *  to decorate a day that already landed its protein. */
+const PRE_SLEEP_MIN_GAP_G = 5;
+
+/**
+ * The pre-sleep pass (method 18): on gain and recomp days the
+ * plan carries a third snack occasion, seated inside the last
+ * two hours before bed (see dayTimelineFor) — the one deliberate
+ * exception to the Caretaker's last-meal rule, for the two goals
+ * the pre-sleep protein evidence serves (Trommelen & van Loon
+ * 2016; Areta 2013). When the composed day still runs short of
+ * its protein guide by a real margin, this pass replaces the
+ * occasion's composed snack with ONE slow-protein dairy serving —
+ * curd, Greek yogurt, paneer, milk: the casein-bearing foods the
+ * overnight-synthesis studies feed — sized to the remaining gap,
+ * capped at the studied dose, and held inside the day's energy
+ * note band (the replaced snack's own energy frees up first).
+ * When the gap is already closed, or no dairy serving the pool
+ * allows can carry it honestly, the occasion keeps its composed
+ * snack and no reason is emitted — the exception is spent only
+ * where it earns its place. Returns the reason to record, or
+ * null. Runs before the overshoot trim, so a day the serving
+ * would push over its protein ceiling is still trimmed back by
+ * the ceiling's own pass.
+ */
+function fillPreSleepOccasion(
+  ctx: ComposeContext,
+  meals: PlanMeal[],
+  targets: NutritionTargets,
+): PlanReason | null {
+  const meal = meals.find((m) => m.meal === "snack" && m.occasion === "pre_sleep");
+  if (!meal) return null;
+  const gap = targets.proteinG - dayProteinOf(meals);
+  if (gap < PRE_SLEEP_MIN_GAP_G) return null;
+  const servedKcal =
+    meal.dishes.reduce((a, d) => a + d.nutrients.kcal, 0) +
+    meal.suggestions.reduce((a, s) => a + s.nutrients.kcal, 0);
+  const room = (1 + ENERGY_NOTE_BAND) * targets.kcal - (dayKcalOf(meals) - servedKcal);
+  if (room < 25) return null;
+  const density = (food: Food): number =>
+    food.per100g.kcal > 0 ? food.per100g.proteinG / food.per100g.kcal : 0;
+  const candidates = ctx.ordered
+    .filter(
+      (food) =>
+        groupOf(food) === "dairy" && proteinKindOf(food) === "dairy" && !isProteinPowder(food),
+    )
+    .sort(
+      (a, b) =>
+        Number(ctx.used.has(a.id)) - Number(ctx.used.has(b.id)) || density(b) - density(a),
+    );
+  for (const food of candidates) {
+    const cap = proteinCapG(food, "dairy");
+    let portion = sizedPortion(food, { proteinG: Math.min(gap, PRE_SLEEP_PROTEIN_CAP_G) }, cap);
+    if (portion && portion.nutrients.kcal > room) {
+      portion = sizedPortion(food, { kcal: room }, cap);
+    }
+    if (!portion || portion.nutrients.proteinG < 3) continue;
+    meal.dishes = [];
+    meal.suggestions = [recordSuggestion(ctx, food, portion, "topup")];
+    meal.note = null;
+    if ("noteReason" in meal) meal.noteReason = null;
+    return { kind: "pre-sleep-protein", proteinG: round1(portion.nutrients.proteinG) };
+  }
+  return null;
+}
+
 /* ------------------------------ P11 day start ----------------------------- */
 
 /** One glass of water: 250 ml — the measure the whole app uses
@@ -4430,6 +5826,10 @@ const DINNER_BEFORE_BED_MINUTES = 150;
 const LAST_EATING_BEFORE_BED_MINUTES = 120;
 /** The wind-down sits this long before bed. */
 const WIND_DOWN_BEFORE_BED_MINUTES = 45;
+/** The pre-sleep occasion's seat (method 18): this long before
+ *  bed — inside the last two hours the Caretaker otherwise keeps
+ *  clear of food, deliberately, on gain and recomp days only. */
+const PRE_SLEEP_BEFORE_BED_MINUTES = 30;
 
 /**
  * Validate the caller's clock anchor: the person's usual wake and
@@ -4493,6 +5893,17 @@ const MEAL_TIMELINE_LABEL: Record<Exclude<Meal, "snack">, string> = {
  * takes the breakfast→lunch gap instead, when that gap can hold
  * it by the same 90-minute rule; the widest-gap placement above
  * is the default and the fallback, unchanged.
+ *
+ * Method 18: the snack is up to three occasions, each seated in
+ * turn (see the placement block): the mid-morning occasion in
+ * the breakfast→lunch gap or the morning's widest holding
+ * segment; the evening occasion by the widest-gap rule, or —
+ * under "morning" — sharing the breakfast→lunch gap at its third
+ * points when the gap holds two, or — under "before_training" —
+ * 90 minutes before dinner in the early-evening window; and the
+ * pre-sleep occasion (gain and recomp days) by the clock at
+ * bed − 30 minutes, flagged on its face. Occasion labels state
+ * the occasion, not a position guess.
  */
 function dayTimelineFor(
   meals: readonly PlanMeal[],
@@ -4525,63 +5936,211 @@ function dayTimelineFor(
     times.set(mains[0]!, wake + round5Min(awake * 0.45));
   }
 
-  let snackAt: number | null = null;
-  if (present.has("snack")) {
-    const eating = mains.map((m) => times.get(m)!).sort((a, b) => a - b);
-    interface Segment {
-      from: number;
-      to: number;
-      /** Both ends are eating items (or the day's own bounds). */
-      length: number;
+  /* The snack occasions (method 18; P12/P14 before it). Each
+     occasion is placed in turn against the eating items placed so
+     far — mains first, then the occasions in day order — inside
+     segments bounded by the day's own anchors, under the same
+     rules the single snack always kept: a segment holds an
+     occasion when its midpoint keeps the 90-minute eating gap
+     from both neighbours; the widest holding segment wins; if
+     none qualifies (a window at the span's floor with every main
+     placed), the widest segment overall takes it — the spacing
+     assertion in the verification matrix judges the result, so a
+     construction miss would surface, not ship. The pre-sleep
+     occasion is the one exception: it is seated by the clock, not
+     by segments (below). A snack meal with no occasion — a
+     pre-method-18 shape, reachable only from a hand-built meal
+     list — is placed by the classic single-snack rule. */
+  interface Segment {
+    from: number;
+    to: number;
+    /** Both ends are eating items (or the day's own bounds). */
+    length: number;
+  }
+  const segmentsOf = (eating: readonly number[]): Segment[] => {
+    if (eating.length === 0) return [];
+    const out: Segment[] = [
+      {
+        from: wake + BREAKFAST_AFTER_WAKE_MINUTES,
+        to: eating[0]!,
+        length: eating[0]! - (wake + BREAKFAST_AFTER_WAKE_MINUTES),
+      },
+    ];
+    for (let i = 0; i + 1 < eating.length; i++) {
+      out.push({ from: eating[i]!, to: eating[i + 1]!, length: eating[i + 1]! - eating[i]! });
     }
-    const segments: Segment[] = [];
-    if (eating.length > 0) {
-      segments.push({ from: wake + BREAKFAST_AFTER_WAKE_MINUTES, to: eating[0]!, length: eating[0]! - (wake + BREAKFAST_AFTER_WAKE_MINUTES) });
-      for (let i = 0; i + 1 < eating.length; i++) {
-        segments.push({ from: eating[i]!, to: eating[i + 1]!, length: eating[i + 1]! - eating[i]! });
-      }
-      segments.push({
-        from: eating[eating.length - 1]!,
-        to: bed - LAST_EATING_BEFORE_BED_MINUTES,
-        length: bed - LAST_EATING_BEFORE_BED_MINUTES - eating[eating.length - 1]!,
-      });
-    }
-    /* A segment holds the snack when its midpoint keeps the
-       eating gap from both neighbours. The widest such segment
-       wins; if none qualifies (a window at the span's floor with
-       every main placed), the widest segment overall takes it —
-       the spacing assertion in the verification matrix judges the
-       result, so a construction miss would surface, not ship. */
-    const holds = (s: Segment): boolean => {
-      const mid = (s.from + s.to) / 2;
-      return mid - s.from >= MIN_EATING_GAP_MINUTES && s.to - mid >= MIN_EATING_GAP_MINUTES;
-    };
-    const widest = (list: Segment[]): Segment | null =>
-      list.reduce<Segment | null>(
-        (best, s) => (best === null || s.length > best.length ? s : best),
-        null,
-      );
-    /* P14: the person's snack-placement preference. "morning"
-       asks for the breakfast→lunch gap itself: when both meals
-       are placed and that gap holds the snack (its midpoint
-       keeps the same 90 minutes from both neighbours), the
-       snack sits there, whatever the wider gaps are doing.
-       When the gap cannot hold it — a short morning, a missing
-       breakfast or lunch — the widest-gap rule decides, exactly
-       as it does by default: the preference is honoured where
-       the day allows it and never forces a spacing the day's
-       own rules forbid. */
+    out.push({
+      from: eating[eating.length - 1]!,
+      to: bed - LAST_EATING_BEFORE_BED_MINUTES,
+      length: bed - LAST_EATING_BEFORE_BED_MINUTES - eating[eating.length - 1]!,
+    });
+    return out;
+  };
+  const holds = (s: Segment): boolean => {
+    const mid = (s.from + s.to) / 2;
+    return mid - s.from >= MIN_EATING_GAP_MINUTES && s.to - mid >= MIN_EATING_GAP_MINUTES;
+  };
+  const widest = (list: Segment[]): Segment | null =>
+    list.reduce<Segment | null>((best, s) => (best === null || s.length > best.length ? s : best), null);
+  const midpointOf = (s: Segment): number => round5Min((s.from + s.to) / 2);
+
+  const snackMeals = meals.filter((m) => m.meal === "snack");
+  const placedEating: number[] = mains.map((m) => times.get(m)!).sort((a, b) => a - b);
+  const snackItems: { at: number; item: PlanTimelineItem }[] = [];
+  const placeSnackItem = (
+    at: number,
+    occasion: SnackOccasion | undefined,
+    label: string,
+    preSleep = false,
+  ): void => {
+    snackItems.push({
+      at,
+      item: {
+        kind: "meal",
+        meal: "snack",
+        ...(occasion ? { occasion } : {}),
+        ...(preSleep ? { preSleep: true } : {}),
+        time: anchor ? minutesToClock(at) : null,
+        label,
+      },
+    });
+  };
+  /** Place one occasion by the segment rules, honouring the
+   *  placement preference for the occasion it governs. Returns
+   *  the seated time, or null when the day has no segment at all
+   *  (a snack-only day — the occasion then takes a nominal seat
+   *  from the caller). */
+  const placeBySegments = (
+    occasion: SnackOccasion | undefined,
+  ): number | null => {
+    const segments = segmentsOf(placedEating);
+    if (segments.length === 0) return null;
     let chosen: Segment | null = null;
-    if (snackPlacement === "morning" && times.has("breakfast") && times.has("lunch")) {
-      const gap: Segment = {
-        from: times.get("breakfast")!,
-        to: times.get("lunch")!,
-        length: times.get("lunch")! - times.get("breakfast")!,
-      };
-      if (holds(gap)) chosen = gap;
+    if (occasion === "mid_morning") {
+      /* The mid-morning occasion's home is the breakfast→lunch
+         gap: it sits there whenever that gap holds it; otherwise
+         the widest holding segment that ENDS by lunch (the
+         morning half of the day), and only then any segment. */
+      if (times.has("breakfast") && times.has("lunch")) {
+        const gap: Segment = {
+          from: times.get("breakfast")!,
+          to: times.get("lunch")!,
+          length: times.get("lunch")! - times.get("breakfast")!,
+        };
+        if (holds(gap)) chosen = gap;
+      }
+      if (!chosen && times.has("lunch")) {
+        const morning = segments.filter((s) => s.to <= times.get("lunch")!);
+        chosen = widest(morning.filter(holds)) ?? widest(morning);
+      }
+      chosen ??= widest(segments.filter(holds)) ?? widest(segments);
+    } else if (occasion === "evening" && snackPlacement === "before_training") {
+      /* "Before training": the evening occasion seated ahead of
+         the day's movement. Bloom's Day Arc models movement as
+         the walk after the largest meal and a daily movement
+         target — there is no session clock anywhere in the
+         product to tie a feed to — so the occasion takes the
+         early-evening seat the field's plans feed from ahead of
+         evening movement (the ISSN pre-exercise window, read
+         against the day's last main): 90 minutes before dinner,
+         the eating gap to dinner kept exactly, when the stretch
+         since the previous eating item also keeps the gap; the
+         segment's midpoint when it cannot; the widest-gap rule
+         when there is no dinner to precede. */
+      if (times.has("dinner")) {
+        const dinner = times.get("dinner")!;
+        const seg = segments.find((s) => s.to === dinner);
+        const seat = dinner - MIN_EATING_GAP_MINUTES;
+        if (seg && seat - seg.from >= MIN_EATING_GAP_MINUTES) {
+          chosen = { from: seat, to: seat, length: 0 };
+          placedEating.push(seat);
+          placedEating.sort((a, b) => a - b);
+          return seat;
+        }
+        if (seg && holds(seg)) chosen = seg;
+      }
+      chosen ??= widest(segments.filter(holds)) ?? widest(segments);
+    } else {
+      /* The evening occasion under the default rule, the legacy
+         single snack, and the evening half of the "morning"
+         preference (its first occasion is seated by the joint
+         rule below when both occasions share the morning gap). */
+      chosen = widest(segments.filter(holds)) ?? widest(segments);
     }
-    chosen ??= widest(segments.filter(holds)) ?? widest(segments);
-    if (chosen) snackAt = round5Min((chosen.from + chosen.to) / 2);
+    if (!chosen) return null;
+    const at = midpointOf(chosen);
+    placedEating.push(at);
+    placedEating.sort((a, b) => a - b);
+    return at;
+  };
+
+  const hasOccasion = (o: SnackOccasion): boolean =>
+    snackMeals.some((m) => m.occasion === o);
+  const legacySnack = snackMeals.some((m) => m.occasion === undefined);
+
+  /* P14, method 18: the "morning" preference with BOTH occasions
+     present seats them together in the breakfast→lunch gap at its
+     third points, when the gap can hold two by the same spacing
+     (each third at least the eating gap); otherwise each occasion
+     falls to its own rule — the mid-morning occasion still
+     prefers that gap, the evening occasion the widest gap. */
+  let morningPairSeated = false;
+  if (
+    snackPlacement === "morning" &&
+    hasOccasion("mid_morning") &&
+    hasOccasion("evening") &&
+    times.has("breakfast") &&
+    times.has("lunch")
+  ) {
+    const from = times.get("breakfast")!;
+    const to = times.get("lunch")!;
+    if ((to - from) / 3 >= MIN_EATING_GAP_MINUTES) {
+      const first = round5Min(from + (to - from) / 3);
+      const second = round5Min(from + (2 * (to - from)) / 3);
+      placeSnackItem(first, "mid_morning", "Mid-morning snack");
+      placeSnackItem(second, "evening", snackLabelAt(second));
+      placedEating.push(first, second);
+      placedEating.sort((a, b) => a - b);
+      morningPairSeated = true;
+    }
+  }
+  if (!morningPairSeated) {
+    if (legacySnack) {
+      /* P14: the classic preference — "morning" asks for the
+         breakfast→lunch gap itself when it can hold the snack. */
+      let at: number | null = null;
+      if (snackPlacement === "morning" && times.has("breakfast") && times.has("lunch")) {
+        const gap: Segment = {
+          from: times.get("breakfast")!,
+          to: times.get("lunch")!,
+          length: times.get("lunch")! - times.get("breakfast")!,
+        };
+        if (holds(gap)) {
+          at = midpointOf(gap);
+          placedEating.push(at);
+          placedEating.sort((a, b) => a - b);
+        }
+      }
+      at ??= placeBySegments(undefined);
+      if (at !== null) placeSnackItem(at, undefined, snackLabelAt(at));
+    }
+    if (hasOccasion("mid_morning")) {
+      const at = placeBySegments("mid_morning") ?? wake + round5Min(awake * 0.3);
+      placeSnackItem(at, "mid_morning", "Mid-morning snack");
+    }
+    if (hasOccasion("evening")) {
+      const at = placeBySegments("evening") ?? wake + round5Min(awake * 0.7);
+      placeSnackItem(at, "evening", snackLabelAt(at));
+    }
+  }
+  if (hasOccasion("pre_sleep")) {
+    /* The pre-sleep occasion is seated by the clock, not by
+       segments: bed minus half an hour — after the wind-down
+       begins, inside the window the Caretaker otherwise keeps
+       clear of food. That is the deliberate exception, and the
+       item says so on its face (preSleep), so the Day Arc can
+       keep its last-meal judgement on the day's regular meals. */
+    placeSnackItem(bed - PRE_SLEEP_BEFORE_BED_MINUTES, "pre_sleep", "Before bed", true);
   }
 
   const items: { at: number; item: PlanTimelineItem }[] = [];
@@ -4594,12 +6153,7 @@ function dayTimelineFor(
       item: { kind: "meal", meal, time: clock(at), label: MEAL_TIMELINE_LABEL[meal] },
     });
   }
-  if (snackAt !== null) {
-    items.push({
-      at: snackAt,
-      item: { kind: "meal", meal: "snack", time: clock(snackAt), label: snackLabelAt(snackAt) },
-    });
-  }
+  items.push(...snackItems);
   const windDownAt = bed - WIND_DOWN_BEFORE_BED_MINUTES;
   items.push({ at: windDownAt, item: { kind: "wind_down", time: clock(windDownAt), label: "Wind down" } });
   items.push({ at: bed, item: { kind: "sleep", time: clock(bed), label: "Bedtime" } });
@@ -4639,6 +6193,14 @@ export interface PlanGenerationInput {
    *  and for the portions it serves, against the portions actually
    *  logged. Absent, those two signals simply do not speak. */
   storedPlan?: DailyPlan | null;
+  /** The prior days' plans, newest first, at most two (method 21,
+   *  W9): the window the plan-quality judge scores repetition
+   *  against, and the wider record the skip and swap learning
+   *  reads. Callers pass the stored plan first when they hold it
+   *  there too — the readers deduplicate by day. Absent, the
+   *  window dimension stays unscored and the learning reads the
+   *  stored plan alone, exactly as before method 21. */
+  recentPlans?: readonly DailyPlan[];
   /** A user-confirmed target adjustment in kcal (P7, see
    *  targetAdjustment.ts): applied to the resolved energy target
    *  AFTER the engine and the fallback have spoken, before the
@@ -4653,14 +6215,6 @@ export interface PlanGenerationInput {
    *  pool is exactly what it was before modes existed. Like the
    *  recent log, modes shape selection only — never the targets. */
   activeModes?: readonly ModeId[];
-  /** The day's water target in ml from the FALLBACK targets' source
-   *  (the Trackers body profile — `bodyTargets().waterMl`), consulted
-   *  when the plan's targets come from that fallback. When the gated
-   *  Assessment path speaks, its own outcome carries the figure and
-   *  outranks this one: the plan's hydration always comes from the
-   *  same source as its targets. Absent or invalid, the plan still
-   *  opens with its morning glass; it simply carries no schedule. */
-  waterMl?: number | null;
   /** The person's usual wake and bed times ("HH:MM") from their
    *  own sleep log (P12) — the median window the trackers compute
    *  from their logged nights. When both are present and span a
@@ -4823,13 +6377,34 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
     ? MEALS.filter((meal) => meal === "snack" || statedSlots.includes(meal))
     : statedSlots;
   const structureReasons: PlanReason[] = [];
-  if (snackAdded && profile.dietary.mealsPerDay !== null) {
-    structureReasons.push({ kind: "snack-added", mealsPerDay: profile.dietary.mealsPerDay });
-  }
   /* P10: the stated hunger pattern tilts the split toward the hungry
      part of the day — shares move, totals never do. */
-  const splits = splitTargets(targets, slots, profile.behavioural.hungerPattern);
+  const goalProfile = goalProfileOf(goal);
+  /* Method 18: the snack slot's split becomes its occasions —
+     mid-morning and evening on every snack day, plus the pre-sleep
+     occasion on gain and recomp days (see expandSnackOccasionSplits
+     and the pre-sleep pass below). */
+  const splits = expandSnackOccasionSplits(
+    splitTargets(targets, slots, profile.behavioural.hungerPattern),
+    goalProfile === "gain" || goalProfile === "recomp",
+  );
+  if (snackAdded && profile.dietary.mealsPerDay !== null) {
+    /* Method 18: the sittings count is the day's real meal count —
+       the stated mains plus the snack's occasions (splits.length),
+       not the one-snack arithmetic of the old shape. */
+    structureReasons.push({
+      kind: "snack-added",
+      mealsPerDay: profile.dietary.mealsPerDay,
+      sittings: splits.length,
+    });
+  }
   const pool = eligiblePool(profile, input.foods);
+  /* Method 21 (W9 §3.1): the stated dislikes that match no food
+     name are named — in the order the person stated them, at most
+     three — instead of silently doing nothing. */
+  const dislikeReasons: PlanReason[] = unmatchedDislikeTerms(profile, input.foods)
+    .slice(0, 3)
+    .map((term) => ({ kind: "dislike-unmatched" as const, term }));
 
   /* P6+P7: the log-adaptive bias. The recent logged days are judged
      against the targets just resolved — the targets themselves are
@@ -4841,9 +6416,25 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
   const learning: PlanLearning | null = input.recentLog
     ? planLearningFor(input.recentLog, input.day, targets, {
         storedPlan: input.storedPlan ?? null,
+        ...(input.recentPlans ? { recentPlans: input.recentPlans } : {}),
         sex: profile.sex === "unspecified" ? null : profile.sex,
       })
     : null;
+  /* Method 21 (W9): the window this day is judged against — the
+   *  prior days' plans, completed days only (a same-day stored
+   *  plan is this day's own earlier draft, not a prior day), at
+   *  most two, newest first. The stored plan leads when the
+   *  caller holds the window there; duplicates by day collapse. */
+  const windowPlans: DailyPlan[] = [];
+  {
+    const seenDays = new Set<string>();
+    for (const plan of [input.storedPlan, ...(input.recentPlans ?? [])]) {
+      if (!plan || plan.day >= input.day || seenDays.has(plan.day)) continue;
+      seenDays.add(plan.day);
+      windowPlans.push(plan);
+      if (windowPlans.length >= 2) break;
+    }
+  }
   const adaptation = learning?.adaptation ?? null;
 
   /* Compose the day (P2): the pool in the day's rotation order, layered
@@ -4872,6 +6463,42 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
     proteinFirst: adaptation?.proteinShortfall ?? false,
     lowProteinDensity: targets.proteinG / targets.kcal < 0.055,
     cravingKinds: profile.behavioural.cravingKinds,
+    /* W9 E3: the mature portion scales — a signal acts at ≥ 3 logs
+       (the display bar stays ≥ 2); the ratio is clamped to
+       [0.6, 1.4] here, the one place the clamp lives. */
+    portionScale: (() => {
+      const map = new Map<string, number>();
+      if (learning) {
+        for (const signal of learning.portionSignals) {
+          if (signal.logs < 3 || !(signal.plannedGrams > 0)) continue;
+          map.set(
+            signal.foodId,
+            Math.min(1.4, Math.max(0.6, signal.typicalGrams / signal.plannedGrams)),
+          );
+        }
+      }
+      return map;
+    })(),
+    portionApplied: new Set<string>(),
+    windowAnchorFoodIds: (() => {
+      const ids = new Set<string>();
+      for (const priorPlan of windowPlans) {
+        for (const meal of priorPlan.meals) {
+          if (meal.meal === "snack") continue;
+          let top: PlanSuggestion | null = null;
+          for (const s of meal.suggestions) {
+            if (
+              s.layer === "protein" &&
+              (top === null || s.nutrients.proteinG > top.nutrients.proteinG)
+            ) {
+              top = s;
+            }
+          }
+          if (top) ids.add(top.foodId);
+        }
+      }
+      return ids;
+    })(),
   };
   const mainCount = splits.filter((s) => s.meal !== "snack").length;
   const hasSnack = splits.some((s) => s.meal === "snack");
@@ -4925,25 +6552,65 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
     learning &&
     (learning.favouredDishes.length > 0 ||
       learning.deprioritisedDishes.length > 0 ||
+      learning.swappedInDishes.length > 0 ||
+      learning.swappedAwayDishes.length > 0 ||
       microRich.size > 0)
       ? {
-          favoured: new Set(learning.favouredDishes.map((d) => d.dishId)),
+          /* Method 21 (W9 E2): a swapped-in dish joins the favoured
+             pull at once — the swap is the person's own stated
+             preference, worth one log's weight in the bias (the
+             favoured-dishes reason still counts logs only). */
+          favoured: new Set([
+            ...learning.favouredDishes.map((d) => d.dishId),
+            ...learning.swappedInDishes.map((d) => d.dishId),
+          ]),
           microRich,
-          deprioritised: new Set(learning.deprioritisedDishes.map((d) => d.dishId)),
+          deprioritised: new Set(
+            learning.deprioritisedDishes
+              .filter((d) => d.timesShown < 2)
+              .map((d) => d.dishId),
+          ),
+          /* Method 21 (W9 E1/E2): the repeat skips and the
+             swapped-away sit one group further back. */
+          deprioritisedStrong: new Set([
+            ...learning.deprioritisedDishes
+              .filter((d) => d.timesShown >= 2)
+              .map((d) => d.dishId),
+            ...learning.swappedAwayDishes.map((d) => d.dishId),
+          ]),
         }
       : undefined;
   const dishOrdered = dishData
     ? orderByDishBias(orderDishesForDay(dishData.candidates, input.day), dishBias)
     : [];
+  /* W9 E3b: the dishes whose logged portion runs consistently
+     small on a mature signal (≥ 3 logs, ≥ 25% under the served
+     servings) — their picks start one quarter-step down. A
+     consistently LARGE logged portion moves nothing: the plan
+     never inflates a serving on the log's say-so. */
+  const dishPortionDown = new Set<string>(
+    learning
+      ? learning.dishPortionSignals
+          .filter((s) => s.logs >= 3 && s.typicalServings < s.plannedServings)
+          .map((s) => s.dishId)
+      : [],
+  );
   /* P8: the dishes the previous plan served, by slot — read from
    *  the stored plan whenever it names an earlier day (the same
    *  guard the learning pass puts on its stored-plan signals).
    *  A same-day stored plan is this day's own earlier draft, not
    *  yesterday: re-composing today must reproduce today's plan,
-   *  so the penalty stays silent for it. */
+   *  so the penalty stays silent for it.
+   *  Method 21 (W9 §1.4): the penalty's memory widens to the whole
+   *  window — both prior days the caller threaded in, not just
+   *  the stored plan — so an anchor served two days ago in the
+   *  same slot pays it too. The judge's window dimension caps an
+   *  anchor at 2 per 3-day window; the pick now prices the same
+   *  horizon it is judged on. The penalty itself is unchanged
+   *  (E4: a favoured dish still pays it, exactly as before). */
   const servedYesterday = new Map<Meal, Set<string>>();
-  if (input.storedPlan && input.storedPlan.day < input.day) {
-    for (const meal of input.storedPlan.meals) {
+  for (const priorPlan of windowPlans) {
+    for (const meal of priorPlan.meals) {
       if (meal.dishes.length === 0) continue;
       let slot = servedYesterday.get(meal.meal);
       if (!slot) {
@@ -4978,8 +6645,16 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
     /* M-244 (research R-2511-04): the per-meal protein aim, derived
      *  from the resolved targets on the engine's own basis. */
     perMealProteinAimG: perMealProteinAimG(targets, goalProfileOf(goal)),
+    /* W9 E3b: the mature small-portion dishes start one
+       quarter-step down in the pick. */
+    ...(dishPortionDown.size > 0 ? { portionStepDown: dishPortionDown } : {}),
   };
   const usedDishIds = new Set<string>();
+  /* Method 22 (M-289): the base families served at the day's
+     earlier main meals, in split order — the accompaniment's
+     alternation reads it so the day's second gravy plate is not
+     automatically served the first plate's base. */
+  const basesServedToday = new Set<string>();
   const meals: PlanMeal[] = splits.map((split) => {
     if (split.meal === "snack") {
       /* P13: the snack composes a real dish first — a shake, a
@@ -4987,12 +6662,19 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
          when the pool offers no snack dish at all. Until method
          12 this slot was built with an empty dish list by
          construction, which made the whole shake and protein-
-         snack shelves unservable. */
+         snack shelves unservable. Method 18: each occasion
+         composes at its own split — the used-dish set is shared,
+         so the occasions never serve the same dish twice. The
+         pre-sleep occasion composes like the others here; the
+         pre-sleep pass below then replaces its serving with the
+         slow-protein closing when the day's protein gap calls
+         for it. */
       if (dishData) {
         const dish = composeSnackDish(dishOrdered, usedDishIds, input.day, split, pickOpts);
         if (dish) {
           return {
             meal: split.meal,
+            ...(split.occasion ? { occasion: split.occasion } : {}),
             kcal: split.kcal,
             proteinG: split.proteinG,
             dishes: [dish],
@@ -5004,6 +6686,7 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
       const suggestions = composeSnack(ctx, split);
       return {
         meal: split.meal,
+        ...(split.occasion ? { occasion: split.occasion } : {}),
         kcal: split.kcal,
         proteinG: split.proteinG,
         dishes: [],
@@ -5023,8 +6706,10 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
         const dishes = [dish];
         const anchorDish = dishData.byId.get(dish.dishId);
         if (anchorDish) {
-          const base = accompanimentFor(anchorDish, split.meal, dishOrdered);
+          const base = accompanimentFor(anchorDish, split.meal, dishOrdered, basesServedToday);
           if (base) dishes.push(base);
+          const family = mealBaseFamilyOf(split.meal, dishes, dishData.byId);
+          if (family) basesServedToday.add(family);
         }
         return {
           meal: split.meal,
@@ -5058,14 +6743,43 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
   });
   const byId = new Map(pool.map((f) => [f.id, f]));
   const dishById = dishData?.byId ?? new Map<string, Dish>();
+  /* Method 18: the day guard's judging context — the composition
+     terms are measured over the pool's own food records and the
+     dish pool's records; the cereal-share term applies when the
+     Assessment's country is India, and the style ceiling relaxes
+     on loss days (see ./composition). */
+  const dayJudge: DayJudgeContext = {
+    byFoodId: byId,
+    dishById,
+    composition: { india: profile.dietary.country === "IN", loss: goalProfile === "lose" },
+    goalProfile,
+    perMealProteinAimG: perMealProteinAimG(targets, goalProfile),
+  };
   /* P8: the hard pattern post-condition — every served dish is
    *  re-verified against the person's pattern on the composed
    *  meals themselves. A violating meal (impossible by the pool's
    *  construction) is recomposed from foods rather than served. */
   for (const badMeal of patternViolations(meals, dishById, planPatternOf(profile.dietary.pattern))) {
-    const idx = meals.findIndex((m) => m.meal === badMeal);
-    const split = splits.find((s) => s.meal === badMeal);
+    /* Method 18: meals are identified by identity, not by slot
+       name — the snack slot now holds up to three meals, and a
+       name lookup would recompose the first occasion for every
+       violation. The meals array is parallel to the splits. */
+    const idx = meals.indexOf(badMeal);
+    const split = idx >= 0 ? splits[idx] : undefined;
     if (idx < 0 || !split) continue;
+    if (split.meal === "snack") {
+      const suggestions = composeSnack(ctx, split);
+      meals[idx] = {
+        meal: split.meal,
+        ...(split.occasion ? { occasion: split.occasion } : {}),
+        kcal: split.kcal,
+        proteinG: split.proteinG,
+        dishes: [],
+        suggestions,
+        ...mealNoteFields(suggestions.length === 0 ? EMPTY_MEAL_REASON : null),
+      };
+      continue;
+    }
     const { suggestions, missingLayers } = composeMainMeal(ctx, split, {
       vegTargetG,
       fruitAtBreakfast: !hasSnack,
@@ -5093,7 +6807,7 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
     ? new Map(dishData.candidates.map((c) => [c.dish.id, c]))
     : new Map<string, DishCandidate>();
   if (dishData) {
-    enforceDayBands(meals, dishOrdered, candidateById, targets, input.day, pickOpts);
+    enforceDayBands(meals, dishOrdered, candidateById, targets, input.day, pickOpts, dayJudge);
   }
   /* P3 maturity: cap the plate, close the protein gap toward the
      target, reconcile the day's energy back to its guide, then hold
@@ -5112,34 +6826,167 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
    * guide with main meals skewed far under their shares. The same
    * closing pass now completes both compositions: real foods,
    * capped portions, the pattern judged at the pool. */
-  addTopUps(ctx, meals, targets, adaptation?.energyOvershoot ?? false);
+  addTopUps(ctx, meals, targets, adaptation?.energyOvershoot ?? false, dayJudge);
   /* P8: the guard runs once more after the top-up rounds. The
    *  protein top-ups spend up to the +5% energy cap by design, and
    *  before them the dish scales often cannot move (protein sits at
    *  its floor); with the top-ups in, the scales can re-centre the
    *  day inside its bands instead of riding the cap's rounding. */
   if (dishData) {
-    enforceDayBands(meals, dishOrdered, candidateById, targets, input.day, pickOpts);
+    enforceDayBands(meals, dishOrdered, candidateById, targets, input.day, pickOpts, dayJudge);
   }
-  reconcileEnergy(meals, byId, targets, dishById);
+  reconcileEnergy(meals, byId, targets, dishById, {
+    perMealProteinAimG: perMealProteinAimG(targets, goalProfile),
+  });
+  /* Method 21 (W9 §3): the layered guard — the layered day gets
+   *  the dish path's iterate-to-the-judge discipline, in its own
+   *  currency, now that the day's energy is reconciled and before
+   *  the dominance cap and the drinks pass finish it. A no-op on
+   *  an all-dish day. The window rides along (stage 4): with the
+   *  prior days' meals in hand, the guard can also swap a
+   *  repeated anchor. */
+  improveLayeredDay(
+    meals,
+    ctx,
+    targets,
+    dayJudge,
+    windowPlans.length > 0 ? windowPlans.map((p) => p.meals) : undefined,
+  );
   applyProteinDominanceCap(meals, byId, targets.proteinG);
+  /* Method 18: the pre-sleep serving — on gain and recomp days,
+     the third snack occasion trades its composed snack for a
+     slow-protein closing when the day's protein gap calls for
+     it (see fillPreSleepOccasion). */
+  const preSleepReason = fillPreSleepOccasion(ctx, meals, targets);
   /* P11: the overshoot trim runs last among the portion passes —
      it judges the day the closing, top-up, guard, reconciliation
      and dominance passes together left, and pulls an over-band
      protein total back toward its ceiling. */
   trimProteinOvershoot(meals, byId, targets);
+  /* Method 20 (W8): the drinks pass runs after every meal pass
+     and touches no meal — the day's drink slots spend from the
+     remaining budget (the target minus the composed day) under
+     the hunger-bridge budget law, so a drink can never displace
+     the protein anchor or push the day over its guide; a slot
+     the remainder cannot afford stays empty. The post-activity
+     slot fires on the plan's own training signal, the snack
+     placement set to before_training. */
+  const drinkPass = composeDrinkSlots({
+    day: input.day,
+    goalProfile,
+    pattern: ctx.pattern,
+    remainingKcal: targets.kcal - dayKcalOf(meals),
+    trainingDay: snackPlacement === "before_training",
+    drinks: DRINK_LIBRARY,
+    foods: REFERENCE_FOODS,
+  });
   /* P11: the day's water, read from the same source as its targets —
      the gated outcome carries the figure (M-219: the gated engine is
-     the only target source, so the caller's body-profile figure is
-     only a backstop for a hand-built input). Either way the number
+     the only target source). M-267 deleted the caller-supplied
+     body-profile backstop: since M-219 a plan exists only when the
+     gated outcome speaks, so the backstop could never be reached —
+     it survived only as a second, disagreeable source. The number
      is the body engine's, computed from the person's own metrics. */
   const gatedWaterMl = input.gatedOutcome.ok ? input.gatedOutcome.targets.waterMl : null;
-  const waterTargetMl = validWaterTargetMl(gatedWaterMl ?? input.waterMl);
+  const waterTargetMl = validWaterTargetMl(gatedWaterMl);
   const dayStart = dayStartFor(waterTargetMl, meals);
   /* P12: the finished day, laid out from waking to sleep — the
      timeline schedules the meals as they stand; it is computed
      last so it describes the plan the passes actually left. */
   const timeline = dayTimelineFor(meals, dayAnchor, snackPlacement);
+  /* Method 21 (W9): the finished day is judged ONCE, here, by the
+     plan-quality judge (./composition) — the same measurement the
+     day guard accepted on — and the verdict is stored on the
+     plan. The window dimension scores when the caller threaded
+     the prior days' plans in (stage 4); without them the judge
+     leaves it null rather than failing the day for an absent
+     input. */
+  const qualityVerdict = planQualityOf(meals, targets, {
+    byFoodId: new Map(pool.map((f) => [f.id, f])),
+    dishById,
+    judge: { india: profile.dietary.country === "IN", loss: goalProfile === "lose" },
+    goalProfile,
+    perMealProteinAimG: perMealProteinAimG(targets, goalProfileOf(goal)),
+    timeline,
+    drinkAttempts: drinkPass.attempts,
+    window: windowPlans.length > 0 ? windowPlans.map((p) => p.meals) : null,
+  });
+  const quality: PlanQualityRecord = {
+    score: qualityVerdict.score,
+    dimensions: qualityVerdict.dimensions,
+    unmet: qualityVerdict.unmet,
+  };
+  /* Method 21 (W9 §3): the judge's named residuals. The
+     aim-missed reason fires ONLY in the one case the older
+     protein-over / protein-under pair cannot say: the day's
+     protein total lands on its guide while a main meal sits
+     under its per-meal aim — a distribution miss, named with the
+     measured grams. The window-repeat reason names an anchor
+     the window shows three days running (a partial repeat is a
+     score line, not a named miss). */
+  const qualityReasons: PlanReason[] = [];
+  if (
+    qualityVerdict.dimensions.proteinDay === 100 &&
+    qualityVerdict.dimensions.proteinPerMeal !== null &&
+    qualityVerdict.dimensions.proteinPerMeal < 100
+  ) {
+    const aimG = perMealProteinAimG(targets, goalProfile);
+    const missed = qualityVerdict.unmet
+      .filter((u) => u.dimension === "proteinPerMeal" && u.meal !== undefined)
+      .map((u) => ({ meal: u.meal!, proteinG: u.measured, aimG }));
+    if (missed.length > 0) {
+      qualityReasons.push({ kind: "meal-protein-aim-missed", meals: missed });
+    }
+  }
+  const windowRepeat = qualityVerdict.unmet.find(
+    (u) => u.dimension === "window" && u.measured === 3 && u.name !== undefined,
+  );
+  if (windowRepeat) {
+    qualityReasons.push({ kind: "window-repeat", name: windowRepeat.name! });
+  }
+  /* Method 21 (W9 E3): the portion applications, named with the
+     measured figures — only where a mature signal actually moved
+     a portion this plan serves. A food counts as applied when a
+     composed (non-top-up) suggestion serves it under its scale;
+     a dish counts when its stepped-down pick served it. At most
+     three are named, foods first, each list in its measured
+     order. */
+  const portionReasons: PlanReason[] = [];
+  if (learning) {
+    const servedFoodIds = new Set<string>();
+    const servedDishIds = new Set<string>();
+    for (const meal of meals) {
+      for (const s of meal.suggestions) {
+        if (s.layer !== "topup") servedFoodIds.add(s.foodId);
+      }
+      for (const d of meal.dishes) servedDishIds.add(d.dishId);
+    }
+    for (const signal of learning.portionSignals) {
+      if (portionReasons.length >= 3) break;
+      if (signal.logs < 3 || !ctx.portionApplied.has(signal.foodId)) continue;
+      if (!servedFoodIds.has(signal.foodId)) continue;
+      portionReasons.push({
+        kind: "portion-learned",
+        name: signal.name,
+        plannedGrams: signal.plannedGrams,
+        typicalGrams: signal.typicalGrams,
+      });
+    }
+    for (const signal of learning.dishPortionSignals) {
+      if (portionReasons.length >= 3) break;
+      if (signal.logs < 3 || signal.typicalServings >= signal.plannedServings) continue;
+      if (!dishPortionDown.has(signal.dishId) || !servedDishIds.has(signal.dishId)) continue;
+      const dish = dishById.get(signal.dishId);
+      if (!dish || dish.servings <= 0) continue;
+      const perServingG = dish.lines.reduce((a, l) => a + l.grams, 0) / dish.servings;
+      portionReasons.push({
+        kind: "portion-learned",
+        name: signal.name,
+        plannedGrams: Math.round(perServingG * signal.plannedServings),
+        typicalGrams: Math.round(perServingG * signal.typicalServings),
+      });
+    }
+  }
   /* The adaptation's explanations lead the reasons: they say why this
      plan leans the way it does, before the reasons judge the result.
      The P7 learning reasons follow the P6 ones — what the log taught,
@@ -5150,13 +6997,33 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
   const reasons: PlanReason[] = [
     ...(adaptation?.reasons ?? []),
     ...(learning?.reasons ?? []),
+    /* Method 21 (W9 E3): the portion applications ride with the
+       learning explanations they belong to. */
+    ...portionReasons,
     /* P10: the behavioural gates' explanations — a relaxation or a
        kitchen fallback is named before the reasons judge the result. */
     ...behaviourReasons,
+    /* Method 21 (W9 §3.1): the dislikes Bloom could not use are
+       named with the behavioural explanations. */
+    ...dislikeReasons,
     /* P11: the day-structure reason — a snack added beyond the stated
        meal count is named, never silent. */
     ...structureReasons,
-    ...compositionReasons(meals, pool, targets, dishById),
+    ...compositionReasons(meals, pool, targets, dishById, {
+      india: profile.dietary.country === "IN",
+      loss: goalProfile === "lose",
+    }),
+    /* Method 21: the quality judge's residuals ride with the
+       composition judgement they refine. */
+    ...qualityReasons,
+    /* W7: the pairing judgement follows the composition judgement —
+       what the finished day pairs well, stated once per rule. */
+    ...pairingReasons(meals, pool, dishById),
+    ...(preSleepReason ? [preSleepReason] : []),
+    /* Method 20: the drinks layer names what it seated, last —
+       the day's drinks are the final judgement on the finished
+       day, each with its measured panel. */
+    ...drinkPass.reasons,
   ];
   const notes = reasonDetails(reasons);
 
@@ -5178,6 +7045,8 @@ export function generatePlan(input: PlanGenerationInput): PlanOutcome {
       morning: dayStart.morning,
       ...(dayStart.hydration ? { hydration: dayStart.hydration } : {}),
       timeline,
+      ...(drinkPass.slots.length > 0 ? { drinks: drinkPass.slots } : {}),
+      quality,
       meals,
       inputs: snapshot,
       fingerprint: fingerprintOfInputs(snapshot),
@@ -5264,7 +7133,21 @@ const SEXES: readonly Sex[] = ["female", "male", "unspecified"];
 const TARGET_SOURCES: readonly DailyPlan["targetsSource"][] = ["assessment", "body_profile"];
 const TIMELINE_KINDS: readonly PlanTimelineKind[] = ["wake", "meal", "wind_down", "sleep"];
 const TIMELINE_ANCHORS: readonly PlanTimeline["anchor"][] = ["sleep_log", "relative"];
-const SNACK_PLACEMENTS: readonly SnackPlacement[] = ["widest_gap", "morning"];
+const SNACK_PLACEMENTS: readonly SnackPlacement[] = [
+  "widest_gap",
+  "morning",
+  "before_training",
+];
+
+const SNACK_OCCASIONS: readonly SnackOccasion[] = ["mid_morning", "evening", "pre_sleep"];
+/** The drink-slot moments a stored plan may carry (method 20) —
+ *  the composer's seatable subset of the drink moment vocabulary. */
+const DRINK_SLOT_MOMENTS: readonly DrinkSlot["moment"][] = [
+  "morning",
+  "post_activity",
+  "evening",
+  "hunger_bridge",
+];
 
 function parseSnapshot(raw: unknown): PlanInputsSnapshot | null {
   if (!isRecord(raw)) return null;
@@ -5496,6 +7379,23 @@ function parsePlanDish(raw: unknown): PlanDish | null {
   return { dishId, name, hindi, role, servings, nutrients, provenance };
 }
 
+/** One stored drink slot (method 20): the moment must be one the
+ *  composer seats, the provenance must be the drink's own recipe
+ *  identity, and the panel must parse — on the dish discipline. */
+function parsePlanDrink(raw: unknown): DrinkSlot | null {
+  if (!isRecord(raw)) return null;
+  const moment = oneOf(raw["moment"], DRINK_SLOT_MOMENTS);
+  if (!moment) return null;
+  const drinkId = text(raw["drinkId"], 80);
+  const name = text(raw["name"], 120);
+  if (!drinkId || !name) return null;
+  const nutrients = parseEntryNutrients(raw["nutrients"]);
+  if (!nutrients) return null;
+  const provenance = parseFoodProvenance(raw["provenance"]);
+  if (!provenance || provenance.kind !== "recipe" || provenance.sourceId !== drinkId) return null;
+  return { moment, drinkId, name, nutrients, provenance };
+}
+
 /* --------------------- reason parsing (brief v4) ---------------------- */
 
 /**
@@ -5577,9 +7477,19 @@ function parseReason(raw: unknown): PlanReason | null {
         if (!name) return null;
         names.push(name);
       }
-      return names.length === 0
-        ? null
-        : { kind, names, planDay, windowDays: Math.round(windowDays) };
+      if (names.length === 0) return null;
+      /* W9 E1: the repeat-skip count rides along when present
+         (absent on reasons stored before method 21). */
+      const timesShown =
+        raw["timesShown"] === undefined ? null : num("timesShown", 1, 3);
+      if (raw["timesShown"] !== undefined && timesShown === null) return null;
+      return {
+        kind,
+        names,
+        planDay,
+        windowDays: Math.round(windowDays),
+        ...(timesShown !== null ? { timesShown: Math.round(timesShown) } : {}),
+      };
     }
     case "micro-gap": {
       const label = text(raw["label"], 60);
@@ -5642,7 +7552,15 @@ function parseReason(raw: unknown): PlanReason | null {
     }
     case "snack-added": {
       const mealsPerDay = num("mealsPerDay", 1, 6);
-      return mealsPerDay === null ? null : { kind, mealsPerDay: Math.round(mealsPerDay) };
+      if (mealsPerDay === null) return null;
+      /* sittings is method 18's field; plans stored before it
+         carry mealsPerDay alone and parse as they always did. */
+      const sittings = num("sittings", 1, 12);
+      return {
+        kind,
+        mealsPerDay: Math.round(mealsPerDay),
+        ...(sittings === null ? {} : { sittings: Math.round(sittings) }),
+      };
     }
     case "veg-shortfall":
     case "fruit-shortfall":
@@ -5687,8 +7605,85 @@ function parseReason(raw: unknown): PlanReason | null {
       if (direction !== "over" && direction !== "under") return null;
       return { kind, actualKcal, targetKcal, direction };
     }
+    case "fat-share-over":
+    case "cereal-share-over": {
+      const actualPct = num("actualPct", 0, 100);
+      const limitPct = num("limitPct", 0.01, 100);
+      return actualPct === null || limitPct === null ? null : { kind, actualPct, limitPct };
+    }
+    case "fat-source-repeat": {
+      const count = num("count", 2, 100);
+      if (count === null) return null;
+      if (raw["sourceName"] === null) return { kind, sourceName: null, count: Math.round(count) };
+      const sourceName = text(raw["sourceName"], 60);
+      return !sourceName ? null : { kind, sourceName, count: Math.round(count) };
+    }
+    case "style-repeat": {
+      const count = num("count", 2, 100);
+      const style = raw["style"];
+      if (count === null) return null;
+      if (
+        style !== "gravy" &&
+        style !== "grilled" &&
+        style !== "fried" &&
+        style !== "steamed" &&
+        style !== "roasted" &&
+        style !== "simmered"
+      ) {
+        return null;
+      }
+      return { kind, style, count: Math.round(count) };
+    }
+    case "base-repeat": {
+      const count = num("count", 2, 100);
+      const base = raw["base"];
+      if (count === null) return null;
+      if (
+        base !== "rice" &&
+        base !== "wheat" &&
+        base !== "corn" &&
+        base !== "millet" &&
+        base !== "other-grain"
+      ) {
+        return null;
+      }
+      return { kind, base, count: Math.round(count) };
+    }
+    case "fibre-shortfall": {
+      const actualG = num("actualG", 0, 100000);
+      const guidelineG = num("guidelineG", 0.01, 100000);
+      if (actualG === null || guidelineG === null) return null;
+      if (typeof raw["complete"] !== "boolean") return null;
+      return { kind, actualG, guidelineG, complete: raw["complete"] };
+    }
+    case "sodium-over": {
+      const actualMg = num("actualMg", 0, 1000000);
+      const ceilingMg = num("ceilingMg", 0.01, 1000000);
+      if (actualMg === null || ceilingMg === null) return null;
+      if (typeof raw["complete"] !== "boolean") return null;
+      return { kind, actualMg, ceilingMg, complete: raw["complete"] };
+    }
+    case "pre-sleep-protein": {
+      const proteinG = num("proteinG", 0, 1000);
+      return proteinG === null ? null : { kind, proteinG };
+    }
     case "meal-empty":
+    case "pairing-cereal-pulse":
+    case "pairing-vitamin-c-iron":
+    case "pairing-calcium-vitamin-d":
+    case "pairing-fat-vegetable":
+    case "pairing-tea-iron-spacing":
       return { kind };
+    case "drink-morning":
+    case "drink-post-activity":
+    case "drink-evening":
+    case "drink-bridge": {
+      const name = text(raw["name"], 120);
+      const kcal = num("kcal", 0, 2000);
+      const proteinG = num("proteinG", 0, 200);
+      if (!name || kcal === null || proteinG === null) return null;
+      return { kind, name, kcal, proteinG };
+    }
     case "meal-missing-layers": {
       if (!Array.isArray(raw["layers"])) return null;
       const layers: string[] = [];
@@ -5699,9 +7694,115 @@ function parseReason(raw: unknown): PlanReason | null {
       }
       return layers.length === 0 ? null : { kind, layers };
     }
+    /* W9 (M-275): the quality judge's two named residuals — the
+       aim-missed meals with their measured grams against the aim,
+       and the repeated anchor's name. */
+    case "meal-protein-aim-missed": {
+      if (!Array.isArray(raw["meals"])) return null;
+      const missed: { meal: Meal; proteinG: number; aimG: number }[] = [];
+      for (const item of raw["meals"].slice(0, 3)) {
+        if (!isRecord(item)) return null;
+        const meal = oneOf(item["meal"], MEALS);
+        const proteinG = numIn(item["proteinG"], 0, 1000);
+        const aimG = numIn(item["aimG"], 0, 1000);
+        if (!meal || proteinG === null || aimG === null) return null;
+        missed.push({ meal, proteinG, aimG });
+      }
+      return missed.length === 0 ? null : { kind, meals: missed };
+    }
+    case "window-repeat": {
+      const name = text(raw["name"], 120);
+      return name ? { kind, name } : null;
+    }
+    /* W9 stage 5: the portion application (both figures, grams)
+       and the unusable dislike (the person's own term). */
+    case "portion-learned": {
+      const name = text(raw["name"], 120);
+      const plannedGrams = num("plannedGrams", 0, 100000);
+      const typicalGrams = num("typicalGrams", 0, 100000);
+      if (!name || plannedGrams === null || typicalGrams === null) return null;
+      return { kind, name, plannedGrams, typicalGrams };
+    }
+    case "dislike-unmatched": {
+      const term = text(raw["term"], 120);
+      return term ? { kind, term } : null;
+    }
     default:
       return null;
   }
+}
+
+/** The stored swap events (method 21): bounded shapes only — at
+ *  most 12 events, each with two dish ids, the plan's own day key,
+ *  and bounded names when they ride along. Anything else is not
+ *  an event Bloom wrote. */
+function parsePlanSwapEvents(raw: unknown): PlanSwapEvent[] | null {
+  if (!Array.isArray(raw) || raw.length > 12) return null;
+  const events: PlanSwapEvent[] = [];
+  for (const entry of raw) {
+    if (!isRecord(entry)) return null;
+    const fromDishId = text(entry["fromDishId"], 120);
+    const toDishId = text(entry["toDishId"], 120);
+    const day = text(entry["day"], 10);
+    if (!fromDishId || !toDishId || !isRealDayKey(day)) return null;
+    const fromName = entry["fromName"] === undefined ? undefined : text(entry["fromName"], 120);
+    const toName = entry["toName"] === undefined ? undefined : text(entry["toName"], 120);
+    if (entry["fromName"] !== undefined && !fromName) return null;
+    if (entry["toName"] !== undefined && !toName) return null;
+    events.push({
+      fromDishId,
+      toDishId,
+      day,
+      ...(fromName ? { fromName } : {}),
+      ...(toName ? { toName } : {}),
+    });
+  }
+  return events;
+}
+
+/** The stored quality verdict (method 21): bounded shapes only —
+ *  a score in 0–100, every dimension present with a score in
+ *  range or null, at most 24 unmet lines, each with a known
+ *  dimension, finite figures, and a bounded name/meal when it
+ *  carries them. Anything else is not a verdict Bloom wrote. */
+function parsePlanQuality(raw: unknown): PlanQualityRecord | null {
+  if (!isRecord(raw)) return null;
+  const score = numIn(raw["score"], 0, 100);
+  if (score === null) return null;
+  if (!isRecord(raw["dimensions"])) return null;
+  const dimensions = {} as Record<PlanQualityDimension, number | null>;
+  for (const dimension of PLAN_QUALITY_DIMENSIONS) {
+    const value = raw["dimensions"][dimension];
+    if (value === null) {
+      dimensions[dimension] = null;
+      continue;
+    }
+    const parsed = numIn(value, 0, 100);
+    if (parsed === null) return null;
+    dimensions[dimension] = parsed;
+  }
+  if (!Array.isArray(raw["unmet"]) || raw["unmet"].length > 24) return null;
+  const unmet: PlanQualityUnmet[] = [];
+  for (const entry of raw["unmet"]) {
+    if (!isRecord(entry)) return null;
+    const dimension = oneOf(entry["dimension"], PLAN_QUALITY_DIMENSIONS);
+    const measured = numIn(entry["measured"], -100000, 100000);
+    const line = numIn(entry["line"], -100000, 100000);
+    if (!dimension || measured === null || line === null) return null;
+    const name = entry["name"] === undefined ? undefined : text(entry["name"], 120);
+    if (entry["name"] !== undefined && !name) return null;
+    const meal =
+      entry["meal"] === undefined ? undefined : oneOf(entry["meal"], MEALS);
+    if (entry["meal"] !== undefined && !meal) return null;
+    unmet.push({
+      dimension,
+      measured,
+      line,
+      ...(name ? { name } : {}),
+      ...(meal ? { meal } : {}),
+    });
+  }
+  return { score, dimensions, unmet };
 }
 
 function parsePlan(raw: unknown): DailyPlan | null {
@@ -5739,10 +7840,14 @@ function parsePlan(raw: unknown): DailyPlan | null {
      mid-word on every read (M-81) — 2,000 sits far above any note
      the composer can produce (the longest is ~370 chars) while
      still bounding a forged value. Sentences are never sliced to
-     fit a display; brief v4's reasons carry the copy now. */
+     fit a display; brief v4's reasons carry the copy now. The
+     count bound matches the reasons bound (24): notes derive
+     one-to-one from reasons with copy, and method 20's drink
+     reasons took legitimate days past the old bound of 8 — a
+     bound the composer itself can cross is an editor again. */
   const notes: string[] = [];
   if (Array.isArray(raw["notes"])) {
-    for (const item of raw["notes"].slice(0, 8)) {
+    for (const item of raw["notes"].slice(0, 24)) {
       const line = text(item, 2000);
       if (line) notes.push(line);
     }
@@ -5786,15 +7891,22 @@ function parsePlan(raw: unknown): DailyPlan | null {
     const totalMl = numIn(raw["hydration"]["totalMl"], 100, 10000);
     if (targetMl === null || wakeMl === null || totalMl === null) return null;
     const rawPerMeal: unknown = raw["hydration"]["perMeal"];
-    if (!Array.isArray(rawPerMeal) || rawPerMeal.length > MEALS.length) return null;
+    /* Method 18: the schedule carries one entry per MEAL — the
+       snack's occasions are separate meals now, so the snack may
+       appear up to three times; every other meal at most once,
+       and the whole schedule is bounded by the plan's meal bound. */
+    if (!Array.isArray(rawPerMeal) || rawPerMeal.length > 7) return null;
     const perMeal: { meal: Meal; ml: number }[] = [];
     const seenHydrationMeals = new Set<Meal>();
     for (const item of rawPerMeal) {
       if (!isRecord(item)) return null;
       const meal = oneOf(item["meal"], MEALS);
       const ml = numIn(item["ml"], 0, 5000);
-      if (!meal || ml === null || seenHydrationMeals.has(meal)) return null;
-      seenHydrationMeals.add(meal);
+      if (!meal || ml === null) return null;
+      if (meal !== "snack") {
+        if (seenHydrationMeals.has(meal)) return null;
+        seenHydrationMeals.add(meal);
+      }
       perMeal.push({ meal, ml: Math.round(ml) });
     }
     const summed = Math.round(wakeMl) + perMeal.reduce((a, p) => a + p.ml, 0);
@@ -5808,20 +7920,37 @@ function parsePlan(raw: unknown): DailyPlan | null {
       totalMl: Math.round(totalMl),
     };
   }
-  if (
-    !Array.isArray(raw["meals"]) ||
-    raw["meals"].length < 1 ||
-    raw["meals"].length > MEALS.length
-  ) {
+  /* Method 18: a plan carries up to seven meals — three mains
+     and the snack's up to three occasions. Main meals stay
+     unique; snack meals are told apart by their occasion; and a
+     plan carries either the legacy single snack (no occasion —
+     a pre-18 plan) or the occasions, never a mix. */
+  if (!Array.isArray(raw["meals"]) || raw["meals"].length < 1 || raw["meals"].length > 7) {
     return null;
   }
   const meals: PlanMeal[] = [];
   const seenMeals = new Set<Meal>();
+  const seenOccasions = new Set<SnackOccasion>();
+  let legacySnackSeen = false;
   for (const item of raw["meals"]) {
     if (!isRecord(item)) return null;
     const meal = oneOf(item["meal"], MEALS);
-    if (!meal || seenMeals.has(meal)) return null;
-    seenMeals.add(meal);
+    if (!meal) return null;
+    let occasion: SnackOccasion | undefined;
+    if (meal === "snack" && "occasion" in item && item["occasion"] !== undefined) {
+      const parsed = oneOf(item["occasion"], SNACK_OCCASIONS);
+      if (!parsed) return null;
+      occasion = parsed;
+      if (seenOccasions.has(occasion) || legacySnackSeen) return null;
+      seenOccasions.add(occasion);
+    } else if (meal === "snack") {
+      if (legacySnackSeen || seenOccasions.size > 0) return null;
+      legacySnackSeen = true;
+    } else {
+      if ("occasion" in item && item["occasion"] !== undefined) return null;
+      if (seenMeals.has(meal)) return null;
+      seenMeals.add(meal);
+    }
     const mealKcal = numIn(item["kcal"], 0, 10000);
     const mealProtein = numIn(item["proteinG"], 0, 1000);
     if (mealKcal === null || mealProtein === null) return null;
@@ -5843,6 +7972,7 @@ function parsePlan(raw: unknown): DailyPlan | null {
     }
     meals.push({
       meal,
+      ...(occasion ? { occasion } : {}),
       kcal: Math.round(mealKcal),
       proteinG: round1(mealProtein),
       dishes,
@@ -5884,9 +8014,16 @@ function parsePlan(raw: unknown): DailyPlan | null {
     const anchor = oneOf(raw["timeline"]["anchor"], TIMELINE_ANCHORS);
     if (!anchor) return null;
     const rawItems: unknown = raw["timeline"]["items"];
-    if (!Array.isArray(rawItems) || rawItems.length < 4 || rawItems.length > 7) return null;
+    /* Method 18: the timeline carries one item per meal — up to
+       seven meals — plus wake, wind-down and sleep: ten at most. */
+    if (!Array.isArray(rawItems) || rawItems.length < 4 || rawItems.length > 10) return null;
     const items: PlanTimelineItem[] = [];
-    const seenTimelineMeals = new Set<Meal>();
+    /* Meal items are matched to the plan's meals by slot AND
+       occasion (method 18): the key is "snack:evening" for an
+       occasion, the bare slot for a main or a legacy snack. */
+    const mealKey = (meal: Meal, occasion: SnackOccasion | undefined): string =>
+      occasion ? `${meal}:${occasion}` : meal;
+    const seenTimelineMeals = new Set<string>();
     let lastKey = -1;
     for (const rawItem of rawItems) {
       if (!isRecord(rawItem)) return null;
@@ -5895,11 +8032,25 @@ function parsePlan(raw: unknown): DailyPlan | null {
       const label = text(rawItem["label"], 40);
       if (!label) return null;
       let meal: Meal | undefined;
+      let occasion: SnackOccasion | undefined;
+      let preSleep = false;
       if (kind === "meal") {
         const parsedMeal = oneOf(rawItem["meal"], MEALS);
-        if (!parsedMeal || seenTimelineMeals.has(parsedMeal)) return null;
-        seenTimelineMeals.add(parsedMeal);
+        if (!parsedMeal) return null;
         meal = parsedMeal;
+        if ("occasion" in rawItem && rawItem["occasion"] !== undefined) {
+          if (meal !== "snack") return null;
+          const parsedOccasion = oneOf(rawItem["occasion"], SNACK_OCCASIONS);
+          if (!parsedOccasion) return null;
+          occasion = parsedOccasion;
+        }
+        if ("preSleep" in rawItem && rawItem["preSleep"] !== undefined) {
+          if (rawItem["preSleep"] !== true || occasion !== "pre_sleep") return null;
+          preSleep = true;
+        }
+        const key = mealKey(meal, occasion);
+        if (seenTimelineMeals.has(key)) return null;
+        seenTimelineMeals.add(key);
       } else if (rawItem["meal"] !== undefined && rawItem["meal"] !== null) {
         return null;
       }
@@ -5916,7 +8067,14 @@ function parsePlan(raw: unknown): DailyPlan | null {
       } else if (rawItem["time"] !== null) {
         return null;
       }
-      items.push({ kind, ...(meal ? { meal } : {}), time, label });
+      items.push({
+        kind,
+        ...(meal ? { meal } : {}),
+        ...(occasion ? { occasion } : {}),
+        ...(preSleep ? { preSleep: true } : {}),
+        time,
+        label,
+      });
     }
     if (items[0]!.kind !== "wake" || items[items.length - 1]!.kind !== "sleep") return null;
     if (items.filter((i) => i.kind === "wake").length !== 1) return null;
@@ -5924,9 +8082,48 @@ function parsePlan(raw: unknown): DailyPlan | null {
     if (items.filter((i) => i.kind === "wind_down").length > 1) return null;
     if (seenTimelineMeals.size !== meals.length) return null;
     for (const m of meals) {
-      if (!seenTimelineMeals.has(m.meal)) return null;
+      if (!seenTimelineMeals.has(mealKey(m.meal, m.occasion))) return null;
     }
     timeline = { anchor, items };
+  }
+  /* The day's drink slots (method 20): absent on pre-method-20
+     plans, read as absent. Present-but-invalid refuses the plan,
+     on the timeline's discipline: at most one slot per moment,
+     each entry a drink the composer could have seated. */
+  let drinks: DrinkSlot[] | undefined;
+  if ("drinks" in raw) {
+    if (!Array.isArray(raw["drinks"]) || raw["drinks"].length > 4) return null;
+    const parsed: DrinkSlot[] = [];
+    const seenMoments = new Set<string>();
+    for (const entry of raw["drinks"]) {
+      const slot = parsePlanDrink(entry);
+      if (!slot) return null;
+      if (seenMoments.has(slot.moment)) return null;
+      seenMoments.add(slot.moment);
+      parsed.push(slot);
+    }
+    drinks = parsed;
+  }
+  /* The day's quality verdict (method 21): absent on
+     pre-method-21 plans, read as absent. Present-but-invalid
+     refuses the plan, on the drinks discipline — the verdict is
+     engine-written data with bounded shapes: a score in range,
+     dimension scores in range or null, unmet lines with a known
+     dimension and finite figures. */
+  let quality: PlanQualityRecord | undefined;
+  if ("quality" in raw) {
+    const parsedQuality = parsePlanQuality(raw["quality"]);
+    if (!parsedQuality) return null;
+    quality = parsedQuality;
+  }
+  /* The swap events (method 21): absent on pre-method-21 plans
+     and on days never swapped, read as absent; present-but-invalid
+     refuses the plan, on the same discipline as the verdict. */
+  let swapEvents: PlanSwapEvent[] | undefined;
+  if ("swapEvents" in raw) {
+    const parsedEvents = parsePlanSwapEvents(raw["swapEvents"]);
+    if (!parsedEvents) return null;
+    swapEvents = parsedEvents;
   }
   return {
     id,
@@ -5944,6 +8141,9 @@ function parsePlan(raw: unknown): DailyPlan | null {
     ...(morning ? { morning } : {}),
     ...(hydration ? { hydration } : {}),
     ...(timeline ? { timeline } : {}),
+    ...(drinks ? { drinks } : {}),
+    ...(quality ? { quality } : {}),
+    ...(swapEvents ? { swapEvents } : {}),
     meals,
     inputs,
     fingerprint,

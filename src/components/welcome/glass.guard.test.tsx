@@ -204,22 +204,34 @@ describe("glass guard: the Welcome wears it, structured so glass cannot stack", 
   it("the first screen is words on the scene over the mesh — no glass panel — with a solid gold CTA", () => {
     setup();
     /* The preview wraps the words in nothing: no glass panel anywhere,
-       and the title sits in no glass element at all. */
+       and the title sits in no glass element at all — M-291 adds: and
+       in no scene pane either. */
     expect(document.querySelector(".glass-panel")).toBeNull();
     const title = screen.getByText(/Bloom keeps the record/);
     expect(
-      title.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta"),
+      title.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta, [glass]"),
     ).toBeNull();
-    /* The mesh is the preview's four pools. */
-    const mesh = document.querySelector(".wl-mesh");
-    expect(mesh, "the mesh scene must be mounted").toBeTruthy();
-    expect(mesh!.querySelectorAll("i").length).toBe(4);
+    /* M-291: the scene is a real <liquid-glass> element — the library's
+       aurora in Bloom's own colours — and the shell sits inside it.
+       The CSS mesh pools retired; this is their stronger successor
+       (same seat, same colours, real refraction where WebGL runs). */
+    const scene = document.querySelector("liquid-glass.wl-scene");
+    expect(scene, "the liquid glass scene must be mounted").toBeTruthy();
+    expect(scene!.getAttribute("backdrop")).toBe("aurora");
+    expect(scene!.getAttribute("colors")).toBe("#dcc08f #8fc7a2 #e3919f #22392a");
+    expect(scene!.querySelector(".wl-shell")).toBeTruthy();
+    expect(document.querySelector(".wl-mesh")).toBeNull();
+    /* At first paint the back capsule is the only pane — the admin
+       check is still running, so its capsule has not rendered yet. */
+    expect(document.querySelectorAll("[glass]").length).toBe(1);
     /* The hero flower rides above the words, as previewed. */
     expect(document.querySelector(".wl-flower")).toBeTruthy();
-    /* Begin wears the preview's solid gold CTA state. */
+    /* Begin wears the preview's solid gold CTA state — and a solid
+       moment is never a pane (M-291): no glass attribute. */
     const cta = document.querySelector(".wl-next.glass-cta");
     expect(cta).toBeTruthy();
     expect(cta!.getAttribute("data-solid")).toBe("true");
+    expect(cta!.hasAttribute("glass")).toBe(false);
     /* The rail is the preview's bare bars — no capsule around them. */
     const rail = document.querySelector(".wl-rail");
     expect(rail).toBeTruthy();
@@ -234,18 +246,28 @@ describe("glass guard: the Welcome wears it, structured so glass cannot stack", 
     expect(document.querySelector(".glass-panel")).toBeNull();
     const q = screen.getByText(/Which best/);
     expect(q.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field")).toBeNull();
-    /* Two answers, both pills, dressed alike. */
+    /* Two answers, both pills, dressed alike — and both are panes. */
     const pills = [...document.querySelectorAll("button.glass-pill")];
     expect(pills.length).toBe(2);
+    for (const pill of pills) expect(pill.hasAttribute("glass")).toBe(true);
+    /* This step's full pane census: back capsule, the admin capsule
+       (the test environment's admin check resolves granted as the
+       steps advance), the two pills and the (glass-step) CTA — five,
+       far under the scene cap of 16. */
+    expect(document.querySelector(".wl-skip")!.hasAttribute("glass")).toBe(true);
+    expect(document.querySelectorAll("[glass]").length).toBe(5);
+    expect(document.querySelector(".wl-next")!.hasAttribute("glass")).toBe(true);
     /* The decline is not a third pill: it is the preview's apart
        text button, in its own centred row. */
     const decline = screen.getByRole("button", { name: /prefer not to say/i });
     expect(decline.classList.contains("glass-pill")).toBe(false);
     expect(decline.closest(".wl-apart")).toBeTruthy();
-    /* The way back is the preview's glass capsule, in the top row. */
+    /* The way back is the preview's glass capsule, in the top row —
+       and a pane in the scene. */
     const back = document.querySelector(".wl-back.glass-cap");
     expect(back).toBeTruthy();
     expect(back!.closest(".wl-top")).toBeTruthy();
+    expect(back!.hasAttribute("glass")).toBe(true);
     /* The rail's states follow the step: one done, the current lit. */
     const segs = [...document.querySelectorAll(".wl-seg")];
     expect(segs[0]!.getAttribute("data-state")).toBe("done");
@@ -260,6 +282,12 @@ describe("glass guard: the Welcome wears it, structured so glass cannot stack", 
     tap(/continue/i);
     const input = screen.getByLabelText(/your name, optional/i);
     expect(input.className).toContain("glass-field");
+    /* Both fields on this screen are panes; with the back and admin
+       capsules that is this step's whole census — four of a
+       possible 16. */
+    expect((input as HTMLElement).hasAttribute("glass")).toBe(true);
+    expect(screen.getByLabelText(/trainer code, optional/i).hasAttribute("glass")).toBe(true);
+    expect(document.querySelectorAll("[glass]").length).toBe(4);
     expect(document.querySelector(".glass-panel")).toBeNull();
     /* The recap is the preview's solid card — a card, never glass. */
     const recap = screen.getByText("Included");
@@ -267,8 +295,11 @@ describe("glass guard: the Welcome wears it, structured so glass cannot stack", 
     expect(
       recap.closest(".glass-panel, .glass-pill, .glass-cap, .glass-field, .glass-cta"),
     ).toBeNull();
-    /* The last screen's CTA is solid gold too, as previewed. */
-    expect(document.querySelector(".wl-next.glass-cta")!.getAttribute("data-solid")).toBe("true");
+    /* The last screen's CTA is solid gold too, as previewed — and
+       solid means no glass attribute (M-291). */
+    const lastCta = document.querySelector(".wl-next.glass-cta")!;
+    expect(lastCta.getAttribute("data-solid")).toBe("true");
+    expect(lastCta.hasAttribute("glass")).toBe(false);
   });
 });
 
@@ -301,8 +332,15 @@ describe("glass guard: the Welcome's geometry is the preview's (M-170)", () => {
     expect(summary.body).toContain("border-radius: var(--wl-radius-recap)");
     expect(welcome).toContain("--wl-recap-bg: #0d0f13");
     expect(welcome).toContain("--wl-radius-recap: 22px");
-    /* The mesh pools blur at the preview's 46px. */
-    expect(welcome).toContain("blur(46px)");
+    /* M-291: the mesh pools and their 46px blur retired with the mesh.
+       The pin moves to what the scene wears without WebGL: Bloom's
+       pools as a gradient fallback over ink, in liquid-glass.css. */
+    expect(welcome).not.toContain(".wl-mesh");
+    const liquid = read("styles/liquid-glass.css");
+    expect(liquid).toContain("lg-scene--aurora::part(fallback)");
+    expect(liquid).toContain("rgba(220, 192, 143, 0.5)");
+    expect(liquid).toContain("rgba(143, 199, 162, 0.4)");
+    expect(liquid).toContain("rgba(227, 145, 159, 0.36)");
   });
 });
 

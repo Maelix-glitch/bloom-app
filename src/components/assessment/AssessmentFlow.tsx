@@ -83,7 +83,7 @@ function ChoiceGroup<T extends string | number>({
   ariaLabel: string;
 }) {
   return (
-    <div className="flex flex-col gap-2" role="radiogroup" aria-label={ariaLabel}>
+    <div className="flex flex-col gap-[var(--space-2)]" role="radiogroup" aria-label={ariaLabel}>
       {options.map((option) => {
         const selected = value === option.value;
         return (
@@ -94,7 +94,7 @@ function ChoiceGroup<T extends string | number>({
             aria-checked={selected}
             onClick={() => onSelect(option.value)}
             className={cn(
-              "rounded-2xl border px-4 py-3 text-left transition-colors duration-[var(--motion-micro)] ease-out-expo",
+              "rounded-2xl border px-[var(--space-4)] py-[var(--space-3)] text-left transition-colors duration-[var(--motion-micro)] ease-out-expo",
               selected
                 ? "border-gold/60 bg-gold/10"
                 : "border-border bg-surface-2 hover:border-border-strong",
@@ -104,7 +104,7 @@ function ChoiceGroup<T extends string | number>({
               {option.label}
             </span>
             {option.hint ? (
-              <span className="mt-0.5 block text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+              <span className="mt-[var(--space-1)] block text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
                 {option.hint}
               </span>
             ) : null}
@@ -136,7 +136,7 @@ function CountrySelect({
     : COUNTRIES;
   const visible = matches.slice(0, 40);
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[var(--space-2)]">
       <Input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -145,7 +145,7 @@ function CountrySelect({
         className="rounded-2xl border-border bg-surface-2"
       />
       {selectedName !== null && q === "" ? (
-        <div className="flex items-center justify-between rounded-2xl border border-gold/60 bg-gold/10 px-4 py-3">
+        <div className="flex items-center justify-between rounded-2xl border border-gold/60 bg-gold/10 px-[var(--space-4)] py-[var(--space-3)]">
           <span className="text-[length:var(--text-support)] font-medium text-foreground">
             {selectedName}
           </span>
@@ -159,7 +159,7 @@ function CountrySelect({
         </div>
       ) : null}
       <div
-        className="flex max-h-56 flex-col gap-2 overflow-y-auto"
+        className="flex max-h-56 flex-col gap-[var(--space-2)] overflow-y-auto"
         role="listbox"
         aria-label="Countries"
       >
@@ -177,7 +177,7 @@ function CountrySelect({
                 setQuery("");
               }}
               className={cn(
-                "rounded-2xl border px-4 py-3 text-left text-[length:var(--text-support)] font-medium transition-colors duration-[var(--motion-micro)] ease-out-expo",
+                "rounded-2xl border px-[var(--space-4)] py-[var(--space-3)] text-left text-[length:var(--text-support)] font-medium transition-colors duration-[var(--motion-micro)] ease-out-expo",
                 selected
                   ? "border-gold/60 bg-gold/10 text-foreground"
                   : "border-border bg-surface-2 text-foreground hover:border-border-strong",
@@ -188,12 +188,12 @@ function CountrySelect({
           );
         })}
         {matches.length === 0 ? (
-          <p className="px-1 py-2 text-[length:var(--text-support)] text-muted-foreground">
+          <p className="px-[var(--space-1)] py-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground">
             No country matches that search.
           </p>
         ) : null}
         {matches.length > visible.length ? (
-          <p className="px-1 py-2 text-[length:var(--text-support)] text-muted-foreground">
+          <p className="px-[var(--space-1)] py-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground">
             Showing the first {visible.length}. Type to narrow the list down.
           </p>
         ) : null}
@@ -214,7 +214,7 @@ function MultiChoice({
   ariaLabel: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={ariaLabel}>
+    <div className="flex flex-wrap gap-[var(--space-2)]" role="group" aria-label={ariaLabel}>
       {options.map((option) => {
         const selected = values.includes(option.value);
         return (
@@ -224,7 +224,7 @@ function MultiChoice({
             aria-pressed={selected}
             onClick={() => onToggle(option.value)}
             className={cn(
-              "rounded-pill border px-3.5 py-2 text-[length:var(--text-support)] font-medium transition-colors duration-[var(--motion-micro)] ease-out-expo",
+              "rounded-pill border px-[var(--space-3)] py-[var(--space-2)] text-[length:var(--text-support)] font-medium transition-colors duration-[var(--motion-micro)] ease-out-expo",
               selected
                 ? "border-gold/60 bg-gold/10 text-foreground"
                 : "border-border bg-surface-2 text-muted-foreground hover:border-border-strong hover:text-foreground",
@@ -258,7 +258,7 @@ function TriChoice({
     ...(allowSkip ? [{ value: "skip" as TriValue, label: "Prefer not to say" }] : []),
   ];
   return (
-    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={ariaLabel}>
+    <div className="flex flex-wrap gap-[var(--space-2)]" role="radiogroup" aria-label={ariaLabel}>
       {options.map((option) => {
         /* "Prefer not to say" records null — the domain's honest "not
            answered" — so it never renders as a selected answer. */
@@ -273,7 +273,7 @@ function TriChoice({
               onSelect(option.value === "yes" ? true : option.value === "no" ? false : null)
             }
             className={cn(
-              "rounded-pill border px-4 py-2 text-[length:var(--text-support)] font-medium transition-colors duration-[var(--motion-micro)] ease-out-expo",
+              "rounded-pill border px-[var(--space-4)] py-[var(--space-2)] text-[length:var(--text-support)] font-medium transition-colors duration-[var(--motion-micro)] ease-out-expo",
               option.value !== "skip" && selected
                 ? "border-gold/60 bg-gold/10 text-foreground"
                 : "border-border bg-surface-2 text-muted-foreground hover:border-border-strong hover:text-foreground",
@@ -317,9 +317,9 @@ function NumberField({
 }) {
   const [text, setText] = useState(value === null ? "" : String(value));
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[var(--space-2)]">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-[var(--space-2)]">
         <Input
           id={id}
           inputMode="decimal"
@@ -354,7 +354,7 @@ function TextListField({
 }) {
   const [text, setText] = useState(values.join(", "));
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-[var(--space-2)]">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         id={id}
@@ -410,14 +410,14 @@ function PastAttemptsField({
       ),
     );
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-[var(--space-3)]">
       <FieldLabel>Have you tried to change how you eat before?</FieldLabel>
       {attempts.map((attempt, i) => (
         <div
           key={i}
-          className="flex flex-col gap-2 rounded-2xl border border-border bg-surface-2 px-4 py-3.5"
+          className="flex flex-col gap-[var(--space-2)] rounded-2xl border border-border bg-surface-2 px-[var(--space-4)] py-[var(--space-3)]"
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-[var(--space-2)]">
             <Input
               aria-label={`Past attempt ${i + 1}`}
               placeholder="What did you try? For example: a low-carb diet"
@@ -639,25 +639,25 @@ export function AssessmentFlow({
       className="assess-sheet"
       panelClassName="assess-panel"
     >
-      <div className="flex min-h-0 flex-1 flex-col px-6 pb-6 pt-6 sm:px-7">
-        <div className="flex items-start justify-between gap-4">
+      <div className="flex min-h-0 flex-1 flex-col px-[var(--space-5)] pb-[var(--space-5)] pt-[var(--space-5)] sm:px-[var(--space-6)]">
+        <div className="flex items-start justify-between gap-[var(--space-4)]">
           <div>
             <p className="text-[length:var(--text-meta)] font-medium uppercase tracking-[var(--tracking-meta)] text-muted-foreground">
               Assessment
               {questionIndex >= 0 ? ` · Step ${questionIndex + 1} of ${QUESTION_STEPS.length}` : ""}
             </p>
-            <h2 className="mt-2 font-display text-[length:var(--text-title)] leading-tight text-foreground">
+            <h2 className="mt-[var(--space-2)] font-display text-[length:var(--text-title)] leading-tight text-foreground">
               {STEP_TITLE[step]}
             </h2>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={close} aria-label="Close">
-            <X className="size-4" aria-hidden />
+            <X className="size-4.5" aria-hidden />
           </Button>
         </div>
 
-        <Progress value={progress} className="mt-4" aria-label="Assessment progress" />
+        <Progress value={progress} className="mt-[var(--space-4)]" aria-label="Assessment progress" />
 
-        <div className="bsheet-scroll no-scrollbar mt-5 pr-1">
+        <div className="bsheet-scroll no-scrollbar mt-[var(--space-4)] pr-[var(--space-1)]">
           <SheetBody key={step}>
             {step !== "intro" && step !== "summary" ? (
               <SheetItem>
@@ -668,7 +668,7 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "intro" ? (
-              <SheetItem className="mt-1 flex flex-col gap-5">
+              <SheetItem className="mt-[var(--space-1)] flex flex-col gap-[var(--space-4)]">
                 <p className="text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
                   Eight short sections: how you eat, move, sleep and recover, what you want to
                   change, and a few safety questions. Your answers become a summary you own, the
@@ -683,13 +683,13 @@ export function AssessmentFlow({
                 ).map(([purpose, granted, setGranted]) => (
                   <div
                     key={purpose}
-                    className="flex items-start justify-between gap-4 rounded-2xl border border-border bg-surface-2 px-4 py-3.5"
+                    className="flex items-start justify-between gap-[var(--space-4)] rounded-2xl border border-border bg-surface-2 px-[var(--space-4)] py-[var(--space-3)]"
                   >
                     <div>
                       <p className="text-[length:var(--text-support)] font-medium text-foreground">
                         {CONSENT_COPY[purpose].label}
                       </p>
-                      <p className="mt-1 text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+                      <p className="mt-[var(--space-1)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
                         {CONSENT_COPY[purpose].description}
                       </p>
                     </div>
@@ -710,7 +710,7 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "identity" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
                 <NumberField
                   id="assess-age"
                   label="Age"
@@ -738,7 +738,7 @@ export function AssessmentFlow({
                   value={draft.weightKg}
                   onChange={(v) => patch({ weightKg: v })}
                 />
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <NumberField
                     id="assess-waist"
                     label="Waist, if you know it"
@@ -757,7 +757,7 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "goals" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
                 <ChoiceGroup
                   ariaLabel="Your goal"
                   options={GOAL_OPTIONS}
@@ -775,7 +775,7 @@ export function AssessmentFlow({
                       value={draft.targetWeightKg}
                       onChange={(v) => patch({ targetWeightKg: v })}
                     />
-                    <div className="flex flex-col gap-2">
+                    <div className="flex flex-col gap-[var(--space-2)]">
                       <FieldLabel>Pace</FieldLabel>
                       <ChoiceGroup
                         ariaLabel="Pace of change"
@@ -790,8 +790,8 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "safety" ? (
-              <SheetItem className="mt-5 flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-5)]">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Are you pregnant or breastfeeding?</FieldLabel>
                   <TriChoice
                     ariaLabel="Pregnant or breastfeeding"
@@ -799,7 +799,7 @@ export function AssessmentFlow({
                     onSelect={(v) => patch({ pregnantOrBreastfeeding: v })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Have you ever had an eating disorder?</FieldLabel>
                   <TriChoice
                     ariaLabel="History of disordered eating"
@@ -807,7 +807,7 @@ export function AssessmentFlow({
                     onSelect={(v) => patch({ eatingDisorderHistory: v })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>
                     Has your weight changed recently without an obvious reason?
                   </FieldLabel>
@@ -818,7 +818,7 @@ export function AssessmentFlow({
                     allowSkip={false}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Do any of these apply to you?</FieldLabel>
                   <MultiChoice
                     ariaLabel="Medical conditions"
@@ -830,7 +830,7 @@ export function AssessmentFlow({
                     Leave all unselected if none apply.
                   </p>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Do you take regular medication?</FieldLabel>
                   <TriChoice
                     ariaLabel="Regular medication"
@@ -847,7 +847,7 @@ export function AssessmentFlow({
                     />
                   ) : null}
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Are you experiencing any of these right now?</FieldLabel>
                   <MultiChoice
                     ariaLabel="Current symptoms"
@@ -861,11 +861,11 @@ export function AssessmentFlow({
                 </div>
                 {draft.symptoms.length > 0 ? (
                   <div
-                    className="rounded-2xl border border-rose/40 bg-rose/10 px-4 py-3.5"
+                    className="rounded-2xl border border-rose/40 bg-rose/10 px-[var(--space-4)] py-[var(--space-3)]"
                     role="alert"
                   >
-                    <p className="flex items-start gap-2 text-[length:var(--text-support)] font-medium leading-[var(--leading-body)] text-foreground">
-                      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-rose" aria-hidden />
+                    <p className="flex items-start gap-[var(--space-2)] text-[length:var(--text-support)] font-medium leading-[var(--leading-body)] text-foreground">
+                      <AlertTriangle className="mt-[var(--space-1)] size-4.5 shrink-0 text-rose" aria-hidden />
                       {SAFETY_CLASS_COPY.urgent_escalation}
                     </p>
                   </div>
@@ -874,8 +874,8 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "nutrition" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
-                <div className="flex flex-col gap-2">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Your eating pattern</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Eating pattern"
@@ -884,7 +884,7 @@ export function AssessmentFlow({
                     onSelect={(dietaryPattern) => patch({ dietaryPattern })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>What should your meal suggestions aim for?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Meal budget"
@@ -893,7 +893,7 @@ export function AssessmentFlow({
                     onSelect={(choice) => patch({ foodBudget: choice === 0 ? null : choice })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Meals a day, usually</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Meals per day"
@@ -902,7 +902,7 @@ export function AssessmentFlow({
                     onSelect={(mealsPerDay) => patch({ mealsPerDay })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Which country's food do you eat?</FieldLabel>
                   <CountrySelect
                     value={draft.country}
@@ -915,7 +915,7 @@ export function AssessmentFlow({
                   </p>
                 </div>
                 {foodSidesForCountry(draft.country).length > 0 ? (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-[var(--space-2)]">
                     <FieldLabel>
                       {`Which side of ${countryNameOf(draft.country) ?? "your country"}?`}
                     </FieldLabel>
@@ -955,7 +955,7 @@ export function AssessmentFlow({
                   </div>
                 ) : null}
                 {draft.country === null ? (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-[var(--space-2)]">
                     <FieldLabel>North Indian or South Indian food?</FieldLabel>
                     <ChoiceGroup
                       ariaLabel="Cuisine preference"
@@ -969,7 +969,7 @@ export function AssessmentFlow({
                     </p>
                   </div>
                 ) : null}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>Where do most of your meals come from?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Where you eat"
@@ -978,7 +978,7 @@ export function AssessmentFlow({
                     onSelect={(eatingSetting) => patch({ eatingSetting })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>How much cooking do you do?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Cooking experience"
@@ -987,7 +987,7 @@ export function AssessmentFlow({
                     onSelect={(cookingAbility) => patch({ cookingAbility })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>What does your kitchen have?</FieldLabel>
                   <MultiChoice
                     ariaLabel="Kitchen equipment"
@@ -999,7 +999,7 @@ export function AssessmentFlow({
                     Tap everything you have. Choose "None of these" if none apply.
                   </p>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>
                     How long can you spend cooking a main meal, on a typical day?
                   </FieldLabel>
@@ -1014,7 +1014,7 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "preferences" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
                 <TextListField
                   id="assess-allergies"
                   label="Allergies"
@@ -1050,8 +1050,8 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "behaviour" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
-                <div className="flex flex-col gap-2">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>When is your hunger strongest?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="When hunger is strongest"
@@ -1067,7 +1067,7 @@ export function AssessmentFlow({
                   values={draft.cravings}
                   onChange={(cravings) => patch({ cravings: cravings.slice(0, 5) })}
                 />
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>What kind of cravings, mostly?</FieldLabel>
                   <MultiChoice
                     ariaLabel="Kinds of cravings"
@@ -1076,7 +1076,7 @@ export function AssessmentFlow({
                     onToggle={toggleCravingKind}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>
                     How often does eating follow your feelings, stress, boredom, a hard day?
                   </FieldLabel>
@@ -1091,7 +1091,7 @@ export function AssessmentFlow({
                   attempts={draft.pastAttempts}
                   onChange={(pastAttempts) => patch({ pastAttempts })}
                 />
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>How motivated do you feel right now?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Motivation"
@@ -1100,7 +1100,7 @@ export function AssessmentFlow({
                     onSelect={(motivation) => patch({ motivation })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>And how confident are you that you can keep changes up?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Confidence"
@@ -1117,8 +1117,8 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "sleep" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
-                <div className="flex flex-col gap-2">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>How long do you usually sleep?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Typical sleep length"
@@ -1127,7 +1127,7 @@ export function AssessmentFlow({
                     onSelect={(sleepHoursTypical) => patch({ sleepHoursTypical })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>How would you rate your sleep quality?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Sleep quality"
@@ -1136,7 +1136,7 @@ export function AssessmentFlow({
                     onSelect={(sleepQuality) => patch({ sleepQuality })}
                   />
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-[var(--space-2)]">
                   <FieldLabel>How often do you wake feeling rested?</FieldLabel>
                   <ChoiceGroup
                     ariaLabel="Morning restedness"
@@ -1149,7 +1149,7 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "activity" ? (
-              <SheetItem className="mt-5 flex flex-col gap-5">
+              <SheetItem className="mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
                 <ChoiceGroup
                   ariaLabel="Activity level"
                   options={ACTIVITY_OPTIONS}
@@ -1160,7 +1160,7 @@ export function AssessmentFlow({
             ) : null}
 
             {step === "summary" ? (
-              <SheetItem className="mt-1">
+              <SheetItem className="mt-[var(--space-1)]">
                 {summary ? (
                   <AssessmentSummaryView summary={summary} />
                 ) : (
@@ -1173,7 +1173,7 @@ export function AssessmentFlow({
           </SheetBody>
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="mt-[var(--space-5)] flex items-center justify-between gap-[var(--space-3)] border-t border-border pt-[var(--space-4)]">
           {step === "summary" ? (
             <>
               <Button

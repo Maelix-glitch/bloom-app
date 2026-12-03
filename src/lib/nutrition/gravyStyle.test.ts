@@ -37,7 +37,7 @@ function synthetic(over: Partial<Dish>): Dish {
 }
 
 describe("gravy-style derivation · the shipped census", () => {
-  it("exactly 407 of the 994 shipped mains are gravy-style", () => {
+  it("exactly 623 of the 1,569 shipped mains are gravy-style", () => {
     /* 354 of 755 before the Bulgarian wave (2026-11-26) added 29
        mains, 10 of them gravy-style (its soups, kavarma, musaka,
        frikase and bean yahniya). The Bulgarian wave 2 (2026-11-26)
@@ -69,8 +69,8 @@ describe("gravy-style derivation · the shipped census", () => {
        stay gravy-style by deliberate boundary: chickpea flour
        is a legume flour, not a base. */
     const mains = DISH_LIBRARY.filter((d) => d.category === "main");
-    expect(mains.length).toBe(994);
-    expect(mains.filter(dishIsGravyStyle).length).toBe(407);
+    expect(mains.length).toBe(1569);
+    expect(mains.filter(dishIsGravyStyle).length).toBe(623);
   });
 
   it("no non-main dish is ever gravy-style", () => {

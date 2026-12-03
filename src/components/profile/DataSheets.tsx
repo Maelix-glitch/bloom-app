@@ -54,7 +54,7 @@ function SheetClose({ onClose }: { onClose: () => void }) {
       type="button"
       onClick={onClose}
       aria-label="Close"
-      className="bsheet-icon absolute right-4 top-4 z-10 sm:right-5"
+      className="bsheet-icon absolute right-[var(--space-4)] top-[var(--space-4)] z-10 sm:right-[var(--space-4)]"
     >
       <BloomIcon name="close" size={16} />
     </button>
@@ -63,9 +63,9 @@ function SheetClose({ onClose }: { onClose: () => void }) {
 
 function SheetHead({ title, blurb }: { title: string; blurb: string }) {
   return (
-    <SheetItem className="px-5 pb-1 pr-14 pt-1 sm:px-6 sm:pr-16">
+    <SheetItem className="px-[var(--space-4)] pb-[var(--space-1)] pr-[var(--space-12)] pt-[var(--space-1)] sm:px-[var(--space-5)] sm:pr-[var(--space-12)]">
       <h2 className="display text-[length:var(--text-title)] leading-tight">{title}</h2>
-      <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
+      <p className="mt-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
         {blurb}
       </p>
     </SheetItem>
@@ -74,7 +74,7 @@ function SheetHead({ title, blurb }: { title: string; blurb: string }) {
 
 function LineRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-1.5">
+    <div className="flex items-baseline justify-between gap-[var(--space-4)] py-[var(--space-2)]">
       <span className="text-[length:var(--text-support)] text-muted-foreground">{label}</span>
       <span className="mono text-[length:var(--text-caption)] tabular-nums">{value}</span>
     </div>
@@ -105,13 +105,13 @@ export function ExportSheet({
   return (
     <BloomSheet open={open} onClose={onClose} title="Download everything" size="md">
       <SheetClose onClose={onClose} />
-      <SheetBody className="pb-5">
+      <SheetBody className="pb-[var(--space-4)]">
         <SheetHead
           title="Download everything"
           blurb="One JSON file with your whole record, not just the profile. It is built here, on this device; nothing is uploaded to make it."
         />
-        <SheetItem className="px-5 pt-4 sm:px-6">
-          <div className="rounded-2xl border border-border bg-surface/50 px-4 py-3">
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+          <div className="rounded-2xl border border-border bg-surface/50 px-[var(--space-4)] py-[var(--space-3)]">
             {counts ? (
               <>
                 <LineRow label="Mood check-ins" value={String(counts.moodEntries)} />
@@ -126,14 +126,14 @@ export function ExportSheet({
                 />
                 <LineRow label="Coach messages" value={String(counts.coachMessages)} />
                 <LineRow label="Point entries" value={String(counts.pointEntries)} />
-                <div className="mt-2 border-t border-border pt-2">
+                <div className="mt-[var(--space-2)] border-t border-border pt-[var(--space-2)]">
                   <LineRow label="Records in the file" value={String(totalRecords(counts))} />
                 </div>
               </>
             ) : null}
           </div>
         </SheetItem>
-        <SheetItem className="px-5 pt-4 sm:px-6">
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
           <button
             type="button"
             data-testid="pf-export-all-go"
@@ -146,13 +146,13 @@ export function ExportSheet({
             className="pf-btn pf-btn--primary h-11 w-full justify-center text-[length:var(--text-support)]"
           >
             {done ? (
-              <Check className="size-4" aria-hidden />
+              <Check className="size-4.5" aria-hidden />
             ) : (
-              <Download className="size-4" aria-hidden />
+              <Download className="size-4.5" aria-hidden />
             )}
             {done ? "Saved to your downloads" : "Download my data"}
           </button>
-          <p className="mt-3 text-[length:var(--text-caption)] leading-relaxed text-faint">
+          <p className="mt-[var(--space-3)] text-[length:var(--text-caption)] leading-relaxed text-faint">
             Keep it somewhere private: it contains everything you have logged.
           </p>
         </SheetItem>
@@ -182,34 +182,34 @@ export function RemindersSheet({
   return (
     <BloomSheet open={open} onClose={onClose} title="Reminders" size="md">
       <SheetClose onClose={onClose} />
-      <SheetBody className="pb-5">
+      <SheetBody className="pb-[var(--space-4)]">
         <SheetHead
           title="Remind me"
           blurb="Quiet by default. Bloom only nudges about habits you have set a time for, a period the record expects, and an evening that still has nothing on it."
         />
 
         {unsupported ? (
-          <SheetItem className="px-5 pt-4 sm:px-6">
-            <p className="rounded-2xl border border-border bg-surface/50 px-4 py-3 text-[length:var(--text-support)] text-muted-foreground">
+          <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+            <p className="rounded-2xl border border-border bg-surface/50 px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-support)] text-muted-foreground">
               This browser can't show notifications. On iPhone, add Bloom to your home screen first, installed apps can.
             </p>
           </SheetItem>
         ) : null}
 
         {blocked ? (
-          <SheetItem className="px-5 pt-4 sm:px-6">
-            <p className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-[length:var(--text-support)] text-muted-foreground">
+          <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+            <p className="rounded-2xl border border-amber-500/30 bg-amber-500/5 px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-support)] text-muted-foreground">
               Notifications are blocked for Bloom in your browser settings. Allow them there, then
               come back.
             </p>
           </SheetItem>
         ) : null}
 
-        <SheetItem className="px-5 pt-4 sm:px-6">
-          <div className="rounded-2xl border border-border bg-surface/50 px-4 py-3">
-            <label className="flex items-center justify-between gap-4 py-1.5">
-              <span className="flex items-center gap-2.5 text-[length:var(--text-support)]">
-                {settings.enabled ? <Bell className="size-4" /> : <BellOff className="size-4" />}
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+          <div className="rounded-2xl border border-border bg-surface/50 px-[var(--space-4)] py-[var(--space-3)]">
+            <label className="flex items-center justify-between gap-[var(--space-4)] py-[var(--space-2)]">
+              <span className="flex items-center gap-[var(--space-3)] text-[length:var(--text-support)]">
+                {settings.enabled ? <Bell className="size-4.5" /> : <BellOff className="size-4.5" />}
                 Reminders
               </span>
               <Switch
@@ -231,8 +231,8 @@ export function RemindersSheet({
             </label>
 
             {settings.enabled ? (
-              <div className="mt-1 border-t border-border pt-1">
-                <label className="flex items-center justify-between gap-4 py-2">
+              <div className="mt-[var(--space-1)] border-t border-border pt-[var(--space-1)]">
+                <label className="flex items-center justify-between gap-[var(--space-4)] py-[var(--space-2)]">
                   <span className="text-[length:var(--text-support)]">Habits, at their time</span>
                   <Switch
                     data-testid="pf-reminders-habits"
@@ -240,7 +240,7 @@ export function RemindersSheet({
                     onCheckedChange={(v) => reminders.set("habits", v)}
                   />
                 </label>
-                <label className="flex items-center justify-between gap-4 py-2">
+                <label className="flex items-center justify-between gap-[var(--space-4)] py-[var(--space-2)]">
                   <span className="text-[length:var(--text-support)]">
                     Cycle
                     <span className="block text-[length:var(--text-meta)] text-faint-strong">
@@ -253,7 +253,7 @@ export function RemindersSheet({
                     onCheckedChange={(v) => reminders.set("cycle", v)}
                   />
                 </label>
-                <label className="flex items-center justify-between gap-4 py-2">
+                <label className="flex items-center justify-between gap-[var(--space-4)] py-[var(--space-2)]">
                   <span className="text-[length:var(--text-support)]">
                     Nothing logged today
                     <span className="block text-[length:var(--text-meta)] text-faint-strong">
@@ -267,14 +267,14 @@ export function RemindersSheet({
                   />
                 </label>
                 {settings.evening ? (
-                  <label className="flex items-center justify-between gap-4 py-2">
+                  <label className="flex items-center justify-between gap-[var(--space-4)] py-[var(--space-2)]">
                     <span className="text-[length:var(--text-support)]">Evening nudge at</span>
                     <input
                       type="time"
                       data-testid="pf-reminders-time"
                       value={settings.eveningTime}
                       onChange={(e) => reminders.set("eveningTime", e.target.value)}
-                      className="h-9 rounded-lg border border-border bg-background px-2 text-[length:var(--text-support)]"
+                      className="h-9 rounded-lg border border-border bg-background px-[var(--space-2)] text-[length:var(--text-support)]"
                     />
                   </label>
                 ) : null}
@@ -284,16 +284,16 @@ export function RemindersSheet({
         </SheetItem>
 
         {settings.enabled && permission === "granted" ? (
-          <SheetItem className="px-5 pt-3 sm:px-6">
+          <SheetItem className="px-[var(--space-4)] pt-[var(--space-3)] sm:px-[var(--space-5)]">
             <button
               type="button"
               onClick={() => void reminders.test()}
-              className="pf-btn h-9 px-3 text-[length:var(--text-caption)]"
+              className="pf-btn h-9 px-[var(--space-3)] text-[length:var(--text-caption)]"
             >
               Show me one
             </button>
             {reminders.preview.length > 0 ? (
-              <p className="mt-3 text-[length:var(--text-caption)] text-faint">
+              <p className="mt-[var(--space-3)] text-[length:var(--text-caption)] text-faint">
                 Due right now: {reminders.preview.map((r) => r.title).join(" · ")}
               </p>
             ) : null}
@@ -301,12 +301,12 @@ export function RemindersSheet({
         ) : null}
 
         {!install.installed ? (
-          <SheetItem className="px-5 pt-4 sm:px-6">
-            <div className="rounded-2xl border border-border bg-surface/50 px-4 py-3">
-              <p className="flex items-center gap-2 text-[length:var(--text-support)]">
-                <Smartphone className="size-4" aria-hidden /> Install Bloom
+          <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+            <div className="rounded-2xl border border-border bg-surface/50 px-[var(--space-4)] py-[var(--space-3)]">
+              <p className="flex items-center gap-[var(--space-2)] text-[length:var(--text-support)]">
+                <Smartphone className="size-4.5" aria-hidden /> Install Bloom
               </p>
-              <p className="mt-1 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+              <p className="mt-[var(--space-1)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
                 {install.ios
                   ? "On iPhone: tap Share, then Add to Home Screen. Reminders can only fire from the installed app."
                   : "Add Bloom to your home screen, it opens without browser chrome and reminders keep working."}
@@ -316,13 +316,13 @@ export function RemindersSheet({
                   type="button"
                   data-testid="pf-install-go"
                   onClick={() => void install.install()}
-                  className="pf-btn mt-3 h-9 px-3 text-[length:var(--text-caption)]"
+                  className="pf-btn mt-[var(--space-3)] h-9 px-[var(--space-3)] text-[length:var(--text-caption)]"
                 >
-                  <Smartphone className="size-3.5" aria-hidden /> Add to home screen
+                  <Smartphone className="size-4.5" aria-hidden /> Add to home screen
                 </button>
               ) : install.ios ? (
-                <p className="mono mt-3 flex items-center gap-1.5 text-[length:var(--text-meta)] text-faint-strong">
-                  <Share className="size-3.5" aria-hidden /> Share → Add to Home Screen
+                <p className="mono mt-[var(--space-3)] flex items-center gap-[var(--space-2)] text-[length:var(--text-meta)] text-faint-strong">
+                  <Share className="size-4.5" aria-hidden /> Share → Add to Home Screen
                 </p>
               ) : null}
             </div>
@@ -364,32 +364,32 @@ export function EraseSheet({
   return (
     <BloomSheet open={open} onClose={onClose} title="Erase everything" size="md">
       <SheetClose onClose={onClose} />
-      <SheetBody className="pb-5">
-        <SheetItem className="px-5 pb-1 pr-14 pt-1 sm:px-6 sm:pr-16">
-          <p className="flex items-center gap-2 text-[length:var(--text-caption)] uppercase tracking-[var(--tracking-meta)] text-red-400">
-            <AlertTriangle className="size-3.5" aria-hidden /> This cannot be undone
+      <SheetBody className="pb-[var(--space-4)]">
+        <SheetItem className="px-[var(--space-4)] pb-[var(--space-1)] pr-[var(--space-12)] pt-[var(--space-1)] sm:px-[var(--space-5)] sm:pr-[var(--space-12)]">
+          <p className="flex items-center gap-[var(--space-2)] text-[length:var(--text-caption)] uppercase tracking-[var(--tracking-meta)] text-red-400">
+            <AlertTriangle className="size-4.5" aria-hidden /> This cannot be undone
           </p>
-          <h2 className="display mt-2 text-[length:var(--text-title)] leading-tight">Erase everything</h2>
-          <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
+          <h2 className="display mt-[var(--space-2)] text-[length:var(--text-title)] leading-tight">Erase everything</h2>
+          <p className="mt-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
             {isSignedIn
               ? "Your record is deleted from this device and from your account, and you are signed out."
               : "Your record is deleted from this device. There is no account signed in, so there is nothing else to remove."}
           </p>
         </SheetItem>
 
-        <SheetItem className="px-5 pt-4 sm:px-6">
-          <div className="rounded-2xl border border-border bg-surface/50 px-4 py-3">
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
+          <div className="rounded-2xl border border-border bg-surface/50 px-[var(--space-4)] py-[var(--space-3)]">
             {counts.map((c) => (
               <LineRow key={c.label} label={c.label} value={String(c.value)} />
             ))}
           </div>
-          <p className="mt-3 text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
+          <p className="mt-[var(--space-3)] text-[length:var(--text-caption)] leading-relaxed text-muted-foreground">
             If you might want any of it later, download it first, the export sits one row above
             this one.
           </p>
         </SheetItem>
 
-        <SheetItem className="px-5 pt-4 sm:px-6">
+        <SheetItem className="px-[var(--space-4)] pt-[var(--space-4)] sm:px-[var(--space-5)]">
           <label
             className="block text-[length:var(--text-caption)] text-muted-foreground"
             htmlFor="pf-erase-confirm"
@@ -403,10 +403,10 @@ export function EraseSheet({
             onChange={(e) => setTyped(e.target.value)}
             autoComplete="off"
             spellCheck={false}
-            className="mt-2 h-11 w-full rounded-xl border border-border bg-background px-3 text-[length:var(--text-callout)] outline-none focus:border-red-400/60"
+            className="mt-[var(--space-2)] h-11 w-full rounded-xl border border-border bg-background px-[var(--space-3)] text-[length:var(--text-callout)] outline-none focus:border-red-400/60"
           />
           {problem ? (
-            <p className="mt-2 text-[length:var(--text-caption)] text-amber-400">{problem}</p>
+            <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] text-amber-400">{problem}</p>
           ) : null}
           <button
             type="button"
@@ -426,13 +426,13 @@ export function EraseSheet({
               });
             }}
             className={cn(
-              "mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-[length:var(--text-support)] transition-colors",
+              "mt-[var(--space-3)] inline-flex h-11 w-full items-center justify-center gap-[var(--space-2)] rounded-xl border text-[length:var(--text-support)] transition-colors",
               armed
                 ? "border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20"
                 : "cursor-not-allowed border-border text-faint",
             )}
           >
-            {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
+            {busy ? <Loader2 className="size-4.5 animate-spin" aria-hidden /> : null}
             Erase everything
           </button>
         </SheetItem>

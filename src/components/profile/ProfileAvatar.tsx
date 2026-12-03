@@ -102,7 +102,7 @@ export function ProfileAvatar({
       {ring !== "none" ? (
         <span
           aria-hidden
-          className="absolute -inset-[5px] rounded-full"
+          className="absolute -inset-[var(--space-1)] rounded-full"
           style={
             ring === "story-unseen"
               ? {
@@ -121,7 +121,7 @@ export function ProfileAvatar({
       {frameStyle ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute -inset-[6px] rounded-full"
+          className="pointer-events-none absolute -inset-[var(--space-2)] rounded-full"
           style={frameStyle}
         />
       ) : null}

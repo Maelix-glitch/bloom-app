@@ -15,13 +15,22 @@
  */
 
 import { useState } from "react";
-import { Activity, ArrowDownRight, ArrowUpRight, Calculator, Droplets, Flame, Pencil, Ruler, Scale, Target, Trash2 } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Calculator, Droplets, Flame, Pencil, Ruler, Scale, Target, Trash2 } from "lucide-react";
 
 import { useAssessment } from "@/hooks/useAssessment";
 import { useBodyProfile } from "@/hooks/useBodyProfile";
 import { useTrackers } from "@/hooks/useTrackers";
-import { legacyGoal } from "@/lib/vitalis/calc/body";
+import { LEGACY_ACTIVITY, domainActivity, legacyGoal } from "@/lib/vitalis/calc/body";
+import { patchAssessmentAnswers } from "@/lib/assessment/resolveProfile";
+import type { AssessmentAnswers } from "@/lib/assessment/state";
 import { trackerDef } from "@/lib/trackers/core";
+import { usePrefValue } from "@/lib/prefsStore";
+import {
+  WATER_HEAT_KEY,
+  parseWaterHeatAllowance,
+  setWaterHeatAllowance,
+} from "@/lib/trackers/waterHeat";
+import { paceCapCopy, recompWindowLine, waterHeatCopy } from "@/lib/reasons";
 import {
   ACTIVITY_LABEL,
   BMI_BAND_LABEL,
@@ -86,6 +95,17 @@ function Field({
 
 function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => void }) {
   const { save } = useBodyProfile();
+  const assessment = useAssessment();
+  /* M-267: the goal facts the submit must respect. `general_health`
+     lives outside this editor's range — the control shows it as it
+     is and the submit never writes a goal over it. A goal the
+     Assessment has not stated is only written when the person
+     actually picks one here; an unstated goal is not a default to
+     stamp in. */
+  const statedGoal = assessment.state.answers.goal;
+  const goalLocked = statedGoal === "general_health";
+  const goalStatedInRange = statedGoal !== null && statedGoal !== "general_health";
+  const [goalTouched, setGoalTouched] = useState(false);
   const [units, setUnits] = useState(initial.units);
   const imperial = units === "imperial";
   const [heightCm, setHeightCm] = useState(
@@ -106,42 +126,81 @@ function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => voi
   const [rate, setRate] = useState(String(initial.rateKgPerWeek));
   const [error, setError] = useState<string | null>(null);
 
+  /* M-267: the submit writes the ONE record — the Assessment's
+     answers, through the surgical patch (status, step, consents and
+     every other answer preserved) — and the patch's mirror projects
+     the same fields back into the body document, so the two can
+     never split again. Validation is PER FIELD: each field is
+     judged on its own, what is valid saves, and what is not is
+     named and left untouched. The old all-or-nothing validation
+     returned before saving anything when any field failed, which
+     is how an activity-only edit on an incomplete record silently
+     never landed. A field left empty is a field left as it was.
+     Units alone still save to the body document: it is a display
+     preference the Assessment has no answer for, and feeds no
+     arithmetic. The age floor is 18, aligned with the body
+     parser's own floor (the form used to accept 13 and watch the
+     parser read it back as "not stated"). */
   const submit = () => {
-    const heightValue = NUM(heightCm);
-    const weightValue = NUM(weight);
-    const ageValue = NUM(age);
-    const toCm = imperial && heightValue !== null ? heightValue * 2.54 : heightValue;
-    const toKg = imperial && weightValue !== null ? weightValue / 2.20462 : weightValue;
-    const targetKg = imperial && NUM(target) !== null ? NUM(target)! / 2.20462 : NUM(target);
+    const patch: Partial<AssessmentAnswers> = {};
+    const unsaved: string[] = [];
 
-    if (!toCm || toCm < 120 || toCm > 230) {
-      setError("Add a height between 120 and 230 cm.");
-      return;
+    if (heightCm.trim() !== "") {
+      const value = NUM(heightCm);
+      const cm = value === null ? null : imperial ? value * 2.54 : value;
+      if (cm === null || cm < 120 || cm > 230) {
+        unsaved.push("height (120 to 230 cm)");
+      } else {
+        patch.heightCm = Math.round(cm * 10) / 10;
+      }
     }
-    if (!toKg || toKg < 30 || toKg > 300) {
-      setError("Add a weight between 30 and 300 kg.");
-      return;
+    if (weight.trim() !== "") {
+      const value = NUM(weight);
+      const kg = value === null ? null : imperial ? value / 2.20462 : value;
+      if (kg === null || kg < 30 || kg > 300) {
+        unsaved.push("weight (30 to 300 kg)");
+      } else {
+        patch.weightKg = Math.round(kg * 10) / 10;
+      }
     }
-    if (!ageValue || ageValue < 13 || ageValue > 110) {
-      setError("Add an age between 13 and 110, the metabolism estimate needs it.");
-      return;
+    if (age.trim() !== "") {
+      const value = NUM(age);
+      if (value === null || value < 18 || value > 110) {
+        unsaved.push("age (18 to 110)");
+      } else {
+        patch.ageYears = Math.round(value);
+      }
     }
-    if (goal !== "maintain" && targetKg !== null && (targetKg < 30 || targetKg > 300)) {
-      setError("That goal weight looks too far outside the supported range.");
-      return;
+    if (goal !== "maintain") {
+      if (target.trim() === "") {
+        patch.targetWeightKg = null;
+      } else {
+        const value = NUM(target);
+        const kg = value === null ? null : imperial ? value / 2.20462 : value;
+        if (kg === null || kg < 30 || kg > 300) {
+          unsaved.push("goal weight (30 to 300 kg)");
+        } else {
+          patch.targetWeightKg = Math.round(kg * 10) / 10;
+        }
+      }
     }
 
-    save({
-      units,
-      heightCm: Math.round(toCm * 10) / 10,
-      weightKg: Math.round(toKg * 10) / 10,
-      targetWeightKg: targetKg !== null ? Math.round(targetKg * 10) / 10 : null,
-      age: Math.round(ageValue),
-      sex,
-      activity,
-      goal,
-      rateKgPerWeek: Math.min(1, Math.max(0.25, NUM(rate) ?? 0.5)),
-    });
+    patch.sex = sex;
+    patch.activity = domainActivity(activity);
+    if (!goalLocked && (goalTouched || goalStatedInRange)) {
+      patch.goal = goal;
+    }
+    patch.rateKgPerWeek = Math.min(1, Math.max(0.25, NUM(rate) ?? 0.5));
+
+    patchAssessmentAnswers(patch);
+    save({ units });
+
+    if (unsaved.length > 0) {
+      setError(
+        `Saved what I could. Still to fix: ${unsaved.join(", ")}. Fix ${unsaved.length === 1 ? "it" : "them"} and save again.`,
+      );
+      return;
+    }
     setError(null);
     onDone();
   };
@@ -176,7 +235,7 @@ function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => voi
           min={imperial ? 66 : 30}
           max={imperial ? 661 : 300}
         />
-        <Field label="Age" value={age} onChange={setAge} suffix="yrs" placeholder="28" min={13} max={110} step={1} />
+        <Field label="Age" value={age} onChange={setAge} suffix="yrs" placeholder="28" min={18} max={110} step={1} />
         <label className="bt-field">
           <span className="bt-field__label">Biological sex (for the estimate)</span>
           <select value={sex} onChange={(event) => setSex(event.target.value as BodySex)}>
@@ -199,16 +258,33 @@ function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => voi
       </label>
 
       <div className="bt-form__grid">
-        <label className="bt-field">
-          <span className="bt-field__label">Goal</span>
-          <select value={goal} onChange={(event) => setGoal(event.target.value as BodyGoal)}>
-            {(Object.keys(GOAL_LABEL) as BodyGoal[]).map((key) => (
-              <option key={key} value={key}>
-                {GOAL_LABEL[key]}
-              </option>
-            ))}
-          </select>
-        </label>
+        {goalLocked ? (
+          /* `general_health` has no legacy goal and no option in
+             this select; it is shown as it stands and left alone. */
+          <div className="bt-field">
+            <span className="bt-field__label">Goal</span>
+            <p className="bt-note">
+              General health, from your Assessment. This editor leaves it as it is.
+            </p>
+          </div>
+        ) : (
+          <label className="bt-field">
+            <span className="bt-field__label">Goal</span>
+            <select
+              value={goal}
+              onChange={(event) => {
+                setGoal(event.target.value as BodyGoal);
+                setGoalTouched(true);
+              }}
+            >
+              {(Object.keys(GOAL_LABEL) as BodyGoal[]).map((key) => (
+                <option key={key} value={key}>
+                  {GOAL_LABEL[key]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {goal !== "maintain" ? (
           <>
             <Field
@@ -242,8 +318,9 @@ function BodyForm({ initial, onDone }: { initial: BodyProfile; onDone: () => voi
         Save my numbers
       </button>
       <p className="bt-note">
-        These are standard estimates (Mifflin–St Jeor, 35 ml/kg), not medical advice. The calorie
-        target never goes below a safe floor for the sex you selected.
+        These are standard estimates, not medical advice: energy from the Mifflin–St Jeor equation,
+        water as a drinking share of EFSA's total-water guide. The calorie target never goes below
+        a safe floor for the sex you selected.
       </p>
     </div>
   );
@@ -253,6 +330,10 @@ export function HealthTools({ className }: { className?: string }) {
   const body = useBodyProfile();
   const assessment = useAssessment();
   const trackers = useTrackers();
+  /* M-268: the hot-day water switch — this card's own figure
+     (body.targets) already resolves with the flag via
+     useBodyProfile, so flipping it here moves every surface. */
+  const waterHeatOn = usePrefValue(WATER_HEAT_KEY, parseWaterHeatAllowance, false);
   const [editing, setEditing] = useState(false);
   const [weighIn, setWeighIn] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
@@ -267,7 +348,31 @@ export function HealthTools({ className }: { className?: string }) {
   const statedGoal = assessment.state.answers.goal;
   const savedGoal: BodyGoal =
     statedGoal === null ? body.profile.goal : legacyGoal(statedGoal);
-  const formInitial: BodyProfile = { ...body.profile, goal: savedGoal };
+  /* M-267: the form opens on the RESOLVED record — the Assessment's
+     stated answers win field by field and the body document fills
+     the blanks — because its submit now writes that record (see
+     BodyForm). Opening on the mirror alone would let stale mirror
+     values overwrite the very answers they were projected from.
+     Before an Assessment is ever started there are no answers to
+     win, and the form opens on the body document as it always did. */
+  const answers = assessment.state.answers;
+  const formInitial: BodyProfile =
+    assessment.state.startedAt !== null
+      ? {
+          ...body.profile,
+          heightCm: answers.heightCm ?? body.profile.heightCm,
+          weightKg: answers.weightKg ?? body.profile.weightKg,
+          targetWeightKg: answers.targetWeightKg ?? body.profile.targetWeightKg,
+          age: answers.ageYears ?? body.profile.age,
+          sex: answers.sex,
+          activity:
+            answers.activity !== null
+              ? LEGACY_ACTIVITY[answers.activity]
+              : body.profile.activity,
+          goal: savedGoal,
+          rateKgPerWeek: answers.rateKgPerWeek ?? body.profile.rateKgPerWeek,
+        }
+      : { ...body.profile, goal: savedGoal };
 
   const todayWater =
     trackers.days.find((day) => day.date === trackers.today)?.waterMl ?? null;
@@ -310,10 +415,6 @@ export function HealthTools({ className }: { className?: string }) {
     <section id="body-tools" className={cn("bt-shell", className)} aria-labelledby="bt-title">
       <header className="bt-head">
         <div>
-          <p className="bt-kicker">
-            <Activity className="size-3.5" strokeWidth={1.8} aria-hidden />
-            Advanced tools
-          </p>
           <h2 id="bt-title" className="bt-title">
             Body &amp; daily targets
           </h2>
@@ -419,6 +520,23 @@ export function HealthTools({ className }: { className?: string }) {
                   ? "Nothing more to chase, sip when thirsty."
                   : `About ${hydration!.glasses} × 250 ml glass${hydration!.glasses === 1 ? "" : "es"} to go.`}
               </p>
+              {/* M-268: the hot-day switch lives on the water card —
+                  the surface that shows the figure it moves. */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={waterHeatOn}
+                className="bt-switch-row"
+                onClick={() => setWaterHeatAllowance(!waterHeatOn)}
+              >
+                <span className="bt-switch-row__text">
+                  <span className="bt-switch-row__label">{waterHeatCopy().label}</span>
+                  <span className="bt-switch-row__line">{waterHeatCopy().line}</span>
+                </span>
+                <span className="bt-switch" data-on={waterHeatOn} aria-hidden>
+                  <span className="bt-switch-knob" />
+                </span>
+              </button>
               <a className="bt-inline-link" href="#trackers">
                 Log water in Trackers ↑
               </a>
@@ -438,12 +556,20 @@ export function HealthTools({ className }: { className?: string }) {
               </div>
               <p className="bt-goal__line">
                 {body.profile.weightKg} kg → {targets.targetWeightKg} kg
-                <span className="bt-goal__rate">
-                  {body.profile.goal === "lose" ? "−" : "+"}
-                  {body.profile.rateKgPerWeek} kg/week
-                </span>
+                {/* M-268: the pace shown is the EFFECTIVE pace the
+                    target was built from (targets.rateKgPerWeek),
+                    not the stated one — and recomp shows no weekly
+                    rate at all: it carries no weekly weight target. */}
+                {body.profile.goal === "lose" || body.profile.goal === "gain" ? (
+                  <span className="bt-goal__rate">
+                    {body.profile.goal === "lose" ? "−" : "+"}
+                    {targets.rateKgPerWeek} kg/week
+                  </span>
+                ) : null}
               </p>
-              {targets.weeksToGoal && targets.goalDate ? (
+              {body.profile.goal === "recomp" ? (
+                <p className="bt-card__foot">{recompWindowLine()}</p>
+              ) : targets.weeksToGoal && targets.goalDate ? (
                 <p className="bt-card__foot">
                   At that pace: about {targets.weeksToGoal} weeks, around{" "}
                   {formatDate(targets.goalDate)}. A slower week is not a failure, the date moves
@@ -452,10 +578,16 @@ export function HealthTools({ className }: { className?: string }) {
               ) : (
                 <p className="bt-card__foot">You're at your goal weight. Maintaining is the plan now.</p>
               )}
-              <p className="bt-note">
-                A rate above ~1 kg/week is not recommended without a clinician; the app caps it here
-                rather than pretending it's fine.
-              </p>
+              {body.profile.goal === "lose" &&
+              targets.rateKgPerWeek < body.profile.rateKgPerWeek ? (
+                <p className="bt-card__foot">{paceCapCopy(targets.rateKgPerWeek)}</p>
+              ) : null}
+              {body.profile.goal !== "recomp" ? (
+                <p className="bt-note">
+                  A rate above ~1 kg/week is not recommended without a clinician; the app caps it here
+                  rather than pretending it's fine.
+                </p>
+              ) : null}
             </article>
           ) : null}
 

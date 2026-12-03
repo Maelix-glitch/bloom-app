@@ -180,7 +180,6 @@ export function DayLogInsights({
   if (dayAnalysis.total === 0) {
     return (
       <Card>
-        <p className="ci-eyebrow">From your daily log</p>
         <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
           Nothing logged day-by-day yet
         </h2>
@@ -201,22 +200,21 @@ export function DayLogInsights({
     <Card>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="ci-eyebrow">From your daily log</p>
           <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
             What your logged days show
           </h2>
         </div>
         <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-[length:var(--text-caption)]">
           <div>
-            <dt className="ci-eyebrow">Days logged</dt>
+            <dt className="type-label">Days logged</dt>
             <dd className="ci-num mt-0.5 text-[15px]">{dayAnalysis.total}</dd>
           </div>
           <div>
-            <dt className="ci-eyebrow">Last 30 days</dt>
+            <dt className="type-label">Last 30 days</dt>
             <dd className="ci-num mt-0.5 text-[15px]">{dayAnalysis.lastThirty}</dd>
           </div>
           <div>
-            <dt className="ci-eyebrow">Symptoms seen</dt>
+            <dt className="type-label">Symptoms seen</dt>
             <dd className="ci-num mt-0.5 text-[15px]">{dayAnalysis.symptoms.length}</dd>
           </div>
         </dl>
@@ -240,7 +238,7 @@ export function DayLogInsights({
       <div className={compact ? "mt-4 space-y-5" : "mt-5 grid gap-5 lg:grid-cols-2"}>
         {/* symptoms */}
         <div>
-          <p className="ci-eyebrow">Symptoms by frequency</p>
+          <p className="type-label">Symptoms by frequency</p>
           <div className="mt-3 space-y-2">
             {topSymptoms.map((s) => (
               <div key={s.key} className="flex items-center gap-3">
@@ -280,7 +278,7 @@ export function DayLogInsights({
 
         {/* phase comparisons */}
         <div>
-          <p className="ci-eyebrow">Across the phases</p>
+          <p className="type-label">Across the phases</p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-[12px] font-medium">Pain (0-5)</p>
@@ -324,7 +322,7 @@ export function DayLogInsights({
         {/* flow curve */}
         {dayAnalysis.flowCurve.length > 0 ? (
           <div>
-            <p className="ci-eyebrow">Bleeding by day of period</p>
+            <p className="type-label">Bleeding by day of period</p>
             <p className="mt-1.5 text-[length:var(--text-caption)] leading-relaxed ci-muted">
               Average intensity for each day of your period, from the days you logged bleeding.
             </p>
@@ -355,7 +353,7 @@ export function DayLogInsights({
         {/* temperature */}
         {dayAnalysis.temperatures.length >= 2 ? (
           <div>
-            <p className="ci-eyebrow">Temperature</p>
+            <p className="type-label">Temperature</p>
             <p className="mt-1.5 text-[length:var(--text-caption)] leading-relaxed ci-muted">
               {dayAnalysis.temperatures.length} readings. Dots are coloured by the phase each
               reading falls in.
@@ -370,7 +368,7 @@ export function DayLogInsights({
       {/* recent days */}
       {recent.length > 0 ? (
         <div className="mt-6 border-t pt-4 ci-hair">
-          <p className="ci-eyebrow">Recent logged days</p>
+          <p className="type-label">Recent logged days</p>
           <ul className="mt-3 space-y-2">
             {recent.map((day) => (
               <li

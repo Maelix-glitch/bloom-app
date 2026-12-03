@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { Activity, Flame, Plus, Sparkles, Zap } from "lucide-react";
+import { Activity, Flame, Plus, Zap } from "lucide-react";
 
 import { moodLabel } from "@/lib/mood/analytics";
 import type { MoodSystem } from "@/hooks/useMoodSystem";
@@ -23,14 +23,14 @@ export function Hero({ system, onCompose }: { system: MoodSystem; onCompose: () 
     <header className="relative">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="eyebrow mb-3 flex items-center gap-2">
+          <p className="type-label mb-3 flex items-center gap-2">
             <span className="relative flex size-1.5">
               <span className="animate-ping-soft absolute inline-flex size-full rounded-full bg-gold" />
               <span className="relative inline-flex size-1.5 rounded-full bg-gold" />
             </span>
             Mood intelligence · {dayjs().format("dddd, MMMM D YYYY")}
           </p>
-          <h1 className="display text-[34px] leading-[1.05] sm:text-[52px]">
+          <h1 className="display text-[34px] leading-[var(--leading-display)] sm:text-[52px]">
             Your inner weather,
             <br />
             <span className="animate-gradient-pan bg-gradient-to-r from-gold-soft via-gold to-amber bg-[length:220%_auto] bg-clip-text text-transparent">
@@ -143,9 +143,9 @@ export function Hero({ system, onCompose }: { system: MoodSystem; onCompose: () 
           />
         </div>
         <div className="hairline" />
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[length:var(--text-meta)] text-faint-strong">
+        <div className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)] px-[var(--space-4)] py-[var(--space-3)] text-[length:var(--text-meta)] text-faint-strong">
           <span className="flex items-center gap-2">
-            <Sparkles className="size-3 text-gold" /> depth: {a.tier.current.label}
+            depth: {a.tier.current.label}
           </span>
           <span className="flex items-center gap-2">
             <Activity className="size-3 text-sky" /> {entries.length}{" "}

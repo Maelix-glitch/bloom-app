@@ -23,6 +23,14 @@ const FIXTURES: PlanReason[] = [
     planDay: "2026-11-18",
     windowDays: 28,
   },
+  /* W9 E1: the repeat skip — served on two plan days, never logged. */
+  {
+    kind: "deprioritised-dishes",
+    names: ["Pepes-Style Steamed Tofu & Tempeh"],
+    planDay: "2026-11-18",
+    windowDays: 28,
+    timesShown: 2,
+  },
   { kind: "micro-gap", label: "Vitamin D", days: 7, avg: 3.2, unit: "mg", reference: 15 },
   { kind: "micro-gap", label: "Fibre", days: 7, avg: 18.25, unit: "g", reference: 40 },
   { kind: "budget-widened", ceilingRupees: 45 },
@@ -64,6 +72,45 @@ const FIXTURES: PlanReason[] = [
   { kind: "kcal-off-guide", actualKcal: 900, targetKcal: 1350, direction: "under" },
   { kind: "meal-empty" },
   { kind: "meal-missing-layers", layers: ["a protein dish", "vegetables"] },
+  { kind: "fat-share-over", actualPct: 41, limitPct: 30 },
+  { kind: "cereal-share-over", actualPct: 58, limitPct: 45 },
+  { kind: "fat-source-repeat", sourceName: "Coconut", count: 2 },
+  { kind: "fat-source-repeat", sourceName: null, count: 3 },
+  { kind: "style-repeat", style: "gravy", count: 3 },
+  { kind: "style-repeat", style: "fried", count: 4 },
+  { kind: "base-repeat", base: "rice", count: 3 },
+  { kind: "base-repeat", base: "other-grain", count: 2 },
+  { kind: "fibre-shortfall", actualG: 18.5, guidelineG: 25, complete: true },
+  { kind: "fibre-shortfall", actualG: 12, guidelineG: 25, complete: false },
+  { kind: "sodium-over", actualMg: 2610, ceilingMg: 2000, complete: true },
+  { kind: "sodium-over", actualMg: 2050, ceilingMg: 2000, complete: false },
+  { kind: "pre-sleep-protein", proteinG: 24.5 },
+  /* W8 (M-274): the drink kinds, fixtured with the library's
+     longest drink names so the 140-char bound is stressed by the
+     worst case the composer can produce. */
+  { kind: "drink-morning", name: "Whey isolate in whole milk with honey", kcal: 333, proteinG: 28.9 },
+  { kind: "drink-post-activity", name: "Whey isolate in whole milk with honey", kcal: 333, proteinG: 28.9 },
+  { kind: "drink-evening", name: "Whey isolate in whole milk with honey", kcal: 333, proteinG: 28.9 },
+  { kind: "drink-bridge", name: "Whey isolate in whole milk with honey", kcal: 333, proteinG: 28.9 },
+  /* W9 (M-275): the judge's two named residuals — the aim-missed
+     kind in its one-meal and three-meal forms, and the window
+     kind with a long dish name so the 140-char bound is stressed. */
+  {
+    kind: "meal-protein-aim-missed",
+    meals: [{ meal: "lunch", proteinG: 24.2, aimG: 35 }],
+  },
+  {
+    kind: "meal-protein-aim-missed",
+    meals: [
+      { meal: "breakfast", proteinG: 18.4, aimG: 35 },
+      { meal: "lunch", proteinG: 27.9, aimG: 35 },
+      { meal: "dinner", proteinG: 22.1, aimG: 35 },
+    ],
+  },
+  { kind: "window-repeat", name: "Pepes-Style Steamed Tofu and Tempeh with Vegetables" },
+  /* W9 stage 5: portion realism applied, and the unusable dislike. */
+  { kind: "portion-learned", name: "Greek Yogurt (Chobani Plain Non-Fat)", plannedGrams: 170, typicalGrams: 110 },
+  { kind: "dislike-unmatched", term: "spicy" },
 ];
 
 describe("reasons, the copy contract (brief v4 Part 6)", () => {
@@ -82,7 +129,46 @@ describe("reasons, the copy contract (brief v4 Part 6)", () => {
 
   it("every kind in the union has a fixture (a new kind without copy fails here)", () => {
     const covered = new Set(FIXTURES.map((r) => r.kind));
-    expect(covered.size).toBe(22);
+    expect(covered.size).toBe(38);
+  });
+
+  it("the portion and dislike copy carries the measured figures (W9 stage 5)", () => {
+    expect(
+      reasonDetail({ kind: "portion-learned", name: "Greek Yogurt", plannedGrams: 170, typicalGrams: 110 }),
+    ).toBe(
+      "Your log shows 110 g of Greek Yogurt where the plan served 170 g, so this portion follows your log.",
+    );
+    expect(reasonDetail({ kind: "dislike-unmatched", term: "spicy" })).toBe(
+      "spicy is on your dislike list, but no food in the library carries that name, so it changed nothing today.",
+    );
+  });
+
+  it("the repeat-skip copy carries the count (W9 E1)", () => {
+    expect(
+      reasonDetail({
+        kind: "deprioritised-dishes",
+        names: ["Pepes-Style Steamed Tofu & Tempeh"],
+        planDay: "2026-11-18",
+        windowDays: 28,
+        timesShown: 2,
+      }),
+    ).toBe(
+      "Pepes-Style Steamed Tofu & Tempeh was served on 2 recent plan days and never logged, so it sits further back still.",
+    );
+  });
+
+  it("the W9 residuals read as measured facts, not scores", () => {
+    expect(
+      reasonDetail({
+        kind: "meal-protein-aim-missed",
+        meals: [{ meal: "lunch", proteinG: 24.2, aimG: 35 }],
+      }),
+    ).toBe(
+      "Lunch reaches 24 g of protein against its 35 g aim, though the day's total lands on its guide.",
+    );
+    expect(reasonDetail({ kind: "window-repeat", name: "Chicken Curry" })).toBe(
+      "Three days running with the same anchor: Chicken Curry. A wider rotation across days is the aim.",
+    );
   });
 
   it("the country widening copy names the country and the preference plainly (M-251)", () => {

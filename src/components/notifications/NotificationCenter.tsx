@@ -15,12 +15,12 @@ import { Link } from "@tanstack/react-router";
 import {
   AlarmClock,
   BellRing,
+  Brain,
   Check,
   ChevronRight,
   Droplet,
   MoonStar,
   NotebookPen,
-  Sparkles,
   Sprout,
   Trash2,
   X,
@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import candle from "@/assets/mood/candle.jpg";
+import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { BloomSheet, SheetBody, SheetItem } from "@/components/ui/bloom-sheet";
 import { useReminders } from "@/hooks/useReminders";
 import { longDate } from "@/lib/home/today";
@@ -105,7 +106,7 @@ const KIND_META: Record<Notice["kind"], { label: string; icon: LucideIcon; tint:
   /* The discreet finish-the-entry reminder keeps a neutral label here too —
      the row's own title/body already say everything, in safe words. */
   "open-entry": { label: "Reminder", icon: NotebookPen, tint: "gold" },
-  insight: { label: "Insight", icon: Sparkles, tint: "gold" },
+  insight: { label: "Insight", icon: Brain, tint: "gold" },
   system: { label: "Bloom", icon: BellRing, tint: "gold" },
 };
 
@@ -249,7 +250,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                 <X className="size-[18px]" strokeWidth={1.75} />
               </button>
             </div>
-            <p className="bsheet-eyebrow ncenter-eyebrow">{longDate(new Date())}</p>
+            <p className="type-label">{longDate(new Date())}</p>
             <h2 className="bsheet-h1 ncenter-title">Notifications</h2>
             <p className="ncenter-sub" data-waiting={waiting > 0}>
               {waiting === 0
@@ -312,14 +313,14 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
             <section aria-labelledby="nc-insights" className="ncenter-section">
               <SectionHead
                 id="nc-insights"
-                icon={Sparkles}
+                icon={Brain}
                 tint="gold"
                 title="Insights"
                 count={insights.length}
               />
               {insights.length === 0 ? (
                 <Empty
-                  icon={Sparkles}
+                  icon={Brain}
                   tint="gold"
                   title="No insights yet"
                   sub="They appear once there's a little more in your record to read."
@@ -330,7 +331,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                     <li key={i.id}>
                       <Link to="/cycle" onClick={close} className="ncenter-row">
                         <span className="ncenter-orb" data-tint="gold" aria-hidden="true">
-                          <Sparkles />
+                          <Brain />
                         </span>
                         <span className="ncenter-row-text">
                           <span className="ncenter-row-title">{i.text}</span>
@@ -363,7 +364,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
                       onClick={clearNotices}
                       className="bsheet-ghost ncenter-clear"
                     >
-                      <Trash2 className="size-3.5" /> Clear
+                      <Trash2 className="size-4.5" /> Clear
                     </button>
                   ) : undefined
                 }
@@ -475,7 +476,19 @@ export function BellGlyph({ unread }: { unread: boolean }) {
  * `className` carries layout utilities only (`hidden lg:grid`) — the bell's
  * own visuals live in src/styles/shell.css and never vary by page.
  */
-export function NotificationBell({ className }: { className?: string | undefined }) {
+export function NotificationBell({
+  className,
+  glassPane = false,
+}: {
+  className?: string | undefined;
+  /**
+   * M-291: mark the bell's wrap as a Liquid Glass pane. Only Today's
+   * TopBar passes this — its toolbar sits inside the hero scene. The
+   * other headers (phone bar, Mood) keep the CSS disc untouched; the
+   * NotificationCenter sheet the bell opens is never glass.
+   */
+  glassPane?: boolean | undefined;
+}) {
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   /*
@@ -505,7 +518,11 @@ export function NotificationBell({ className }: { className?: string | undefined
 
   return (
     <>
-      <span className={cn("bloom-bell-wrap", className)} data-unread={hasUnread}>
+      <span
+        {...(glassPane ? glassAttr : {})}
+        className={cn("bloom-bell-wrap", className)}
+        data-unread={hasUnread}
+      >
         <button
           type="button"
           aria-label={hasUnread ? `Notifications, ${unread} unread` : "Notifications"}

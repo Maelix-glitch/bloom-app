@@ -14,6 +14,7 @@ import { LevelCard, LevelStrip } from "@/components/home/LevelCard";
 import { TodayStoryCard } from "@/components/home/TodayStoryCard";
 import { MoodCard } from "@/components/home/MoodCard";
 import { TopBar } from "@/components/home/TopBar";
+import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
 import { FeelIn, useFeelIn } from "@/components/system/FeelIn";
 import { WeekChart } from "@/components/home/WeekChart";
 import { ConnectionConstellation } from "@/components/home/ConnectionConstellation";
@@ -28,6 +29,7 @@ import {
 import { MetricsEntryModal } from "@/components/tk/MetricsEntryModal";
 import { NudgeCard } from "@/components/behaviour/NudgeCard";
 import { Composer } from "@/components/mood/Composer";
+import { MoodUndo } from "@/components/mood/MoodUndo";
 import { AddHabitModal } from "@/components/tk/AddHabitModal";
 
 import { useTrackers } from "@/hooks/useTrackers";
@@ -88,12 +90,19 @@ function useNow(intervalMs = 60_000): Date {
 }
 
 /**
- * The hero ambience on Today. Precedence (M-237, design §6): an explicitly
- * equipped wallpaper wins, as a deliberate choice should; next, the
- * equipped theme's own overview artwork; last, the historic dusk-window
- * photograph. Customization is real, not a preview-only flourish.
+ * The hero scene's backdrop on Today (M-291). Precedence (M-237, design
+ * §6): an explicitly equipped wallpaper wins, as a deliberate choice
+ * should; next, the equipped theme's own overview artwork; last, the
+ * historic dusk-window photograph. Customization is real, not a
+ * preview-only flourish.
+ *
+ * The small side figure that used to hold this art retired into the
+ * Liquid Glass scene: the art now fills the whole hero as its
+ * backdrop — swapping live when the equipped theme or wallpaper
+ * changes — and the hero's chips, rank strip and toolbar caps refract
+ * it. The words and the actions are exactly where they were.
  */
-function WallpaperFigure() {
+function useOverviewBackdrop(): string {
   const [art, setArt] = useState<string | null>(null);
   useEffect(() => {
     const sync = () => {
@@ -107,15 +116,7 @@ function WallpaperFigure() {
     sync();
     return subscribeRewards(sync);
   }, []);
-  return (
-    <img
-      src={art ?? windowDusk}
-      alt=""
-      width={928}
-      height={720}
-      className="h-full w-full object-cover transition-transform duration-[2500ms] ease-[var(--ease-out-expo)] group-hover:scale-[1.06]"
-    />
-  );
+  return art ?? windowDusk;
 }
 
 function TodayPage() {
@@ -127,6 +128,9 @@ function TodayPage() {
      Profile's totals do. */
   const nutrition = useNutrition();
   const body = useBodyProfile();
+  /* M-291: the hero scene's backdrop — the equipped wallpaper or theme
+     art, resolved with the M-237 precedence. */
+  const overviewBackdrop = useOverviewBackdrop();
   const period = usePeriodLog();
   /* The browser's connectivity word: it downgrades the sync pill and
      carries the one honest offline line — it never upgrades a claim. */
@@ -360,131 +364,132 @@ function TodayPage() {
   return (
     <div className="home-page app-shell min-h-screen bg-background text-foreground">
       <main className="home-main page min-w-0 pb-28 pt-5 sm:pt-6 lg:pb-16 lg:pt-7">
-        {/* TopBar — the prototype's top row in Bloom's build: the live
-            date, the honest sync pill ("Synced with your account" and
-            its settled kin), the real notifications bell and rewards. */}
-        <TopBar
-          now={now}
-          syncState={trackers.sync.state}
-          syncLabel={syncLine}
-          points={habits.points}
-          online={online}
-        />
-        {offlineLine ? (
-          <p
-            role="status"
-            data-testid="today-offline-line"
-            className="mt-2 text-[length:var(--text-caption)] text-muted-foreground"
-          >
-            {offlineLine}
-          </p>
-        ) : null}
-
-        {/* Hero (brief v6 Slice 5, M-116/M-117): greeting, the day's
-            subline as sans support text under the one serif H1, the
-            action cluster in ONE chip style (voice included), and the
-            photo panel demoted to quiet decoration — the product
-            tagline lives once, in the sidebar. */}
-        <header className="home-rise mt-5 grid gap-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_200px]">
-          <div>
-            {/* suppressHydrationWarning: the greeting is LOCAL time by
-                design, but the server renders on a UTC clock — its band can
-                legitimately differ from the reader's (React #418). The
-                client value wins on hydration; the swap is one word. */}
-            <h1
-              className="font-display text-4xl font-light leading-[1.02] tracking-tight sm:text-6xl"
-              suppressHydrationWarning
-            >
-              {firstName ? (
-                <>
-                  {greetingFor(now.getHours())},{" "}
-                  <em className="home-text-gradient italic">{firstName}.</em>
-                </>
-              ) : (
-                <em className="home-text-gradient italic">{greetingFor(now.getHours())}.</em>
-              )}
-            </h1>
+        {/* M-291: the hero scene. The toolbar row and the hero header
+            sit inside one Liquid Glass scene whose backdrop is the
+            equipped theme/wallpaper art (useOverviewBackdrop); the
+            rank strip, the action chips and the toolbar's gift/bell
+            caps carry the `glass` attribute and refract it. The sync
+            pill is NOT a pane — it is a status line, and it keeps its
+            own honest dress on the scene. Sheets and everything below
+            the hero stay outside, solid as ever. */}
+        <LiquidGlassScene
+          backdrop={overviewBackdrop}
+          dim="0.5"
+          className="ov-scene lg-scene"
+        >
+          {/* TopBar — the prototype's top row in Bloom's build: the live
+              date, the honest sync pill ("Synced with your account" and
+              its settled kin), the real notifications bell and rewards. */}
+          <TopBar
+            now={now}
+            syncState={trackers.sync.state}
+            syncLabel={syncLine}
+            points={habits.points}
+            online={online}
+          />
+          {offlineLine ? (
             <p
-              className="mt-2 flex min-h-[1.5em] items-center text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground"
-              aria-live="polite"
+              role="status"
+              data-testid="today-offline-line"
+              className="mt-2 text-[length:var(--text-caption)] text-muted-foreground"
             >
-              {/* While the record settles, the hero holds a shaped placeholder
-                  in the same line box — a loading sentence is a state, not
-                  copy, and must never read as the day's permanent subtitle.
-                  Once ready (latched), the real sentence takes the same box,
-                  so nothing jumps. */}
-              {recordReady ? (
-                subline
-              ) : (
-                <span
-                  className="block h-[0.72em] w-64 max-w-[70%] animate-pulse rounded-full bg-surface-2/80"
-                  aria-hidden="true"
-                />
-              )}
+              {offlineLine}
             </p>
-            {/* M-174: on mobile the opening moment carries the
-                person's standing too — the same wallet balance and
-                rank maths as the Level card, as a designed strip
-                under the greeting. Desktop's hero is unchanged (the
-                strip never renders at lg). */}
-            <LevelStrip />
-            {/* ONE action style (brief v6, M-117): every hero action —
-                mood, metrics, BMI, the weekly report, and voice — is
-                the same `.home-chip`. State lives in the label, never
-                in a second visual style. */}
-            <div className="mt-5 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setMoodOpen(true)} className="home-chip">
-                {moodEntry ? `Mood ${Math.round(moodEntry.mood)}/10 logged` : "Log today's mood"}
-              </button>
-              <button type="button" onClick={() => setMetricsOpen(true)} className="home-chip">
-                {trackers.analysis.goalsMetToday > 0
-                  ? `${trackers.analysis.goalsMetToday} of 6 goals met`
-                  : "Log today's metrics"}
-              </button>
-              <Link to="/trackers" hash="body-tools" className="home-chip">
-                BMI &amp; daily targets
-              </Link>
-              <Link to="/report" className="home-chip">
-                Weekly report
-              </Link>
-              {/* Voice-First India (System 11): speak a command, confirm
-                  the chip, and only then does anything happen. It sits
-                  in the cluster as the same-style chip; where the
-                  browser has no speech recognition it renders one
-                  honest line instead. */}
-              <VoiceMic presentation="chip" />
-            </div>
-            {space.authState === "signed-out" ? (
-              <p className="mt-4 text-[length:var(--text-caption)] text-muted-foreground">
-                You're browsing on this device only.{" "}
-                <Link to="/profile" className="underline underline-offset-2 hover:text-foreground">
-                  Sign in
-                </Link>{" "}
-                to sync habits, mood, cycle and trackers to your account.
-              </p>
-            ) : null}
-            {habits.error || habitNotice ? (
-              <p className="mt-3 text-[length:var(--text-caption)] text-rose" role="status">
-                {habitNotice ?? habits.error}
-              </p>
-            ) : null}
-          </div>
+          ) : null}
 
-          {/* Decoration, at reduced prominence (brief v6, M-116): the
-              art is not a link and carries no caption — the tagline
-              lives once, in the sidebar — so the panel is smaller,
-              quieter, and hidden from assistive tech. */}
-          <figure
-            aria-hidden="true"
-            className="group relative hidden self-start overflow-hidden rounded-card border border-white/[0.08] opacity-80 lg:block"
-          >
-            <WallpaperFigure />
-            <div
-              className="pointer-events-none absolute inset-0 rounded-card ring-1 ring-inset ring-white/10"
-              aria-hidden
-            />
-          </figure>
-        </header>
+          {/* Hero (brief v6 Slice 5, M-116/M-117): greeting, the day's
+              subline as sans support text under the one serif H1, the
+              action cluster in ONE chip style (voice included) — the
+              product tagline lives once, in the sidebar. M-291: the
+              photo panel that stood beside the greeting retired; its
+              art is the scene's backdrop now, behind the words. */}
+          <header className="home-rise mt-5 lg:mt-6">
+            <div>
+              {/* suppressHydrationWarning: the greeting is LOCAL time by
+                  design, but the server renders on a UTC clock — its band can
+                  legitimately differ from the reader's (React #418). The
+                  client value wins on hydration; the swap is one word. */}
+              <h1
+                className="font-display text-4xl font-light leading-[var(--leading-tight)] tracking-tight sm:text-6xl"
+                suppressHydrationWarning
+              >
+                {firstName ? (
+                  <>
+                    {greetingFor(now.getHours())},{" "}
+                    {firstName}.
+                  </>
+                ) : (
+                  <>{greetingFor(now.getHours())}.</>
+                )}
+              </h1>
+              <p
+                className="mt-2 flex min-h-[1.5em] items-center text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground"
+                aria-live="polite"
+              >
+                {/* While the record settles, the hero holds a shaped placeholder
+                    in the same line box — a loading sentence is a state, not
+                    copy, and must never read as the day's permanent subtitle.
+                    Once ready (latched), the real sentence takes the same box,
+                    so nothing jumps. */}
+                {recordReady ? (
+                  subline
+                ) : (
+                  <span
+                    className="block h-[0.72em] w-64 max-w-[70%] animate-pulse rounded-full bg-surface-2/80"
+                    aria-hidden="true"
+                  />
+                )}
+              </p>
+              {/* M-174: on mobile the opening moment carries the
+                  person's standing too — the same wallet balance and
+                  rank maths as the Level card, as a designed strip
+                  under the greeting. Desktop's hero is unchanged (the
+                  strip never renders at lg). */}
+              <LevelStrip />
+              {/* ONE action style (brief v6, M-117): every hero action —
+                  mood, metrics, BMI, the weekly report, and voice — is
+                  the same `.home-chip`. State lives in the label, never
+                  in a second visual style. */}
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button type="button" {...glassAttr} onClick={() => setMoodOpen(true)} className="home-chip">
+                  {moodEntry ? `Mood ${Math.round(moodEntry.mood)}/10 logged` : "Log today's mood"}
+                </button>
+                <button type="button" {...glassAttr} onClick={() => setMetricsOpen(true)} className="home-chip">
+                  {trackers.analysis.goalsMetToday > 0
+                    ? `${trackers.analysis.goalsMetToday} of 6 goals met`
+                    : "Log today's metrics"}
+                </button>
+                <Link to="/trackers" hash="body-tools" {...glassAttr} className="home-chip">
+                  BMI &amp; daily targets
+                </Link>
+                <Link to="/report" {...glassAttr} className="home-chip">
+                  Weekly report
+                </Link>
+                {/* Voice-First India (System 11): speak a command, confirm
+                    the chip, and only then does anything happen. It sits
+                    in the cluster as the same-style chip; where the
+                    browser has no speech recognition it renders one
+                    honest line instead. */}
+                <VoiceMic presentation="chip" />
+              </div>
+              {space.authState === "signed-out" ? (
+                <p className="mt-4 text-[length:var(--text-caption)] text-muted-foreground">
+                  You're browsing on this device only.{" "}
+                  <Link to="/profile" className="underline underline-offset-2 hover:text-foreground">
+                    Sign in
+                  </Link>{" "}
+                  to sync habits, mood, cycle and trackers to your account.
+                </p>
+              ) : null}
+              {habits.error || habitNotice ? (
+                <p className="mt-3 text-[length:var(--text-caption)] text-rose" role="status">
+                  {habitNotice ?? habits.error}
+                </p>
+              ) : null}
+            </div>
+
+          </header>
+        </LiquidGlassScene>
 
         <div className="home-hairline" aria-hidden />
 
@@ -660,7 +665,7 @@ function TodayPage() {
         initial={moodEntry}
         onClose={() => setMoodOpen(false)}
         onSave={mood.saveEntry}
-        onDelete={(entry) => mood.removeEntry(entry.id)}
+        onDelete={(entry) => mood.removeEntryWithUndo(entry)}
         firstMoment={mood.entries.length === 0 && !moodEntry}
         usual={moodUsual}
       />
@@ -675,6 +680,7 @@ function TodayPage() {
         suggestReminder={habitUsualReminder}
       />
       <HabitUndo undoable={habits.undoable} onUndo={habits.undo} onDismiss={habits.dismissUndo} />
+      <MoodUndo undoable={mood.undoable} onUndo={mood.undoRemove} onDismiss={mood.dismissUndo} />
 
       {/* No global "Loading" pill: the trackers store hydrates from a local
           read on mount, so the pill could only ever flash on arrival — and

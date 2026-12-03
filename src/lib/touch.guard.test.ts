@@ -23,6 +23,15 @@ import { describe, expect, it } from "vitest";
  *   - TAP AREA: a glyph-sized control keeps its drawn size and grows
  *     an invisible ::after tap area (the pattern .sv-icon-btn and
  *     .se-rz already used); the exact inset is pinned per control.
+ *
+ * M-295 RE-CONTRACT (owner-authorised, UI micro-audit #23): chip heights
+ * are one per role now. Five Coach/ Stories chip controls that met the
+ * floor by TAP AREA (.coach-mode-chip, .coach-palette-btn,
+ * .coach-context-chip, .coach-panel-tab, .se-slide-chip) DRAW at 44px
+ * and move to GROWN — a stronger guarantee than a tap area. .pg-chip
+ * joins GROWN (its B1 floor was coarse-pointer-only). .nut-chip splits
+ * by role: the control form (button/a) stays in GROWN; the label form
+ * is pinned at the 32px label standard below (LABELS), as is .home-chip.
  */
 
 const SRC = join(process.cwd(), "src");
@@ -107,23 +116,56 @@ function axisSizes(body: string, axis: "height" | "width"): number[] {
   return out;
 }
 
-/** The floor wins: some UNCONDITIONAL block (media blocks stripped —
- *  a phone-only floor is not a floor) sizes the axis at >= 44px, and
- *  no unconditional block after it sizes the axis below 44px. */
+/* The axis's size and min-size declarations, kept apart: the cascade
+   resolves the two properties independently (per-property last-wins),
+   and the used size is their max. */
+function axisParts(body: string, axis: "height" | "width"): { sizes: number[]; mins: number[] } {
+  const sizes: number[] = [];
+  const mins: number[] = [];
+  const re = new RegExp(`(?:^|;)\\s*(min-)?${axis}\\s*:\\s*([^;]+)`, "g");
+  for (const m of body.matchAll(re)) {
+    const v = m[2]!.trim();
+    let px: number | null = null;
+    if (v === "var(--bloom-touch-min)") px = 44;
+    else if (v === "var(--icon-btn-sm)") px = 36;
+    else {
+      const lit = /^(\d+(?:\.\d+)?)px$/.exec(v);
+      if (lit) px = parseFloat(lit[1]!);
+    }
+    if (px === null) continue;
+    (m[1] ? mins : sizes).push(px);
+  }
+  return { sizes, mins };
+}
+
+/** The floor wins: resolving the UNCONDITIONAL blocks (media blocks
+ *  stripped — a phone-only floor is not a floor) the way the cascade
+ *  does — per-property last-wins, used size = max(size, min-size) —
+ *  the axis lands at >= 44px. (M-295: the resolution is per-property
+ *  now, so a floor that stands as min-* beside a smaller token size
+ *  in ONE definition — .pf-icon-btn — reads as the 44px it computes
+ *  to; the earlier block-index form false-failed that shape.) */
 function floorWins(rel: string, sel: string, axis: "height" | "width"): boolean {
   const bs = blocksForUnconditional(rel, sel);
-  let lastFloor = -1;
-  let lastSub = -1;
-  bs.forEach((b, i) => {
-    const sizes = axisSizes(b.body, axis);
-    if (sizes.some((s) => s >= 44)) lastFloor = i;
-    if (sizes.some((s) => s > 0 && s < 44)) lastSub = i;
-  });
-  return lastFloor >= 0 && lastFloor > lastSub;
+  let lastSize = -1;
+  let lastMin = -1;
+  for (const b of bs) {
+    const { sizes, mins } = axisParts(b.body, axis);
+    if (sizes.length) lastSize = sizes[sizes.length - 1]!;
+    if (mins.length) lastMin = mins[mins.length - 1]!;
+  }
+  return Math.max(lastSize, lastMin) >= 44;
 }
 
 const GROWN: [string, string, ("height" | "width")[]][] = [
   ["styles/coach.css", ".coach-log-chip", ["height"]],
+  /* M-295: chips that drew at 44px in this slice (were TAP_AREAS). */
+  ["styles/coach.css", ".coach-mode-chip", ["height"]],
+  ["styles/coach.css", ".coach-palette-btn", ["height"]],
+  ["styles/coach.css", ".coach-context-chip", ["height"]],
+  ["styles/coach.css", ".coach-panel-tab", ["height"]],
+  ["styles/stories.css", ".se-slide-chip", ["height", "width"]],
+  ["styles/progression.css", ".pg-chip", ["height"]],
   ["styles/profile.css", ".pf-btn", ["height"]],
   ["styles/profile.css", ".pf-icon-btn", ["height", "width"]],
   ["styles/profile.css", ".pf-confirm-btn", ["height"]],
@@ -135,7 +177,10 @@ const GROWN: [string, string, ("height" | "width")[]][] = [
   ["styles/trackers.css", ".at-territory-actions button", ["height", "width"]],
   ["styles/trackers.css", ".at-body-link", ["height"]],
   ["styles/trackers.css", ".tk2-active-toggle", ["height"]],
-  ["styles/nutrition.css", ".nut-chip", ["height"]],
+  /* M-295: the nut-chip CONTROL form (button/a) holds the floor; the
+     label form is pinned separately in LABELS below. */
+  ["styles/nutrition.css", "button.nut-chip", ["height"]],
+  ["styles.css", "button.home-chip", ["height"]],
   ["styles/billing.css", ".bill-toggle button", ["height"]],
   ["styles/bloom-sheet.css", ".bsheet-icon", ["height", "width"]],
   ["styles/bloom-sheet.css", ".bsheet-ghost", ["height"]],
@@ -148,19 +193,42 @@ const GROWN: [string, string, ("height" | "width")[]][] = [
    inset's reach on the short axis reaches the 44px floor. */
 const TAP_AREAS: [string, string, string][] = [
   ["styles/coach.css", ".coach-sidebar-toggle::after", "inset: -7px"],
-  ["styles/coach.css", ".coach-mode-chip::after", "inset: -7px 0"],
-  ["styles/coach.css", ".coach-palette-btn::after", "inset: -5px 0"],
-  ["styles/coach.css", ".coach-context-chip::after", "inset: -6px 0"],
-  ["styles/coach.css", ".coach-panel-tab::after", "inset: -6px 0"],
+  /* M-295: the five chip ::after entries that stood here (coach mode /
+     palette / context / panel-tab, se-slide-chip) are retired — those
+     chips draw at 44px now and are pinned in GROWN above. */
   ["styles/stories.css", ".se-mask-chip::after", "inset: -7px -9px"],
   ["styles/stories.css", ".se-frame-chip::after", "inset: -7px -9px"],
   ["styles/stories.css", ".se-op-btn::after", "inset: -5px"],
-  ["styles/stories.css", ".se-slide-chip::after", "inset: -10px -8px"],
   ["styles/stories.css", ".se-slide-btn::after", "inset: -9px"],
   ["styles/orb.css", ".coach-orb-icon-btn::after", "inset: -5px"],
+  /* M-294: the two controls the M-202 pass missed — the orb SEND
+     button (34px) and the Coach rail fab (36px). */
+  ["styles/orb.css", ".coach-orb-send::after", "inset: -5px"],
+  ["styles/coach.css", ".coach-rail-fab::after", "inset: -4px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .modal-close::after", "inset: -5px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .step-btn::after", "inset: -7px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .swatch::after", "inset: -7px"],
+];
+
+/* M-295: label chips hold ONE height — the 32px label standard. The
+   last unconditional block whose selector is EXACTLY the label form
+   must size its height at exactly 32px (exact match, so child rules
+   like `.home-chip svg` never read as the chip's own size). */
+function lastExactAxisPx(rel: string, sel: string, axis: "height" | "width"): number | null {
+  const bs = blocks(stripAtBlocks(read(rel))).filter((b) =>
+    b.selector.split(",").some((part) => part.split("\n").pop()!.trim() === sel),
+  );
+  let last: number | null = null;
+  for (const b of bs) {
+    const sizes = axisSizes(b.body, axis);
+    if (sizes.length) last = sizes[sizes.length - 1]!;
+  }
+  return last;
+}
+
+const LABELS: [string, string][] = [
+  ["styles/nutrition.css", ".nut-chip"],
+  ["styles.css", ".home-chip"],
 ];
 
 describe("touch guard: the 44px floor wins the cascade (M-202, F-11)", () => {
@@ -176,6 +244,15 @@ describe("touch guard: the 44px floor wins the cascade (M-202, F-11)", () => {
           `${sel} in ${rel}: the last ${axis} sizing must be >= 44px`,
         ).toBe(true);
       }
+    });
+  }
+
+  for (const [rel, sel] of LABELS) {
+    it(`${sel} label form holds the 32px label standard (${rel})`, () => {
+      expect(
+        lastExactAxisPx(rel, sel, "height"),
+        `${sel} in ${rel}: the label form's height must be exactly 32px`,
+      ).toBe(32);
     });
   }
 

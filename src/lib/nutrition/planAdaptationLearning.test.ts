@@ -12,10 +12,13 @@ import { findDish } from "./data/dishLibrary";
 import { createDishEntry } from "./dishLog";
 import {
   dishAcceptanceFor,
+  dishPortionSignalsFor,
   microGapsFor,
+  offeredButUnloggedAcrossPlans,
   offeredButUnloggedFor,
   planLearningFor,
   portionSignalsFor,
+  swapSignalsFor,
 } from "./planAdaptation";
 import type { DailyPlan, PlanDish } from "./plan";
 import type { LogEntry, Nutrients } from "./types";
@@ -128,7 +131,7 @@ describe("offeredButUnloggedFor", () => {
       dishEntryRaw("2026-11-05", "dish-z", "Z Dish"), // logged inside the window
     ];
     expect(offeredButUnloggedFor(entries, plan, DAY)).toEqual([
-      { dishId: "dish-x", name: "X Dish" },
+      { dishId: "dish-x", name: "X Dish", timesShown: 1 },
     ]);
   });
 
@@ -143,8 +146,111 @@ describe("offeredButUnloggedFor", () => {
   });
 });
 
+describe("offeredButUnloggedAcrossPlans (W9 E1)", () => {
+  it("counts a dish once per plan day that served it unlogged", () => {
+    const day1 = storedPlan("2026-11-15", [planDish("dish-x", "X Dish")]);
+    const day2 = storedPlan("2026-11-16", [
+      planDish("dish-x", "X Dish"),
+      planDish("dish-y", "Y Dish"),
+    ]);
+    const day3 = storedPlan("2026-11-17", [planDish("dish-x", "X Dish")]);
+    expect(offeredButUnloggedAcrossPlans([], [day3, day2, day1], DAY)).toEqual([
+      { dishId: "dish-x", name: "X Dish", timesShown: 3 },
+      { dishId: "dish-y", name: "Y Dish", timesShown: 1 },
+    ]);
+  });
+
+  it("a dish logged on one of its shown days is not skipped that day, and a dish logged anywhere in the window is never counted", () => {
+    const day1 = storedPlan("2026-11-15", [planDish("dish-x", "X Dish")]);
+    const day2 = storedPlan("2026-11-16", [planDish("dish-x", "X Dish")]);
+    const entries = [dishEntryRaw("2026-11-16", "dish-x", "X Dish")];
+    /* Logged on day 2 (inside the window): the standing exclusion
+       keeps it out entirely — it is a dish the person eats. */
+    expect(offeredButUnloggedAcrossPlans(entries, [day2, day1], DAY)).toEqual([]);
+  });
+
+  it("deduplicates plans by day and caps the window at three days", () => {
+    const mk = (day: string) => storedPlan(day, [planDish("dish-x", "X Dish")]);
+    const plans = [
+      mk("2026-11-17"),
+      mk("2026-11-17"),
+      mk("2026-11-16"),
+      mk("2026-11-15"),
+      mk("2026-11-14"),
+    ];
+    expect(offeredButUnloggedAcrossPlans([], plans, DAY)).toEqual([
+      { dishId: "dish-x", name: "X Dish", timesShown: 3 },
+    ]);
+  });
+
+  it("planLearningFor carries the count into the reason, strongest first", () => {
+    const day1 = storedPlan("2026-11-15", [
+      planDish("dish-x", "X Dish"),
+      planDish("dish-y", "Y Dish"),
+    ]);
+    const day2 = storedPlan("2026-11-16", [planDish("dish-x", "X Dish")]);
+    const learning = planLearningFor([], DAY, TARGETS, {
+      storedPlan: day2,
+      recentPlans: [day2, day1],
+    });
+    expect(learning?.deprioritisedDishes).toEqual([
+      { dishId: "dish-x", name: "X Dish", timesShown: 2 },
+      { dishId: "dish-y", name: "Y Dish", timesShown: 1 },
+    ]);
+    const reason = learning?.reasons.find((r) => r.kind === "deprioritised-dishes");
+    expect(reason).toMatchObject({ timesShown: 2, names: ["X Dish", "Y Dish"] });
+  });
+});
+
+describe("dishPortionSignalsFor (W9 E3b)", () => {
+  it("measures the logged servings against the served servings", () => {
+    const plan = storedPlan("2026-11-16", [{ ...planDish("dish-x", "X Dish"), servings: 1.5 }]);
+    const entries = [
+      dishEntryRaw("2026-11-10", "dish-x", "X Dish", 1),
+      dishEntryRaw("2026-11-12", "dish-x", "X Dish", 1),
+      dishEntryRaw("2026-11-14", "dish-x", "X Dish", 0.75),
+    ];
+    /* Median logged 1 serving against 1.5 served: a 33% gap. */
+    expect(dishPortionSignalsFor(entries, [plan], DAY)).toEqual([
+      { dishId: "dish-x", name: "X Dish", plannedServings: 1.5, typicalServings: 1, logs: 3 },
+    ]);
+    /* One log is not a signal. */
+    expect(dishPortionSignalsFor(entries.slice(0, 1), [plan], DAY)).toEqual([]);
+    /* Logged at the served size: no divergence, no signal. */
+    const atSize = [
+      dishEntryRaw("2026-11-10", "dish-x", "X Dish", 1.5),
+      dishEntryRaw("2026-11-12", "dish-x", "X Dish", 1.5),
+    ];
+    expect(dishPortionSignalsFor(atSize, [plan], DAY)).toEqual([]);
+  });
+});
+
+describe("swapSignalsFor (W9 E2)", () => {
+  it("reads the window's swap events, names from the events first", () => {
+    const plan = storedPlan("2026-11-16", [planDish("dish-b", "B Dish")]);
+    (plan as { swapEvents?: unknown }).swapEvents = [
+      {
+        fromDishId: "dish-a",
+        toDishId: "dish-b",
+        day: "2026-11-16",
+        fromName: "A Dish",
+        toName: "B Dish",
+      },
+    ];
+    expect(swapSignalsFor([plan])).toEqual({
+      swappedIn: [{ dishId: "dish-b", name: "B Dish" }],
+      swappedAway: [{ dishId: "dish-a", name: "A Dish" }],
+    });
+    const learning = planLearningFor([], DAY, TARGETS, { storedPlan: plan });
+    expect(learning?.swappedInDishes).toEqual([{ dishId: "dish-b", name: "B Dish" }]);
+    expect(learning?.swappedAwayDishes).toEqual([{ dishId: "dish-a", name: "A Dish" }]);
+    /* A swap is not a log: the favoured-dishes reason never claims it. */
+    expect(learning?.reasons.some((r) => r.kind === "favoured-dishes")).toBe(false);
+  });
+});
+
 /** A dish entry for an id outside the library (the X/Y/Z fixtures). */
-function dishEntryRaw(day: string, dishId: string, name: string): LogEntry {
+function dishEntryRaw(day: string, dishId: string, name: string, servings = 1): LogEntry {
   seq += 1;
   return {
     id: `e-${seq}`,
@@ -153,7 +259,7 @@ function dishEntryRaw(day: string, dishId: string, name: string): LogEntry {
     foodId: null,
     snapshot: { name, totals: { kcal: 400, proteinG: 30, carbsG: 0, fatG: 0 } },
     name,
-    amount: { servings: 1, servingLabel: "1 serving" },
+    amount: { servings, servingLabel: "1 serving" },
     nutrients: { kcal: 400, proteinG: 30, carbsG: 0, fatG: 0 },
     provenance: { kind: "recipe", sourceId: dishId, label: "Built from USDA ingredient data" },
     source: "dish",

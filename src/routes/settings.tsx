@@ -91,7 +91,7 @@ function SettingsPage() {
 
       {/* The rulebook container (1040px, centred) since brief v4 (M-76),
           matching /profile; Today and Nutrition keep the wider measure. */}
-      <main className="page relative pb-28 pt-[calc(var(--bloom-header-h)+8px)] sm:pt-5 lg:pb-16">
+      <main className="page relative pb-28 pt-[calc(var(--bloom-header-h)+8px)] sm:pt-[var(--space-4)] lg:pb-[var(--space-12)]">
         <ProfileSwap loading={settingsLoading}>
           {!identity ? (
             space.profileProblem || !hasSupabaseConfig ? (
@@ -101,10 +101,9 @@ function SettingsPage() {
                 onRetry={space.retryIdentity}
               />
             ) : (
-              <div className="mx-auto w-full max-w-[560px] pt-6">
+              <div className="mx-auto w-full max-w-[560px] pt-[var(--space-5)]">
                 <div className="pf-section-head">
                   <div>
-                    <p className="pf-eyebrow">Settings</p>
                     <h1 className="pf-title">Settings</h1>
                   </div>
                 </div>
@@ -125,7 +124,6 @@ function SettingsPage() {
                   profile it used to live under */}
               <div className="pf-section-head">
                 <div>
-                  <p className="pf-eyebrow">Settings</p>
                   <h1 className="pf-title">Settings</h1>
                 </div>
                 <Link to="/profile" className="pf-link">

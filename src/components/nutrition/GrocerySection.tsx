@@ -116,12 +116,12 @@ function GroceryRow({
        quantity are spans (Slice 5): a shopping row is data, not a
        paragraph. */
     <li className={`kv-row kv-row--pair shop-row${bought ? " is-bought" : ""}`}>
-      <div className="flex min-w-0 items-start gap-2.5">
+      <div className="flex min-w-0 items-start gap-[var(--space-3)]">
         <Checkbox
           className={
             shopping
               ? "shop-check mt-0 h-11 w-11 rounded-xl data-[state=checked]:border-[var(--sage)] data-[state=checked]:bg-[var(--sage)] data-[state=checked]:text-[var(--background)]"
-              : "shop-check mt-0.5 h-[26px] w-[26px] rounded-lg data-[state=checked]:border-[var(--sage)] data-[state=checked]:bg-[var(--sage)] data-[state=checked]:text-[var(--background)]"
+              : "shop-check mt-[var(--space-1)] h-[26px] w-[26px] rounded-lg data-[state=checked]:border-[var(--sage)] data-[state=checked]:bg-[var(--sage)] data-[state=checked]:text-[var(--background)]"
           }
           checked={bought}
           onCheckedChange={(v) => onToggle(item.foodId, v === true)}
@@ -464,25 +464,24 @@ export function GrocerySection() {
 
   return (
     <section
-      className={`nut-card nut-rise section${shopping ? " is-shopping" : ""}`}
+      className={`nut-card nut-rise section spread rc-bare-sec${shopping ? " is-shopping" : ""}`}
       aria-label="Grocery list and pantry"
     >
       <SectionHead
-        kicker="Grocery & pantry"
         title="Shopping for your plan"
         right={
           ok && ok.totalItems > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-[var(--space-2)]">
               <Button type="button" size="sm" variant="secondary" onClick={copyList}>
                 {copied ? (
-                  <Check className="size-4" aria-hidden />
+                  <Check className="size-4.5" aria-hidden />
                 ) : (
-                  <Copy className="size-4" aria-hidden />
+                  <Copy className="size-4.5" aria-hidden />
                 )}
                 {copied ? "Copied" : "Copy list"}
               </Button>
               <Button type="button" size="sm" variant="secondary" onClick={shareList}>
-                <Share2 className="size-4" aria-hidden />
+                <Share2 className="size-4.5" aria-hidden />
                 Share
               </Button>
             </div>
@@ -511,9 +510,9 @@ export function GrocerySection() {
       ) : null}
 
       {result.status === "no_plan" ? (
-        <div className="empty-row mt-4">
+        <div className="empty-row mt-[var(--space-4)]">
           <span className="empty-row-icon" aria-hidden>
-            <ShoppingBasket className="size-4" />
+            <ShoppingBasket className="size-4.5" />
           </span>
           <p className="empty-row-text">
             {result.reason} Generate your plan above and this list follows.
@@ -521,14 +520,14 @@ export function GrocerySection() {
         </div>
       ) : (
         <>
-          <p className="shop-intro mt-2 max-w-[var(--measure)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
+          <p className="shop-intro mt-[var(--space-2)] max-w-[var(--measure)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-muted-foreground">
             From your plan for {result.days.map((d) => fmtDate(d)).join(", ")}, the ingredients of every dish in
             it, added up per food. Amounts are grams, the units the plan itself uses.
           </p>
 
           {result.totalItems === 0 && result.unlisted.length === 0 ? (
-            <div className="note mt-4">
-              <Info className="size-4" aria-hidden />
+            <div className="note mt-[var(--space-4)]">
+              <Info className="size-4.5" aria-hidden />
               <span>
                 Your plan has no dishes or foods in it yet, so there is nothing to buy for
                 it.
@@ -547,7 +546,7 @@ export function GrocerySection() {
                   <path className="shop-complete-check" d="M5 12.5l4.5 4.5L19 7.5" />
                 </svg>
               </div>
-              <span className="shop-complete-eyebrow">Your shopping is complete</span>
+              <span className="type-label">Your shopping is complete</span>
               <h3 className="shop-complete-title">{total} items collected.</h3>
               <span className="shop-complete-line">
                 Everything you need for your meal plan is ready.
@@ -625,9 +624,9 @@ export function GrocerySection() {
           ) : null}
 
           {covered.length > 0 ? (
-            <div className="shop-away mt-5">
+            <div className="shop-away mt-[var(--space-4)]">
               <h3 className="nut-group-title">Covered by your pantry ({covered.length})</h3>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
+              <ul className="mt-[var(--space-2)] flex flex-wrap gap-[var(--space-2)]">
                 {covered.map((item) => (
                   <li key={item.foodId} className="nut-badge">
                     {item.name} ·{" "}
@@ -724,9 +723,9 @@ export function GrocerySection() {
           )}
 
           {result.unlisted.length > 0 ? (
-            <div className="shop-away mt-4">
+            <div className="shop-away mt-[var(--space-4)]">
               <h3 className="nut-group-title">Couldn&apos;t be listed</h3>
-              <ul className="mt-2 list-disc pl-5 text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground">
+              <ul className="mt-[var(--space-2)] list-disc pl-[var(--space-4)] text-[length:var(--text-support)] leading-[var(--leading-body)] text-foreground">
                 {result.unlisted.map((entry, index) => (
                   <li key={`${entry.name}-${index}`}>
                     {entry.name} ({entry.where}), {entry.reason}
@@ -736,8 +735,8 @@ export function GrocerySection() {
             </div>
           ) : null}
 
-          <div className="note shop-away mt-5">
-            <Info className="size-4" aria-hidden />
+          <div className="note shop-away mt-[var(--space-4)]">
+            <Info className="size-4.5" aria-hidden />
             <span>
               Your pattern and budget come from your Assessment.
               <br />
@@ -747,12 +746,12 @@ export function GrocerySection() {
         </>
       )}
 
-      <div className="shop-away mt-6 border-t border-border-subtle pt-4">
+      <div className="shop-away mt-[var(--space-5)] border-t border-border-subtle pt-[var(--space-4)]">
         <h3 className="nut-group-title">Your pantry</h3>
         {pantry.items.length === 0 ? (
-          <div className="empty-row mt-3">
+          <div className="empty-row mt-[var(--space-3)]">
             <span className="empty-row-icon" aria-hidden>
-              <Package className="size-4" />
+              <Package className="size-4.5" />
             </span>
             <p className="empty-row-text">
               <strong>Nothing recorded yet.</strong> Add what you already have at home and
@@ -785,14 +784,14 @@ export function GrocerySection() {
                   onClick={() => pantry.remove(item.id)}
                   aria-label={`Remove ${item.name} from your pantry`}
                 >
-                  <X className="size-4" aria-hidden />
+                  <X className="size-4.5" aria-hidden />
                 </Button>
               </li>
             ))}
           </ul>
         )}
 
-        <div className="mt-4 flex flex-wrap items-end gap-2">
+        <div className="mt-[var(--space-4)] flex flex-wrap items-end gap-[var(--space-2)]">
           <div className="min-w-40 flex-1">
             <Input
               aria-label="Pantry item name"
@@ -826,11 +825,11 @@ export function GrocerySection() {
             onClick={addPantryItem}
             disabled={!name.trim()}
           >
-            <Plus className="size-4" aria-hidden /> Add
+            <Plus className="size-4.5" aria-hidden /> Add
           </Button>
         </div>
-        <div className="note mt-4">
-          <Info className="size-4" aria-hidden />
+        <div className="note mt-[var(--space-4)]">
+          <Info className="size-4.5" aria-hidden />
           <span>
             The amount is optional, without it, the item is marked as at home but nothing
             is deducted, because a deduction needs a real number.

@@ -16,9 +16,9 @@
  *   · a real bottom sheet does NOT — it must stay anchored to the bottom.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-import { BloomSheet } from "./bloom-sheet";
+import { BloomSheet, shouldDismissSheetDrag } from "./bloom-sheet";
 
 afterEach(cleanup);
 
@@ -79,5 +79,54 @@ describe("BloomSheet centring", () => {
     expect(dialog.className).toContain("bsheet--phone");
     /* Bottom sheets dock via `bottom: 0`; a half-offset here would be wrong. */
     expect(halfOffsets(dialog)).toBe(0);
+  });
+});
+
+describe("shouldDismissSheetDrag", () => {
+  it("dismisses only past the 110px offset boundary", () => {
+    expect(shouldDismissSheetDrag(110, 0)).toBe(false);
+    expect(shouldDismissSheetDrag(111, 0)).toBe(true);
+  });
+
+  it("dismisses only past the 450px/s velocity boundary", () => {
+    expect(shouldDismissSheetDrag(0, 450)).toBe(false);
+    expect(shouldDismissSheetDrag(0, 451)).toBe(true);
+  });
+
+  it("never dismisses on an upward drag", () => {
+    expect(shouldDismissSheetDrag(-160, -600)).toBe(false);
+  });
+
+  it("does not dismiss on a small offset with a small velocity", () => {
+    expect(shouldDismissSheetDrag(40, 120)).toBe(false);
+    expect(shouldDismissSheetDrag(0, 0)).toBe(false);
+  });
+});
+
+/*
+ * Motion in jsdom cannot simulate a real pointer drag (no pointer capture,
+ * no layout), so the drag itself is pinned at the helper above. What IS
+ * pinnable at render level: a phone bottom sheet renders its grab handle,
+ * the handle carries the pointer-down wiring that starts the drag (firing
+ * it must not throw), and a centred sheet renders no handle at all.
+ */
+describe("BloomSheet swipe-to-dismiss handle", () => {
+  it("renders a grab handle on a phone bottom sheet, wired for pointer-down", () => {
+    mockMatchMedia(true);
+    const dialog = renderSheet();
+
+    const grab = dialog.querySelector(".bsheet-grab");
+    expect(grab).not.toBeNull();
+    expect(() => fireEvent.pointerDown(grab as Element)).not.toThrow();
+  });
+
+  it("renders no grab handle on a desktop card or a phone pop", () => {
+    const dialog = renderSheet();
+    expect(dialog.querySelector(".bsheet-grab")).toBeNull();
+    cleanup();
+
+    mockMatchMedia(true);
+    const pop = renderSheet("pop");
+    expect(pop.querySelector(".bsheet-grab")).toBeNull();
   });
 });

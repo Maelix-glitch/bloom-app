@@ -11,7 +11,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Sparkles, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -364,7 +364,7 @@ export function GoalsBoard({
           ))}
         </span>
         <span className="pg-goal-note" style={{ alignSelf: "center", marginLeft: "0.4rem" }}>
-          <Sparkles width={11} height={11} aria-hidden /> {visible.length} goals in this view
+          {visible.length} goals in this view
         </span>
       </div>
 
@@ -394,11 +394,11 @@ export function GoalsBoard({
         <EmptyState
           title={
             <>
-              No goals here <span className="display-em">yet</span>
+              No goals here yet
             </>
           }
           description="Try a different filter, or just keep doing what you are doing."
-          className="py-8"
+          className="py-[var(--space-6)]"
         />
       ) : null}
 

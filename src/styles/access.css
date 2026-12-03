@@ -56,7 +56,7 @@
 .ag-mark svg {
   width: 100%;
   height: 100%;
-  border-radius: 13px;
+  border-radius: var(--radius);
   box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.8);
 }
 
@@ -71,14 +71,14 @@
   font-family: var(--font-display, "Fraunces"), Georgia, serif;
   font-size: clamp(20px, 5.4vw, 24px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--leading-section);
   letter-spacing: var(--tracking-heading);
   text-align: center;
   color: oklch(0.955 0.008 85);
 }
 
 .ag-copy {
-  margin: 10px 0 0;
+  margin: var(--space-3) 0 0;
   font-size: clamp(12.5px, 3.4vw, 13.5px);
   line-height: var(--leading-body);
   text-align: center;
@@ -92,7 +92,7 @@
 
 .ag-label {
   display: block;
-  margin: clamp(20px, 4vh, 26px) 0 7px;
+  margin: clamp(20px, 4vh, 26px) 0 var(--space-2);
   font-family: var(--font-mono, "IBM Plex Mono"), ui-monospace, monospace;
   font-size: var(--text-micro);
   letter-spacing: var(--tracking-caps);
@@ -103,9 +103,9 @@
 .ag-input {
   width: 100%;
   height: 46px;
-  padding: 0 14px;
+  padding: 0 var(--space-3);
   border: 1px solid oklch(1 0 0 / 0.12);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   background: var(--surface-2);
   color: oklch(0.955 0.008 85);
   font-size: var(--text-body);
@@ -135,7 +135,7 @@
 /* AnimatePresence measures this, so height has to be animatable — the motion
    props animate 0 -> auto. */
 .ag-message {
-  margin: 10px 0 0;
+  margin: var(--space-3) 0 0;
   overflow: hidden;
   font-size: var(--text-caption);
   line-height: var(--leading-caption);
@@ -146,19 +146,24 @@
   color: oklch(0.82 0.075 25 / 0.9);
 }
 
+/* M-295 (UI micro-audit #14): .ag-btn's ONE definition. The invite.css
+   override layer (M-172) is folded in — the values the cascade honoured
+   (56px height, pill radius, the gate's CTA size, 0.75 disabled fade)
+   now stand here; invite.css no longer redefines the class. */
 .ag-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: var(--space-2);
   width: 100%;
-  height: 46px;
+  height: 56px;
+  min-height: 56px;
   margin-top: var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: oklch(0.87 0.055 88);
   color: oklch(0.22 0.02 75);
-  font-size: var(--text-callout);
+  font-size: var(--ig-text-cta);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -171,7 +176,7 @@
 }
 
 .ag-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.75;
   cursor: default;
 }
 
@@ -198,7 +203,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  margin: 0 auto 14px;
+  margin: 0 auto var(--space-3);
   border-radius: 50%;
   border: 1px solid oklch(0.81 0.11 82 / 0.4);
   background: oklch(0.81 0.11 82 / 0.12);
@@ -228,7 +233,7 @@
   .ag-mark {
     width: 38px;
     height: 38px;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-3);
   }
 
   .ag-input,
@@ -237,7 +242,7 @@
   }
 
   .ag-label {
-    margin-top: 14px;
+    margin-top: var(--space-3);
   }
 }
 

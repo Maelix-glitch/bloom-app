@@ -19,7 +19,7 @@ export function Correlations({ items }: { items: Correlation[] }) {
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-[var(--space-3)]">
       {items.map((c) => {
         const a = trackerDef(c.a);
         const b = trackerDef(c.b);
@@ -27,7 +27,7 @@ export function Correlations({ items }: { items: Correlation[] }) {
         const magnitude = Math.min(1, Math.abs(c.r));
         return (
           <li key={`${c.a}-${c.b}`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-[var(--space-2)]">
               <p className="text-[length:var(--text-caption)] font-medium">
                 {a.name} <span className="ci-muted">and</span> {b.name}
               </p>
@@ -36,7 +36,7 @@ export function Correlations({ items }: { items: Correlation[] }) {
               </p>
             </div>
             <div
-              className="mt-1.5 h-[6px] overflow-hidden rounded-full"
+              className="mt-[var(--space-2)] h-[6px] overflow-hidden rounded-full"
               style={{ background: "color-mix(in oklab, var(--ci-text) 10%, transparent)" }}
               aria-hidden
             >
@@ -54,7 +54,7 @@ export function Correlations({ items }: { items: Correlation[] }) {
             </div>
             {/* OTT pass: support (13px), matching the page's other insight
                 lines (at-finelist) — the sentence is the content here. */}
-            <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed ci-soft">
+            <p className="mt-[var(--space-2)] text-[length:var(--text-support)] leading-relaxed ci-soft">
               {c.sentence}
             </p>
           </li>

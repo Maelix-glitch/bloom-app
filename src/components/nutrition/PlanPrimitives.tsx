@@ -102,7 +102,7 @@ export function SegmentedGoalControl({
   }, [index]);
 
   return (
-    <div className="seg mt-4" role="radiogroup" aria-label="Your goal" ref={trackRef}>
+    <div className="seg mt-[var(--space-4)]" role="radiogroup" aria-label="Your goal" ref={trackRef}>
       <span
         className="seg__thumb"
         aria-hidden="true"
@@ -155,6 +155,7 @@ export function SegmentedGoalControl({
 const SNACK_SEG_OPTIONS: readonly { value: SnackPlacement; label: string }[] = [
   { value: "widest_gap", label: "In the longest gap" },
   { value: "morning", label: "In the morning" },
+  { value: "before_training", label: "Before training" },
 ];
 
 /**
@@ -261,7 +262,7 @@ export function MoreDisclosure({
         onClick={() => setOpen(!open)}
       >
         <span className="more__label">{label}</span>
-        <ChevronDown className="more__chev size-4" aria-hidden />
+        <ChevronDown className="more__chev size-4.5" aria-hidden />
       </button>
       {open ? (
         <div className="more__body" id={bodyId}>
@@ -305,6 +306,17 @@ export function StatStrip({
               guide {fmtInt(guideKcal)}
             </span>
           </dd>
+          {/* M-293: the Recipe Cards hero draws this cell as a target
+              row with a bar — the fill is the plan's share of the
+              guide, grown by transform. Invisible outside the hero
+              (the strip's other homes keep the four-figure row). */}
+          <span className="stat-strip__bar" aria-hidden="true">
+            <i
+              style={{
+                transform: `scaleX(${guideKcal > 0 ? Math.max(0, Math.min(1, planKcal / guideKcal)) : 0})`,
+              }}
+            />
+          </span>
         </div>
       ) : null}
       <div className="stat-strip__cell" data-cell="protein">
@@ -318,6 +330,13 @@ export function StatStrip({
             guide {fmtGrams(guideProteinG)} g
           </span>
         </dd>
+        <span className="stat-strip__bar" aria-hidden="true">
+          <i
+            style={{
+              transform: `scaleX(${guideProteinG > 0 ? Math.max(0, Math.min(1, planProteinG / guideProteinG)) : 0})`,
+            }}
+          />
+        </span>
       </div>
       {waterMl !== null ? (
         <div className="stat-strip__cell" data-cell="water">
@@ -434,7 +453,7 @@ export function DayPath({
           >
             <span className="day-path__marker" aria-hidden="true">
               {stop.state === "done" ? (
-                <Check className="day-path__check size-4" aria-hidden />
+                <Check className="day-path__check size-4.5" aria-hidden />
               ) : stop.state === "now" ? (
                 <>
                   <span className="day-path__pulse" aria-hidden="true" />
@@ -447,7 +466,10 @@ export function DayPath({
             ) : null}
             <span className="day-path__body">
               {stop.meal ? (
-                <a className="day-path__label" href={`#meal-${stop.meal}`}>
+                /* Method 18: the row's id is the stop's KEY (slot +
+                   occasion), not the bare slot — three snack stops
+                   link to three different rows. */
+                <a className="day-path__label" href={`#meal-${stop.key}`}>
                   {stop.label}
                 </a>
               ) : (

@@ -498,7 +498,7 @@ export function StoryViewer({
         >
           {/* progress — one bar per segment, so a multi-slide story reads as
               several bars and a single-slide story reads exactly as before */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex gap-1 px-3 pt-[max(10px,env(safe-area-inset-top))]">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex gap-[var(--space-1)] px-[var(--space-3)] pt-[max(10px,env(safe-area-inset-top))]">
             {segments.map((s, i) => (
               <div key={s.key} className="sv-progress">
                 <span
@@ -512,7 +512,7 @@ export function StoryViewer({
           </div>
 
           {/* header */}
-          <div className="relative z-30 flex items-center gap-2.5 px-2.5 pb-1 pt-[max(24px,calc(env(safe-area-inset-top)+18px))]">
+          <div className="relative z-30 flex items-center gap-[var(--space-3)] px-[var(--space-3)] pb-[var(--space-1)] pt-[max(24px,calc(env(safe-area-inset-top)+18px))]">
             <StoryAvatar
               name={viewerName}
               avatarPath={viewerAvatarPath ?? null}
@@ -521,8 +521,8 @@ export function StoryViewer({
               ring="none"
             />
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[13px] font-semibold text-white">{viewerName}</p>
-              <p className="mono text-[11px] uppercase tracking-[0.08em] text-white/55">
+              <p className="truncate text-[length:var(--text-support)] font-semibold text-white">{viewerName}</p>
+              <p className="mono text-[length:var(--text-meta)] uppercase tracking-[0.08em] text-white/55">
                 {storyAge(story.createdAt)}
                 {" · "}
                 {story.visibility === "public" ? "shared" : "private"}
@@ -536,7 +536,7 @@ export function StoryViewer({
                 aria-label={muted ? "Unmute video" : "Mute video"}
                 className="sv-icon-btn"
               >
-                {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
+                {muted ? <VolumeX className="size-4.5" /> : <Volume2 className="size-4.5" />}
               </button>
             ) : null}
             <button
@@ -545,7 +545,7 @@ export function StoryViewer({
               aria-label={paused ? "Play story" : "Pause story"}
               className="sv-icon-btn"
             >
-              {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+              {paused ? <Play className="size-4.5" /> : <Pause className="size-4.5" />}
             </button>
             {isOwner && onDelete ? (
               <button
@@ -554,7 +554,7 @@ export function StoryViewer({
                 aria-label="Delete story"
                 className="sv-icon-btn hover:!bg-rose/20 hover:!text-[#ff9d9d]"
               >
-                <Trash2 className="size-4" />
+                <Trash2 className="size-4.5" />
               </button>
             ) : null}
             {canReport ? (
@@ -635,7 +635,7 @@ export function StoryViewer({
                 className="pointer-events-none absolute inset-0 z-30 grid place-items-center"
                 aria-hidden
               >
-                <span className="sv-heart-pop text-[84px] leading-none drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
+                <span className="sv-heart-pop text-[length:var(--text-display)] leading-none drop-shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
                   {pop.glyph}
                 </span>
               </div>
@@ -670,25 +670,25 @@ export function StoryViewer({
                 aria-hidden
               >
                 <span className="sv-chip sv-toast">
-                  <Pause className="size-3" /> Paused
+                  <Pause className="size-4.5" /> Paused
                 </span>
               </div>
             ) : null}
           </div>
 
           {/* footer */}
-          <div className="relative z-30 flex flex-col gap-2 px-3 pb-[max(12px,calc(env(safe-area-inset-bottom)+8px))] pt-1">
+          <div className="relative z-30 flex flex-col gap-[var(--space-2)] px-[var(--space-3)] pb-[max(12px,calc(env(safe-area-inset-bottom)+8px))] pt-[var(--space-1)]">
             {isOwner ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-[var(--space-2)]">
                 <button
                   type="button"
                   onClick={() => setSheet("insights")}
                   className="sv-reply-pill min-w-0 flex-1"
                   aria-label="Open story insights"
                 >
-                  <Eye className="size-4 shrink-0 text-white/60" aria-hidden />
+                  <Eye className="size-4.5 shrink-0 text-white/60" aria-hidden />
                   <span className="truncate text-white/60">Views & replies…</span>
-                  <ChevronUp className="size-4 shrink-0 text-white/60" aria-hidden />
+                  <ChevronUp className="size-4.5 shrink-0 text-white/60" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -710,7 +710,7 @@ export function StoryViewer({
                     onPop={firePop}
                   />
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-[var(--space-2)]">
                   <button
                     type="button"
                     onClick={() => setSheet("reply")}
@@ -725,19 +725,19 @@ export function StoryViewer({
                     aria-label={`Send ${viewerName} a Bloom gift`}
                     className="sv-react-btn shrink-0 border !border-white/12 bg-white/5"
                   >
-                    <GiftIcon className="size-5 text-[#eed9a4]" aria-hidden />
+                    <GiftIcon className="size-4.5 text-[#eed9a4]" aria-hidden />
                   </button>
                 </div>
               </>
             )}
-            <div className="flex items-center justify-between px-1">
-              <p className="mono text-[11px] uppercase tracking-[0.08em] text-white/40">
+            <div className="flex items-center justify-between px-[var(--space-1)]">
+              <p className="mono text-[length:var(--text-meta)] uppercase tracking-[0.08em] text-white/40">
                 {current.storyIndex + 1} of {stories.length}
                 {current.slideCount > 1
                   ? ` · slide ${current.slideIndex + 1}/${current.slideCount}`
                   : ""}
               </p>
-              <p className="mono inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] text-white/40">
+              <p className="mono inline-flex items-center gap-[var(--space-2)] text-[length:var(--text-meta)] uppercase tracking-[0.08em] text-white/40">
                 {story.visibility === "public" ? (
                   story.audience === "close" ? (
                     "close friends"
@@ -746,7 +746,7 @@ export function StoryViewer({
                   )
                 ) : (
                   <>
-                    <EyeOff className="size-3" aria-hidden /> private
+                    <EyeOff className="size-4.5" aria-hidden /> private
                   </>
                 )}
               </p>

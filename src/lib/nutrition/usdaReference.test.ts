@@ -31,8 +31,9 @@ import {
 describe("the USDA reference set", () => {
   it("ships a curated staple set, parsed whole by the strict N1 parser", () => {
     /* 158 since PF-1 (2026-11-19) added the 14 dedicated protein
-       foods to the original 144. */
-    expect(USDA_REFERENCE_FOODS_RAW.length).toBe(158);
+       foods to the original 144. 1,158 since W7 (M-273, 2026-11-29)
+       added the 1,000-food wave from the generator's --scan pass. */
+    expect(USDA_REFERENCE_FOODS_RAW.length).toBe(1158);
     // Nothing drops: every generated entry survives parsing.
     expect(USDA_REFERENCE_FOODS.length).toBe(USDA_REFERENCE_FOODS_RAW.length);
     const ids = new Set(USDA_REFERENCE_FOODS.map((f) => f.id));
@@ -62,7 +63,7 @@ describe("the USDA reference set", () => {
       ["usda-171477", 31.02], // Chicken breast, cooked, roasted
       ["usda-171496", 30.13], // Turkey breast, cooked, roasted
     ]);
-    expect(USDA_REFERENCE_FOODS.length).toBe(158);
+    expect(USDA_REFERENCE_FOODS.length).toBe(1158);
     for (const [id, proteinG] of wave) {
       const food = USDA_REFERENCE_FOODS.find((f) => f.id === id);
       expect(food, id).toBeDefined();
@@ -71,8 +72,10 @@ describe("the USDA reference set", () => {
     /* The protein-dense census (≥15 g protein per 100 g): 47 before
        the wave, 55 after — the wave's eight dense additions are the
        milk powder, the two new powders, the gluten, the soya chunks,
-       the hemp seeds and the two roasted breast meats. */
-    expect(USDA_REFERENCE_FOODS.filter((f) => f.per100g.proteinG >= 15).length).toBe(55);
+       the hemp seeds and the two roasted breast meats. W7 (M-273,
+       2026-11-29): 386 of 1,158 after the 1,000-food wave, whose
+       flesh/fish and plant-protein streams are protein-led by design. */
+    expect(USDA_REFERENCE_FOODS.filter((f) => f.per100g.proteinG >= 15).length).toBe(386);
   });
 
   it("keeps provenance intact on every entry, FDC id and data type included", () => {
@@ -223,17 +226,19 @@ describe("food-group classification (P2)", () => {
        (meat extender, two tofu forms, prepared edamame), +3 dairy
        (Greek lowfat, skimmed milk powder, full-fat cottage cheese),
        +1 eggs (boiled egg), +1 nuts_seeds (hemp), +4 other (whey-based
-       and egg-white powders, roasted chicken and turkey breast). */
+       and egg-white powders, roasted chicken and turkey breast).
+       W7 (M-273, 2026-11-29): the 1,000-food wave re-bases every
+       count — measured on the generated set, not estimated. */
     expect(Object.fromEntries(counts)).toEqual({
-      cereals_grains: 18,
-      pulses_legumes: 20,
-      dairy: 12,
-      fats_oils: 10,
-      eggs: 4,
-      vegetables: 26,
-      fruits: 13,
-      nuts_seeds: 10,
-      other: 45,
+      cereals_grains: 136,
+      pulses_legumes: 97,
+      dairy: 77,
+      fats_oils: 50,
+      eggs: 22,
+      vegetables: 282,
+      fruits: 125,
+      nuts_seeds: 48,
+      other: 321,
     });
   });
 
@@ -250,14 +255,15 @@ describe("food-group classification (P2)", () => {
     /* PF-1 (2026-11-19): egg 3→5 (boiled egg, egg-white powder),
        dairy 12→16 (Greek lowfat, skimmed milk powder, full-fat
        cottage cheese, whey-based powder), flesh 16→18 and
-       flesh-not-fish 8→10 (roasted chicken and turkey breast). */
-    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.containsEgg)).toHaveLength(5);
-    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.containsDairy)).toHaveLength(16);
-    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.isFlesh)).toHaveLength(18);
-    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.isFish)).toHaveLength(8);
+       flesh-not-fish 8→10 (roasted chicken and turkey breast).
+       W7 (M-273, 2026-11-29): re-measured on the 1,158-food set. */
+    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.containsEgg)).toHaveLength(23);
+    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.containsDairy)).toHaveLength(85);
+    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.isFlesh)).toHaveLength(194);
+    expect(USDA_REFERENCE_FOODS.filter((f) => f.classification!.isFish)).toHaveLength(45);
     expect(
       USDA_REFERENCE_FOODS.filter((f) => f.classification!.isFlesh && !f.classification!.isFish),
-    ).toHaveLength(10);
+    ).toHaveLength(149);
   });
 
   it("an entry that loses its classification in parsing fails the set", () => {
@@ -279,7 +285,11 @@ describe("search over the reference set", () => {  it("finds foods by name token
 
   it("requires every token to match", () => {
     const hits = searchUsdaReference("olive oil");
-    expect(hits.map((f) => f.id)).toEqual(["usda-171413"]);
+    /* W7 (M-273): the wave added two more records that genuinely
+       carry both tokens — a corn/peanut/olive oil blend
+       (usda-167737) and a reduced-fat mayonnaise made with olive
+       oil (usda-171443). The olive oil itself still ranks first. */
+    expect(hits.map((f) => f.id)).toEqual(["usda-171413", "usda-167737", "usda-171443"]);
   });
 
   it("returns nothing for an empty or unmatched query", () => {

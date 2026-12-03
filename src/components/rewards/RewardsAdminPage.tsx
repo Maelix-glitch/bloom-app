@@ -198,7 +198,7 @@ export function RewardsAdminPage() {
           <div className="reward-loading-orb">
             <span />
           </div>
-          <p className="eyebrow mt-5">Verifying administrator access…</p>
+          <p className="type-label mt-5">Verifying administrator access…</p>
         </div>
       </AdminShell>
     );
@@ -211,7 +211,6 @@ export function RewardsAdminPage() {
           <div className="reward-admin-denied-icon">
             <LockKeyhole className="size-6" />
           </div>
-          <p className="eyebrow mt-6">Restricted route</p>
           <h1 className="display mt-3 text-[36px]">Administrator access required.</h1>
           <p className="mx-auto mt-3 max-w-[48ch] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
             {adminError ??
@@ -288,9 +287,6 @@ export function RewardsAdminPage() {
     <AdminShell>
       <header className="reward-admin-header">
         <div>
-          <p className="eyebrow flex items-center gap-2">
-            <ShieldCheck className="size-3.5 text-sage" /> Authorized reward console
-          </p>
           <h1 className="display mt-4 text-[42px] leading-[.98] sm:text-[58px]">
             Create a <span className="rewards-gradient-text">reward.</span>
           </h1>
@@ -537,7 +533,6 @@ export function RewardsAdminPage() {
       <section className="reward-admin-inventory">
         <div className="reward-admin-inventory-head">
           <div>
-            <p className="eyebrow">Published and unpublished records</p>
             <h2 className="display mt-2 text-[27px]">Reward inventory</h2>
           </div>
           <button

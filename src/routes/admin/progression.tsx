@@ -77,53 +77,53 @@ function PointAuditPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="page pb-24 pt-10">
+      <main className="page pb-24 pt-[var(--space-8)]">
         <Link
           to="/admin/rewards"
-          className="mb-6 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+          className="mb-[var(--space-5)] inline-flex items-center gap-[var(--space-2)] text-xs text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" /> Reward admin
+          <ArrowLeft className="size-4.5" /> Reward admin
         </Link>
 
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-[var(--space-6)] flex flex-wrap items-end justify-between gap-[var(--space-4)]">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="font-mono text-[length:var(--text-meta)] uppercase tracking-[0.2em] text-muted-foreground">
               Admin
             </p>
-            <h1 className="mt-2 font-display text-3xl">Point audit</h1>
-            <p className="mt-2 max-w-[60ch] text-[13px] leading-relaxed text-muted-foreground">
+            <h1 className="mt-[var(--space-2)] font-display text-3xl">Point audit</h1>
+            <p className="mt-[var(--space-2)] max-w-[60ch] text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
               {/* M-205 (F-24): plain words, same meaning — the audit
                   table is read by a person, not a compiler. */}
               Read-only. Every row is a real award, checked by the server against the
               person&rsquo;s own logs before the points were written.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-[var(--space-2)]">
             <button
               type="button"
               onClick={() => void load()}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs hover:text-foreground"
+              className="inline-flex items-center gap-[var(--space-2)] rounded-full border border-border px-[var(--space-3)] py-[var(--space-2)] text-xs hover:text-foreground"
             >
-              <RefreshCcw className="size-3.5" /> Reload
+              <RefreshCcw className="size-4.5" /> Reload
             </button>
           </div>
         </div>
 
         {allowed === false ? (
-          <p className="rounded-2xl border border-border bg-surface-2/40 p-5 text-sm text-muted-foreground">
-            <ShieldCheck className="mr-2 inline size-4" />
+          <p className="rounded-2xl border border-border bg-surface-2/40 p-[var(--space-4)] text-sm text-muted-foreground">
+            <ShieldCheck className="mr-[var(--space-2)] inline size-4.5" />
             Rewards administrator access required.
           </p>
         ) : null}
 
         {error && allowed !== false ? (
-          <p className="mb-4 rounded-2xl border border-border bg-surface-2/40 p-4 text-[13px] text-muted-foreground">
+          <p className="mb-[var(--space-4)] rounded-2xl border border-border bg-surface-2/40 p-[var(--space-4)] text-[length:var(--text-support)] text-muted-foreground">
             {error}
           </p>
         ) : null}
 
         {loading && allowed !== false ? (
-          <div className="space-y-2">
+          <div className="space-y-[var(--space-2)]">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-12 animate-pulse rounded-xl bg-surface-2/40" />
             ))}
@@ -131,41 +131,41 @@ function PointAuditPage() {
         ) : null}
 
         {allowed && !loading && rows.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border p-5 text-[13px] text-muted-foreground">
+          <p className="rounded-2xl border border-dashed border-border p-[var(--space-4)] text-[length:var(--text-support)] text-muted-foreground">
             No points have been awarded yet.
           </p>
         ) : null}
 
         {allowed && rows.length > 0 ? (
           <div className="overflow-x-auto rounded-2xl border border-border">
-            <table className="w-full min-w-[620px] border-collapse text-left text-[13px]">
-              <thead className="bg-surface-2/50 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <table className="w-full min-w-[620px] border-collapse text-left text-[length:var(--text-support)]">
+              <thead className="bg-surface-2/50 text-[length:var(--text-meta)] uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-4 py-2.5 font-normal">When</th>
-                  <th className="px-4 py-2.5 font-normal">Person</th>
-                  <th className="px-4 py-2.5 font-normal">Award</th>
-                  <th className="px-4 py-2.5 font-normal">Kind</th>
-                  <th className="px-4 py-2.5 text-right font-normal">Points</th>
+                  <th className="px-[var(--space-4)] py-[var(--space-3)] font-normal">When</th>
+                  <th className="px-[var(--space-4)] py-[var(--space-3)] font-normal">Person</th>
+                  <th className="px-[var(--space-4)] py-[var(--space-3)] font-normal">Award</th>
+                  <th className="px-[var(--space-4)] py-[var(--space-3)] font-normal">Kind</th>
+                  <th className="px-[var(--space-4)] py-[var(--space-3)] text-right font-normal">Points</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row, index) => (
                   <tr key={`${row.profile_id}-${row.ref_id}-${index}`} className="border-t border-border">
-                    <td className="whitespace-nowrap px-4 py-2.5 text-muted-foreground">
+                    <td className="whitespace-nowrap px-[var(--space-4)] py-[var(--space-3)] text-muted-foreground">
                       {new Date(row.created_at).toLocaleString()}
                     </td>
                     {/* M-205 (F-24): names and award titles stand alone;
                         the raw ids ride in the cells' title attributes
                         (hover) — still on the surface, no longer the
                         loudest thing in it. */}
-                    <td className="px-4 py-2.5" title={row.profile_id}>
+                    <td className="px-[var(--space-4)] py-[var(--space-3)]" title={row.profile_id}>
                       {row.profile_name ?? "Bloom user"}
                     </td>
-                    <td className="px-4 py-2.5" title={row.ref_id}>
+                    <td className="px-[var(--space-4)] py-[var(--space-3)]" title={row.ref_id}>
                       {row.title}
                     </td>
-                    <td className="px-4 py-2.5 text-muted-foreground">{row.kind}</td>
-                    <td className="px-4 py-2.5 text-right font-mono">
+                    <td className="px-[var(--space-4)] py-[var(--space-3)] text-muted-foreground">{row.kind}</td>
+                    <td className="px-[var(--space-4)] py-[var(--space-3)] text-right font-mono">
                       {row.points > 0 ? `+${row.points.toLocaleString()}` : "-"}
                     </td>
                   </tr>

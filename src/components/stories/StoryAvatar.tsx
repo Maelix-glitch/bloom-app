@@ -58,7 +58,7 @@ export function StoryAvatar({
         />
         {showAdd ? (
           <span className="srail-add" aria-hidden>
-            <Plus className="size-3.5" strokeWidth={2.6} />
+            <Plus className="size-4.5" strokeWidth={2.6} />
           </span>
         ) : null}
       </span>

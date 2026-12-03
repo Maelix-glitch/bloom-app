@@ -43,12 +43,53 @@
  * The CNF ships as CSV files; they are parsed with a small quoted-CSV
  * reader below. The downloads are cached under the OS temp dir (override
  * with CNF_CACHE).
+ *
+ * M-282 (2026-12-02): the Canadian food wave extends this set beyond
+ * M-230's high-protein scope to the full defensible curated SNAP-CAN
+ * set (see scripts/nutrition-cnf-wave-pins.mjs for the census and the
+ * gates). The licence was re-verified for the wave against Health
+ * Canada's official pages: the CNF is published under the Open
+ * Government Licence – Canada v2.0 (open.canada.ca/en/open-government-
+ * licence-canada), which grants a worldwide, royalty-free, perpetual,
+ * non-exclusive licence to copy, modify, publish and distribute the
+ * data, commercially included. Its conditions are met here: the
+ * source is acknowledged (the version stamp below and the in-app
+ * dataset line name the Canadian Nutrient File, Health Canada, and
+ * the licence), nothing suggests official status or endorsement, no
+ * official symbols are used, and nutrient values are shipped
+ * unmodified, exactly as pinned. Health Canada's CNF copyright
+ * guidelines (canada.ca, "Copyright Guidelines for the Canadian
+ * Nutrient File") add the same points for this dataset: values not
+ * modified, Health Canada identified as the source, the file not
+ * represented as an official version.
+ *
+ * M-286 (2026-12-02): wave 2 extends the set from 43 to 253 foods
+ * (see scripts/nutrition-cnf-wave2-pins.mjs for the census of every
+ * Food Source Code and the gates). The licence is the same OGL
+ * Canada v2.0 over the same dataset; the source-code scope widened
+ * only to codes whose values Health Canada itself produced
+ * (23/24/20 alongside 37), each pinned per pick.
  */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
+import {
+  CNF_WAVE_CLASSIFICATION,
+  CNF_WAVE_CURATION,
+  CNF_WAVE_PICKS,
+  CNF_WAVE_PREPARATION,
+  CNF_WAVE_VALUES,
+} from "./nutrition-cnf-wave-pins.mjs";
+import {
+  CNF_WAVE2_CLASSIFICATION,
+  CNF_WAVE2_CURATION,
+  CNF_WAVE2_PICKS,
+  CNF_WAVE2_PREPARATION,
+  CNF_WAVE2_VALUES,
+} from "./nutrition-cnf-wave2-pins.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT_FILE = resolve(root, "src/lib/nutrition/data/cnfReferenceData.ts");
@@ -160,6 +201,106 @@ const PREPARATION = {
   6330: "as_purchased",
 };
 
+const CURATION = {
+  6995: {
+    kind: "food",
+    moments: ["morning", "pre_activity", "lunch", "evening"],
+    comboRoles: ["protein_anchor", "calcium_source", "slow_protein"],
+  },
+  6999: {
+    kind: "shake",
+    moments: ["morning", "pre_activity", "evening"],
+    comboRoles: ["protein_anchor", "calcium_source", "slow_protein"],
+  },
+  6330: {
+    kind: "drink",
+    moments: ["morning", "mid_morning", "post_lunch", "evening"],
+    comboRoles: ["pulse", "protein_anchor", "calcium_source"],
+  },
+};
+
+/* ---------------- Canadian wave (M-282): the full SNAP-CAN wave --------- */
+
+/* The wave's 40 pins live in nutrition-cnf-wave-pins.mjs (see that
+ * file's header for the census and the gates); they merge into the
+ * same four tables, so every check below covers the full 43-food set
+ * exactly as it covered the original 3. */
+PICKS.push(
+  ...CNF_WAVE_PICKS.map((pick) => ({
+    code: pick.code,
+    expect: pick.expect,
+    values: CNF_WAVE_VALUES[pick.code],
+  })),
+);
+Object.assign(CLASSIFICATION, CNF_WAVE_CLASSIFICATION);
+Object.assign(PREPARATION, CNF_WAVE_PREPARATION);
+Object.assign(CURATION, CNF_WAVE_CURATION);
+
+/* Wave 2 (M-286): 210 more foods (see scripts/nutrition-cnf-wave2-pins.mjs
+ * for the full census). Wave 2 re-opened the source-code scope under
+ * the same honesty law: a pick ships only from a code whose values
+ * Health Canada itself produced — 37 (SNAP-CAN), 23 (major nutrients
+ * analyzed in the Canadian product), 24 (major nutrients calculated
+ * in the Canadian product), 20 (Nutrition Canada Survey). Each wave-2
+ * pick pins its own source code, and extraction fails if the CNF row
+ * carries any other code — the USDA-derived codes (0/1/3/4/6/10/11/12)
+ * stay out exactly as before. */
+PICKS.push(
+  ...CNF_WAVE2_PICKS.map((pick) => ({
+    code: pick.code,
+    source: pick.source,
+    expect: pick.expect,
+    values: CNF_WAVE2_VALUES[pick.code],
+  })),
+);
+Object.assign(CLASSIFICATION, CNF_WAVE2_CLASSIFICATION);
+Object.assign(PREPARATION, CNF_WAVE2_PREPARATION);
+Object.assign(CURATION, CNF_WAVE2_CURATION);
+
+/* W7 (M-273, 2026-11-29): the curation pins — kind, moments and
+   combo roles per pick, assigned by the same mechanical rules the
+   USDA wave's scan applied (moments by kind/group; roles by the
+   food's own values and group). The goal SHELVES are never pinned:
+   they are derived from the food's published values by the one
+   shared derivation (src/lib/nutrition/curation.ts) at generation
+   time and re-derived by --check, so a tag can never drift from
+   the values it describes. */
+const { deriveShelves, bridgeEligible } = await load("src/lib/nutrition/curation.ts");
+
+function curationFor(code, per100g, servings, classification) {
+  const pin = CURATION[code];
+  if (!pin) throw new Error(`pick ${code} has no pinned curation`);
+  const input = { per100g, servings, group: classification.group, kind: pin.kind };
+  if (pin.moments.includes("hunger_bridge") && !bridgeEligible(input)) {
+    throw new Error(`pick ${code} is pinned to the hunger bridge but its own values do not pass the bridge rule`);
+  }
+  return {
+    shelves: deriveShelves(input),
+    kind: pin.kind,
+    moments: pin.moments,
+    comboRoles: pin.comboRoles,
+  };
+}
+
+function checkCuration(fail, food, code) {
+  const pin = CURATION[code];
+  if (!pin) fail(`${food.id} has no pinned curation`);
+  const expected = {
+    shelves: deriveShelves({
+      per100g: food.per100g,
+      servings: food.servings ?? [],
+      group: food.classification?.group ?? null,
+      kind: pin.kind,
+    }),
+    kind: pin.kind,
+    moments: pin.moments,
+    comboRoles: pin.comboRoles,
+  };
+  if (JSON.stringify(food.curation) !== JSON.stringify(expected)) {
+    fail(`${food.id} curation differs from its pin/derivation: ships ${JSON.stringify(food.curation)}, expected ${JSON.stringify(expected)}`);
+  }
+}
+
 /** CNF nutrient code → shipped field. */
 const NUTRIENT_FIELDS = {
   208: "kcal",
@@ -263,9 +404,10 @@ function extractFood(pick, foodNames, amountsByFood) {
       `pick ${pick.code}: CNF names it ${JSON.stringify(named.name)}, pinned as ${JSON.stringify(pick.expect)} — the source row has moved; a human must re-check this pick`,
     );
   }
-  if (named.source !== PINNED_FOOD_SOURCE) {
+  const pinnedSource = String(pick.source ?? PINNED_FOOD_SOURCE);
+  if (named.source !== pinnedSource) {
     throw new Error(
-      `pick ${pick.code}: CNF Food Source Code is ${JSON.stringify(named.source)}, pinned as "${PINNED_FOOD_SOURCE}" (SNAP-CAN, Health Canada's own analysis) — a row re-sourced to another database (code 0 is USDA data under a CNF label) must never ship as a Canadian food`,
+      `pick ${pick.code}: CNF Food Source Code is ${JSON.stringify(named.source)}, pinned as "${pinnedSource}" — a row re-sourced to another database (code 0 is USDA data under a CNF label) must never ship as a Canadian food`,
     );
   }
   const amounts = amountsByFood.get(pick.code) ?? new Map();
@@ -295,6 +437,7 @@ function extractFood(pick, foodNames, amountsByFood) {
     },
     classification,
     preparation: { state: preparationState },
+    curation: curationFor(pick.code, per100g, [], classification),
   };
 }
 
@@ -333,9 +476,13 @@ async function generate() {
     " * Canada's open data portal. Licence: Open Government Licence –",
     " * Canada v2.0 (evidence catalogue source `ca-cnf-2026`). Every",
     " * nutrient value below is a value the CNF published for that food,",
-    " * per 100 g, and every food carries CNF Food Source Code 37 — Health",
-    " * Canada's own CNF Sampling and Analysis Program (SNAP-CAN). Rows the",
-    " * CNF republishes from the USDA (its source code 0) are never shipped",
+    " * per 100 g, and every food carries a CNF Food Source Code whose",
+    " * values Health Canada itself produced: 37 (its Sampling and",
+    " * Analysis Program, SNAP-CAN), 23 (major nutrients analyzed in the",
+    " * Canadian product), 24 (major nutrients calculated in the Canadian",
+    " * product) or 20 (the Nutrition Canada Survey) — pinned per food in",
+    " * the generators. Rows the CNF republishes from the USDA (its",
+    " * source code 0 and the other USDA-derived codes) are never shipped",
     " * from this set: a USDA value under a Canadian label would be a",
     " * mislabelled value. Nutrients the CNF does not report for a food",
     " * appear nowhere below — absent means not reported, never zero.",
@@ -387,6 +534,18 @@ async function check() {
   if (raw.length !== PICKS.length) {
     fail(`data file holds ${raw.length} foods, the pick list has ${PICKS.length}`);
   }
+  /* No orphan pins: every table entry must belong to a pick, exactly
+     as the USDA generator's --check enforces. */
+  const pickCodes = new Set(PICKS.map((p) => p.code));
+  for (const [table, pins] of [
+    ["CLASSIFICATION", CLASSIFICATION],
+    ["PREPARATION", PREPARATION],
+    ["CURATION", CURATION],
+  ]) {
+    for (const code of Object.keys(pins)) {
+      if (!pickCodes.has(Number(code))) fail(`${table} pins code ${code}, which is not a pick`);
+    }
+  }
   for (const pick of PICKS) {
     const food = raw.find((f) => f.id === `cnf-${pick.code}`);
     if (!food) fail(`pick ${pick.code} is missing from the data file`);
@@ -410,6 +569,7 @@ async function check() {
     if (food.preparation?.state !== PREPARATION[pick.code]) {
       fail(`${food.id} ships with preparation basis "${food.preparation?.state}", pinned as "${PREPARATION[pick.code]}"`);
     }
+    checkCuration(fail, food, pick.code);
   }
   const fingerprint = createHash("sha256").update(canonicalise(raw), "utf8").digest("hex");
   if (fingerprint !== data.CNF_REFERENCE_FINGERPRINT) {

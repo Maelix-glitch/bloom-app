@@ -152,7 +152,7 @@ function PromptCardView({
       : Math.max(0, QUESTION_STEPS.indexOf(state.step as (typeof QUESTION_STEPS)[number]));
   return (
     <section className="home-band assess-prompt h-full" aria-labelledby="home-assessment-title">
-      <div className="flex items-start gap-3 px-2 pb-3 pt-2">
+      <div className="flex items-start gap-3 p-3">
         <span
           aria-hidden
           className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"
@@ -160,7 +160,6 @@ function PromptCardView({
           <ClipboardList className="size-4.5" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="home-eyebrow">Assessment</p>
           <h2 id="home-assessment-title" className="home-band-title mt-1">
             {inProgress
               ? "Your assessment is part-finished"
@@ -300,7 +299,7 @@ function AssessmentSettledCard({
       className={`home-band assess-prompt h-full${flying ? " assess-fly" : ""}`}
       aria-labelledby="home-starting-point-title"
     >
-      <div className="flex items-start gap-3 px-2 pb-3 pt-2">
+      <div className="flex items-start gap-3 p-3">
         <span
           aria-hidden
           className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"
@@ -308,7 +307,6 @@ function AssessmentSettledCard({
           <ClipboardCheck className="size-4.5" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="home-eyebrow">Assessment</p>
           <h2 id="home-starting-point-title" className="home-band-title mt-1">
             Your starting point
           </h2>
@@ -903,7 +901,6 @@ export function AssessmentProfileCard() {
           status + actions. Neither half sits empty. */}
       <div className="split-card">
         <div>
-          <div className="pf-eyebrow">Assessment</div>
           <h2 className="pf-title">Your starting point</h2>
           {/* The intro is standing copy, so it renders as a note
               (anti-document Slice 5) — a visible component with an

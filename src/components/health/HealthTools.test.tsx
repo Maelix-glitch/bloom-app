@@ -27,6 +27,8 @@ import {
 import {
   ASSESSMENT_KEY,
   EMPTY_ANSWERS,
+  EMPTY_ASSESSMENT_STATE,
+  parseAssessmentState,
   type AssessmentState,
 } from "@/lib/assessment/state";
 import { HealthTools } from "./HealthTools";
@@ -138,6 +140,81 @@ function goalSelect(container: HTMLElement): HTMLSelectElement {
   if (!select) throw new Error("Goal select did not render");
   return select as HTMLSelectElement;
 }
+
+/* M-267 (single profile): the editor writes the ONE record — the
+ * Assessment's answers, through the surgical patch — and the body
+ * document follows as its mirror. Validation is per field: what is
+ * valid saves, what is not is named and left untouched. The live
+ * failure this closes: an activity-only edit on the owner's
+ * incomplete body record hit the old all-or-nothing validation
+ * (height/weight/age all required) and never saved at all, so the
+ * plan "didn't change". */
+function fieldControl<T extends HTMLElement>(container: HTMLElement, labelText: string, tag: string): T {
+  const label = [...container.querySelectorAll("label.bt-field")].find(
+    (l) => l.querySelector(".bt-field__label")?.textContent === labelText,
+  );
+  if (!label) throw new Error(`${labelText} field did not render`);
+  const control = label.querySelector(tag);
+  if (!control) throw new Error(`${labelText} ${tag} did not render`);
+  return control as T;
+}
+
+function readAnswers() {
+  return getPref(ASSESSMENT_KEY, parseAssessmentState, EMPTY_ASSESSMENT_STATE).answers;
+}
+
+describe("HealthTools — the editor writes the one record (M-267)", () => {
+  it("an activity-only edit lands on an incomplete record, and mirrors back", () => {
+    setPref(BODY_KEY, { ...DEFAULT_BODY });
+    resetPrefCache();
+    const { container } = render(<HealthTools />);
+    fireEvent.change(fieldControl<HTMLSelectElement>(container, "Activity", "select"), {
+      target: { value: "moderate" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save my numbers/ }));
+
+    /* The answer landed in the record the plan reads… */
+    expect(readAnswers().activity).toBe("moderate");
+    /* …and the body document followed as its mirror. */
+    expect(getPref(BODY_KEY, parseBodyProfile, DEFAULT_BODY).activity).toBe("moderate");
+    /* Nothing was refused: no field was invalid, only unstated. */
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("a valid field saves while an invalid one is named and left untouched", () => {
+    seed();
+    const { container } = render(<HealthTools />);
+    fireEvent.click(screen.getByRole("button", { name: /Edit numbers/ }));
+    fireEvent.change(fieldControl<HTMLInputElement>(container, "Height", "input"), {
+      target: { value: "10" },
+    });
+    fireEvent.change(fieldControl<HTMLSelectElement>(container, "Activity", "select"), {
+      target: { value: "active" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save my numbers/ }));
+
+    /* The invalid field is named, and the form stays open on it… */
+    expect(screen.getByRole("alert").textContent).toContain("height");
+    expect(screen.getByRole("button", { name: /Save my numbers/ })).toBeTruthy();
+    /* …the valid edit still landed in the one record… */
+    expect(readAnswers().activity).toBe("active");
+    /* …and the invalid one touched neither record. */
+    expect(readAnswers().heightCm).toBeNull();
+    expect(getPref(BODY_KEY, parseBodyProfile, DEFAULT_BODY).heightCm).toBe(175);
+  });
+
+  it("a weigh-in writes through to the Assessment's weight answer", () => {
+    seed();
+    const { container } = render(<HealthTools />);
+    const input = container.querySelector<HTMLInputElement>(".bt-weigh__row input");
+    if (!input) throw new Error("weigh-in input did not render");
+    fireEvent.change(input, { target: { value: "79.5" } });
+    fireEvent.click(screen.getByRole("button", { name: /Log today/ }));
+
+    expect(readAnswers().weightKg).toBe(79.5);
+    expect(getPref(BODY_KEY, parseBodyProfile, DEFAULT_BODY).weightKg).toBe(79.5);
+  });
+});
 
 describe("HealthTools — the Goal dropdown opens on the saved goal", () => {
   it("Assessment-only account: the saved Assessment goal, not the body default", () => {

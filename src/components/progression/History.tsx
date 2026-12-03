@@ -30,11 +30,11 @@ export function PointActivity({
       <EmptyState
         title={
           <>
-            Nothing has been awarded <span className="display-em">yet</span>
+            Nothing has been awarded yet
           </>
         }
         description="Your first verified goal will appear here with its real date and amount. Points never change quietly."
-        className="py-8"
+        className="py-[var(--space-6)]"
       />
     );
   }
@@ -111,11 +111,11 @@ export function MilestoneArchive({
       <EmptyState
         title={
           <>
-            Nothing has happened <span className="display-em">yet</span>
+            Nothing has happened yet
           </>
         }
         description="This is where your record reads at a glance, every rank you reach, every milestone you finish. There is no hurry."
-        className="py-8"
+        className="py-[var(--space-6)]"
       />
     );
   }

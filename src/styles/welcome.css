@@ -19,15 +19,12 @@
 .wl {
   /* Scoped tokens (the house pattern for a feature sheet): the
      preview values that have no home in the shared scale — its
-     mesh light stops, recap ground, field and recap radii, the
+     recap ground, field and recap radii, the
      13px capsule and 17px field sizes, its three trackings, its
      1.6 sub leading, and its two transition durations. Everything
      else below reads the shared tokens, whose values are the
      preview's own (the gold gradient stops, the 15px body step,
      the 11px meta step, the space scale). */
-  --wl-mesh-sage-hi: #bfe3cb;
-  --wl-mesh-rose-hi: #f3c3cd;
-  --wl-mesh-deep-hi: #fff6df;
   --wl-flower-heart-hi: #fff3d6;
   --wl-recap-bg: #0d0f13;
   --wl-radius-field: 20px;
@@ -53,97 +50,13 @@
 /* ------------------------------------------------------------ atmosphere */
 
 /*
- * The mesh, exactly as previewed: four blurred pools, each with its
- * own size, seat and drift. Transform only; still under reduced
- * motion. The preview's values are pixels in a 390px frame — at phone
- * width they carry 1:1, and on wider screens the same pools anchor to
- * the same corners around the centred column.
+ * M-291: the atmosphere is the Liquid Glass scene now — the library's
+ * aurora in Bloom's colours renders behind the shell (Welcome.tsx),
+ * and its CSS-mode fallback wears Bloom's pools from
+ * styles/liquid-glass.css. The four-pool CSS mesh that lived here
+ * retired with it; the scene's own rules (host fill, content flex)
+ * live in liquid-glass.css beside the other scenes'.
  */
-.wl-mesh {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.wl-mesh i {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(46px);
-  opacity: 0.85;
-  will-change: transform;
-}
-.wl-mesh .m1 {
-  width: 300px;
-  height: 300px;
-  left: -70px;
-  top: -50px;
-  background: radial-gradient(
-    circle at 35% 35%,
-    var(--gold-grad-hi),
-    var(--gold) 55%,
-    transparent 72%
-  );
-  animation: wl-drift1 16s ease-in-out infinite alternate;
-}
-.wl-mesh .m2 {
-  width: 280px;
-  height: 280px;
-  right: -80px;
-  top: 180px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    var(--wl-mesh-sage-hi),
-    var(--sage) 55%,
-    transparent 72%
-  );
-  animation: wl-drift2 19s ease-in-out infinite alternate;
-}
-.wl-mesh .m3 {
-  width: 260px;
-  height: 260px;
-  left: 40px;
-  bottom: -90px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    var(--wl-mesh-rose-hi),
-    var(--rose) 50%,
-    transparent 72%
-  );
-  opacity: 0.55;
-  animation: wl-drift1 22s ease-in-out infinite alternate-reverse;
-}
-.wl-mesh .m4 {
-  width: 190px;
-  height: 190px;
-  right: 30px;
-  bottom: 130px;
-  background: radial-gradient(
-    circle at 40% 40%,
-    var(--wl-mesh-deep-hi),
-    var(--gold-grad-lo) 55%,
-    transparent 72%
-  );
-  opacity: 0.7;
-  animation: wl-drift2 14s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes wl-drift1 {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(52px, 38px) scale(1.14);
-  }
-}
-@keyframes wl-drift2 {
-  from {
-    transform: translate(0, 0) scale(1.08);
-  }
-  to {
-    transform: translate(-44px, 52px) scale(0.94);
-  }
-}
 
 /* -------------------------------------------------------------- structure */
 
@@ -152,7 +65,7 @@
  * the top row seated 54px down (the frame's notch-inclusive inset —
  * carried as a floor under the real safe-area inset), 20px at the
  * foot. Wider screens keep the same centred column in the same
- * composition, the mesh living around it.
+ * composition, the scene living around it.
  */
 .wl-shell {
   position: relative;
@@ -314,26 +227,6 @@
 
 /* ------------------------------------------------------------- type scale */
 
-/*
- * The kicker. The preview colours it gold; Bloom's contrast guard
- * pins .wl-eyebrow to a foreground percentage mix at AA on the bare
- * background, and this slice may not re-contract that guard — so the
- * kicker takes the preview's own dim-cream value (66%, its sub/pill
- * dim) in the guard's recipe, at the preview's size, weight, spacing
- * and case. Named in M-170 as the one colour that did not carry.
- */
-.wl-eyebrow {
-  font-family: var(--font-sans);
-  font-size: var(--text-meta); /* the scale's 11px step */
-  /* The preview's weight is 700; the heaviest face the app loads is
-     600, and ui.guard (R5) pins feature CSS to it — same rendered
-     face, the honest number. */
-  font-weight: 600;
-  letter-spacing: var(--wl-tracking-kicker);
-  text-transform: uppercase;
-  color: color-mix(in oklab, var(--foreground) 66%, transparent);
-  margin: 0 0 var(--space-3);
-}
 
 .wl-title {
   font-family: var(--font-display);
@@ -341,7 +234,7 @@
   /* The preview's 34px at its 390px frame, as a fluid ladder that
      reaches 34px at 390px and breathes a little below it. */
   font-size: clamp(30px, 8.72vw, 34px);
-  line-height: 1.06;
+  line-height: var(--leading-display);
   letter-spacing: var(--wl-tracking-title);
   text-wrap: balance;
   margin: 0 0 var(--space-3);
@@ -408,7 +301,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+  border: var(--border-emphasis) solid color-mix(in oklab, var(--foreground) 35%, transparent);
   color: var(--background);
   transition: all var(--wl-dur-tick);
 }
@@ -596,9 +489,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wl-mesh i {
-    animation: none;
-  }
   .wl-seg,
   .wl-tick,
   .wl-tick svg,

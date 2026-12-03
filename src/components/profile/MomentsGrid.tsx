@@ -173,14 +173,14 @@ function MomentCard({
         style={{ background: "linear-gradient(to top, rgba(8,9,13,0.78), transparent)" }}
       />
 
-      <span className="relative flex items-start justify-between p-2.5">
-        <span className="mono rounded-full bg-black/35 px-2 py-1 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-white/85 backdrop-blur-[3px]">
+      <span className="relative flex items-start justify-between p-[var(--space-3)]">
+        <span className="mono rounded-full bg-black/35 px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-white/85 backdrop-blur-[3px]">
           {KIND_LABEL[story.kind]}
         </span>
         {active ? (
           <span
             aria-label="Still on the rail"
-            className="mt-0.5 size-[7px] rounded-full"
+            className="mt-[var(--space-1)] size-[7px] rounded-full"
             style={{
               background: varAccent,
               boxShadow: `0 0 0 3px color-mix(in oklab, ${varAccent} 22%, transparent)`,
@@ -189,14 +189,14 @@ function MomentCard({
         ) : null}
       </span>
 
-      <span className="relative mt-auto block px-3 pb-3">
+      <span className="relative mt-auto block px-[var(--space-3)] pb-[var(--space-3)]">
         {rich ? null : (
           <>
             <span className="display line-clamp-2 text-[length:var(--text-card)] leading-snug text-[var(--foreground)] drop-shadow-[0_1px_10px_rgba(0,0,0,0.45)]">
               {story.title || "A moment"}
             </span>
             {story.title && story.body ? (
-              <span className="mt-1 line-clamp-2 block text-[length:var(--text-caption)] leading-snug text-white/75">
+              <span className="mt-[var(--space-1)] line-clamp-2 block text-[length:var(--text-caption)] leading-snug text-white/75">
                 {story.body}
               </span>
             ) : story.body ? (
@@ -206,39 +206,39 @@ function MomentCard({
             ) : null}
           </>
         )}
-        <span className="mono mt-1.5 block text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-white/55">
+        <span className="mono mt-[var(--space-2)] block text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-white/55">
           {dateLabel(story.createdAt)}
         </span>
       </span>
 
       <span
         onClick={(e) => e.stopPropagation()}
-        className="absolute right-1.5 bottom-1.5 z-10 opacity-0 transition-opacity duration-[var(--motion-fast)] focus-within:opacity-100 group-hover:opacity-100"
+        className="absolute right-[var(--space-2)] bottom-[var(--space-2)] z-10 opacity-0 transition-opacity duration-[var(--motion-fast)] focus-within:opacity-100 group-hover:opacity-100"
       >
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={`Options for ${story.title || KIND_LABEL[story.kind]}`}
             className="grid size-7 place-items-center rounded-full bg-black/45 text-white/80 backdrop-blur-[3px] transition-colors hover:bg-black/65 hover:text-white"
           >
-            <MoreHorizontal className="size-3.5" />
+            <MoreHorizontal className="size-4.5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-[180px] border-border bg-surface-2">
             <DropdownMenuItem
               onClick={() => onAddToHighlight(story)}
-              className="cursor-pointer gap-2 text-[length:var(--text-support)] focus:bg-surface-3"
+              className="cursor-pointer gap-[var(--space-2)] text-[length:var(--text-support)] focus:bg-surface-3"
             >
-              <Star className="size-3.5 text-faint" /> Add to highlight
+              <Star className="size-4.5 text-faint" /> Add to highlight
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => onShareAgain(story)}
-              className="cursor-pointer gap-2 text-[length:var(--text-support)] focus:bg-surface-3"
+              className="cursor-pointer gap-[var(--space-2)] text-[length:var(--text-support)] focus:bg-surface-3"
             >
-              <RotateCcw className="size-3.5 text-faint" aria-hidden /> Share again
+              <RotateCcw className="size-4.5 text-faint" aria-hidden /> Share again
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-border" />
             <DropdownMenuItem
               onClick={() => onDelete(story)}
-              className="cursor-pointer gap-2 text-[length:var(--text-support)] text-muted-foreground focus:bg-surface-3 focus:text-rose"
+              className="cursor-pointer gap-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground focus:bg-surface-3 focus:text-rose"
             >
               Delete
             </DropdownMenuItem>
@@ -282,7 +282,7 @@ export function MomentsGrid({
       <button
         type="button"
         onClick={onCreate}
-        className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-border px-4 py-3.5 text-left transition-colors hover:border-[color:var(--profile-accent-border)]"
+        className="group flex w-full items-center gap-[var(--space-3)] rounded-xl border border-dashed border-border px-[var(--space-4)] py-[var(--space-3)] text-left transition-colors hover:border-[color:var(--profile-accent-border)]"
       >
         <span
           aria-hidden
@@ -305,11 +305,11 @@ export function MomentsGrid({
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex flex-col gap-[var(--space-3)]">
+      <div className="flex flex-wrap items-center gap-[var(--space-2)]">
         {kindsPresent.length > 2 ? (
           <div
-            className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
+            className="no-scrollbar flex min-w-0 flex-1 items-center gap-[var(--space-2)] overflow-x-auto"
             role="tablist"
             aria-label="Filter moments"
           >
@@ -321,7 +321,7 @@ export function MomentsGrid({
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
                 className={cn(
-                  "mono shrink-0 rounded-full border px-3 py-1 text-[length:var(--text-micro)] tracking-[var(--tracking-label)] uppercase transition-colors duration-[var(--motion-fast)]",
+                  "mono shrink-0 rounded-full border px-[var(--space-3)] py-[var(--space-1)] text-[length:var(--text-micro)] tracking-[var(--tracking-label)] uppercase transition-colors duration-[var(--motion-fast)]",
                   filter === f.key
                     ? "border-[color:var(--profile-accent-border)] bg-[color:var(--profile-accent-soft)] text-foreground"
                     : "border-border text-faint hover:border-border-strong hover:text-muted-foreground",
@@ -340,7 +340,7 @@ export function MomentsGrid({
           onClick={() => setLayout(layout === "grid" ? "rows" : "grid")}
           className="grid size-7 shrink-0 place-items-center rounded-lg border border-border text-faint transition-colors hover:border-border-strong hover:text-foreground"
         >
-          {layout === "grid" ? <Rows3 className="size-3.5" /> : <LayoutGrid className="size-3.5" />}
+          {layout === "grid" ? <Rows3 className="size-4.5" /> : <LayoutGrid className="size-4.5" />}
         </button>
       </div>
 
@@ -349,12 +349,12 @@ export function MomentsGrid({
            (empty-state slice, diagnosis §C). */
         <div className="empty-row">
           <span className="empty-row-icon" aria-hidden>
-            <Filter className="size-4" />
+            <Filter className="size-4.5" />
           </span>
           <p className="empty-row-text">Nothing under this filter yet.</p>
         </div>
       ) : layout === "grid" ? (
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-[var(--space-3)] sm:grid-cols-3">
           {shown.map((story) => (
             <li key={story.id}>
               <MomentCard
@@ -369,7 +369,7 @@ export function MomentsGrid({
           ))}
         </ul>
       ) : (
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-[var(--space-2)]">
           {shown.map((story) => {
             const varAccent = accentVar[story.accent];
             /* M-207: the row's swatch carries the moment's face when
@@ -384,7 +384,7 @@ export function MomentsGrid({
                 <button
                   type="button"
                   onClick={() => onOpenAt(stories.indexOf(story))}
-                  className="flex w-full items-center gap-3 rounded-xl border border-border/70 bg-surface/40 px-3.5 py-2.5 text-left transition-colors hover:border-border-strong"
+                  className="flex w-full items-center gap-[var(--space-3)] rounded-xl border border-border/70 bg-surface/40 px-[var(--space-3)] py-[var(--space-3)] text-left transition-colors hover:border-border-strong"
                 >
                   <span
                     aria-hidden
@@ -411,7 +411,7 @@ export function MomentsGrid({
                     </span>
                   </span>
                   {isStoryActive(story) ? (
-                    <span className="mono rounded-full border border-[color:var(--profile-accent-border)] px-2 py-0.5 text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-[var(--profile-accent,var(--amber))]">
+                    <span className="mono rounded-full border border-[color:var(--profile-accent-border)] px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-meta)] text-[var(--profile-accent,var(--amber))]">
                       live
                     </span>
                   ) : null}

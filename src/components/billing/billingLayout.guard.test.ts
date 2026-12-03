@@ -205,4 +205,24 @@ describe("paywall layout guards", () => {
     /* 16px over --space-4 (1.125rem = 18px): the layout's padding. */
     expect(includes).toMatch(/padding:\s*16px var\(--space-4\)/);
   });
+
+  it("design A's type runs on the house type scale (M-294)", () => {
+    /* Design A was born with a private half-pixel scale (13.5/14.5/19/
+       15.5px) and a 9.5px pill — under the app's own 10px floor
+       ("no UI text ships smaller"). The five size tokens now REFERENCE
+       the house --text-* steps; no px literal may come back here. */
+    const scope = block(billingCss, ".bill-a-wrap {");
+    for (const [token, step] of [
+      ["--bill-a-fs-toggle", "--text-support"],
+      ["--bill-a-fs-sub", "--text-callout"],
+      ["--bill-a-fs-price", "--text-title"],
+      ["--bill-a-fs-pill", "--text-micro"],
+      ["--bill-a-fs-cta", "--text-body"],
+    ] as const) {
+      expect(scope, `${token} must reference ${step}`).toContain(
+        `${token}: var(${step})`,
+      );
+    }
+    expect(scope).not.toMatch(/--bill-a-fs-[a-z]+:\s*[\d.]+px/);
+  });
 });

@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Mic, X } from "lucide-react";
 
+import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { useVoiceCommands } from "@/hooks/useVoiceCommands";
 import { startListening, voiceCapability } from "@/lib/voice/capability";
 
@@ -49,7 +50,7 @@ export function VoiceMic({
         {capability.message}
       </p>
     ) : (
-      <p className="mt-4 text-[length:var(--text-support)] text-muted-foreground" role="note">
+      <p className="mt-[var(--space-4)] text-[length:var(--text-support)] text-muted-foreground" role="note">
         {capability.message}
       </p>
     );
@@ -99,6 +100,7 @@ export function VoiceMic({
       <div className="contents">
         <button
           type="button"
+          {...glassAttr}
           onClick={listening ? stopListening : start}
           aria-pressed={listening}
           className="home-chip"
@@ -118,7 +120,7 @@ export function VoiceMic({
 
         {state.phase === "confirm" && (
           <div
-            className="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3"
+            className="flex w-full flex-wrap items-center gap-[var(--space-2)] rounded-2xl border border-border bg-card px-[var(--space-4)] py-[var(--space-3)]"
             role="group"
             aria-label="Confirm voice command"
           >
@@ -126,7 +128,7 @@ export function VoiceMic({
             <button
               type="button"
               onClick={commands.confirm}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+              className="inline-flex min-h-[36px] items-center gap-[var(--space-2)] rounded-full bg-primary px-[var(--space-3)] py-[var(--space-2)] text-sm font-medium text-primary-foreground transition hover:opacity-90"
             >
               <Check className="h-4 w-4" aria-hidden />
               Confirm
@@ -134,7 +136,7 @@ export function VoiceMic({
             <button
               type="button"
               onClick={commands.dismiss}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-sm text-foreground transition hover:bg-accent"
+              className="inline-flex min-h-[36px] items-center gap-[var(--space-2)] rounded-full border border-border px-[var(--space-3)] py-[var(--space-2)] text-sm text-foreground transition hover:bg-accent"
             >
               <X className="h-4 w-4" aria-hidden />
               Cancel
@@ -162,13 +164,13 @@ export function VoiceMic({
   }
 
   return (
-    <div className="mt-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="mt-[var(--space-4)]">
+      <div className="flex flex-wrap items-center gap-[var(--space-3)]">
         <button
           type="button"
           onClick={listening ? stopListening : start}
           aria-pressed={listening}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition hover:bg-accent"
+          className="inline-flex min-h-[44px] items-center gap-[var(--space-2)] rounded-full border border-border bg-card px-[var(--space-4)] py-[var(--space-2)] text-sm font-medium text-foreground transition hover:bg-accent"
         >
           <Mic className="h-4 w-4" aria-hidden />
           {listening ? "Listening… tap to stop" : "Speak a command"}
@@ -179,14 +181,14 @@ export function VoiceMic({
       </div>
 
       {micError && (
-        <p className="mt-2 text-[length:var(--text-support)] text-muted-foreground" role="status">
+        <p className="mt-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground" role="status">
           {micError}
         </p>
       )}
 
       {state.phase === "confirm" && (
         <div
-          className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3"
+          className="mt-[var(--space-3)] flex flex-wrap items-center gap-[var(--space-2)] rounded-2xl border border-border bg-card px-[var(--space-4)] py-[var(--space-3)]"
           role="group"
           aria-label="Confirm voice command"
         >
@@ -194,7 +196,7 @@ export function VoiceMic({
           <button
             type="button"
             onClick={commands.confirm}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+            className="inline-flex min-h-[36px] items-center gap-[var(--space-2)] rounded-full bg-primary px-[var(--space-3)] py-[var(--space-2)] text-sm font-medium text-primary-foreground transition hover:opacity-90"
           >
             <Check className="h-4 w-4" aria-hidden />
             Confirm
@@ -202,7 +204,7 @@ export function VoiceMic({
           <button
             type="button"
             onClick={commands.dismiss}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-sm text-foreground transition hover:bg-accent"
+            className="inline-flex min-h-[36px] items-center gap-[var(--space-2)] rounded-full border border-border px-[var(--space-3)] py-[var(--space-2)] text-sm text-foreground transition hover:bg-accent"
           >
             <X className="h-4 w-4" aria-hidden />
             Cancel
@@ -211,7 +213,7 @@ export function VoiceMic({
       )}
 
       {(state.phase === "notice" || state.phase === "done") && (
-        <p className="mt-2 text-[length:var(--text-support)] text-muted-foreground" role="status">
+        <p className="mt-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground" role="status">
           {state.message}{" "}
           <button type="button" onClick={commands.dismiss} className="underline underline-offset-2">
             Dismiss

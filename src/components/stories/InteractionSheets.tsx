@@ -83,7 +83,7 @@ export function ReactionBar({
   if (!enabled) return null;
 
   return (
-    <div className="flex items-center gap-1" role="group" aria-label="React to this story">
+    <div className="flex items-center gap-[var(--space-1)]" role="group" aria-label="React to this story">
       {STORY_REACTIONS.map((kind) => {
         const meta = REACTION_META[kind];
         const count = state.counts[kind] ?? 0;
@@ -103,7 +103,7 @@ export function ReactionBar({
             <span className="relative" aria-hidden>
               {meta.glyph}
               {count > 0 ? (
-                <span className="absolute -right-2 -top-1.5 grid min-w-[16px] place-items-center rounded-full bg-white/15 px-1 text-[length:var(--text-micro)] font-bold text-white">
+                <span className="absolute -right-[var(--space-2)] -top-[var(--space-2)] grid min-w-[16px] place-items-center rounded-full bg-white/15 px-[var(--space-1)] text-[length:var(--text-micro)] font-bold text-white">
                   {count}
                 </span>
               ) : null}
@@ -186,7 +186,7 @@ export function ReplySheet({
             e.preventDefault();
             void send();
           }}
-          className="flex items-center gap-2"
+          className="flex items-center gap-[var(--space-2)]"
         >
           <input
             value={draft}
@@ -195,7 +195,7 @@ export function ReplySheet({
             maxLength={500}
             aria-label="Write a reply"
             autoFocus
-            className="h-11 min-w-0 flex-1 rounded-full border border-border bg-surface/60 px-4 text-[length:var(--text-callout)] outline-none transition-colors placeholder:text-faint/70 focus:border-border-strong"
+            className="h-11 min-w-0 flex-1 rounded-full border border-border bg-surface/60 px-[var(--space-4)] text-[length:var(--text-callout)] outline-none transition-colors placeholder:text-faint/70 focus:border-border-strong"
           />
           <button
             type="submit"
@@ -203,21 +203,21 @@ export function ReplySheet({
             aria-label="Send reply"
             className="bsheet-primary size-11 shrink-0 !rounded-full !px-0 disabled:opacity-40"
           >
-            <Send className="size-4" aria-hidden />
+            <Send className="size-4.5" aria-hidden />
           </button>
         </form>
       }
     >
       {loading ? (
-        <div className="flex flex-col gap-2 py-4" role="status" aria-label="Loading replies">
+        <div className="flex flex-col gap-[var(--space-2)] py-[var(--space-4)]" role="status" aria-label="Loading replies">
           {[0, 1].map((i) => (
             <div key={i} className="h-12 w-3/4 animate-pulse rounded-2xl bg-surface-2/60" />
           ))}
         </div>
       ) : replies.length === 0 ? (
-        <div className="flex flex-col items-center gap-1.5 py-10 text-center">
-          <MessageCircle className="size-5 text-faint" aria-hidden />
-          <p className="display text-[15px] text-muted-foreground">No replies yet.</p>
+        <div className="flex flex-col items-center gap-[var(--space-2)] py-[var(--space-8)] text-center">
+          <MessageCircle className="size-4.5 text-faint" aria-hidden />
+          <p className="display text-[length:var(--text-body)] text-muted-foreground">No replies yet.</p>
           <p className="max-w-[30ch] text-[length:var(--text-support)] text-faint">
             {isOwner
               ? "When someone answers your story, it lands here."
@@ -225,21 +225,21 @@ export function ReplySheet({
           </p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-2 py-2">
+        <ul className="flex flex-col gap-[var(--space-2)] py-[var(--space-2)]">
           {replies.map((reply) => {
             const mine = reply.userId === userId;
             return (
               <li key={reply.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[80%] rounded-2xl px-3.5 py-2.5",
+                    "max-w-[80%] rounded-2xl px-[var(--space-3)] py-[var(--space-3)]",
                     mine
                       ? "rounded-br-md bg-[color:var(--profile-accent-soft,var(--surface-3))] text-foreground"
                       : "rounded-bl-md bg-surface-2/80 text-foreground",
                   )}
                 >
                   {!mine ? (
-                    <p className="mono mb-1 text-[length:var(--text-micro)] uppercase tracking-[0.08em] text-faint">
+                    <p className="mono mb-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[0.08em] text-faint">
                       {reply.authorName ?? "Someone"} · {storyAge(reply.createdAt)}
                     </p>
                   ) : null}
@@ -301,7 +301,7 @@ export function GiftSheet({
       subtitle="Free, always. A little warmth for their moment."
       onClose={onClose}
     >
-      <div className="grid grid-cols-4 gap-2 pb-3">
+      <div className="grid grid-cols-4 gap-[var(--space-2)] pb-[var(--space-3)]">
         {STORY_GIFTS.map((id) => {
           const meta = GIFT_META[id];
           return (
@@ -313,14 +313,14 @@ export function GiftSheet({
               aria-label={`Send ${meta.name}: ${meta.hint}`}
               title={meta.hint}
               className={cn(
-                "se-sticker-cell flex-col !aspect-auto gap-1 px-2 py-3.5 disabled:opacity-50",
+                "se-sticker-cell flex-col !aspect-auto gap-[var(--space-1)] px-[var(--space-2)] py-[var(--space-3)] disabled:opacity-50",
                 sending === id && "animate-pulse-accent",
               )}
             >
-              <span className="text-[30px] leading-none" aria-hidden>
+              <span className="text-[length:var(--text-page)] leading-none" aria-hidden>
                 {sending === id ? "…" : meta.glyph}
               </span>
-              <span className="text-[11px] font-semibold">{meta.name}</span>
+              <span className="text-[length:var(--text-meta)] font-semibold">{meta.name}</span>
             </button>
           );
         })}
@@ -373,9 +373,9 @@ export function StoryInsightsSheet({
       onClose={onClose}
       footer={
         confirmDelete ? (
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[13px] text-muted-foreground">Delete this story?</p>
-            <div className="flex gap-2">
+          <div className="flex items-center justify-between gap-[var(--space-3)]">
+            <p className="text-[length:var(--text-support)] text-muted-foreground">Delete this story?</p>
+            <div className="flex gap-[var(--space-2)]">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
@@ -386,19 +386,19 @@ export function StoryInsightsSheet({
               <button
                 type="button"
                 onClick={onDelete}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[color:var(--destructive)] px-4 text-[13px] font-semibold text-white"
+                className="inline-flex h-10 items-center gap-[var(--space-2)] rounded-full bg-[color:var(--destructive)] px-[var(--space-4)] text-[length:var(--text-support)] font-semibold text-white"
               >
-                <Trash2 className="size-3.5" aria-hidden /> Delete
+                <Trash2 className="size-4.5" aria-hidden /> Delete
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-[var(--space-2)]">
             {!active && onShareAgain ? (
               <button
                 type="button"
                 onClick={onShareAgain}
-                className="bsheet-primary h-10 px-4 text-[length:var(--text-support)]"
+                className="bsheet-primary h-10 px-[var(--space-4)] text-[length:var(--text-support)]"
               >
                 Share again · 24h
               </button>
@@ -407,7 +407,7 @@ export function StoryInsightsSheet({
               <button
                 type="button"
                 onClick={onAddToHighlight}
-                className="bsheet-ghost h-10 px-4 text-[length:var(--text-support)]"
+                className="bsheet-ghost h-10 px-[var(--space-4)] text-[length:var(--text-support)]"
               >
                 Add to highlight
               </button>
@@ -419,14 +419,14 @@ export function StoryInsightsSheet({
               aria-label="Delete story"
               className="grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-rose/15 hover:text-rose"
             >
-              <Trash2 className="size-4" />
+              <Trash2 className="size-4.5" />
             </button>
           </div>
         )
       }
     >
       {/* counts */}
-      <div className="grid grid-cols-4 gap-2 py-1">
+      <div className="grid grid-cols-4 gap-[var(--space-2)] py-[var(--space-1)]">
         {[
           { icon: Eye, label: "Views", value: viewers.length },
           { icon: Heart, label: "Reacts", value: reactions.total },
@@ -435,7 +435,7 @@ export function StoryInsightsSheet({
         ].map((s) => (
           <div
             key={s.label}
-            className="flex flex-col items-center gap-1 rounded-2xl border border-border bg-surface/60 px-2 py-3"
+            className="flex flex-col items-center gap-[var(--space-1)] rounded-2xl border border-border bg-surface/60 px-[var(--space-2)] py-[var(--space-3)]"
           >
             <s.icon className="size-3.5 text-faint" aria-hidden />
             <span className="display text-[length:var(--text-section)] leading-none">{s.value}</span>
@@ -446,7 +446,7 @@ export function StoryInsightsSheet({
         ))}
       </div>
 
-      <div className="mt-3 flex gap-1" role="tablist" aria-label="Insight details">
+      <div className="mt-[var(--space-3)] flex gap-[var(--space-1)]" role="tablist" aria-label="Insight details">
         {(["views", "replies", "gifts"] as const).map((t) => (
           <button
             key={t}
@@ -462,7 +462,7 @@ export function StoryInsightsSheet({
         ))}
       </div>
 
-      <div className="py-3">
+      <div className="py-[var(--space-3)]">
         {tab === "views" ? <ViewersList viewers={viewers} /> : null}
         {tab === "replies" ? <RepliesList storyId={story.id} userId={userId} /> : null}
         {tab === "gifts" ? <GiftsList storyId={story.id} userId={userId} /> : null}
@@ -474,11 +474,11 @@ export function StoryInsightsSheet({
 function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
   if (viewers.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-1.5 py-8 text-center">
+      <div className="flex flex-col items-center gap-[var(--space-2)] py-[var(--space-6)] text-center">
         <span className="grid size-10 place-items-center rounded-full bg-surface-2/70 text-faint" aria-hidden>
-          <Eye className="size-4" />
+          <Eye className="size-4.5" />
         </span>
-        <p className="display text-[15px] text-muted-foreground">No views yet.</p>
+        <p className="display text-[length:var(--text-body)] text-muted-foreground">No views yet.</p>
         <p className="max-w-[26ch] text-[length:var(--text-support)] text-faint">
           Moments take their time, this quiet page fills as people stop by.
         </p>
@@ -513,9 +513,9 @@ function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
     return (
       <li
         key={label}
-        className="flex items-center justify-between gap-3 rounded-xl bg-surface/50 px-3 py-2"
+        className="flex items-center justify-between gap-[var(--space-3)] rounded-xl bg-surface/50 px-[var(--space-3)] py-[var(--space-2)]"
       >
-        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-faint">
+        <span className="text-[length:var(--text-meta)] font-semibold uppercase tracking-[0.08em] text-faint">
           {label}
         </span>
         <span className="text-[length:var(--text-caption)] text-muted-foreground">
@@ -526,9 +526,9 @@ function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-[var(--space-4)]">
       <section aria-label="Viewers just now">
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-[var(--space-1)]">
           {grouped.justNow.map((v) => (
             <ViewerRow key={v.viewerId} v={v} />
           ))}
@@ -536,7 +536,7 @@ function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
         {renderSection("Just now", grouped.justNow)}
       </section>
       <section aria-label="Viewers today">
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-[var(--space-1)]">
           {grouped.today.map((v) => (
             <ViewerRow key={v.viewerId} v={v} />
           ))}
@@ -544,7 +544,7 @@ function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
         {renderSection("Today", grouped.today)}
       </section>
       <section aria-label="Viewers yesterday">
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-[var(--space-1)]">
           {grouped.yesterday.map((v) => (
             <ViewerRow key={v.viewerId} v={v} />
           ))}
@@ -552,7 +552,7 @@ function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
         {renderSection("Yesterday", grouped.yesterday)}
       </section>
       <section aria-label="Earlier viewers">
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-[var(--space-1)]">
           {grouped.earlier.map((v) => (
             <ViewerRow key={v.viewerId} v={v} />
           ))}
@@ -565,17 +565,17 @@ function ViewersList({ viewers }: { viewers: StoryViewerEntry[] }) {
 
 function ViewerRow({ v }: { v: StoryViewerEntry }) {
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl px-2 py-2">
-      <span className="flex min-w-0 items-center gap-2.5">
+    <li className="flex items-center justify-between gap-[var(--space-3)] rounded-xl px-[var(--space-2)] py-[var(--space-2)]">
+      <span className="flex min-w-0 items-center gap-[var(--space-3)]">
         <span
-          className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-3 text-[11px] font-bold text-muted-foreground"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-3 text-[length:var(--text-meta)] font-bold text-muted-foreground"
           aria-hidden
         >
           {v.name.trim().slice(0, 1).toUpperCase() || "·"}
         </span>
         <span className="truncate text-[length:var(--text-callout)]">{v.name}</span>
       </span>
-      <span className="mono shrink-0 text-[11px] text-faint">{storyAge(v.viewedAt)}</span>
+      <span className="mono shrink-0 text-[length:var(--text-meta)] text-faint">{storyAge(v.viewedAt)}</span>
     </li>
   );
 }
@@ -594,7 +594,7 @@ function RepliesList({ storyId, userId }: { storyId: string; userId: string | nu
   }, [storyId, userId]);
   if (replies === null) {
     return (
-      <div className="flex flex-col gap-2" role="status" aria-label="Loading replies">
+      <div className="flex flex-col gap-[var(--space-2)]" role="status" aria-label="Loading replies">
         {[0, 1].map((i) => (
           <div key={i} className="h-12 animate-pulse rounded-2xl bg-surface-2/60" />
         ))}
@@ -602,14 +602,14 @@ function RepliesList({ storyId, userId }: { storyId: string; userId: string | nu
     );
   }
   if (replies.length === 0) {
-    return <p className="py-6 text-center text-[13px] text-faint">No replies yet.</p>;
+    return <p className="py-[var(--space-5)] text-center text-[length:var(--text-support)] text-faint">No replies yet.</p>;
   }
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-[var(--space-2)]">
         {replies.map((r) => (
-          <li key={r.id} className="rounded-2xl border border-border bg-surface/60 px-3.5 py-2.5">
-            <p className="mono mb-1 flex items-center justify-between gap-2 text-[length:var(--text-micro)] uppercase tracking-[0.08em] text-faint">
+          <li key={r.id} className="rounded-2xl border border-border bg-surface/60 px-[var(--space-3)] py-[var(--space-3)]">
+            <p className="mono mb-[var(--space-1)] flex items-center justify-between gap-[var(--space-2)] text-[length:var(--text-micro)] uppercase tracking-[0.08em] text-faint">
               <span>
                 {r.authorName ?? "Someone"} · {storyAge(r.createdAt)}
               </span>
@@ -617,10 +617,10 @@ function RepliesList({ storyId, userId }: { storyId: string; userId: string | nu
                 <button
                   type="button"
                   onClick={() => setReportTarget(r)}
-                  className="inline-flex items-center gap-1 normal-case tracking-normal text-faint transition-colors hover:text-foreground"
+                  className="inline-flex items-center gap-[var(--space-1)] normal-case tracking-normal text-faint transition-colors hover:text-foreground"
                   aria-label={`Report reply by ${r.authorName ?? "someone"}`}
                 >
-                  <Flag className="size-3" aria-hidden /> Report
+                  <Flag className="size-4.5" aria-hidden /> Report
                 </button>
               ) : null}
             </p>
@@ -654,7 +654,7 @@ function GiftsList({ storyId, userId }: { storyId: string; userId: string | null
   }, [storyId, userId]);
   if (gifts === null) {
     return (
-      <div className="flex gap-2" role="status" aria-label="Loading gifts">
+      <div className="flex gap-[var(--space-2)]" role="status" aria-label="Loading gifts">
         {[0, 1, 2].map((i) => (
           <div key={i} className="size-14 animate-pulse rounded-2xl bg-surface-2/60" />
         ))}
@@ -662,20 +662,20 @@ function GiftsList({ storyId, userId }: { storyId: string; userId: string | null
     );
   }
   if (gifts.length === 0) {
-    return <p className="py-6 text-center text-[13px] text-faint">No gifts yet.</p>;
+    return <p className="py-[var(--space-5)] text-center text-[length:var(--text-support)] text-faint">No gifts yet.</p>;
   }
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap gap-[var(--space-2)]">
       {gifts.map((g) => (
         <li
           key={g.id}
           title={`${GIFT_META[g.gift].name} from ${g.senderName ?? "someone"} · ${storyAge(g.createdAt)}`}
-          className="flex items-center gap-2 rounded-full border border-border bg-surface/60 py-1.5 pl-2 pr-3.5"
+          className="flex items-center gap-[var(--space-2)] rounded-full border border-border bg-surface/60 py-[var(--space-2)] pl-[var(--space-2)] pr-[var(--space-3)]"
         >
           <span className="text-[length:var(--text-title)] leading-none" aria-hidden>
             {GIFT_META[g.gift].glyph}
           </span>
-          <span className="text-[12px] text-muted-foreground">{g.senderName ?? "Someone"}</span>
+          <span className="text-[length:var(--text-caption)] text-muted-foreground">{g.senderName ?? "Someone"}</span>
         </li>
       ))}
     </ul>

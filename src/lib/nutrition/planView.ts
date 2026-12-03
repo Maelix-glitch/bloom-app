@@ -58,7 +58,7 @@ import {
 } from "./balance";
 import { incompleteOptionalFields, sumNutrients } from "./math";
 import type { Dish } from "./dishes";
-import type { DailyPlan, PlanGoalProfile, PlanMeal, PlanSuggestion } from "./plan";
+import type { DailyPlan, PlanGoalProfile, PlanMeal, PlanSuggestion, SnackOccasion } from "./plan";
 import type { Food, LogEntry, Meal, Nutrients } from "./types";
 
 /* ------------------------------- order --------------------------------- */
@@ -328,6 +328,9 @@ export interface PlanRailStop {
   state: "done" | "now" | "later";
   /** The meal slot, on meal stops — the stop links to its row. */
   meal?: Meal;
+  /** The snack occasion, on a snack stop (method 18) — with the
+   *  slot it identifies WHICH snack meal the stop links to. */
+  occasion?: SnackOccasion;
   /** The meal's kcal (from `mealTotals`), on meal stops. */
   kcal?: number;
 }
@@ -361,22 +364,30 @@ function clockText(hhmm: string): string {
   return m === 0 ? `${h12}:00 ${period}` : `${h12}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-function buildRail(
-  plan: DailyPlan,
-  viewMeals: readonly PlanViewMeal[],
-  primary: Meal | null,
-): PlanRailStop[] {
-  const bySlot = new Map(viewMeals.map((m) => [m.meal, m] as const));
-  const mealStop = (slot: Meal, label: string, time: string | null): PlanRailStop => {
-    const vm = bySlot.get(slot);
+function buildRail(plan: DailyPlan, viewMeals: readonly PlanViewMeal[]): PlanRailStop[] {
+  /* Method 18: view meals are keyed by slot AND occasion — the
+     snack slot's occasions are separate stops with their own
+     totals, not one collapsed snack. */
+  const bySlot = new Map(viewMeals.map((m) => [`${m.meal}:${m.occasion ?? ""}`, m] as const));
+  const mealStop = (
+    slot: Meal,
+    occasion: SnackOccasion | undefined,
+    label: string,
+    time: string | null,
+  ): PlanRailStop => {
+    const vm = bySlot.get(`${slot}:${occasion ?? ""}`);
     return {
-      key: slot,
+      key: occasion ? `${slot}:${occasion}` : slot,
       label,
       kind: "meal",
       whenText: time ? `~${clockText(time)}` : WINDOW_WORD[slot]!,
       whenEstimated: time !== null,
-      state: vm?.logged ? "done" : slot === primary ? "now" : "later",
+      /* M-276: "now" is the primary ROW's state (vm.primary),
+         not its slot's — the snack slot's occasions are separate
+         stops, and only the primary row's stop is now. */
+      state: vm?.logged ? "done" : vm?.primary ? "now" : "later",
       meal: slot,
+      ...(occasion ? { occasion } : {}),
       ...(vm ? { kcal: vm.totals.kcal } : {}),
     };
   };
@@ -401,7 +412,8 @@ function buildRail(
     const stops: PlanRailStop[] = [];
     for (const item of plan.timeline.items) {
       if (item.kind === "wake") stops.push(frameStop("wake", item.label, "water", item.time));
-      else if (item.kind === "meal" && item.meal) stops.push(mealStop(item.meal, item.label, item.time));
+      else if (item.kind === "meal" && item.meal)
+        stops.push(mealStop(item.meal, item.occasion, item.label, item.time));
       else if (item.kind === "wind_down")
         stops.push(frameStop("winddown", item.label, "rest", item.time));
       else if (item.kind === "sleep") stops.push(frameStop("bed", item.label, "rest", item.time));
@@ -412,7 +424,7 @@ function buildRail(
      from the meals alone, words instead of times. */
   return [
     frameStop("wake", "On waking", "water", null),
-    ...viewMeals.map((m) => mealStop(m.meal, SLOT_LABEL[m.meal], null)),
+    ...viewMeals.map((m) => mealStop(m.meal, m.occasion, SLOT_LABEL[m.meal], null)),
     frameStop("winddown", "Wind down", "rest", null),
     frameStop("bed", "Bedtime", "rest", null),
   ];
@@ -523,6 +535,11 @@ export interface PlanViewInput {
 
 export interface PlanViewMeal {
   meal: Meal;
+  /** The snack occasion, on snack view meals (method 18): a meal's
+   *  identity in the view is its slot AND its occasion — the snack
+   *  slot holds up to three meals, and rows, rail stops and keys
+   *  tell them apart by it. Absent on mains and pre-18 snacks. */
+  occasion?: SnackOccasion;
   /** The plan's own meal record — rendering reads names, dishes and
    *  suggestions from it; every NUMBER comes from this view. */
   source: PlanMeal;
@@ -601,14 +618,28 @@ export function buildPlanView(input: PlanViewInput): PlanView {
     nowMin,
   );
 
-  const meals: PlanViewMeal[] = sortMeals(plan.meals).map((source) => ({
-    meal: source.meal,
-    source,
-    totals: mealTotals(source),
-    logged: loggedOf(source),
-    primary: source.meal === primary,
-    addOns: mealAddOns(source),
-  }));
+  /* M-276: the pick is a SLOT, but the gold is a ROW. Since
+     method 18 the snack slot holds up to three rows (occasions),
+     and flagging by slot equality lit every one of them — two
+     gold Log meal buttons whenever the clock picked the snack
+     slot. The primary lands on the FIRST row of the picked slot
+     in canonical order: the row pickPrimaryMeal's own find
+     selects at slot level, and the row the section already
+     opens by default. Exactly one row is ever primary. */
+  let primaryClaimed = false;
+  const meals: PlanViewMeal[] = sortMeals(plan.meals).map((source) => {
+    const isPrimary = !primaryClaimed && source.meal === primary;
+    if (isPrimary) primaryClaimed = true;
+    return {
+      meal: source.meal,
+      ...(source.occasion ? { occasion: source.occasion } : {}),
+      source,
+      totals: mealTotals(source),
+      logged: loggedOf(source),
+      primary: isPrimary,
+      addOns: mealAddOns(source),
+    };
+  });
 
   const planKcal = meals.reduce((s, m) => s + m.totals.kcal, 0);
   const planProteinG = Math.round(meals.reduce((s, m) => s + m.totals.proteinG, 0) * 10) / 10;
@@ -680,7 +711,7 @@ export function buildPlanView(input: PlanViewInput): PlanView {
       },
       guide: { kcal: plan.targets.kcal, proteinG: plan.targets.proteinG },
     },
-    rail: buildRail(plan, meals, primary),
+    rail: buildRail(plan, meals),
     meals,
     balance: {
       groups,

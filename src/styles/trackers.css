@@ -72,20 +72,6 @@
   font-optical-sizing: auto;
 }
 
-/* Sentence-case sans (Brief v6 Slice 6; M-128): the eyebrow on this page
-   is a label in the UI sans at meta size — the mono tracked capitals were
-   the audit's "mono uppercase everywhere". Scoped to this sheet, which
-   only the trackers route loads; the cycle page's own copy in cycle.css
-   and the app-wide @utility eyebrow are untouched. The colour steps up
-   from mute to soft: at this size mute was the contrast failure. */
-.ci-eyebrow {
-  font-family: var(--ci-font-sans);
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: var(--tracking-body);
-  color: var(--ci-text-soft);
-}
-
 .ci-num {
   font-family: var(--ci-font-mono);
   font-variant-numeric: tabular-nums;
@@ -121,7 +107,7 @@
 .ci :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--ci-focus);
   outline-offset: 2px;
-  border-radius: 5px;
+  border-radius: var(--radius-control);
 }
 
 /* --------------------------------- buttons -------------------------------- */
@@ -130,7 +116,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid var(--ci-line-strong);
   background: var(--ci-surface-2);
@@ -138,7 +124,7 @@
   font-family: var(--ci-font-sans);
   font-size: var(--text-support);
   font-weight: 500;
-  padding: 9px var(--space-4);
+  padding: var(--space-2) var(--space-4);
   cursor: pointer;
   transition:
   background-color var(--motion-standard) var(--ease-out-expo),
@@ -177,7 +163,7 @@
   background: transparent;
   border-color: transparent;
   color: var(--ci-text-soft);
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
 }
 
 .ci-btn--ghost:hover:not(:disabled) {
@@ -197,7 +183,7 @@
 }
 
 .ci-btn--sm {
-  padding: var(--space-2) 13px;
+  padding: var(--space-2) var(--space-3);
   font-size: var(--text-caption);
 }
 
@@ -208,7 +194,7 @@
 .ci-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   border-radius: var(--radius-pill);
   border: 1px solid var(--c-line, var(--ci-line-strong));
   background: var(--c-bg, transparent);
@@ -216,7 +202,7 @@
   font-size: var(--text-meta);
   font-weight: 500;
   letter-spacing: var(--tracking-body);
-  padding: var(--space-1) 10px;
+  padding: var(--space-1) var(--space-3);
   white-space: nowrap;
 }
 
@@ -267,7 +253,7 @@
   letter-spacing: var(--tracking-body);
   color: var(--ci-text-soft);
   font-weight: 500;
-  padding: 0 var(--space-3) 9px;
+  padding: 0 var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--ci-line-strong);
 }
 
@@ -348,12 +334,6 @@
 
 .ci-btn--primary {
   color: var(--background);
-}
-
-.ci .ci-eyebrow {
-  font-weight: 500;
-  letter-spacing: var(--tracking-caps);
-  font-size: var(--text-micro);
 }
 
 /* ==========================================================================
@@ -484,7 +464,7 @@
   padding-top: var(--space-5);
   border-top: 1px solid var(--tk2-rule);
   font-size: var(--text-meta);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   color: var(--ci-text-mute);
 }
 
@@ -502,16 +482,16 @@
 .at {
   max-width: var(--container);
   margin: 0 auto;
-  padding: var(--space-12) var(--space-6) 4rem;
+  padding: var(--space-12) var(--space-6) var(--space-12);
 }
 
 .at-head {
   max-width: 46rem;
 }
 
-/* The page's eyebrow and section heads (M-128): sentence-case sans, the
-   same recipe as .ci-eyebrow above — labels, not coordinates. */
-.at-kicker, .at-sectionhead {
+/* The page's section heads (M-128): sentence-case sans — labels,
+   not coordinates. */
+.at-sectionhead {
   font-family: var(--ci-font-sans);
   font-size: var(--text-meta);
   font-weight: 500;
@@ -520,31 +500,31 @@
 }
 
 .at-title {
-  margin: 0.6rem 0 0;
+  margin: var(--space-2) 0 0;
   /* One heading style (Brief v6 Slice 2; M-127): the serif display every
      other page H1 uses — this was the last bold-sans H1 in the app. */
   font-family: var(--ci-font-display);
   font-size: clamp(26px, 5vw, 44px);
   font-weight: 500;
-  line-height: 1.05;
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
 }
 
 .at-lede {
-  margin-top: 0.7rem;
+  margin-top: var(--space-3);
   max-width: 52ch;
   font-size: var(--text-callout);
-  line-height: 1.75;
+  line-height: var(--leading-body);
   color: var(--ci-text-soft);
 }
 
 .at-body-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
   min-height: 38px;
   margin-top: var(--space-4);
-  padding: 0 0.85rem;
+  padding: 0 var(--space-3);
   border: 1px solid var(--ci-hair-strong, color-mix(in oklab, var(--foreground) 0.16, transparent));
   border-radius: var(--radius-pill);
   color: var(--ci-text-soft);
@@ -610,7 +590,7 @@
 /* the study field — round cells, so it reads as a field rather than a grid */
 
 .tk-heat {
-  gap: 5px;
+  gap: var(--space-1);
   max-width: 34rem;
 }
 
@@ -633,7 +613,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  padding: 0.35rem 0;
+  padding: var(--space-1) 0;
   font-size: var(--text-caption);
   border-bottom: 1px dotted var(--tk2-rule);
 }
@@ -722,7 +702,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-top: 0.35rem;
+  margin-top: var(--space-1);
   font-family: var(--ci-font-sans);
   font-size: var(--text-meta);
   letter-spacing: var(--tracking-body);
@@ -735,7 +715,7 @@
 }
 
 .at-territory-actions button {
-  padding: 0.15rem 0.4rem;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--tk2-rule);
   border-radius: var(--radius-pill);
   font-family: var(--ci-font-sans);
@@ -758,7 +738,7 @@
 }
 
 .at-section {
-  margin-top: 3.5rem;
+  margin-top: var(--space-12);
 }
 
 .at-sectionhead {
@@ -857,7 +837,7 @@
 .at-legend li {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 /* the honest footnote in the legend — "one day", "no days yet" — set
@@ -871,7 +851,7 @@
 .at-legend i {
   width: 14px;
   height: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: var(--ci-text);
 }
 
@@ -904,7 +884,7 @@
   font-family: var(--ci-font-display);
   font-size: clamp(19px, 2.6vw, 25px);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: var(--leading-meta);
 }
 
 .at-contrasts {
@@ -918,13 +898,13 @@
   grid-template-columns: 8rem minmax(0, 1fr) auto;
   gap: var(--space-4);
   align-items: center;
-  padding: 0.7rem 0;
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--tk2-rule);
 }
 
 .at-pair {
   display: grid;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .at-pair i {
@@ -957,9 +937,9 @@
 }
 
 .at-finelist li, .at-observations li {
-  padding: 0.35rem 0;
+  padding: var(--space-1) 0;
   font-size: var(--text-support);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   color: var(--ci-text-soft);
 }
 
@@ -973,7 +953,7 @@
   font-family: var(--ci-font-mono);
   font-size: var(--text-micro);
   color: var(--ci-text-mute);
-  padding-top: 0.3rem;
+  padding-top: var(--space-1);
 }
 
 .at-observations li p {
@@ -981,10 +961,10 @@
 }
 
 .at-fine {
-  margin-top: 0.85rem;
+  margin-top: var(--space-3);
   font-family: var(--ci-font-sans);
   font-size: var(--text-meta);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   color: var(--ci-text-mute);
 }
 
@@ -1005,8 +985,8 @@
   display: inline-flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.55rem 0 0;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
   font-size: var(--text-caption);
   letter-spacing: var(--tracking-body);
   color: var(--ci-text-mute);
@@ -1071,7 +1051,7 @@
 
 .tk2-active {
   margin: 0 0 var(--space-4);
-  padding: 0.8rem 0.9rem 0.9rem;
+  padding: var(--space-3) var(--space-3) var(--space-3);
   border: 1px dashed var(--tk2-rule);
   border-radius: var(--radius-control);
 }
@@ -1081,7 +1061,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-2);
   font-family: var(--ci-font-sans);
   font-size: var(--text-meta);
   font-weight: 500;
@@ -1101,7 +1081,7 @@
 .tk2-active-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1110,11 +1090,11 @@
 .tk2-active-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2);
   /* One chip height for all six (M-168): the row reads as a set,
      not six unrelated pills. */
   min-height: 34px;
-  padding: 0.35rem 0.7rem 0.35rem var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
   border: 1px solid var(--tk2-rule);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -1241,7 +1221,7 @@
 .tk2-target-field {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .tk2-targets-grid input {
@@ -1257,7 +1237,7 @@
      be the field's only edge is gone. */
   width: 5ch;
   min-width: 0;
-  padding: 0.15rem 0;
+  padding: var(--space-1) 0;
   border: 0;
   background: transparent;
   color: var(--ci-text);
@@ -1332,8 +1312,8 @@
 .tk2-badges-grid li {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.7rem 0.85rem;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3);
   border: 1px solid var(--tk2-rule);
   border-radius: var(--radius-control);
 }
@@ -1412,7 +1392,7 @@
    now. The .at-fine dimming also came off: at 40% opacity the sleep
    methodology paragraph was the audit's unreadable all-caps block; it
    carries its own readable rule below. */
-.tk2-root .at-kicker, .tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-targets-grid label {
+.tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-targets-grid label {
   letter-spacing: var(--tracking-body);
 }
 
@@ -1455,7 +1435,7 @@
 /* v6 Slice 6 (M-128): the capitals and the caps tracking came off, and
    the size steps up from 0.68rem to the meta step — these are labels
    and sentences in the UI sans now, sized to be read. */
-.tk2-root .at-kicker, .tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .at-fine, .tk2-root .at-territory-foot span, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-badge-detail, .tk2-root .tk2-targets-grid label {
+.tk2-root .at-sectionhead, .tk2-root .at-legend li, .tk2-root .at-fine, .tk2-root .at-territory-foot span, .tk2-root .tk2-sync, .tk2-root .tk2-badges-count, .tk2-root .tk2-badge-detail, .tk2-root .tk2-targets-grid label {
   font-size: var(--text-meta);
   letter-spacing: var(--tracking-body);
   color: var(--text-muted);
@@ -1468,8 +1448,8 @@
 
 .tk2-unit, .tk2-root .tk2-target-field em {
   color: var(--text-dim);
-  font-size: 0.85em;
-  margin-left: 2px;
+  font-size: var(--text-section);
+  margin-left: var(--space-1);
   opacity: 1;
   /* A unit is one phrase ("of 5", "min", "ml") — it must never wrap
      mid-phrase beside its figure (owner screenshot, 2026-11-20). */
@@ -1535,7 +1515,7 @@
   margin-top: var(--space-2);
   padding: var(--space-1);
   border: 1px solid color-mix(in oklab, var(--foreground) 0.05, transparent);
-  border-radius: 30px;
+  border-radius: var(--radius-card);
   background: color-mix(in oklab, var(--foreground) 0.02, transparent);
 }
 
@@ -1589,14 +1569,14 @@
 .at-territory-actions {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .at-territory-actions button {
   min-width: 32px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border: 1px solid color-mix(in oklab, var(--foreground) 0.08, transparent);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -1629,7 +1609,7 @@
 
 .at-energy-dots {
   display: inline-flex;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 /* The overlay layer. Panels mount to <body> through a portal, out of the page
@@ -1875,7 +1855,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
   font-weight: 500;
   letter-spacing: var(--tracking-body);
   color: var(--text-cool-silver);
-  margin-top: 14px;
+  margin-top: var(--space-3);
 }
 
 /* the contour must never push its card wider than the grid gives it */
@@ -1890,7 +1870,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
 .tk2-unit, .tk2-root .tk2-target-field em {
   color: color-mix(in oklab, var(--foreground) 0.3, transparent);
   font-size: var(--text-caption);
-  margin-left: 1px;
+  margin-left: var(--space-1);
 }
 
 /* --------------------------- the record ---------------------------------- */
@@ -1942,7 +1922,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
 .tk2-row-action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   background: none;
   border: none;
   color: var(--text-cool-silver);
@@ -1982,7 +1962,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
   scroll-margin-bottom: calc(var(--app-bottom-nav, 0px) + 5.5rem);
 }@media (max-width: 639px) {
   .at {
-    padding: 1.75rem 1rem calc(var(--app-bottom-nav, 0px) + 7.5rem);
+    padding: var(--space-6) var(--space-4) calc(var(--app-bottom-nav, 0px) + 7.5rem);
   }
 
   .at-territory {
@@ -2051,7 +2031,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4) var(--space-5);
-  margin-top: 26px;
+  margin-top: var(--space-6);
 }
 
 .tk2-sheet-field {
@@ -2068,7 +2048,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
 
 .tk2-sheet-input {
   width: 100%;
-  margin-top: 6px;
+  margin-top: var(--space-2);
   padding: var(--space-2) 0;
   border: none;
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 0.12, transparent);
@@ -2095,7 +2075,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
   }
 }@media (max-width: 480px) {
   .at {
-    padding: 2rem var(--space-6) calc(var(--app-bottom-nav, 0px) + 7.5rem);
+    padding: var(--space-6) var(--space-6) calc(var(--app-bottom-nav, 0px) + 7.5rem);
   }
 
   .at-title {
@@ -2123,13 +2103,13 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
 .tk-heat {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .tk-heat-axis {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 3px;
+  gap: var(--space-1);
   margin-bottom: var(--space-1);
 }
 
@@ -2143,7 +2123,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
 .tk-heat i {
   display: block;
   aspect-ratio: 1;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--ci-text) 8%, transparent);
 }
 
@@ -2174,7 +2154,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
   display: block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: var(--radius-control);
   background: color-mix(in oklab, var(--ci-text) 8%, transparent);
 }
 
@@ -2214,7 +2194,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
   width: 1px;
   height: 1px;
   padding: 0;
-  margin: -1px;
+  margin: calc(-1 * var(--space-1));
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
@@ -2332,8 +2312,8 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
 .tk2-targets-display li {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.7rem 0.8rem;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3);
   background: var(--surface);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
@@ -2381,7 +2361,7 @@ body:has(.tk2-snap-sheet) .bsheet-backdrop {
      edge of the cell, the same tear as the inputs'. */
   width: auto;
   min-width: 0;
-  padding: 0.15rem 0;
+  padding: var(--space-1) 0;
   border-bottom: 1px solid transparent;
   color: var(--ci-text);
   font-family: var(--ci-font-mono);
@@ -2437,7 +2417,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
      reading (water's "3.4 L · Set by your plan") no longer leaves
      its row-mates' readings floating at a different height. */
   margin-top: auto;
-  padding-top: 0.15rem;
+  padding-top: var(--space-1);
 }
 
 /* ------------------------------ fine print ------------------------------- */
@@ -2447,7 +2427,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
    asks for, where a dim all-caps mono paragraph stood (M-128, M-134). */
 .tk2-root .at-fine {
   font-size: var(--text-support);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   color: var(--ci-text-soft);
 }
 
@@ -2476,7 +2456,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
   border: none;
   border-radius: 0;
   box-shadow: none;
-  padding-block: 14px;
+  padding-block: var(--space-3);
 }
 .tk2-root .tk2-targets-grid li + li,
 .tk2-root .tk2-badges-grid li + li {
@@ -2489,7 +2469,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
   background: color-mix(in oklab, var(--gold) 8%, transparent);
   border-top: none;
   border-radius: var(--radius);
-  padding-inline: 14px;
+  padding-inline: var(--space-3);
 }
 
 /* ---------------------------------------------------------------------------
@@ -2530,7 +2510,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
   border: none;
   border-radius: 0;
   box-shadow: none;
-  padding: 14px 0;
+  padding: var(--space-3) 0;
 }
 .tk2-root .tk2-targets-display li + li {
   border-top: 1px solid var(--dbx-hairline);
@@ -2596,7 +2576,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
      open zones live and directed "at least a border — it looks bad
      without it." The hairline returns HERE, at the winning rule, with
      the radius the M-190 programme comment above records for the zone
-     (20px, carried as var(--radius-xl) — the token that resolves to
+     (20px, carried as var(--radius-card) — the token that resolves to
      it; the R8 house law bars the literal) — an outline only: the
      fill stays transparent and the shadow stays none, so the box
      itself does not come back.
@@ -2607,7 +2587,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
      none — the box itself does not come back. */
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   box-shadow: none;
   padding: var(--space-5);
 }
@@ -2700,7 +2680,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
   width: 40px;
   height: 40px;
   /* M-194: a medallion is a CIRCLE — M-210's own block set
-     var(--radius-md) (a rounded square) and a 13% tint over the
+     var(--radius-control) (a rounded square) and a 13% tint over the
      near-black --surface, so live it read as a dark square tile.
      Full radius + a 26% tint step: the tracker's colour is now the
      visible ground, not a whisper inside a dark box. */
@@ -2872,7 +2852,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
   color: var(--ci-text);
   font-family: var(--ci-font-sans);
   font-size: var(--text-title);
-  line-height: 1;
+  line-height: var(--leading-tight);
   cursor: pointer;
   transition:
     border-color var(--motion-standard) var(--ease-out-expo),
@@ -2946,7 +2926,7 @@ body:has(.tk2-targets-sheet) .bsheet-backdrop {
 }
 .at-route-strip {
   border: 1px solid var(--tk2-rule);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   padding: var(--space-4) var(--space-5);
 }
 .at-route-strip p {

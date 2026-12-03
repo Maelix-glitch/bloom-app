@@ -26,16 +26,22 @@ import {
   generatePlan,
   GUIDELINE_FRUIT_G,
   GUIDELINE_VEGETABLES_G,
+  type Dish,
   type Food,
   type PlanMeal,
 } from "@/lib/nutrition";
 import { DISH_LIBRARY } from "@/lib/nutrition/data/dishLibrary";
+import { REFERENCE_FOODS } from "@/lib/nutrition/referenceFoods";
 import { USDA_REFERENCE_FOODS } from "@/lib/nutrition/usdaReference";
 
 const FOOD_BY_ID = new Map(USDA_REFERENCE_FOODS.map((f) => [f.id, f]));
 const DISH_BY_ID = new Map(DISH_LIBRARY.map((d) => [d.id, d]));
 
-function planFor(answers: Partial<AssessmentState["answers"]>, day: string) {
+function planFor(
+  answers: Partial<AssessmentState["answers"]>,
+  day: string,
+  pool?: { foods: readonly Food[]; dishes: readonly Dish[] },
+) {
   const state: AssessmentState = {
     version: 1,
     status: "complete",
@@ -53,8 +59,8 @@ function planFor(answers: Partial<AssessmentState["answers"]>, day: string) {
     safety,
     gatedOutcome: targetsFor(profile, safety, day),
     fallbackTargets: null,
-    foods: USDA_REFERENCE_FOODS,
-    dishes: DISH_LIBRARY,
+    foods: pool?.foods ?? USDA_REFERENCE_FOODS,
+    dishes: pool?.dishes ?? DISH_LIBRARY,
     day,
     now: `${day}T03:00:00.000Z`,
     id: "balance-test",
@@ -137,8 +143,24 @@ describe("dayBalance — the flower's tally", () => {
   it("the guideline constants equal the composer's own reason values", () => {
     /* Day choice: at the M-219 targets this profile's 2026-11-18
        composition meets the fruit floor; 2026-11-19 still exercises
-       both shortfall reasons this pin exists to compare. */
-    const plan = planFor(ROTATION, "2026-11-19");
+       both shortfall reasons this pin exists to compare.
+       M-270 re-pin: the composition judge (method 18) now steers
+       the day toward both floors during solving, and on the full
+       pool this profile meets the fruit floor every probed day —
+       the shortfall no longer occurs naturally. The pin's vehicle
+       is now a pool with fruit genuinely unavailable (no fruit
+       foods, no dish whose lines touch one): the soft rules fire
+       honestly there, and on 2026-11-16 the day carries BOTH
+       shortfall reasons. Probed across 2026-11-16…24 on both the
+       full and the fruit-free pool, verified at the re-pin. */
+    const fruitIds = new Set(
+      REFERENCE_FOODS.filter((f) => f.classification?.group === "fruits").map((f) => f.id),
+    );
+    const fruitFreePool: { foods: readonly Food[]; dishes: readonly Dish[] } = {
+      foods: USDA_REFERENCE_FOODS.filter((f) => !fruitIds.has(f.id)),
+      dishes: DISH_LIBRARY.filter((d) => d.lines.every((l) => !fruitIds.has(l.foodId))),
+    };
+    const plan = planFor(ROTATION, "2026-11-16", fruitFreePool);
     const veg = plan.reasons?.find((r) => r.kind === "veg-shortfall");
     const fruit = plan.reasons?.find((r) => r.kind === "fruit-shortfall");
     if (!veg || veg.kind !== "veg-shortfall") throw new Error("fixture lost its veg shortfall");

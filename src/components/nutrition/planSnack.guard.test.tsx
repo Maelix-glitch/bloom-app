@@ -139,9 +139,12 @@ describe("snack-sits guard — method 14 (M-161)", () => {
 
     const group = within(day).getByRole("radiogroup", { name: "Snack sits" });
     const radios = within(group).getAllByRole("radio");
-    expect(radios).toHaveLength(2);
+    /* Method 18 (M-270): "Before training" joins the two original
+       seats — the evening occasion sits 90 minutes before dinner. */
+    expect(radios).toHaveLength(3);
     expect(within(group).getByRole("radio", { name: "In the longest gap" })).toBeTruthy();
     expect(within(group).getByRole("radio", { name: "In the morning" })).toBeTruthy();
+    expect(within(group).getByRole("radio", { name: "Before training" })).toBeTruthy();
 
     /* Exactly one such control on the whole page. */
     expect(container.querySelectorAll('[role="radiogroup"]')).toHaveLength(2); // goal + snack

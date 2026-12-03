@@ -180,7 +180,7 @@ const EARLY_READ_MIN_DAYS = 7;
 
 function EarlyReadBadge({ days }: { days: number }) {
   return (
-    <span className="tile-badge tile-badge--early ml-2 align-middle">
+    <span className="tile-badge tile-badge--early ml-[var(--space-2)] align-middle">
       Early read · {days} {days === 1 ? "day" : "days"}
     </span>
   );
@@ -332,9 +332,9 @@ export function MetabolicTwinSection() {
   if (learning && learning.favouredDishes.length > 0) {
     stripRows.push(
       <StripRow key="favoured" icon={<UtensilsCrossed />}>
-        <div className="grid gap-1.5">
+        <div className="grid gap-[var(--space-2)]">
           <h3>Dishes you return to</h3>
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="flex flex-wrap gap-[var(--space-2)]">
             {learning.favouredDishes.slice(0, 5).map((d) => (
               <li key={d.name} className="nut-badge">
                 {d.name} (logged {d.count} times)
@@ -352,9 +352,9 @@ export function MetabolicTwinSection() {
   if (learning && learning.deprioritisedDishes.length > 0) {
     stripRows.push(
       <StripRow key="deprioritised" icon={<EyeOff />}>
-        <div className="grid gap-1.5">
+        <div className="grid gap-[var(--space-2)]">
           <h3>Served but never logged</h3>
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="flex flex-wrap gap-[var(--space-2)]">
             {learning.deprioritisedDishes.slice(0, 5).map((d) => (
               <li key={d.name} className="nut-badge">
                 {d.name}
@@ -567,11 +567,11 @@ export function MetabolicTwinSection() {
           </span>
         </div>
         {twin.nutrientGaps.value.length > 0 ? (
-          <ul className="space-y-1.5">
+          <ul className="space-y-[var(--space-2)]">
             {twin.nutrientGaps.value.map((gap) => (
               <li
                 key={gap.key}
-                className="flex flex-wrap items-baseline justify-between gap-2 text-[length:var(--text-support)] text-muted-foreground"
+                className="flex flex-wrap items-baseline justify-between gap-[var(--space-2)] text-[length:var(--text-support)] text-muted-foreground"
               >
                 <span className="text-foreground">{gap.label}</span>
                 <span>
@@ -633,19 +633,19 @@ export function MetabolicTwinSection() {
     !canUse(entitlementState.entitlement.tier, "metabolic_twin")
   ) {
     return (
-      <section className="nut-card nut-rise section" aria-label="Your metabolic twin">
+      <section className="nut-card nut-rise section spread" aria-label="Your metabolic twin">
         <SectionHead
           title="Your metabolic twin"
           subline="A living model of your metabolism, computed fresh from your record."
         />
-        <p className="mt-4 text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
+        <p className="mt-[var(--space-4)] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">
           The Twin reads your food log, weigh-ins and habits together, maintenance energy,
           weight trend, nutrient gaps, and it is where your plan's adaptations are proposed.
           It is part of Premium Plus, with Vitalis and the rest of the intelligence layer.
         </p>
         <button
           type="button"
-          className="nut-btn nut-btn-gold mt-4"
+          className="nut-btn nut-btn-gold mt-[var(--space-4)]"
           onClick={() => requestPaywall("premium_plus")}
         >
           See Premium Plus
@@ -655,12 +655,12 @@ export function MetabolicTwinSection() {
   }
 
   return (
-    <section className="nut-card nut-rise section" aria-label="Your metabolic twin">
+    <section className="nut-card nut-rise section spread" aria-label="Your metabolic twin">
       <SectionHead
         title="Your metabolic twin"
         subline="Computed fresh from your record. Nothing stored, nothing guessed."
         right={
-          <div className="flex items-center gap-2.5 pt-1">
+          <div className="flex items-center gap-[var(--space-3)] pt-[var(--space-1)]">
             <span className="twin-dots" aria-hidden="true">
               {readyFirst.map((t) => (
                 <i key={t.key} data-ready={t.field.state === "value" ? true : undefined} />
@@ -673,16 +673,16 @@ export function MetabolicTwinSection() {
         }
       />
 
-      {strip.length > 0 ? <div className="twin-strip mt-5 grid gap-3">{strip}</div> : null}
+      {strip.length > 0 ? <div className="twin-strip mt-[var(--space-4)] grid gap-[var(--space-3)]">{strip}</div> : null}
 
-      <div className="tile-grid mt-5">
+      <div className="tile-grid mt-[var(--space-4)]">
         {readyFirst.map((t) => (
           <Fragment key={t.key}>{tileFor(t.key)}</Fragment>
         ))}
       </div>
 
-      <MoreDisclosure label="How the twin works" className="mt-5">
-        <div className="mt-3 space-y-3">
+      <MoreDisclosure label="How the twin works" className="mt-[var(--space-4)]">
+        <div className="mt-[var(--space-3)] space-y-[var(--space-3)]">
           {provenanceLines.map(({ label, field }) => (
             <p
               key={label}

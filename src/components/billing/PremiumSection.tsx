@@ -138,7 +138,6 @@ export function PremiumSection() {
     <div className="pf-card bill-plan">
       <div className="bill-plan-head">
         <div>
-          <p className="pf-eyebrow">Membership</p>
           <h2 className="pf-title">{planName(state)}</h2>
         </div>
         {fact ? (

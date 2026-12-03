@@ -4,7 +4,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { Check, Star } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { accentVar } from "@/components/mood/primitives";
@@ -39,16 +39,8 @@ export function FeaturedCard({
         boxShadow: "var(--shadow-depth)",
       }}
     >
-      <p className="eyebrow mb-3 flex items-center gap-1.5">
-        <Star
-          className="size-3"
-          style={{ color: `color-mix(in oklab, ${varAccent} 80%, transparent)` }}
-          aria-hidden
-        />
-        {content.eyebrow}
-      </p>
       <p
-        className="display text-[length:var(--text-title)] leading-[1.25] text-balance sm:text-[24px]"
+        className="display text-[length:var(--text-title)] leading-[var(--leading-section)] text-balance sm:text-[24px]"
         style={{ maxWidth: "34ch" }}
       >
         {content.title}

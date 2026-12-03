@@ -47,20 +47,19 @@ export function HistoryTable({
 
   return (
     <Card>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-[var(--space-3)]">
         <div>
-          <p className="ci-eyebrow">Your record</p>
           {/* OTT pass: the scale's own steps via tokens (19/22 were invented
               literal sizes; the ui guard bars literal sizes ≤18px here). */}
-          <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[length:var(--text-title)]">
+          <h2 className="ci-display mt-[var(--space-2)] text-[length:var(--text-section)] leading-tight sm:text-[length:var(--text-title)]">
             Every day you've logged
           </h2>
-          <p className="mt-1.5 text-[length:var(--text-caption)] leading-relaxed ci-soft">
+          <p className="mt-[var(--space-2)] text-[length:var(--text-caption)] leading-relaxed ci-soft">
             {plural(analysis.daysLogged, "day")} with trackers in the record · best run{" "}
             {plural(analysis.bestStreak, "day")}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-[var(--space-2)]">
           {onExport ? (
             <Button variant="ghost" size="sm" onClick={onExport} disabled={rows.length === 0}>
               <Download size={13} aria-hidden />
@@ -83,7 +82,7 @@ export function HistoryTable({
 
       {onClearAll && confirmClear ? (
         <div
-          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 ci-hair"
+          className="mt-[var(--space-4)] flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-2xl border px-[var(--space-4)] py-[var(--space-3)] ci-hair"
           role="alertdialog"
           aria-live="polite"
           aria-label="Confirm clearing the record"
@@ -93,7 +92,7 @@ export function HistoryTable({
             Remove all {plural(days.length, "day")} from your record
             {" - "}every tracker, every date? You'll get a few seconds to undo.
           </p>
-          <span className="flex items-center gap-2">
+          <span className="flex items-center gap-[var(--space-2)]">
             <Button
               variant="danger"
               size="sm"
@@ -114,11 +113,11 @@ export function HistoryTable({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-[length:var(--text-caption)] leading-relaxed ci-muted">
+        <p className="mt-[var(--space-4)] text-[length:var(--text-caption)] leading-relaxed ci-muted">
           Nothing logged yet. Save a day above and it lands here.
         </p>
       ) : (
-        <div className="ci-scroll mt-4 overflow-x-auto">
+        <div className="ci-scroll mt-[var(--space-4)] overflow-x-auto">
           <table className="ci-table">
             <thead>
               <tr>
@@ -161,7 +160,7 @@ export function HistoryTable({
                     );
                   })}
                   <td>
-                    <div className="flex items-center justify-end gap-1">
+                    <div className="flex items-center justify-end gap-[var(--space-1)]">
                       {onEdit ? (
                         <button
                           type="button"
@@ -194,7 +193,7 @@ export function HistoryTable({
         </div>
       )}
 
-      <p className="mt-3 text-[length:var(--text-meta)] leading-relaxed ci-muted">
+      <p className="mt-[var(--space-3)] text-[length:var(--text-meta)] leading-relaxed ci-muted">
         Showing the most recent {plural(rows.length, "day")}. Targets:{" "}
         {TRACKERS.map((def) => `${def.name} ${def.format(analysis.trackers[def.id].goal)}`).join(
           " · ",

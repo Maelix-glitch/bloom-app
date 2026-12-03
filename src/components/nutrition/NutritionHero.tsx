@@ -176,16 +176,16 @@ export function NutritionHero({
      (M-126) and lives in exactly one place on the card. */
   const headline = empty ? (
     <>
-      A blank page, <em className="nut-gold-text">ready.</em>
+      A blank page, ready.
     </>
   ) : targets && comparison.kcalRemaining !== null ? (
     comparison.kcalRemaining > 0 ? (
       <>
-        Still <em className="nut-gold-text">room</em> to enjoy
+        Still room to enjoy
       </>
     ) : comparison.kcalRemaining === 0 ? (
       <>
-        Right at your <em className="nut-gold-text">guide.</em>
+        Right at your guide.
       </>
     ) : (
       <>Past your guide {day === today ? "today" : "that day"}</>
@@ -201,140 +201,82 @@ export function NutritionHero({
   ].filter((row) => row.kcal > 0);
 
   return (
-    <section className="nut-card nut-card-gold nut-rise section section--lead" aria-label="Day totals" style={{ "--d": "80ms" } as CSSProperties}>
-      <div className="flex flex-col items-center gap-7 sm:flex-row sm:items-center">
-        {/* The day's figure (M-126): kcal EATEN so far, the guide as
-            its context line. It used to be the countdown — the
-            remaining figure as the hero numeral with a remaining-kcal
-            caption beneath it, inside a concentric double ring
-            (M-125). The targets
-            and every computed number are unchanged; only the framing
-            moved from what's left to what's done. */}
-        <div className="shrink-0 text-center sm:w-[232px]">
-          {targets ? (
-            <>
-              <span
-                className="font-display text-[44px] leading-none text-foreground tabular-nums"
-                data-metric="day-kcal-headline"
-              >
-                {fmtCount(totals.kcal)}
-              </span>
-              <span
-                className="mt-1.5 block text-[length:var(--text-caption)] text-muted-foreground tabular-nums"
-                data-metric="day-kcal-vs-target"
-              >
+    <section className="nut-card nut-card-gold nut-rise section section--lead spread spread--hero" aria-label="Day totals" style={{ "--d": "80ms" } as CSSProperties}>
+      <div className="hero-spread">
+        {/* The day's figures (M-126's framing, Taste v2's spread):
+            kcal EATEN so far and the day's protein stand as two
+            founded Fraunces numerals, the guide as each one's
+            context line and its house meter beneath. The countdown
+            framing stays retired (M-125); the targets and every
+            computed number are unchanged — only the composition
+            moved, from a numeral beside a meter list to the day's
+            spread. */}
+        <div className="hero-spread__head">
+          <p className="type-label">{dayLabel(day, today)}</p>
+          <h2 className="hero-spread__headline">{headline}</h2>
+        </div>
+        <div className="hero-spread__figures">
+          <div className="hero-figure">
+            <span className="hero-figure__label">Calories</span>
+            <span className="hero-figure__value tabular-nums" data-metric="day-kcal-headline">
+              {fmtCount(totals.kcal)}
+            </span>
+            {targets ? (
+              <span className="hero-figure__context tabular-nums" data-metric="day-kcal-vs-target">
                 of your {fmtKcalApprox(targets.kcal)} guide
               </span>
-            </>
-          ) : (
-            <>
-              <span className="font-display text-[44px] leading-none text-foreground tabular-nums">
-                {fmtCount(totals.kcal)}
-              </span>
-              <span className="mt-1.5 block text-[length:var(--text-caption)] text-muted-foreground tabular-nums">
-                kcal
-              </span>
-            </>
-          )}
+            ) : (
+              <span className="hero-figure__context tabular-nums">kcal</span>
+            )}
+            {targets ? (
+              <div
+                className="meter hero-figure__meter"
+                role="progressbar"
+                aria-label="Calories against target"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(targets.kcal)}
+                aria-valuenow={Math.round(totals.kcal)}
+                style={
+                  {
+                    "--v": `${Math.max(0, Math.min(100, pctOfTarget(totals.kcal, targets.kcal)))}%`,
+                  } as CSSProperties
+                }
+              />
+            ) : null}
+          </div>
+          <div className="hero-figure">
+            <span className="hero-figure__label">Protein</span>
+            <span className="hero-figure__value-line tabular-nums" data-metric="day-protein-vs-target">
+              {fmtGrams(totals.proteinG)} g
+              {targets ? (
+                <span className="hero-figure__guide">
+                  {" "}
+                  of ~{fmtGrams(targets.proteinG)} g
+                </span>
+              ) : null}
+            </span>
+            {targets ? (
+              <div
+                className="meter hero-figure__meter"
+                role="progressbar"
+                aria-label="Protein against target"
+                aria-valuemin={0}
+                aria-valuemax={Math.round(targets.proteinG)}
+                aria-valuenow={Math.round(totals.proteinG)}
+                style={
+                  {
+                    "--v": `${Math.max(0, Math.min(100, (comparison.proteinFraction ?? 0) * 100))}%`,
+                  } as CSSProperties
+                }
+              />
+            ) : null}
+          </div>
         </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow">{dayLabel(day, today)}</p>
-          <h2 className="mt-2 font-display text-[34px] leading-[1.08] text-foreground">
-            {headline}
-          </h2>
-          <div className="mt-5 space-y-3.5">
-            {/* Calories and Protein read as house meters against the
-                guide (M-125): each meter's max is the guide and its
-                value what was eaten, figures adjacent on the label
-                row. Carbs and fat are totals — the engine sets no
-                guide for them, so they carry no track at all (the old
-                rows drew empty tracks under them whenever a target
-                existed). Computed day totals go through the shared
-                display formatter (whole, grouped) — the input
-                module's formatGrams is for the person's own entered
-                amounts, where their decimal is theirs. */}
-            <div>
-              <div className="flex items-baseline gap-2 text-[length:var(--text-callout)]">
-                <span
-                  className="size-2 shrink-0 translate-y-[-1px] rounded-full"
-                  style={{ background: "var(--gold-soft)" }}
-                  aria-hidden
-                />
-                <span className="text-muted-foreground">Calories</span>
-                <span className="ml-auto font-semibold text-foreground tabular-nums">
-                  {targets ? (
-                    <>
-                      {fmtCount(totals.kcal)} of {fmtKcalApprox(targets.kcal)}
-                    </>
-                  ) : (
-                    <>{fmtCount(totals.kcal)} kcal</>
-                  )}
-                </span>
-              </div>
-              {targets ? (
-                <div className="ml-4 mt-1.5">
-                  <div
-                    className="meter"
-                    role="progressbar"
-                    aria-label="Calories against target"
-                    aria-valuemin={0}
-                    aria-valuemax={Math.round(targets.kcal)}
-                    aria-valuenow={Math.round(totals.kcal)}
-                    style={
-                      {
-                        "--v": `${Math.max(0, Math.min(100, pctOfTarget(totals.kcal, targets.kcal)))}%`,
-                      } as CSSProperties
-                    }
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            <div>
-              <div className="flex items-baseline gap-2 text-[length:var(--text-callout)]">
-                <span
-                  className="size-2 shrink-0 translate-y-[-1px] rounded-full"
-                  style={{ background: "var(--sage)" }}
-                  aria-hidden
-                />
-                <span className="text-muted-foreground">Protein</span>
-                <span
-                  className="ml-auto font-semibold text-foreground tabular-nums"
-                  data-metric="day-protein-vs-target"
-                >
-                  {fmtGrams(totals.proteinG)} g
-                  {targets ? (
-                    <span className="font-normal text-muted-foreground">
-                      {" "}
-                      of ~{fmtGrams(targets.proteinG)} g
-                    </span>
-                  ) : null}
-                </span>
-              </div>
-              {targets ? (
-                <div className="ml-4 mt-1.5">
-                  <div
-                    className="meter"
-                    role="progressbar"
-                    aria-label="Protein against target"
-                    aria-valuemin={0}
-                    aria-valuemax={Math.round(targets.proteinG)}
-                    aria-valuenow={Math.round(totals.proteinG)}
-                    style={
-                      {
-                        "--v": `${Math.max(0, Math.min(100, (comparison.proteinFraction ?? 0) * 100))}%`,
-                      } as CSSProperties
-                    }
-                  />
-                </div>
-              ) : null}
-            </div>
-
-            {[
-              { label: "Carbs", value: totals.carbsG, color: "var(--macro-carb)" },
-              { label: "Fat", value: totals.fatG, color: "var(--amber)" },
-            ].map((m) => (
+        <div className="hero-spread__totals">
+          {[
+            { label: "Carbs", value: totals.carbsG, color: "var(--macro-carb)" },
+            { label: "Fat", value: totals.fatG, color: "var(--amber)" },
+          ].map((m) => (
               <div
                 key={m.label}
                 className="flex items-baseline gap-2 text-[length:var(--text-callout)]"
@@ -349,8 +291,7 @@ export function NutritionHero({
                   {fmtGrams(m.value)} g
                 </span>
               </div>
-            ))}
-          </div>
+          ))}
         </div>
       </div>
 
