@@ -47,6 +47,17 @@
   overflow: hidden;
 }
 
+/* ------------------------------------------------------------ atmosphere */
+
+/*
+ * M-291: the atmosphere is the Liquid Glass scene now — the library's
+ * aurora in Bloom's colours renders behind the shell (Welcome.tsx),
+ * and its CSS-mode fallback wears Bloom's pools from
+ * styles/liquid-glass.css. The four-pool CSS mesh that lived here
+ * retired with it; the scene's own rules (host fill, content flex)
+ * live in liquid-glass.css beside the other scenes'.
+ */
+
 /* -------------------------------------------------------------- structure */
 
 /*
@@ -54,7 +65,7 @@
  * the top row seated 54px down (the frame's notch-inclusive inset —
  * carried as a floor under the real safe-area inset), 20px at the
  * foot. Wider screens keep the same centred column in the same
- * composition.
+ * composition, the scene living around it.
  */
 .wl-shell {
   position: relative;
@@ -216,6 +227,7 @@
 
 /* ------------------------------------------------------------- type scale */
 
+
 .wl-title {
   font-family: var(--font-display);
   font-weight: 600;
@@ -227,6 +239,13 @@
   text-wrap: balance;
   margin: 0 0 var(--space-3);
 }
+/* The preview's italic gold-soft second voice in the headline —
+   emphasis on the real titles' own closing clause, no words changed. */
+.wl-title em {
+  font-style: italic;
+  color: var(--gold-soft);
+}
+
 .wl-sub {
   font-size: var(--text-body); /* the scale's 15px step */
   line-height: var(--leading-welcome);

@@ -6,8 +6,9 @@ import { describe, expect, it } from "vitest";
 /**
  * Mood de-box COMPLETE guards (owner directive 2026-11-21):
  *
- *   1. Hero: the window artwork carries .mp-hero-art and mood.css masks
- *      it on every edge while .mp-hero drops the section's surface
+ *   1. Hero: the window artwork is the Liquid Glass scene's backdrop
+ *      (M-291) and mood.css masks the scene's canvas/fallback parts on
+ *      every edge while .mp-hero drops the section's surface
  *      tone — zero hard rectangular image edges.
  *   2. mood-log and mood-journey are boxless: the cascade-end block in
  *      mood.css overrides their .mp-panel dress to transparent / no
@@ -47,9 +48,15 @@ describe("mood de-box complete", () => {
 
   it("hero artwork is masked into the canvas and the section tone is gone", () => {
     expect(PAGE).toContain("mp-hero relative overflow-hidden");
-    expect(PAGE).toContain("mp-hero-art mm-hero-img");
+    /* M-291 re-pin (equal strength): the artwork rides the scene's
+       backdrop attribute with the same M-237 resolution — the equipped
+       theme's mood art, else the window photograph — instead of an
+       <img>; the feather mask sits on the scene's parts. */
+    expect(PAGE).toContain("mp-hero-scene");
+    expect(PAGE).toContain("backdrop={themeArt?.mood ?? heroWindow}");
     expect(BLOCK).toContain(".mood-page .mp-hero {\n  background: transparent;");
-    expect(BLOCK).toContain(".mood-page .mp-hero-art {");
+    expect(BLOCK).toContain(".mood-page .mp-hero-scene::part(canvas),");
+    expect(BLOCK).toContain(".mood-page .mp-hero-scene::part(fallback) {");
     expect(BLOCK).toContain("mask-image:");
     expect(BLOCK).toContain("linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%)");
     expect(BLOCK).toContain("linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%)");

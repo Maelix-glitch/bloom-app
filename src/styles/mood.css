@@ -788,8 +788,12 @@ select.bmood-input {
   }
 }
 
-/* settle in, then drift very slowly — one composited transform */
-.mood-page .mm-hero-img {
+/* settle in, then drift very slowly — one composited transform.
+   M-291: the drift rides the scene's canvas and fallback parts (the
+   hero <img> retired into the scene); the hero carries no panes, so
+   the moving backdrop misaligns nothing. */
+.mood-page .mp-hero-scene::part(canvas),
+.mood-page .mp-hero-scene::part(fallback) {
   animation:
     mm-settle 1400ms var(--mm-ease) both,
     mm-drift 38s ease-in-out 1400ms infinite;
@@ -1087,7 +1091,8 @@ select.bmood-input {
   .mood-page .mm-hero-copy > * {
     animation: mm-fade var(--motion-page) var(--ease-out-expo) both;
   }
-  .mood-page .mm-hero-img,
+  .mood-page .mp-hero-scene::part(canvas),
+  .mood-page .mp-hero-scene::part(fallback),
   .mood-page .mm-hero-light,
   .mood-page .mm-candle::after,
   .mood-page .mm-leaves,
@@ -1227,12 +1232,15 @@ select.bmood-input {
  * were removed). Every selector below was checked against the markup
  * MoodPage / MoodGraph actually render (the M-176 lesson):
  *
- *   hero            section.mp-hero > img.mp-hero-art — the window photo
- *                   is masked on all four edges and the section's own
- *                   surface tone is gone, so no rectangular image edge
- *                   survives; the two gradient veils only modulate the
- *                   photo (over the canvas they blend to the canvas
- *                   colour itself), and the copy keeps its scrim.
+ *   hero            .mp-hero — the window photo is masked on all four
+ *                   edges and the section's own surface tone is gone,
+ *                   so no rectangular image edge survives; the two
+ *                   gradient veils only modulate the photo (over the
+ *                   canvas they blend to the canvas colour itself),
+ *                   and the copy keeps its scrim. M-291: the photo is
+ *                   the Liquid Glass scene's backdrop now, so the mask
+ *                   sits on the scene's canvas/fallback parts — the
+ *                   feather, the veils and the copy are unchanged.
  *   mood-log        heading + faces float on the canvas; the quote
  *                   strip below keeps only its top hairline.
  *   mood-journey    chart dots and axis sit directly on the canvas.
@@ -1249,7 +1257,8 @@ select.bmood-input {
 .mood-page .mp-hero {
   background: transparent;
 }
-.mood-page .mp-hero-art {
+.mood-page .mp-hero-scene::part(canvas),
+.mood-page .mp-hero-scene::part(fallback) {
   -webkit-mask-image:
     linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%),
     linear-gradient(to right, transparent 0, #000 10%, #000 90%, transparent 100%);

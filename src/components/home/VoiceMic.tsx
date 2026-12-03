@@ -11,6 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Mic, X } from "lucide-react";
 
+import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { useVoiceCommands } from "@/hooks/useVoiceCommands";
 import { startListening, voiceCapability } from "@/lib/voice/capability";
 
@@ -99,6 +100,7 @@ export function VoiceMic({
       <div className="contents">
         <button
           type="button"
+          {...glassAttr}
           onClick={listening ? stopListening : start}
           aria-pressed={listening}
           className="home-chip"

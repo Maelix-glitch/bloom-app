@@ -32,7 +32,8 @@
 
 .ag-root {
   /* Scoped tokens (the house pattern for a feature sheet): the preview
-     values with no home in the shared scale — its field radius and size, the CTA's 16px, its two trackings and the
+     values with no home in the shared scale — its
+     field radius and size, the CTA's 16px, its two trackings and the
      sub's 1.6 leading. Everything else reads the shared tokens, whose
      values are the preview's own. */
   --ig-flower-heart-hi: #fff3d6;
@@ -42,20 +43,26 @@
   --ig-tracking-kicker: 0.16em;
   --ig-tracking-title: -0.015em;
   --ig-leading-sub: 1.6;
-  /* The scene is the bare ink; access.css's gold wash retires. */
+  /* The scene is the aurora over the ink; access.css's gold wash retires. */
   background: var(--background);
   justify-content: flex-start;
   gap: 0;
   padding: 0;
 }
+/* ------------------------------------------------------------ atmosphere */
+
+/* M-291: the atmosphere is the Liquid Glass scene (AccessGate.tsx) —
+   the library's aurora in Bloom's colours, with Bloom's pools as its
+   CSS-mode fallback (styles/liquid-glass.css). The four-pool CSS mesh
+   that lived here retired with it. */
 
 /* -------------------------------------------------------------- structure */
 
 /* The preview's phone column in the real gate: 410px at its widest,
    20px sides, the top seated 54px down (the frame's notch-inclusive
    inset, carried as a floor under the real safe-area inset), the foot
-   at 20px. Wider screens keep the same centred column. There is no
-   panel: the words sit directly on the ink. */
+   at 20px. Wider screens keep the same centred column, the scene
+   living around it. There is no panel: the words sit on the scene. */
 .ag-scene {
   position: relative;
   z-index: 2;
@@ -129,6 +136,12 @@
 
 /* ------------------------------------------------------------- type scale */
 
+/* The kicker — a new element in the preview's composition slot, in
+   the preview's own words. Its colour follows the M-170 kicker
+   compromise: the preview's dim-cream 66% (its sub/pill dim), at the
+   preview's size, spacing and case, weight 600 (the heaviest face
+   the app loads). */
+
 /* The preview's title: Fraunces at the phone-frame step, left-aligned
    on the scene. */
 .ag-title {
@@ -159,8 +172,8 @@
   white-space: nowrap;
 }
 
-/* The field's label (the preview field is label-less; the real
-   gate's label stays — it is the field's name). */
+/* The field's label, in the kicker's dress (the preview field is
+   label-less; the real gate's label stays — it is the field's name). */
 .ag-label {
   margin: var(--space-5) 0 var(--space-2);
   font-family: var(--font-sans);
@@ -291,6 +304,10 @@ form.ag-body > .ag-btn[type="submit"] {
 }
 
 /* ------------------------------------------------------------ calm states */
+
+/* The mesh's reduced-motion stilling retired with the mesh itself
+   (M-291): the scene's aurora is the library's, and the gate's own
+   motion (the ask/sent crossfade) keeps its durations as they were. */
 
 /* Short screens — the preview is a single tall frame and defines no
    such state; this compact rhythm is the real app's own carry, the
