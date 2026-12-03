@@ -1635,3 +1635,43 @@ describe("UI guard: legacy engines — layered surfaces carry a no-color-mix fal
     }
   });
 });
+
+describe("UI guard: micro-audit token discipline (M-294)", () => {
+  /* The 2026-12-02 micro-audit found two literal classes living outside
+     the token system in EVERY stylesheet, migrated or not: unitless
+     line-height numbers (118 sites, 24 distinct values against ten
+     --leading-* tokens) and 1.5px/2px border widths (27 sites against
+     the 1px hairline). Both classes are now tokenised corpus-wide, so
+     these pins scan the whole styles tree, not just the R7-migrated
+     set. Recorded exceptions: `line-height: 0` (the glyph-box
+     technique) and px-valued line-heights (the slider knob's
+     centring line) — neither is a prose leading. */
+  const styleFiles = [
+    join(SRC, "styles.css"),
+    ...walk(join(SRC, "styles"), (n) => n.endsWith(".css")),
+  ];
+  const clean = (f: string) =>
+    readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, " ");
+
+  it("no unitless numeric line-height literal ships in any stylesheet", () => {
+    const bad: string[] = [];
+    for (const f of styleFiles) {
+      for (const m of clean(f).matchAll(/line-height:\s*(\d+\.?\d*)\s*[;!]/g)) {
+        if (m[1] !== "0") bad.push(`${f.split(sep).pop()}: line-height ${m[1]}`);
+      }
+    }
+    expect(bad, "line-heights must read var(--leading-*)").toEqual([]);
+  });
+
+  it("border widths are the hairline or var(--border-emphasis)", () => {
+    const bad: string[] = [];
+    for (const f of styleFiles) {
+      for (const m of clean(f).matchAll(
+        /border(?:-top|-bottom|-left|-right)?:\s*(1\.5|2)px/g,
+      )) {
+        bad.push(`${f.split(sep).pop()}: border ${m[1]}px`);
+      }
+    }
+    expect(bad, "emphasis borders must read var(--border-emphasis)").toEqual([]);
+  });
+});

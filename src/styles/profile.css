@@ -344,7 +344,7 @@
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 30px;
-  line-height: 1.05;
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -525,7 +525,7 @@ button.pf-number:hover {
   /* the stat floor (rulebook --fs-stat: 30–40px) — the number is the
      tile's whole point, so it sits on the scale's stat step */
   font-size: 30px;
-  line-height: 1;
+  line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
 }
@@ -602,7 +602,7 @@ button.pf-number:hover {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: var(--text-title);
-  line-height: 1.15;
+  line-height: var(--leading-page);
   letter-spacing: var(--tracking-heading);
 }
 .pf-section-right {
@@ -1844,7 +1844,7 @@ button.pf-row:hover {
 .pf-out-copy {
   margin-top: 9px;
   font-size: var(--text-support);
-  line-height: 1.62;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 .pf-out-btn {

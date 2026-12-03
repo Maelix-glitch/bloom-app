@@ -160,7 +160,7 @@ export function NutritionReportPage({ endDay }: { endDay: string }) {
       </div>
 
       <header className="mt-6">
-        <h1 className="mt-2 font-display text-[clamp(28px,4vw,38px)] leading-[1.08] text-foreground">
+        <h1 className="mt-2 font-display text-[clamp(28px,4vw,38px)] leading-[var(--leading-display)] text-foreground">
           Seven days of intake, with sources
         </h1>
         <p className="mt-2 text-[length:var(--text-callout)] text-muted-foreground">

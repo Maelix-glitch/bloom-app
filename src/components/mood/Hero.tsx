@@ -30,7 +30,7 @@ export function Hero({ system, onCompose }: { system: MoodSystem; onCompose: () 
             </span>
             Mood intelligence · {dayjs().format("dddd, MMMM D YYYY")}
           </p>
-          <h1 className="display text-[34px] leading-[1.05] sm:text-[52px]">
+          <h1 className="display text-[34px] leading-[var(--leading-display)] sm:text-[52px]">
             Your inner weather,
             <br />
             <span className="animate-gradient-pan bg-gradient-to-r from-gold-soft via-gold to-amber bg-[length:220%_auto] bg-clip-text text-transparent">

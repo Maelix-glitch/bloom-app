@@ -40,7 +40,7 @@ export function FeaturedCard({
       }}
     >
       <p
-        className="display text-[length:var(--text-title)] leading-[1.25] text-balance sm:text-[24px]"
+        className="display text-[length:var(--text-title)] leading-[var(--leading-section)] text-balance sm:text-[24px]"
         style={{ maxWidth: "34ch" }}
       >
         {content.title}

@@ -219,13 +219,13 @@
 .coach-orb-title {
   font-family: var(--font-display);
   font-size: var(--text-section);
-  line-height: 1.15;
+  line-height: var(--leading-page);
   color: var(--foreground);
 }
 
 .coach-orb-sub {
   font-size: var(--text-caption);
-  line-height: 1.3;
+  line-height: var(--leading-card);
   color: var(--muted-foreground);
   white-space: nowrap;
   overflow: hidden;
@@ -280,14 +280,14 @@
 .coach-orb-welcome-greeting {
   font-family: var(--font-display);
   font-size: 22px;
-  line-height: 1.2;
+  line-height: var(--leading-section);
   color: var(--foreground);
   margin-top: var(--space-2);
 }
 
 .coach-orb-welcome-line {
   font-size: var(--text-callout);
-  line-height: 1.5;
+  line-height: var(--leading-support);
   color: var(--muted-foreground);
 }
 
@@ -303,7 +303,7 @@
   border-radius: var(--radius-pill);
   padding: 7px var(--space-3);
   font-size: var(--text-support);
-  line-height: 1.3;
+  line-height: var(--leading-card);
   color: var(--foreground);
   background: color-mix(in oklab, var(--foreground) 4%, transparent);
   transition:
@@ -345,7 +345,7 @@
   gap: var(--space-2);
   color: var(--muted-foreground);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: var(--leading-callout);
 }
 
 .coach-orb-stages-list {
@@ -420,7 +420,7 @@
 .coach-orb-action-detail {
   margin-top: 3px;
   font-size: 13px;
-  line-height: 1.5;
+  line-height: var(--leading-support);
   color: var(--muted-foreground);
 }
 
@@ -491,7 +491,7 @@
 
 .coach-orb-reply-p {
   font-size: 14px;
-  line-height: 1.55;
+  line-height: var(--leading-body);
   color: var(--foreground);
 }
 
@@ -524,7 +524,7 @@
   border-radius: var(--radius-card);
   background: var(--surface-2);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: var(--leading-callout);
   color: var(--muted-foreground);
 }
 
@@ -589,7 +589,7 @@
   color: var(--foreground);
   font: inherit;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: var(--leading-callout);
   padding: 7px 0;
   max-height: 120px;
 }
@@ -672,11 +672,23 @@
  * Final Audit Slice 1 (F-11): the orb panel's icon button keeps its
  * drawn 34px and grows an invisible ::after tap area to the 44px
  * floor. Pinned in touch.guard (M-202).
+ *
+ * M-294: the SEND button missed that patch — it is the window's
+ * primary action and sat at a true 34×34px. It takes the same
+ * expansion here; pinned beside its sibling in touch.guard.
  */
 .coach-orb-icon-btn {
   position: relative;
 }
 .coach-orb-icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.coach-orb-send {
+  position: relative;
+}
+.coach-orb-send::after {
   content: "";
   position: absolute;
   inset: -5px;

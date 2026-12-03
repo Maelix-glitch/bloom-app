@@ -484,7 +484,7 @@ textarea.ci-input {
   gap: 6px;
   align-items: flex-start;
   font-size: var(--text-support);
-  line-height: 1.45;
+  line-height: var(--leading-callout);
   color: var(--ci-danger);
 }
 
@@ -1294,13 +1294,13 @@ textarea.ci-input {
 .ci-checkin__title {
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--leading-card);
   color: var(--ci-text);
 }
 .ci-checkin__body {
   margin-top: 6px;
   font-size: var(--text-support);
-  line-height: 1.6;
+  line-height: var(--leading-body);
   color: var(--ci-text-soft);
 }
 .ci-checkin__actions {
@@ -1386,7 +1386,7 @@ textarea.ci-input {
   border: 1px solid color-mix(in oklab, var(--ci-ovulation) 36%, transparent);
   background: color-mix(in oklab, var(--ci-ovulation) 8%, transparent);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: var(--leading-support);
   color: var(--ci-text-soft);
 }
 .ci-note svg {
@@ -1531,14 +1531,14 @@ textarea.ci-input {
   margin-top: 6px;
   font-family: var(--ci-font-display);
   font-size: var(--text-section);
-  line-height: 1.15;
+  line-height: var(--leading-page);
   color: var(--ci-text);
 }
 
 .ci-overview__sub {
   margin-top: var(--space-1);
   font-size: var(--text-caption);
-  line-height: 1.4;
+  line-height: var(--leading-meta);
   color: var(--ci-text-mute);
 }
 
@@ -1599,7 +1599,7 @@ textarea.ci-input {
   display: grid;
   gap: var(--space-2);
   font-size: var(--text-support);
-  line-height: 1.55;
+  line-height: var(--leading-body);
   color: var(--ci-text-soft);
 }
 
@@ -1675,7 +1675,7 @@ textarea.ci-input {
   font-family: var(--ci-font-sans);
   font-variant-numeric: tabular-nums;
   font-size: 18px;
-  line-height: 1.2;
+  line-height: var(--leading-section);
   color: var(--ci-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1684,7 +1684,7 @@ textarea.ci-input {
 .ci-pattern__sub {
   margin-top: 3px;
   font-size: 11px;
-  line-height: 1.4;
+  line-height: var(--leading-meta);
   color: var(--ci-text-mute);
 }
 
@@ -1693,7 +1693,7 @@ textarea.ci-input {
   border-top: 1px solid var(--ci-line);
   padding-top: var(--space-3);
   font-size: var(--text-caption);
-  line-height: 1.55;
+  line-height: var(--leading-body);
   color: var(--ci-text-mute);
 }
 
@@ -1935,7 +1935,7 @@ textarea.ci-input {
 .ci-collapse__hint {
   margin-top: 3px;
   font-size: var(--text-caption);
-  line-height: 1.45;
+  line-height: var(--leading-callout);
   font-weight: 400;
   color: var(--ci-text-mute);
 }

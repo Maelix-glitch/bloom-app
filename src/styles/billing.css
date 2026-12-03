@@ -97,11 +97,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: var(--space-2);
   /* the house touch floor — the trainer card's Copy button already
      forced 44px inline; the shared button now carries it itself */
   min-height: 44px;
-  padding: 0.55rem 1.1rem;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--text-callout);
   font-weight: 600;
@@ -177,10 +177,11 @@
 
 /* Profile membership card — the status-card layout: identity → live
    status → action. The chrome (solid surface, hairline, radius) is
-   the Profile family's .pf-card; this owns the inside: 24px padding
-   and a 20px grid rhythm, the rows stacked with room to land on. */
+   the Profile family's .pf-card; this owns the inside: the shared
+   card padding token (M-294) and a token grid rhythm, the rows
+   stacked with room to land on. */
 .bill-plan {
-  padding: var(--space-6);
+  padding: var(--bloom-card-pad);
   display: grid;
   gap: var(--space-5);
 }
@@ -311,9 +312,10 @@
   margin: 0 auto;
   width: 100%;
   /* Scoped tokens (M-220): the preview values the shared scale does
-     not hold — the on-gold ink, the orb's gradient stops and core,
-     and the off-scale type sizes — born here as definitions, the
-     house form for exact-match work (M-170's --wl-* precedent). */
+     not hold — the on-gold ink, the orb's gradient stops and core —
+     born here as definitions, the house form for exact-match work
+     (M-170's --wl-* precedent). The type sizes were born here too;
+     M-294 moved them onto the house scale (see --bill-a-fs-* below). */
   --bill-a-on-gold: #221806;
   --bill-a-orb-hi: #f6e9cd;
   --bill-a-orb-mid: #dcc08f;
@@ -321,11 +323,14 @@
   --bill-a-orb-deep: #5f7a63;
   --bill-a-orb-core: #f8eed3;
   --bill-a-orb-glint: #fffaf0;
-  --bill-a-fs-toggle: 13.5px;
-  --bill-a-fs-sub: 14.5px;
-  --bill-a-fs-price: 19px;
-  --bill-a-fs-pill: 9.5px;
-  --bill-a-fs-cta: 15.5px;
+  /* M-294: design A's private half-pixel scale is retired onto the
+     house type scale — the pill sat at 9.5px, under the app's own
+     10px floor ("no UI text ships smaller", styles.css). */
+  --bill-a-fs-toggle: var(--text-support);
+  --bill-a-fs-sub: var(--text-callout);
+  --bill-a-fs-price: var(--text-title);
+  --bill-a-fs-pill: var(--text-micro);
+  --bill-a-fs-cta: var(--text-body);
 }
 .bill-a-orb {
   display: block;
@@ -353,7 +358,7 @@
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 37px;
-  line-height: 1.12;
+  line-height: var(--leading-page);
   color: var(--foreground);
 }
 .bill-a-sub {
@@ -362,7 +367,7 @@
      headline's after-space. */
   margin: 22px 0 0;
   font-size: var(--bill-a-fs-sub);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   color: rgba(236, 232, 225, 0.64);
 }
 /* The sheet's specific-first lines sit in the column under the
@@ -420,7 +425,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 1.5px solid rgba(236, 232, 225, 0.35);
+  border: var(--border-emphasis) solid rgba(236, 232, 225, 0.35);
   display: grid;
   place-items: center;
 }
@@ -460,7 +465,7 @@
   font-size: 12px;
   color: rgba(236, 232, 225, 0.64);
   margin-top: 2px;
-  line-height: 1.45;
+  line-height: var(--leading-callout);
 }
 .bill-a-price {
   margin-left: auto;
@@ -545,7 +550,7 @@
   display: flex;
   gap: var(--space-2);
   font-size: var(--bill-a-fs-toggle);
-  line-height: 1.55;
+  line-height: var(--leading-body);
   color: var(--foreground);
 }
 .bill-a-includes-list li svg {

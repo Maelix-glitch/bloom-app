@@ -158,6 +158,10 @@ const TAP_AREAS: [string, string, string][] = [
   ["styles/stories.css", ".se-slide-chip::after", "inset: -10px -8px"],
   ["styles/stories.css", ".se-slide-btn::after", "inset: -9px"],
   ["styles/orb.css", ".coach-orb-icon-btn::after", "inset: -5px"],
+  /* M-294: the two controls the M-202 pass missed — the orb SEND
+     button (34px) and the Coach rail fab (36px). */
+  ["styles/orb.css", ".coach-orb-send::after", "inset: -5px"],
+  ["styles/coach.css", ".coach-rail-fab::after", "inset: -4px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .modal-close::after", "inset: -5px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .step-btn::after", "inset: -7px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .swatch::after", "inset: -7px"],

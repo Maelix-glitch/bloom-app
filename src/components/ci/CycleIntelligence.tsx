@@ -223,7 +223,7 @@ export function CycleIntelligence({
       <div className="ci-shell">
         {/* ------------------------------- header ------------------------------ */}
         <header className="ci-rise max-w-[62ch]">
-          <h1 className="ci-display mt-2.5 text-[28px] leading-[1.1] sm:text-[36px]">
+          <h1 className="ci-display mt-2.5 text-[28px] leading-[var(--leading-page)] sm:text-[36px]">
             Your cycle, read from your record.
           </h1>
           <p className="mt-3 text-[length:var(--text-callout)] leading-relaxed ci-soft sm:text-[14px]">

@@ -226,7 +226,7 @@
 .coach-mode-chip {
   flex: 1;
   height: 30px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   border: none;
   color: var(--faint-strong);
   font-size: var(--text-caption);
@@ -919,7 +919,7 @@
   box-shadow: var(--dbx-specular);
   color: var(--foreground);
   font-size: var(--text-callout);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   text-wrap: pretty;
 }
@@ -1031,7 +1031,7 @@
 
 .coach-msg-copy {
   font-size: var(--text-body);
-  line-height: 1.78;
+  line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   color: rgb(240 236 230 / 0.92);
   text-wrap: pretty;
@@ -1376,7 +1376,7 @@
   font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(34px, 4.4vw, 52px);
-  line-height: 1.06;
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
   color: var(--foreground);
 }
@@ -1403,7 +1403,7 @@
   max-width: 52ch;
   margin: 10px auto 0;
   font-size: var(--text-caption);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -1411,7 +1411,7 @@
   max-width: 46ch;
   margin: var(--space-4) auto 0;
   font-size: var(--text-callout);
-  line-height: 1.75;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -1574,7 +1574,7 @@
   font-size: var(--text-title);
   letter-spacing: var(--tracking-heading);
   color: var(--foreground);
-  line-height: 1.1;
+  line-height: var(--leading-page);
 }
 
 .coach-metric-detail {
@@ -2543,7 +2543,7 @@
   justify-content: center;
   gap: 7px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   border: none;
   background: transparent;
   color: var(--faint-strong);
@@ -2570,7 +2570,7 @@
 .coach-panel-lede {
   margin: 0 0 var(--space-4);
   font-size: var(--text-support);
-  line-height: 1.7;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2651,7 +2651,7 @@
 .coach-panel-empty p {
   margin: 0;
   font-size: var(--text-support);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2908,7 +2908,7 @@
 .coach-log-note {
   margin: 0;
   font-size: var(--text-support);
-  line-height: 1.62;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2989,7 +2989,7 @@
 .coach-log-error {
   margin: 0;
   font-size: var(--text-support);
-  line-height: 1.62;
+  line-height: var(--leading-body);
   color: var(--rose);
 }
 
@@ -3504,7 +3504,7 @@
 
   .coach-msg-copy {
     font-size: var(--text-body);
-    line-height: 1.72;
+    line-height: var(--leading-body);
   }
 
   .coach-actions {
@@ -3684,6 +3684,16 @@
   content: "";
   position: absolute;
   inset: -6px 0;
+}
+/* M-294: the rail fab (36×36) was the one Coach control with no
+   floor at all — it takes the same tap-area expansion here. */
+.coach-rail-fab {
+  position: relative;
+}
+.coach-rail-fab::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 .coach-log-chip {
   min-height: 44px;

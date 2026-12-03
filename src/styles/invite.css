@@ -147,7 +147,7 @@
 .ag-title {
   font-size: clamp(30px, 8.72vw, 34px);
   font-weight: 600;
-  line-height: 1.06;
+  line-height: var(--leading-display);
   letter-spacing: var(--ig-tracking-title);
   text-align: left;
   color: var(--foreground);

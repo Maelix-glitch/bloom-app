@@ -129,7 +129,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--text-caption);
-  line-height: 1.2;
+  line-height: var(--leading-section);
   color: var(--muted-foreground);
 }
 
@@ -150,7 +150,7 @@
   padding: 0;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
-  border: 2px solid var(--background);
+  border: var(--border-emphasis) solid var(--background);
   color: var(--foreground);
   cursor: pointer;
 }
@@ -268,7 +268,7 @@
   height: 46px;
   border-radius: var(--radius-pill);
   font-size: var(--text-title);
-  line-height: 1;
+  line-height: var(--leading-tight);
   border: 1px solid transparent;
   transition:
     transform 160ms var(--story-ease),
@@ -492,7 +492,7 @@
   width: 26px;
   height: 26px;
   box-sizing: border-box;
-  border: 1.5px solid rgba(238, 217, 164, 0.95);
+  border: var(--border-emphasis) solid rgba(238, 217, 164, 0.95);
   border-radius: 7px;
   background: rgba(10, 11, 14, 0.92);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
@@ -632,7 +632,7 @@
 .se-text[data-bg="outline"] {
   padding: 0.3em 0.65em;
   border-radius: 0.6em;
-  border: 1.5px solid currentColor;
+  border: var(--border-emphasis) solid currentColor;
 }
 
 @keyframes se-text-fade {
@@ -702,7 +702,7 @@
   border: 1px solid var(--border);
   background: var(--surface-2);
   font-size: 30px;
-  line-height: 1;
+  line-height: var(--leading-tight);
   transition:
     border-color 160ms ease,
     transform 120ms ease;
@@ -815,7 +815,7 @@
 .sx-countdown h4 {
   font-size: var(--text-callout);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--leading-card);
   margin-bottom: 10px;
   overflow-wrap: break-word;
 }
@@ -947,7 +947,7 @@
   font-size: var(--text-section);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--leading-tight);
 }
 
 .sx-countdown-digits span {
@@ -1169,7 +1169,7 @@
   width: 34px;
   height: 34px;
   border-radius: var(--radius-pill);
-  border: 2px solid transparent;
+  border: var(--border-emphasis) solid transparent;
   outline: 1.5px solid rgba(244, 239, 228, 0.2);
   outline-offset: 2px;
   transition:
@@ -1264,7 +1264,7 @@
   height: 84px;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 2px solid transparent;
+  border: var(--border-emphasis) solid transparent;
   transition:
     border-color 160ms ease,
     transform 160ms ease;
@@ -1637,7 +1637,7 @@
 .sdata-big {
   font-size: 26px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: var(--leading-display);
   letter-spacing: -0.02em;
 }
 
@@ -1705,7 +1705,7 @@
 
 .sdata-ring-center b {
   font-weight: 700;
-  line-height: 1;
+  line-height: var(--leading-tight);
   letter-spacing: -0.02em;
 }
 
@@ -1744,7 +1744,7 @@
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  border: 1.5px solid rgba(244, 239, 228, 0.35);
+  border: var(--border-emphasis) solid rgba(244, 239, 228, 0.35);
   position: relative;
 }
 
@@ -1770,7 +1770,7 @@
 .sdata-phase-day {
   font-size: 24px;
   font-weight: 700;
-  line-height: 1;
+  line-height: var(--leading-tight);
   letter-spacing: -0.02em;
 }
 
@@ -1895,7 +1895,7 @@
 
 .se-hint {
   font-size: var(--text-support);
-  line-height: 1.55;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2057,7 +2057,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1.5px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  border: var(--border-emphasis) solid color-mix(in oklab, var(--foreground) 16%, transparent);
   transition: transform var(--motion-fast) var(--story-ease);
 }
 
@@ -2115,7 +2115,7 @@
 
 .se-swatch-name {
   font-size: var(--text-micro);
-  line-height: 1.2;
+  line-height: var(--leading-section);
   text-align: center;
   color: var(--muted-foreground);
 }
@@ -2301,7 +2301,7 @@
   padding: 0;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1.5px solid transparent;
+  border: var(--border-emphasis) solid transparent;
 }
 
 .se-bg-tile[data-active="true"] {
@@ -2319,7 +2319,7 @@
   font-size: var(--text-micro);
   text-align: center;
   color: var(--muted-foreground);
-  line-height: 1.2;
+  line-height: var(--leading-section);
 }
 
 .se-bg-mini {
@@ -2334,7 +2334,7 @@
   min-height: 34px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  border: 1.5px solid transparent;
+  border: var(--border-emphasis) solid transparent;
   font-size: var(--text-caption);
   font-weight: 600;
   white-space: nowrap;
@@ -2617,7 +2617,7 @@
 .stpl-empty {
   margin: var(--space-5) var(--space-5);
   font-size: var(--text-callout);
-  line-height: 1.6;
+  line-height: var(--leading-body);
   color: var(--muted-foreground);
 }
 
@@ -2799,7 +2799,7 @@
 
 .stpl-preview-hint {
   font-size: 13px;
-  line-height: 1.55;
+  line-height: var(--leading-body);
   opacity: 0.72;
 }
 
@@ -2822,7 +2822,7 @@
 
 .stpl-preview-note {
   font-size: 12px;
-  line-height: 1.55;
+  line-height: var(--leading-body);
   opacity: 0.55;
 }
 

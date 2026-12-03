@@ -70,7 +70,7 @@ function Circle({
           {highlight.name}
         </span>
         {highlight.stories.length > 0 ? (
-          <span className="mono block text-[length:var(--text-micro)] tracking-[0.04em] text-faint">
+          <span className="mono block text-[length:var(--text-micro)] tracking-[var(--tracking-label)] text-faint">
             {highlight.stories.length} {highlight.stories.length === 1 ? "story" : "stories"}
           </span>
         ) : null}

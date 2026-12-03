@@ -372,7 +372,7 @@ function Hero({
       <div className="relative px-6 py-12 sm:px-10 sm:py-16 lg:px-12 lg:py-20">
         <div className="mm-hero-copy max-w-xl">
           <p className="type-label">Mood tracker · {dateLine}</p>
-          <h1 className="mt-6 font-display text-3xl leading-[1.08] text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="mt-6 font-display text-3xl leading-[var(--leading-display)] text-foreground sm:text-5xl lg:text-6xl">
             {selected ? (
               <>
                 Today you feel
@@ -749,7 +749,7 @@ function MoodDistribution({
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-card/95 to-card/70" />
-          <div className="relative p-7 sm:p-9">
+          <div className="relative p-7 sm:p-10">
             <p className="font-display text-xl leading-snug text-foreground">
               Your days, grouped by how they felt.
             </p>
@@ -942,7 +942,7 @@ function ClosingBanner() {
       />
       <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/40" />
 
-      <div className="relative grid gap-8 p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-14">
+      <div className="relative grid gap-8 p-7 sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="min-w-0">
           <p className="font-display text-xl leading-snug text-foreground sm:text-3xl">
             A calmer you,

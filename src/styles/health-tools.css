@@ -42,7 +42,7 @@
   font-size: clamp(1.35rem, 4.5vw, 1.8rem);
   font-weight: 500;
   letter-spacing: var(--tracking-heading);
-  line-height: 1.15;
+  line-height: var(--leading-page);
 }
 
 .bt-lede {
@@ -148,7 +148,7 @@
   font-size: clamp(2rem, 9vw, 2.45rem);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--leading-tight);
   letter-spacing: var(--tracking-display);
 }
 
@@ -208,7 +208,7 @@
   top: 50%;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--background);
+  border: var(--border-emphasis) solid var(--background);
   border-radius: var(--radius-pill);
   background: var(--foreground);
   transform: translate(-50%, -50%);

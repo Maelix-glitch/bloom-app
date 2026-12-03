@@ -77,7 +77,7 @@
 .section-head__title {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  line-height: 1.2;
+  line-height: var(--leading-section);
   color: var(--foreground);
 }
 .section-head__sub {
@@ -102,7 +102,7 @@
 .nut-big-number {
   font-family: var(--font-display);
   font-size: var(--text-display);
-  line-height: 1;
+  line-height: var(--leading-tight);
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -297,7 +297,7 @@
   font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: 600;
-  line-height: 1;
+  line-height: var(--leading-tight);
   color: var(--foreground);
 }
 .shop-ring-of {
@@ -329,7 +329,7 @@
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: var(--leading-section);
   color: var(--foreground);
 }
 .shop-message {
@@ -379,7 +379,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
-  padding: 0.6rem 1.15rem;
+  padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -409,7 +409,7 @@
   color: var(--muted-foreground);
   font-size: var(--text-caption);
   font-weight: 700;
-  line-height: 1;
+  line-height: var(--leading-tight);
 }
 .shop-tab[aria-pressed="true"] .shop-tab-count {
   background: var(--background);
@@ -690,7 +690,7 @@
   width: 84px;
   height: 84px;
   margin-bottom: var(--space-5);
-  border: 1.5px solid color-mix(in oklab, var(--sage) 45%, transparent);
+  border: var(--border-emphasis) solid color-mix(in oklab, var(--sage) 45%, transparent);
   border-radius: 50%;
   animation: shop-badge-in 0.7s var(--ease-out-expo);
 }
@@ -728,7 +728,7 @@
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 4vw, 2.4rem);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: var(--leading-page);
   color: var(--foreground);
 }
 .shop-complete-line {
@@ -1041,7 +1041,7 @@
 .tile__figure strong {
   font-family: var(--font-display);
   font-size: 2.25rem;
-  line-height: 1;
+  line-height: var(--leading-tight);
   font-weight: 400;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
@@ -1321,7 +1321,7 @@
   inline-size: 8px;
   block-size: 8px;
   border-radius: 50%;
-  border: 1.5px dashed var(--muted-foreground);
+  border: var(--border-emphasis) dashed var(--muted-foreground);
 }
 .twin-dots i[data-ready="true"] {
   border-style: solid;
@@ -1352,8 +1352,9 @@
   width: 100%;
   align-items: flex-start;
   gap: var(--space-3);
-  /* Small-card padding is 16px (OTT pass; was 12px, under the scale's
-     card floor). */
+  /* Small-card padding is 18px — var(--space-4) (OTT pass; was 12px,
+     under the scale's card floor). (M-294: the comment said 16px;
+     --space-4 has always been 18px.) */
   padding: var(--space-4);
   text-align: left;
   border: 1px solid var(--border-subtle);
@@ -1523,7 +1524,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: var(--text-support);
-  line-height: 1.1;
+  line-height: var(--leading-page);
   transition:
     border-color var(--motion-standard) var(--ease-out-expo),
     color var(--motion-standard) var(--ease-out-expo),
@@ -1710,12 +1711,9 @@ a.nut-chip {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent);
-  padding: var(--space-5);
-}
-@media (min-width: 640px) {
-  .nut-card {
-    padding: var(--space-6);
-  }
+  /* One card padding at every width, from the shared token (M-294) —
+     the ≥640px jump to a second value is deleted. */
+  padding: var(--bloom-card-pad);
 }
 .nut-card-gold {
   border-color: color-mix(in oklab, var(--gold) 28%, transparent);
@@ -1742,11 +1740,11 @@ a.nut-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: var(--space-2);
   /* The house touch floor (OTT pass): every button on the surface
      holds --bloom-touch-min, the token the sub-nav already uses. */
   min-height: var(--bloom-touch-min);
-  padding: 0.55rem 1.1rem;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   font-size: var(--text-callout);
   font-weight: 600;
@@ -1792,7 +1790,7 @@ a.nut-chip {
   /* Small in type and padding only — the hit area keeps the touch
      floor (OTT pass; was 32px). */
   min-height: var(--bloom-touch-min);
-  padding: 0.3rem 0.8rem;
+  padding: var(--space-1) var(--space-3);
   font-size: var(--text-caption);
 }
 .nut-icon-btn {
@@ -2080,7 +2078,7 @@ a.nut-chip {
   height: 22px;
   border-radius: var(--radius-pill);
   background-image: var(--gold-gradient);
-  border: 2px solid var(--gold-ink);
+  border: var(--border-emphasis) solid var(--gold-ink);
   cursor: pointer;
 }
 .nut-range::-moz-range-thumb {
@@ -2088,7 +2086,7 @@ a.nut-chip {
   height: 22px;
   border-radius: var(--radius-pill);
   background-image: var(--gold-gradient);
-  border: 2px solid var(--gold-ink);
+  border: var(--border-emphasis) solid var(--gold-ink);
   cursor: pointer;
 }
 
@@ -2119,7 +2117,7 @@ a.nut-chip {
   font-weight: 500;
 }
 .nut-report-table tfoot td {
-  border-top: 2px solid color-mix(in oklab, var(--gold) 55%, transparent);
+  border-top: var(--border-emphasis) solid color-mix(in oklab, var(--gold) 55%, transparent);
   border-bottom: 0;
   font-weight: 600;
   color: var(--foreground);
@@ -2189,7 +2187,7 @@ a.nut-chip {
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 1.875rem;
-  line-height: 1;
+  line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
   color: var(--foreground);
 }
@@ -2463,7 +2461,7 @@ a.nut-chip {
 .water-bloom-figure {
   font-family: var(--font-display);
   font-size: 1.65rem;
-  line-height: 1.15;
+  line-height: var(--leading-page);
   color: var(--foreground);
 }
 
@@ -2673,7 +2671,7 @@ a.nut-chip {
 .stat-strip__value {
   font-family: var(--font-display);
   font-size: 1.375rem;
-  line-height: 1.1;
+  line-height: var(--leading-page);
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
 }
@@ -2735,7 +2733,7 @@ a.nut-chip {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
+  border: var(--border-emphasis) solid var(--border-strong);
   background: var(--background);
 }
 .day-path__stop[data-state="done"] .day-path__marker {
@@ -2755,7 +2753,7 @@ a.nut-chip {
 .day-path__pulse {
   position: absolute;
   inset: -2px;
-  border: 2px solid var(--gold);
+  border: var(--border-emphasis) solid var(--gold);
   border-radius: 50%;
   animation: day-path-pulse 2.4s var(--ease-out) infinite;
   pointer-events: none;
@@ -2895,7 +2893,7 @@ a.day-path__label:hover {
 .meal-row__title {
   font-family: var(--font-display);
   font-size: var(--text-title);
-  line-height: 1.15;
+  line-height: var(--leading-page);
   color: var(--foreground);
 }
 .meal-row__meta {
@@ -3304,7 +3302,7 @@ a.day-path__label:hover {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--text-card);
-  line-height: 1.15;
+  line-height: var(--leading-page);
   color: var(--foreground);
   white-space: nowrap;
 }
@@ -3314,7 +3312,7 @@ a.day-path__label:hover {
   font-size: var(--text-caption);
   font-weight: 500;
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: var(--leading-card);
   color: var(--muted-foreground);
 }
 /* edge nodes: keep captions inside the frame */
@@ -3424,7 +3422,7 @@ a.day-path__label:hover {
   font-style: italic;
   font-weight: 400;
   font-size: clamp(1.02rem, 2.4vw, 1.18rem);
-  line-height: 1.6;
+  line-height: var(--leading-body);
   color: var(--gold-soft);
 }
 .nut-care-walk-strong {
@@ -3483,7 +3481,7 @@ a.day-path__label:hover {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(1.7rem, 4.6vw, 2.6rem);
-  line-height: 1;
+  line-height: var(--leading-tight);
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -3564,7 +3562,7 @@ a.day-path__label:hover {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: var(--text-title);
-  line-height: 1.2;
+  line-height: var(--leading-section);
   margin: 0 0 var(--space-5);
 }
 .nut-care-zone.is-do .nut-care-col-title {
@@ -3589,7 +3587,7 @@ a.day-path__label:hover {
   gap: var(--space-3);
   align-items: flex-start;
   font-size: var(--text-card);
-  line-height: 1.55;
+  line-height: var(--leading-body);
   color: var(--foreground);
 }
 .nut-care-list-icon {
@@ -3605,7 +3603,7 @@ a.day-path__label:hover {
   flex: none;
   width: 18px;
   margin-top: 11px;
-  border-top: 2px solid var(--rose);
+  border-top: var(--border-emphasis) solid var(--rose);
   border-radius: 2px;
 }
 

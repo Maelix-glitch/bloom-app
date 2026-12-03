@@ -147,7 +147,7 @@ export function StoryContent({
             <p
               className={cn(
                 "display text-balance",
-                compact ? "text-[18px] leading-snug" : "text-[26px] leading-[1.15] sm:text-[32px]",
+                compact ? "text-[18px] leading-snug" : "text-[26px] leading-[var(--leading-page)] sm:text-[32px]",
               )}
               style={{ maxWidth: "34ch" }}
             >

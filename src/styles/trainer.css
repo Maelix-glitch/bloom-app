@@ -12,7 +12,7 @@
  */
 
 .trn-card {
-  padding: var(--space-6); /* 24px — the standard card padding */
+  padding: var(--bloom-card-pad); /* the standard card padding (M-294) */
 }
 
 .trn-intro {
@@ -43,7 +43,7 @@
 .trn-row-title {
   font-size: var(--text-body); /* 15px */
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--leading-card);
   color: var(--foreground);
 }
 

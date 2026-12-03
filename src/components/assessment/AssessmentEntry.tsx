@@ -152,7 +152,7 @@ function PromptCardView({
       : Math.max(0, QUESTION_STEPS.indexOf(state.step as (typeof QUESTION_STEPS)[number]));
   return (
     <section className="home-band assess-prompt h-full" aria-labelledby="home-assessment-title">
-      <div className="flex items-start gap-3 px-2 pb-3 pt-2">
+      <div className="flex items-start gap-3 p-3">
         <span
           aria-hidden
           className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"
@@ -299,7 +299,7 @@ function AssessmentSettledCard({
       className={`home-band assess-prompt h-full${flying ? " assess-fly" : ""}`}
       aria-labelledby="home-starting-point-title"
     >
-      <div className="flex items-start gap-3 px-2 pb-3 pt-2">
+      <div className="flex items-start gap-3 p-3">
         <span
           aria-hidden
           className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"

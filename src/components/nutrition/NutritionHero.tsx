@@ -240,7 +240,7 @@ export function NutritionHero({
 
         <div className="min-w-0 flex-1">
           <p className="type-label">{dayLabel(day, today)}</p>
-          <h2 className="mt-2 font-display text-[34px] leading-[1.08] text-foreground">
+          <h2 className="mt-2 font-display text-[34px] leading-[var(--leading-display)] text-foreground">
             {headline}
           </h2>
           <div className="mt-5 space-y-3.5">
