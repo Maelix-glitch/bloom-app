@@ -541,7 +541,7 @@
 .claim-cinematic-title {
   margin-top: 10px;
   font-size: clamp(36px, 6vw, 70px);
-  line-height: 0.98;
+  line-height: var(--leading-tight);
   background: linear-gradient(110deg, var(--amber), var(--claim-gold-tint) 30%, var(--gold) 67%, var(--gold-soft));
   background-size: 200% auto;
   -webkit-background-clip: text;
@@ -1198,7 +1198,7 @@
   margin-top: 9px;
   color: var(--muted-foreground);
   font-size: var(--text-caption);
-  line-height: 1.65;
+  line-height: var(--leading-body);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
@@ -1339,7 +1339,7 @@
   color: var(--gold);
 }
 .reward-delivery-value {
-  border-left: 2px solid var(--gold);
+  border-left: var(--border-emphasis) solid var(--gold);
   padding-left: 11px;
 }
 .reward-delivery-dates {
@@ -1824,7 +1824,7 @@
 @media (max-width: 560px) {
   .reward-page-header h1 {
     font-size: clamp(30px, 10vw, 44px);
-    line-height: 1.05;
+    line-height: var(--leading-display);
     text-wrap: balance;
   }
   .reward-empty-state {

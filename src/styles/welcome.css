@@ -234,7 +234,7 @@
   /* The preview's 34px at its 390px frame, as a fluid ladder that
      reaches 34px at 390px and breathes a little below it. */
   font-size: clamp(30px, 8.72vw, 34px);
-  line-height: 1.06;
+  line-height: var(--leading-display);
   letter-spacing: var(--wl-tracking-title);
   text-wrap: balance;
   margin: 0 0 var(--space-3);
@@ -301,7 +301,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1.5px solid color-mix(in oklab, var(--foreground) 35%, transparent);
+  border: var(--border-emphasis) solid color-mix(in oklab, var(--foreground) 35%, transparent);
   color: var(--background);
   transition: all var(--wl-dur-tick);
 }

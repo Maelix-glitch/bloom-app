@@ -410,7 +410,7 @@ export function InsightsPanel({
             return (
               <li
                 key={ins.id}
-                className="flex gap-3 rounded-xl border border-border bg-surface-2/40 p-3 transition-colors hover:border-primary/40"
+                className="flex gap-3 rounded-xl border border-border bg-surface-2/40 p-[var(--bloom-card-pad)] transition-colors hover:border-primary/40"
               >
                 <span
                   className="home-node-glow grid size-9 shrink-0 place-items-center rounded-lg border bg-surface/70"

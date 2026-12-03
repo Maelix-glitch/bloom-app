@@ -319,7 +319,7 @@ export function NutritionPage() {
       data-nut-view-active={isToday ? view : undefined}
     >
       <header className="nut-rise">
-        <h1 className="mt-2 font-display text-[clamp(30px,4.6vw,44px)] leading-[1.05] text-foreground">
+        <h1 className="mt-2 font-display text-[clamp(30px,4.6vw,44px)] leading-[var(--leading-display)] text-foreground">
           What you eat, honestly labelled
         </h1>
         <p className="mt-2.5 max-w-[58ch] text-[length:var(--text-body)] leading-[var(--leading-body)] text-muted-foreground">

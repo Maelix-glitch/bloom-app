@@ -84,7 +84,10 @@ describe("mood de-box complete", () => {
     expect(PAGE).toContain('className="mp-insight-callout relative mt-10"');
     expect(PAGE).not.toContain("flowerDetail");
     expect(BLOCK).toContain(".mood-page .mp-insight-callout {");
-    expect(BLOCK).toContain("border-left: 2px solid var(--gold);");
+    /* M-294 re-contract: the bar's width now reads the emphasis token
+       (defined as 2px in styles.css) — the same 2px gold bar, pinned
+       at the same strength in its token spelling. */
+    expect(BLOCK).toContain("border-left: var(--border-emphasis) solid var(--gold);");
     expect(BLOCK).toContain("background: rgb(255 255 255 / 0.02);");
   });
 

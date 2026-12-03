@@ -77,7 +77,7 @@ export function NudgeCard(props: NudgeCardProps) {
 
   return (
     <section className="home-band" aria-labelledby="home-nudge-title">
-      <div className="flex items-start gap-3 px-2 pb-3 pt-2">
+      <div className="flex items-start gap-3 p-3">
         <span
           aria-hidden
           className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold"

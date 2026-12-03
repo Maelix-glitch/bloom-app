@@ -71,7 +71,7 @@
   font-family: var(--font-display, "Fraunces"), Georgia, serif;
   font-size: clamp(20px, 5.4vw, 24px);
   font-weight: 500;
-  line-height: 1.2;
+  line-height: var(--leading-section);
   letter-spacing: var(--tracking-heading);
   text-align: center;
   color: oklch(0.955 0.008 85);

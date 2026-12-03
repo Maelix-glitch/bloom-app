@@ -163,7 +163,7 @@ function PublicProfilePage() {
             </button>
           </div>
         ) : state.status === "done" && state.payload?.private ? (
-          <div className="mx-auto mt-14 max-w-[480px] rounded-2xl border border-border bg-surface/40 p-10 text-center">
+          <div className="mx-auto mt-14 max-w-[480px] rounded-2xl border border-border bg-surface/40 p-[var(--bloom-card-pad)] text-center">
             <Lock className="mx-auto size-5 text-faint" strokeWidth={1.5} aria-hidden />
             <h1 className="display mt-5 text-[24px]">This space is private.</h1>
             <p className="mt-2.5 text-[length:var(--text-support)] leading-relaxed text-muted-foreground">
