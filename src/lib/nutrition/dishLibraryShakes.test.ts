@@ -84,8 +84,9 @@ describe("protein wave PW-1 — shakes & smoothies", () => {
        the Bulgarian wave 2 (2026-11-26) added its 86 dishes; 1,336
        after protein wave A (2026-11-26) added its 70 dishes; 1,406
        after protein wave B (2026-11-26) added its 70 dishes; 1,476
-       after protein wave C (2026-11-26) added its 70 dishes. */
-    expect(DISH_LIBRARY.length).toBe(1476 + SHAKES_DISHES.length);
+       after protein wave C (2026-11-26) added its 70 dishes; 2,476
+       after dish wave 3 (2026-12-02) added its 1,000 dishes. */
+    expect(DISH_LIBRARY.length).toBe(2476 + SHAKES_DISHES.length);
   });
 
   it("is complete against the reference set — every dish validates clean", () => {

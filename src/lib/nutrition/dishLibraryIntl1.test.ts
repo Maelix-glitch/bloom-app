@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { DISH_LIBRARY } from "./data/dishLibrary";
+import { WAVE1000_INDIA_DISHES } from "./data/dishLibraryWave1000India";
+import { WAVE1000_KERALA_DISHES } from "./data/dishLibraryWave1000Kerala";
+import { WAVE1000_INTL_DISHES } from "./data/dishLibraryWave1000Intl";
 import { INTL1_DISHES } from "./data/dishLibraryIntl1";
 import { INTL2_DISHES } from "./data/dishLibraryIntl2";
 import { INTL3_DISHES } from "./data/dishLibraryIntl3";
@@ -104,7 +107,11 @@ describe("wave X-1 — international high-protein dishes", () => {
         BALANCED_WAVE_B_DISHES.length +
         /* Protein wave C (2026-11-26): both shelves. */
         PROTEIN_WAVE_C_DISHES.length +
-        BALANCED_WAVE_C_DISHES.length,
+        BALANCED_WAVE_C_DISHES.length +
+        /* Dish wave 3 (2026-12-02): 1,000 dedicated dishes. */
+        WAVE1000_INDIA_DISHES.length +
+        WAVE1000_KERALA_DISHES.length +
+        WAVE1000_INTL_DISHES.length,
     );
   });
 

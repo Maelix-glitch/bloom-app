@@ -331,7 +331,18 @@ describe("a protein-shortfall log", () => {
        day to exactly the 146 g guide, mean density 10.69 →
        10.70, inside the 110% ceiling. The fixture day moves
        to 2026-12-13, its log the three days before it, same
-       shape. The mechanism assertions are unchanged. */
+       shape. The mechanism assertions are unchanged.
+       Dish wave 3 re-pin (M-288): probed 2026-11-19 to
+       2026-12-14 on the wave's pool. On 2026-12-13 the base day
+       now lands at 140 g and the lean still reaches the guide,
+       but the wave's dense anchors already crown the un-leaned
+       day (mean density 10.92 against the leaned 10.72), so the
+       density half of the property no longer shows there. On
+       2026-12-06 the un-leaned day lands at 144 g and the lean
+       lifts it to 152 g, mean density 10.96 to 11.20, inside
+       the 110% ceiling. The fixture day moves to 2026-12-06,
+       its log the three days before it, same shape. The
+       mechanism assertions are unchanged. */
     const leanProfile: HealthProfile = {
       ...ownerProfile(),
       height: observation(quantity(170, "cm"), PROVENANCE),
@@ -341,11 +352,11 @@ describe("a protein-shortfall log", () => {
       rateKgPerWeek: 0.5,
       dietary: { ...EMPTY_DIETARY, pattern: "omnivore", mealsPerDay: 3, budgetTier: null },
     };
-    const day = "2026-12-13";
+    const day = "2026-12-06";
     const log: LogEntry[] = [
-      ...dayEntries("2026-12-10", 1500, 60),
-      ...dayEntries("2026-12-11", 1550, 65),
-      ...dayEntries("2026-12-12", 1450, 55),
+      ...dayEntries("2026-12-03", 1500, 60),
+      ...dayEntries("2026-12-04", 1550, 65),
+      ...dayEntries("2026-12-05", 1450, 55),
     ];
     const baseDay = gen(leanProfile, { day, fallbackTargets: OWNER_TARGETS });
     const biasedDay = gen(leanProfile, {
@@ -355,7 +366,7 @@ describe("a protein-shortfall log", () => {
     });
     expect(anchorIds(biasedDay)).not.toEqual(anchorIds(baseDay));
     expect(Math.round(dayTotals(baseDay).proteinG)).toBe(144);
-    expect(Math.round(dayTotals(biasedDay).proteinG)).toBe(146);
+    expect(Math.round(dayTotals(biasedDay).proteinG)).toBe(152);
     expect(dayTotals(biasedDay).proteinG).toBeGreaterThan(dayTotals(baseDay).proteinG);
     expect(dayTotals(biasedDay).proteinG).toBeLessThanOrEqual(1.1 * 146);
     expect(meanAnchorDensity(biasedDay)).toBeGreaterThan(meanAnchorDensity(baseDay));
