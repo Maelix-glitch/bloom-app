@@ -137,9 +137,9 @@ export function TrackersPage({ theme = "nocturne" }: { theme?: string }) {
             blanks.
           </p>
           <SyncNote sync={store.sync} onRetry={store.syncNow} />
-          <a className="at-body-link" href="#body-tools">
-            BMI, calorie &amp; water targets <span aria-hidden>↓</span>
-          </a>
+          {/* M-298: the "BMI, calorie & water targets" anchor led to
+              the Body & daily targets section this slice removes from
+              Trackers — the link goes with it, so no dead hash ships. */}
         </header>
 
         {!hydrated ? (

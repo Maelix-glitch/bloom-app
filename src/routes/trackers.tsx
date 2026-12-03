@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import trackersCss from "../styles/trackers.css?url";
-import { HealthTools } from "@/components/health/HealthTools";
 import { TrackersPage } from "@/components/tk/TrackersPage";
 import { useCycleTheme } from "@/hooks/usePeriodLog";
 
@@ -28,11 +27,12 @@ function TrackersRoute() {
         <div id="trackers">
           <TrackersPage theme={theme} />
         </div>
-        {/* Advanced tools live on the page, not behind a hidden menu: BMI,
-            energy, protein, hydration and a goal timeline. */}
-        <div className="page pb-[var(--space-12)]">
-          <HealthTools />
-        </div>
+        {/* M-298 (owner order 2026-12-03): the Body & daily targets
+            section (HealthTools — BMI, targets, weigh-ins) no longer
+            mounts here. The component and its lib stay in the tree;
+            the Assessment-led single profile owns the numbers and
+            Nutrition reads them from there, so nothing about the
+            targets changes with the section gone. */}
       </main>
     </div>
   );
