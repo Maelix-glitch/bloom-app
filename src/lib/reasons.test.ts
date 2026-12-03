@@ -78,6 +78,8 @@ const FIXTURES: PlanReason[] = [
   { kind: "fat-source-repeat", sourceName: null, count: 3 },
   { kind: "style-repeat", style: "gravy", count: 3 },
   { kind: "style-repeat", style: "fried", count: 4 },
+  { kind: "base-repeat", base: "rice", count: 3 },
+  { kind: "base-repeat", base: "other-grain", count: 2 },
   { kind: "fibre-shortfall", actualG: 18.5, guidelineG: 25, complete: true },
   { kind: "fibre-shortfall", actualG: 12, guidelineG: 25, complete: false },
   { kind: "sodium-over", actualMg: 2610, ceilingMg: 2000, complete: true },
@@ -127,7 +129,7 @@ describe("reasons, the copy contract (brief v4 Part 6)", () => {
 
   it("every kind in the union has a fixture (a new kind without copy fails here)", () => {
     const covered = new Set(FIXTURES.map((r) => r.kind));
-    expect(covered.size).toBe(37);
+    expect(covered.size).toBe(38);
   });
 
   it("the portion and dislike copy carries the measured figures (W9 stage 5)", () => {

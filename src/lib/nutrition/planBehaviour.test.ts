@@ -121,8 +121,8 @@ describe("P10 · method and record", () => {
   it("plans carry method version 20", () => {
     /* M-274: method 20 is the Grand Phase drinks pass (W8) — the
        drinks layer seated beside the meals. */
-    expect(PLAN_METHOD_VERSION).toBe(21);
-    expect(gen(profileWith({})).methodVersion).toBe(21);
+    expect(PLAN_METHOD_VERSION).toBe(22);
+    expect(gen(profileWith({})).methodVersion).toBe(22);
   });
 
   it("the snapshot records the behavioural answers, outside the fingerprint", () => {

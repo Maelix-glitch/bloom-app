@@ -271,13 +271,13 @@ describe("method 18 · the owner's corner (India → South, recomp)", () => {
     const outcome = generatePlan({
       profile,
       safety,
-      gatedOutcome: targetsFor(profile, safety, "2026-11-21"),
+      gatedOutcome: targetsFor(profile, safety, "2026-11-24"),
       fallbackTargets: null,
       foods: REFERENCE_FOODS,
       dishes: DISH_LIBRARY,
       wakeTime: "07:00",
       bedTime: "23:00",
-      day: "2026-11-21",
+      day: "2026-11-24",
       now: "2026-11-20T03:00:00.000Z",
       id: "plan-m270-fatline",
     });
@@ -299,7 +299,15 @@ describe("method 18 · the owner's corner (India → South, recomp)", () => {
        gained lean South-Indian mains and sides). On 2026-11-21
        the corner still cannot compose inside the line: fat
        reaches 31% and the reason fires with its figure. The pin
-       moves to that day; the property is unchanged. */
+       moves to that day; the property is unchanged.
+       Merge re-pin (2026-12-03, dish wave 3 + method 22 landed
+       together): method 22's base-spread pass on the widened
+       pool brings 2026-11-21 inside the line too — no reason
+       fires there on the combined tree (probed 2026-11-08 →
+       2026-11-30). On 2026-11-24 the corner still cannot
+       compose inside the line: fat reaches 31% and the reason
+       fires with its figure. The pin moves to that day; the
+       property is unchanged. */
     const reason = outcome.plan.reasons.find((r) => r.kind === "fat-share-over");
     expect(reason).toBeDefined();
     expect(reason!.kind === "fat-share-over" && reason.actualPct).toBe(31);

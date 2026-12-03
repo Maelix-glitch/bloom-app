@@ -58,6 +58,13 @@
  *    400 g + fruit 100 g) — the floors the layered composer chases
  *    per meal, priced here at day level so the dish guard's
  *    re-picks can chase them too.
+ *  · the day's BASE SPREAD (method 22, M-289): the base family
+ *    each main meal's plate sits on — the accompaniment beside a
+ *    gravy anchor, else the anchor's own grain (./gravyStyle).
+ *    A day whose based mains all sit on one family pays a soft
+ *    term: before this term the engine could not see a base at
+ *    all, and measured days sat on rice at two or three mains
+ *    while the style ceiling watched only the cooking style.
  *
  * Everything here is a SOFT cost in the day guard's objective
  * (see plan.ts `dayCost`): each term is weighted below the band
@@ -67,7 +74,7 @@
  * reasons name the true figure (compositionReasons in plan.ts).
  */
 
-import { dishIsGravyStyle } from "./gravyStyle";
+import { dishBaseFamilyOf, dishIsGravyStyle } from "./gravyStyle";
 import type { Dish } from "./dishes";
 import type { DrinkAttempt } from "./drinks";
 import type { PlanGoalProfile, PlanMeal, PlanSuggestion, PlanTimeline } from "./plan";
@@ -322,6 +329,15 @@ export interface CompositionFacts {
   fatSourceNames: Map<string, string | null>;
   /** Main-dish anchors per cooking style. */
   styleCounts: Map<string, number>;
+  /** Main meals per base family (method 22, M-289): the base a
+   *  main meal's plate sits on — the accompaniment served beside
+   *  a gravy anchor when one is served, else the anchor's own
+   *  grain (./gravyStyle dishBaseFamilyOf). A main meal with
+   *  neither (a dry plate, a salad) counts nothing: absence is
+   *  not a base. Food-composed meals carry no dish base and
+   *  count nothing either — the layered composer's grain layer
+   *  is priced by the cereal-share term, not here. */
+  baseCounts: Map<string, number>;
   /** Main dishes over the salty line. */
   saltyDishes: number;
 }
@@ -342,6 +358,7 @@ export function emptyCompositionFacts(): CompositionFacts {
     fatSourceCounts: new Map(),
     fatSourceNames: new Map(),
     styleCounts: new Map(),
+    baseCounts: new Map(),
     saltyDishes: 0,
   };
 }
@@ -447,6 +464,9 @@ export function addCompositionFacts(into: CompositionFacts, from: CompositionFac
   for (const [key, count] of from.styleCounts) {
     into.styleCounts.set(key, (into.styleCounts.get(key) ?? 0) + count);
   }
+  for (const [key, count] of from.baseCounts) {
+    into.baseCounts.set(key, (into.baseCounts.get(key) ?? 0) + count);
+  }
   into.saltyDishes += from.saltyDishes;
 }
 
@@ -477,6 +497,11 @@ export function subtractCompositionFacts(
     const next = (into.styleCounts.get(key) ?? 0) - count;
     if (next > 0) into.styleCounts.set(key, next);
     else into.styleCounts.delete(key);
+  }
+  for (const [key, count] of from.baseCounts) {
+    const next = (into.baseCounts.get(key) ?? 0) - count;
+    if (next > 0) into.baseCounts.set(key, next);
+    else into.baseCounts.delete(key);
   }
   into.saltyDishes -= from.saltyDishes;
 }
@@ -515,6 +540,21 @@ export function mealCompositionFacts(
     const food = byFoodId.get(s.foodId);
     if (!food) continue;
     addCompositionFacts(facts, foodCompositionFacts(food, s.nutrients, s.grams));
+  }
+  /* Method 22 (M-289): the meal's base — a main meal only, and
+     only when the plate sits on one. The accompaniment served
+     beside the anchor IS the plate's base when one is served
+     (the anchor is gravy-style, which by the derivation carries
+     no grain of its own); otherwise the anchor's own grain is
+     the base. Read once per meal, from the dishes as placed. */
+  if (meal.meal !== "snack" && meal.dishes.length > 0) {
+    const anchorDish = dishById.get(meal.dishes[0]!.dishId);
+    const basePlanDish = meal.dishes.find((d) => d.role === "base");
+    const baseDish = basePlanDish ? dishById.get(basePlanDish.dishId) : undefined;
+    const family =
+      (baseDish ? dishBaseFamilyOf(baseDish) : null) ??
+      (anchorDish ? dishBaseFamilyOf(anchorDish) : null);
+    if (family) facts.baseCounts.set(family, 1);
   }
   return facts;
 }
@@ -578,6 +618,16 @@ export function compositionCost(
   const styleCeiling = judge.loss ? STYLE_PER_DAY_LOSS : STYLE_PER_DAY;
   for (const count of facts.styleCounts.values()) {
     if (count > styleCeiling) cost += Math.min(TERM_CAP, 0.25 * (count - styleCeiling));
+  }
+  /* Method 22 (M-289): the base spread — a day whose based main
+     meals (two or more) all sit on ONE base family pays the
+     fat-source repeat's price. A soft term like every other
+     here: a pool that honestly offers no second base pays it
+     and the day still composes, named by its reason. A day with
+     fewer than two based mains has nothing to spread. */
+  const basedMains = [...facts.baseCounts.values()].reduce((a, b) => a + b, 0);
+  if (basedMains >= 2 && facts.baseCounts.size < 2) {
+    cost += Math.min(TERM_CAP, 0.25);
   }
   if (facts.saltyDishes > SALTY_DISHES_PER_DAY) {
     cost += Math.min(TERM_CAP, 0.2 * (facts.saltyDishes - SALTY_DISHES_PER_DAY));
@@ -961,8 +1011,13 @@ export function planQualityOf(
   }
 
   /* ⑤ Variety (×2): style ceiling, one anchor per fat source,
-     at least three distinct protein sources — the mean of the
-     three legs. */
+     at least three distinct protein sources, and (method 22,
+     M-289) a spread of bases across the day's main meals — the
+     mean of the four legs. The base leg is full marks whenever
+     the day has fewer than two based mains (nothing to spread)
+     or its based mains span two or more base families; a day
+     sitting on one base throughout scores the style leg's
+     one-step price and names the base. */
   {
     const styleCeiling = ctx.judge.loss ? STYLE_PER_DAY_LOSS : STYLE_PER_DAY;
     let styleScore = 100;
@@ -989,7 +1044,14 @@ export function planQualityOf(
     if (sources.size < AIM_PROTEIN_SOURCES) {
       unmet.push({ dimension: "variety", measured: sources.size, line: AIM_PROTEIN_SOURCES });
     }
-    dimensions.variety = (styleScore + fatScore + sourceScore) / 3;
+    let baseScore = 100;
+    const basedMains = [...facts.baseCounts.values()].reduce((a, b) => a + b, 0);
+    if (basedMains >= 2 && facts.baseCounts.size < 2) {
+      baseScore = 50;
+      const family = [...facts.baseCounts.keys()][0]!;
+      unmet.push({ dimension: "variety", measured: facts.baseCounts.size, line: 2, name: family });
+    }
+    dimensions.variety = (styleScore + fatScore + sourceScore + baseScore) / 4;
   }
 
   /* ⑥ Coverage (×2): the group span and the three gram floors,

@@ -152,7 +152,7 @@ describe("no usable learning — the P6 plan, unchanged", () => {
     expect(withEmpty).toEqual(base);
     /* Method 18 = the W3 composition rules (M-270): version pin
        moved; the inertness pinned here is unchanged. */
-    expect(base.methodVersion).toBe(21);
+    expect(base.methodVersion).toBe(22);
   });
 
   it("an on-target log with no dish history changes nothing", () => {

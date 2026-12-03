@@ -91,6 +91,11 @@ export type PlanReason =
       style: "gravy" | "grilled" | "fried" | "steamed" | "roasted" | "simmered";
       count: number;
     }
+  | {
+      kind: "base-repeat";
+      base: "rice" | "wheat" | "corn" | "millet" | "other-grain";
+      count: number;
+    }
   | { kind: "fibre-shortfall"; actualG: number; guidelineG: number; complete: boolean }
   | { kind: "sodium-over"; actualMg: number; ceilingMg: number; complete: boolean }
   | { kind: "pre-sleep-protein"; proteinG: number }
@@ -158,6 +163,7 @@ export const PLAN_REASON_KINDS: readonly PlanReasonKind[] = [
   "cereal-share-over",
   "fat-source-repeat",
   "style-repeat",
+  "base-repeat",
   "fibre-shortfall",
   "sodium-over",
   "pre-sleep-protein",
@@ -421,6 +427,17 @@ export function reasonCopy(reason: PlanReason): ReasonCopy | null {
         return {
           title: "One cooking style, repeated",
           detail: `${reason.count} of today's dishes share one cooking style (${styleWord}); a wider spread across the day is the aim.`,
+          source: PLAN_TOTALS,
+        };
+      }
+      case "base-repeat": {
+        const baseWord =
+          reason.base === "other-grain"
+            ? "One grain"
+            : reason.base[0]!.toUpperCase() + reason.base.slice(1);
+        return {
+          title: "One base, repeated",
+          detail: `${baseWord} carries ${reason.count} of today's main meals; a spread of bases across the day is the aim.`,
           source: PLAN_TOTALS,
         };
       }

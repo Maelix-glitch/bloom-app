@@ -13,7 +13,7 @@ import { quantity } from "@/lib/vitalis/domain/units";
 import { classifySafety } from "@/lib/vitalis/safety/classify";
 import { targetsFor } from "@/lib/vitalis/calc/body";
 import { DISH_LIBRARY } from "./data/dishLibrary";
-import { dishIsGravyStyle } from "./gravyStyle";
+import { dishBaseFamilyOf, dishIsGravyStyle } from "./gravyStyle";
 import { generatePlan, type DailyPlan, type PlanMeal } from "./plan";
 import { dishRegion } from "./regions";
 import { USDA_REFERENCE_FOODS } from "./usdaReference";
@@ -152,7 +152,15 @@ describe("method 14 · the owner's day (2026-11-19)", () => {
      too. The dry-anchor branch of the rule is pinned by the
      weeks loop below and the matrix's bad_base judge; on this
      day both mains are gravy and both carry the base. Probed
-     and verified at the re-pin, not assumed. */
+     and verified at the re-pin, not assumed.
+     M-289 re-pin (method 22, the base spread): dinner's anchor
+     is the Soybean & Tomato Chili again, but its base is now
+     the PHULKA — the accompaniment alternation serves the
+     day's second gravy plate the other base, where method 14
+     served rice beside both. The day's bases read {other-grain
+     (the oat shake at breakfast), rice, wheat}: a full spread,
+     no base-repeat named, quality 99.2. Probed and verified at
+     the re-pin, not assumed. */
   const plan = gen(ownerCornerProfile(), "2026-11-19", 1350, 171);
   const byMeal = new Map(plan.meals.map((m) => [m.meal, m]));
 
@@ -184,12 +192,14 @@ describe("method 14 · the owner's day (2026-11-19)", () => {
     /* M-270: today's dinner anchor is gravy-style under the
        derivation, so the base rule serves it one — the dry-anchor
        case (a pepper fry gets none) is pinned across the weeks
-       loop below, where every base is checked against its anchor. */
+       loop below, where every base is checked against its anchor.
+       M-289: the base is the phulka, not the rice lunch took —
+       the method-22 alternation (see the re-pin note above). */
     const dinner = byMeal.get("dinner")!;
     expect(dinner.dishes[0]!.dishId).toBe("dish-intl-soybean-tomato-chili");
     expect(dinner.dishes.length).toBe(2);
     expect(dinner.dishes[1]!.role).toBe("base");
-    expect(dinner.dishes[1]!.dishId).toBe("dish-steamed-rice");
+    expect(dinner.dishes[1]!.dishId).toBe("dish-phulka-roti");
   });
 
   it("breakfast and the snack never carry a base", () => {
@@ -245,9 +255,25 @@ describe("method 14 · the accompaniment rule's shape, over real weeks", () => {
             expect(base.role).toBe("base");
             expect(base.servings).toBe(0.5);
             expect(BASE_IDS.has(base.dishId), base.dishId).toBe(true);
-            /* Phulka is served only where the anchor is North Indian. */
-            if (base.dishId === "dish-phulka-roti") {
-              expect(dishRegion(anchor)).toBe("north_indian");
+            /* Phulka leads where the anchor is North Indian
+               (method 14). Method 22 (M-289) adds one more road:
+               the alternated second base — a non-North anchor may
+               take the phulka only when another main meal today
+               already sits on rice, the repeat the alternation
+               exists to break. */
+            if (base.dishId === "dish-phulka-roti" && dishRegion(anchor) !== "north_indian") {
+              const families = plan.meals
+                .filter((m) => m.meal !== "snack" && m.dishes.length > 0)
+                .map((m) => {
+                  const served = m.dishes.find((d) => d.role === "base");
+                  const servedDish = served ? BY_ID.get(served.dishId) : undefined;
+                  const anchorDish = BY_ID.get(m.dishes[0]!.dishId);
+                  return (
+                    (servedDish ? dishBaseFamilyOf(servedDish) : null) ??
+                    (anchorDish ? dishBaseFamilyOf(anchorDish) : null)
+                  );
+                });
+              expect(families).toContain("rice");
             }
           } else {
             expect(meal.dishes.length, meal.meal).toBe(1);
