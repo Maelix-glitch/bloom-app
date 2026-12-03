@@ -2819,6 +2819,11 @@ a.nut-chip {
 .nut-backlink {
   display: inline-flex;
   align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-support);
+  color: var(--muted-foreground);
+  transition: color var(--motion-standard) var(--ease-out-expo);
+}
 
 @media (max-width: 30rem) {
   .nut-page[data-nut-view-active="today"] [data-nut-view]:not([data-nut-view="today"]),
