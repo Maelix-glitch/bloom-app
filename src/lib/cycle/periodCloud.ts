@@ -231,6 +231,10 @@ export function pruneTombstones(records: readonly PeriodRecord[], now: string): 
 export interface CycleState {
   memory: CheckInMemory;
   settings: CycleSettings;
+  /** Account-level enablement (M-308): cycle tracking is on for this person. */
+  enabled: boolean;
+  /** When tracking was switched on, when known. */
+  enabledAt: string | null;
   updatedAt: string;
 }
 
@@ -250,6 +254,9 @@ export function rowToState(row: unknown): CycleState | null {
   return {
     memory: { dismissed: dateMap(mem["dismissed"]), snoozed: dateMap(mem["snoozed"]) },
     settings: normalizeSettings(r["settings"]),
+    /* rows written before the enablement migration have no such keys */
+    enabled: r["enabled"] === true,
+    enabledAt: iso(r["enabled_at"]) ?? null,
     updatedAt: iso(r["updated_at"]) ?? new Date(0).toISOString(),
   };
 }
@@ -269,6 +276,8 @@ export function stateToRow(state: CycleState, profileId: string): Record<string,
       predictionsOff: state.settings.predictionsOff === true,
       easeBeforePeriod: state.settings.easeBeforePeriod === true,
     },
+    enabled: state.enabled,
+    enabled_at: state.enabledAt,
     updated_at: state.updatedAt,
   };
 }
@@ -297,6 +306,15 @@ export function mergeState(local: CycleState, remote: CycleState): CycleState {
   /* the two preferences carry no stamp of their own — the fresher row wins */
   const prefSource = remote.updatedAt > local.updatedAt ? remote.settings : local.settings;
   const updatedAt = local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt;
+  /* enablement is likewise one deliberate choice: the state written later
+     carries it; the stamp itself is the earliest one anyone recorded */
+  const enabledSource = local.updatedAt > remote.updatedAt ? local : remote;
+  const enabledAt =
+    local.enabledAt && remote.enabledAt
+      ? local.enabledAt < remote.enabledAt
+        ? local.enabledAt
+        : remote.enabledAt
+      : (local.enabledAt ?? remote.enabledAt);
   const settings: CycleSettings = {
     personalMaxPlausible,
     mode: modeSource.mode,
@@ -305,16 +323,23 @@ export function mergeState(local: CycleState, remote: CycleState): CycleState {
   if (modeSource.modeChangedAt) settings.modeChangedAt = modeSource.modeChangedAt;
   if (prefSource.predictionsOff === true) settings.predictionsOff = true;
   if (prefSource.easeBeforePeriod === true) settings.easeBeforePeriod = true;
-  return { memory: { dismissed, snoozed }, settings, updatedAt };
+  return {
+    memory: { dismissed, snoozed },
+    settings,
+    enabled: enabledSource.enabled,
+    enabledAt,
+    updatedAt,
+  };
 }
 
-/** Nothing answered, nothing confirmed — not worth a row. */
+/** Nothing answered, nothing confirmed, tracking never switched on — not worth a row. */
 export function isEmptyState(s: CycleState): boolean {
   return (
     Object.keys(s.memory.dismissed).length === 0 &&
     Object.keys(s.memory.snoozed).length === 0 &&
     s.settings.personalMaxPlausible === null &&
     s.settings.mode === "tracking" &&
+    !s.enabled &&
     s.settings.predictionsOff !== true &&
     s.settings.easeBeforePeriod !== true
   );
@@ -327,6 +352,8 @@ export function sameState(a: CycleState, b: CycleState): boolean {
     a.settings.personalMaxPlausible === b.settings.personalMaxPlausible &&
     a.settings.mode === b.settings.mode &&
     JSON.stringify(a.settings.pause) === JSON.stringify(b.settings.pause) &&
+    a.enabled === b.enabled &&
+    a.enabledAt === b.enabledAt &&
     (a.settings.predictionsOff === true) === (b.settings.predictionsOff === true) &&
     (a.settings.easeBeforePeriod === true) === (b.settings.easeBeforePeriod === true)
   );
@@ -365,6 +392,10 @@ export function isMissingTable(error: unknown): boolean {
   return (
     e.code === "42P01" ||
     e.code === "PGRST205" ||
+    /* a cycle column the client now writes is missing: that migration has
+       not run on this project either — same designed degradation */
+    e.code === "42703" ||
+    (e.code === "PGRST204" && /cycle_state|enabled/.test(msg)) ||
     /relation .* does not exist|could not find the table|schema cache/i.test(msg)
   );
 }
@@ -416,7 +447,7 @@ export async function pullState(profileId: string): Promise<CycleState | null> {
   if (!tablesReady) throw new PeriodTablesMissing();
   const { data, error } = await supabase
     .from(STATE_TABLE)
-    .select("checkins, settings, updated_at")
+    .select("checkins, settings, enabled, enabled_at, updated_at")
     .eq("profile_id", profileId)
     .maybeSingle();
   if (error) raise(error);
