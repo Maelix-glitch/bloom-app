@@ -381,6 +381,87 @@
   min-height: 44px;
   padding: var(--space-5);
 }
+/* The completion state (M-201; RESTORED by M-310 — the block was
+   dropped by the M-293 merge resolution b4ce1877 while the markup
+   in GrocerySection kept rendering it, so the badge, title, line
+   and back button flowed as bare inline boxes and the button
+   overlapped the line above it): a centred stack — badge, label,
+   title, line, and the way back on its own row. */
+.shop-complete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--space-5);
+  padding: var(--space-10) var(--space-6) var(--space-8);
+  border: 1px solid color-mix(in oklab, var(--sage) 35%, transparent);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: center;
+}
+.shop-complete-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  margin-bottom: var(--space-5);
+  border: 1.5px solid color-mix(in oklab, var(--sage) 45%, transparent);
+  border-radius: 50%;
+  animation: shop-badge-in 0.7s var(--ease-out-expo);
+}
+@keyframes shop-badge-in {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.shop-complete-check {
+  fill: none;
+  stroke: var(--sage);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  animation: shop-draw-check 0.7s 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes shop-draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.shop-complete-title {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--foreground);
+}
+.shop-complete-line {
+  margin-top: var(--space-2);
+  color: var(--muted-foreground);
+}
+.shop-back {
+  margin-top: var(--space-6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-complete-badge {
+    animation: none;
+  }
+  .shop-complete-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
 .nut-card-gold {
   border-color: color-mix(in oklab, var(--gold) 28%, transparent);
   background:
@@ -3015,6 +3096,15 @@ a.nut-chip {
   color: var(--foreground);
   max-inline-size: 24ch;
   margin-top: var(--space-2);
+}
+/* M-310: the empty day's gold double rule — .rc-hero__rule's twin
+   for the Day totals hero, rendered only in the empty state (see
+   NutritionHero). The hero-spread grid's gap spaces it; the recipe
+   (55% gold over 28% gold) is the plan hero's own. */
+.nut-hero-rule {
+  height: 5px;
+  border-top: 1px solid rgba(220, 192, 143, 0.55);
+  border-bottom: 1px solid rgba(220, 192, 143, 0.28);
 }
 .hero-spread__figures {
   display: grid;
