@@ -8,6 +8,11 @@
  *  · the hero carries ONE action surface: M-299 supersedes M-117's
  *    chip cluster — the Today's focus card stands where the chips
  *    were, and no `.home-chip` renders in the hero any more;
+ *    M-309 round 3 (owner ruling, 2026-12-04 ~23:30 IST) restores
+ *    the chip cluster as the hero's glass button row, under the
+ *    browsing line, alongside the focus card (which keeps its
+ *    M-302 seat below the scene) — the pin below is re-contracted
+ *    to hold both;
  *  · the Growth card speaks in points and within-level figures from
  *    `rankFor` — no percent ring, no "there", no rose;
  *  · the starting-point card is a one-line summary with its full text
@@ -106,14 +111,30 @@ describe("today v6 guard: hero (M-116, M-117)", () => {
     expect(index).not.toContain("font-display text-xl");
   });
 
-  it("the hero's one action surface is the Today's focus card (M-299)", () => {
+  it("the hero's action surface is the Today's focus card (M-299), and the glass chip row is restored under the browsing line (M-309 round 3)", () => {
     const index = read("routes/index.tsx");
-    /* M-117's chip cluster is gone from the hero — no home-chip
-       renders there, and the voice chip with it (voice keeps its
-       home in the orb). The focus card stands in its place, fed by
-       the pure selector. */
-    expect(index).not.toContain("home-chip");
-    expect(index).not.toContain('<VoiceMic presentation="chip" />');
+    /* M-299 replaced M-117's chip cluster with the focus card, and
+       this pin held the cluster gone. The owner's round-3 ruling
+       (2026-12-04 ~23:30 IST) reverses that for the cluster: he
+       remembered the glass buttons under the hero ("there were
+       buttons… like Mood and all those stuff") and directed them
+       back. The focus card keeps its place — both stand now: the
+       chips as real panes INSIDE the scene, the card below it. The
+       BMI chip stays retired (M-298 removed its target section). */
+    expect(index).toContain("home-chip");
+    expect(index).toContain('<VoiceMic presentation="chip" />');
+    expect(index).toContain("Log today's mood");
+    expect(index).toContain("Weekly report");
+    expect(index).not.toContain("BMI &amp; daily targets");
+    /* The row stands inside the scene, after the browsing line.
+       (The scene's close is searched from the row onward — the
+       M-299/M-302 comments above the hero name the closing tag in
+       prose, and a naive indexOf would land on the comment.) */
+    const chipAt = index.indexOf("home-chip");
+    expect(chipAt).toBeLessThan(index.indexOf("</LiquidGlassScene>", chipAt));
+    expect(chipAt).toBeGreaterThan(
+      index.indexOf("You're browsing on this device only."),
+    );
     expect(index).toContain("<TodaysFocusCard");
     expect(index).toContain("todaysFocus({");
     /* M-302: the card stands BELOW the hero scene, never over its

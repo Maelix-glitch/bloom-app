@@ -31,7 +31,7 @@
  */
 
 import { Link } from "@tanstack/react-router";
-import { Gift } from "lucide-react";
+import { Gift, UserRound } from "lucide-react";
 
 import { glassAttr } from "@/components/glass/LiquidGlassScene";
 import { NotificationBell } from "@/components/notifications/NotificationCenter";
@@ -168,10 +168,24 @@ export function TopBar({
       </div>
 
       {/* The phone shell already carries the bell (header) and rewards
-          (tab bar) — the toolbar pair is a desktop affordance. M-291:
-          on Today this row sits inside the hero scene, and the pair
-          are its caps — the gift link is a pane itself; the bell's
-          wrap is (glassPane), its button keeping the glyph. */}
+          (tab bar) — the toolbar cluster is a desktop affordance.
+          M-291 made the bell and gift scene panes (the gift a pane
+          itself, the bell's wrap a pane). M-309 retired them to CSS
+          discs after the owner found the CSS sidebar pill wanting —
+          but the panes were the build he loved, and his ruling of
+          2026-12-04 ~22:26 IST restores them, with a profile disc
+          completing the cluster he named (bell, gift, profile): all
+          three are REAL library panes again. Rounds 2–3 tuned the
+          panes for visibility over the hero's dimmed art; round 4
+          (owner, ~23:40 IST: "use it directly — don't change
+          anything") removes every tuning: the panes render the
+          library's shipped defaults, exactly as its own site shows
+          them. The discs keep their .bloom-icon-btn dress for the
+          moments before the library upgrades the scene (and for the
+          same buttons' life outside scenes); inside the scene the
+          library's render is the only material — the bridge stands
+          the dress down in WebGL mode, and the vendor's own frost
+          outranks it in CSS mode. */}
       <div className="hidden items-center gap-2 lg:flex">
         <NotificationBell className="hidden lg:grid" glassPane />
         <Link
@@ -185,6 +199,15 @@ export function TopBar({
           {points !== null && points > 0 ? (
             <span className="bloom-icon-btn__dot" aria-hidden="true" />
           ) : null}
+        </Link>
+        <Link
+          to="/profile"
+          {...glassAttr}
+          aria-label="Profile"
+          title="Profile"
+          className="bloom-icon-btn hidden lg:grid"
+        >
+          <UserRound className="size-[18px]" strokeWidth={1.75} />
         </Link>
       </div>
     </div>

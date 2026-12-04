@@ -8,22 +8,38 @@
  * refraction scene: a backdrop (an image, or the built-in aurora) is
  * bent through every descendant that carries the `glass` attribute —
  * at most 16 panes per scene, a hard cap in the library itself. Where
- * WebGL is unavailable it degrades to a CSS mode whose panes Bloom's
- * own Night Glass recipe re-dresses (src/styles/liquid-glass.css), so
- * the fallback is the material the app already had, never a bare box.
+ * WebGL is unavailable it degrades to the frosted CSS fallback the
+ * bundle itself ships. M-309 round 4 (owner ruling 2026-12-04
+ * ~23:40 IST: "use it directly from zerowing.in/glass — don't change
+ * anything"): Bloom sets NO --glass-* variable on any pane and no
+ * bridge rule re-dresses one — the glass renders exactly as the
+ * library ships it, in both modes; src/styles/liquid-glass.css owns
+ * only the scenes' seats and the WebGL stand-down that keeps a
+ * pane's own class paint from stacking under the shader.
  *
  * The owner's glass law binds this component's use:
  *   · scenes ONLY where the audit ruled yes — the invitation gate, the
  *     Welcome flow, the Overview hero, the Mood hero. (The desktop
  *     sidebar carried a scene under M-297 for one day; the owner's
- *     correction of 2026-12-04, M-301, retired it — the rail is
- *     solid chrome whose selected tab wears ONE CSS-glass indicator
- *     that slides between destinations, because a moving pane would
- *     re-layout a scene on every switch.);
+ *     correction of 2026-12-04, M-301, retired it for a CSS
+ *     indicator — and his ruling later that day (~22:26 IST)
+ *     restored the rail's glass as a real pane: ONE pill-sized
+ *     aurora scene whose only pane is the selected-tab indicator.
+ *     The scene element itself slides between destinations, so no
+ *     pane ever re-lays on a switch — the M-297 flaw answered, the
+ *     rail's ground staying solid.);
  *   · never on sheets or modal panels (they stay solid slabs), never
- *     on the orb, the dock or the top bar — floating chrome over live
- *     page content keeps the CSS material, because a scene can only
- *     refract its own backdrop, not the page scrolling under it.
+ *     on the orb — a scene can only refract its own backdrop, not
+ *     the page scrolling under it, so chrome that must float over
+ *     live content either carries its own miniature scene (the
+ *     sidebar's indicator — a pill-sized aurora scene of its own;
+ *     Today's quick-nav carried one too until the M-309 final trim
+ *     removed it, owner tap 2026-12-05 ~00:05 IST) or wears no
+ *     glass at all (the mobile tab bar, plain since round 4 — no
+ *     CSS imitation of glass).
+ *     (The Overview toolbar's bell, gift and profile discs are not
+ *     an exception: they sit INSIDE the hero scene and are its
+ *     panes, as M-291 built them.)
  *
  * Loading: the ~48 KB library is imported lazily, once, the first
  * time a scene mounts, and only where the browser carries what the
@@ -70,15 +86,15 @@ function loadLiquidGlass(): void {
   /* Capability, not environment, is the gate: the element needs
      ResizeObserver and matchMedia to run, and where they are absent
      — jsdom in the test suites, very old browsers — the scene simply
-     stays in its CSS dress, which is the designed fallback anyway.
-     (The guards pin the scene's structure and attributes, never the
-     shader.) */
+     never upgrades and its panes keep their own plain layout, which
+     is the designed un-upgraded state anyway. (The guards pin the
+     scene's structure and attributes, never the shader.) */
   if (typeof ResizeObserver === "undefined") return;
   if (typeof window.matchMedia !== "function") return;
   loadPromise ??= import("@/lib/glass/vendor/liquid-glass.js").catch(() => {
-    /* A failed chunk load leaves the CSS fallback in place — the
-       scene still reads as Bloom glass — and the next scene mount
-       may retry. */
+    /* A failed chunk load leaves the scene un-upgraded — its panes
+       keep their own plain layout — and the next scene mount may
+       retry. */
     loadPromise = null;
   });
   void loadPromise;

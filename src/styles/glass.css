@@ -225,9 +225,10 @@
 
 /* An interactive selection, in the preview's exact recipe (M-170):
    white frost over the blur, a .5 top rim, and the spring press —
-   illuminates and lifts on hover, compresses and brightens pressed.
-   Chosen is the preview's black moment: solid ink, gold-soft words, a
-   gold-soft border — black is reserved for the selected answer. */
+   compresses and brightens pressed (the hover lift it once had is
+   removed by M-309's no-hover law). Chosen is the preview's black
+   moment: solid ink, gold-soft words, a gold-soft border — black is
+   reserved for the selected answer. */
 .glass-pill {
   background-color: rgba(255, 255, 255, 0.05);
   background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06));
@@ -244,10 +245,13 @@
     background-color 0.25s ease,
     box-shadow 0.25s ease;
 }
-.glass-pill:hover {
-  filter: brightness(1.14);
-  transform: translateY(-1px) scale(1.015);
-}
+/* M-309 (owner's one-glass law, 2026-12-04): no hover effects on
+   glass — the .glass-pill / .glass-cap / .glass-cta hover lift and
+   brightening are removed. The press (below) stays: it is feedback,
+   not hover. The only hover-glass surface in the product is the
+   sidebar's links. (Today's quick-nav buttons shared the honour
+   until the M-309 final trim — owner tap 2026-12-05 ~00:05 IST —
+   removed the quick-nav completely.) */
 .glass-pill:active {
   transform: scale(0.965);
   filter: brightness(1.22);
@@ -287,10 +291,6 @@
     filter 0.25s ease,
     background-color 0.25s ease,
     box-shadow 0.25s ease;
-}
-.glass-cap:hover {
-  filter: brightness(1.14);
-  transform: translateY(-1px) scale(1.015);
 }
 .glass-cap:active {
   transform: scale(0.965);
@@ -338,10 +338,6 @@
     background-color 0.25s ease,
     box-shadow 0.25s ease,
     opacity var(--motion-standard) var(--ease-out-expo);
-}
-.glass-cta:hover:not(:disabled) {
-  filter: brightness(1.14);
-  transform: translateY(-1px) scale(1.015);
 }
 .glass-cta:active:not(:disabled) {
   transform: scale(0.965);
