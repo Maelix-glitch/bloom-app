@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { HeartPulse, X } from "lucide-react";
 import { Card, SectionHead } from "./primitives";
 import {
@@ -16,7 +16,7 @@ import type { DayLog } from "@/lib/cycle/dayLogs";
  * been dismissed; each notice is shown once per pattern, ever, on this
  * device. Always paired with the history/export offer. Free, always.
  */
-export function PatternGuidanceCard({
+function PatternGuidanceCardImpl({
   logs,
   days,
   analysis,
@@ -78,3 +78,5 @@ export function PatternGuidanceCard({
     </Card>
   );
 }
+
+export const PatternGuidanceCard = memo(PatternGuidanceCardImpl);

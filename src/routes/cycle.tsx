@@ -34,7 +34,7 @@ function CyclePage() {
   return (
     <div className="app-shell min-h-screen bg-background text-foreground">
       <main className="min-w-0">
-        {optedOut ? <CycleNotYours /> : <div><div><CycleIntelligence theme={theme} /></div><div className="h-1" /><div className="h-1" /></div>}
+        {optedOut ? <CycleNotYours /> : <CycleIntelligence theme={theme} />}
       </main>
     </div>
   );

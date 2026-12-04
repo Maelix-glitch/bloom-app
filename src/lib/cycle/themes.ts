@@ -2,6 +2,12 @@
  * The five design directions for Cycle Intelligence. Themes are pure CSS
  * custom properties (see src/styles/cycle.css) — this file only carries the
  * metadata the style gallery needs to show and compare them.
+ *
+ * M-312: every direction now derives its ground/surface/line/text tokens
+ * from the equipped app theme (the nocturne mapping in cycle.css); a
+ * direction flavours only the phase hues, accent, geometry and shadow.
+ * The Ground/Surface/Ink swatches below predate that change — they name the
+ * hues a direction is associated with, not literal page colours.
  */
 
 export interface CycleTheme {

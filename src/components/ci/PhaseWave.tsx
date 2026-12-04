@@ -11,7 +11,7 @@
  * screen readers.
  */
 
-import { useMemo, useRef } from "react";
+import { memo, useMemo, useRef } from "react";
 
 import { PHASE_LABEL, type CycleAnalysis } from "@/lib/cycle/predict";
 import { useMeasuredWidth } from "./useMeasuredWidth";
@@ -85,7 +85,7 @@ function yAt(samples: Pt[], x: number): number {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
-export function PhaseWave({
+function PhaseWaveImpl({
   analysis,
   compact = false,
 }: {
@@ -450,3 +450,5 @@ export function PhaseWave({
     </figure>
   );
 }
+
+export const PhaseWave = memo(PhaseWaveImpl);

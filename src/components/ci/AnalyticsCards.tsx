@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * AnalyticsCards — the numbers behind the prediction, the flow mix, the four
  * phases laid out with real dates, and the next three cycles projected.
@@ -18,7 +19,7 @@ const pct = (n: number, total: number) => (total > 0 ? Math.round((n / total) * 
 
 /* --------------------------------- stats --------------------------------- */
 
-export function StatsStrip({ analysis }: { analysis: CycleAnalysis }) {
+function StatsStripImpl({ analysis }: { analysis: CycleAnalysis }) {
   const { stats } = analysis;
   const items: { label: string; value: string; sub: string }[] = [
     {
@@ -91,7 +92,7 @@ const FLOW_BAR: Record<string, string> = {
   unspecified: "var(--ci-line-strong)",
 };
 
-export function FlowBreakdown({ analysis }: { analysis: CycleAnalysis }) {
+function FlowBreakdownImpl({ analysis }: { analysis: CycleAnalysis }) {
   const { flowCounts, mostCommonFlow } = analysis.stats;
   const total = analysis.entryCount;
   const unspecified = flowCounts.unspecified;
@@ -154,7 +155,7 @@ export function FlowBreakdown({ analysis }: { analysis: CycleAnalysis }) {
 
 /* ------------------------------ phase cards ------------------------------- */
 
-export function PhaseCards({
+function PhaseCardsImpl({
   analysis,
   compact = false,
 }: {
@@ -249,7 +250,7 @@ export function PhaseCards({
 
 /* ------------------------------- forecast -------------------------------- */
 
-export function ForecastStrip({
+function ForecastStripImpl({
   analysis,
   compact = false,
 }: {
@@ -320,3 +321,11 @@ export function ForecastStrip({
     </div>
   );
 }
+
+export const StatsStrip = memo(StatsStripImpl);
+
+export const FlowBreakdown = memo(FlowBreakdownImpl);
+
+export const PhaseCards = memo(PhaseCardsImpl);
+
+export const ForecastStrip = memo(ForecastStripImpl);

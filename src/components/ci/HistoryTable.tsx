@@ -4,7 +4,7 @@
  * Delete and clear are both two-step (no modal, no accidental wipe).
  */
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Download, Eye, EyeOff, Pencil, Trash2, TriangleAlert, Upload } from "lucide-react";
 
 import { Button, Card, SectionHead } from "./primitives";
@@ -15,7 +15,7 @@ import {
   type PeriodLog,
 } from "@/lib/cycle/predict";
 
-export function HistoryTable({
+function HistoryTableImpl({
   analysis,
   logs,
   disabled = false,
@@ -388,3 +388,5 @@ export function HistoryTable({
     </Card>
   );
 }
+
+export const HistoryTable = memo(HistoryTableImpl);

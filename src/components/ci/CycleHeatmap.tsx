@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * CycleHeatmap — the last twelve weeks as a grid, one cell per day, coloured
  * by the phase that day fell in. Days with more logged detail read brighter.
@@ -38,7 +39,7 @@ function weekStart(key: string): string {
   ).padStart(2, "0")}`;
 }
 
-export function CycleHeatmap({
+function CycleHeatmapImpl({
   days,
   analysis,
   compact = false,
@@ -186,3 +187,5 @@ function describe(
   const head = `${formatDate(cell.date)} · day ${place?.cycleDay ?? "?"} · ${cell.phase ?? "?"}`;
   return parts.length > 0 ? `${head} - ${parts.join(" · ")}` : `${head}, logged`;
 }
+
+export const CycleHeatmap = memo(CycleHeatmapImpl);

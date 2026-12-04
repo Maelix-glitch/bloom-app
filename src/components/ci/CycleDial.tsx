@@ -10,7 +10,7 @@
  * from days actually logged. Nothing here is decoration.
  */
 
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 
 import { placeDate, type DayLog } from "@/lib/cycle/dayLogs";
 import { PHASE_LABEL, type CycleAnalysis } from "@/lib/cycle/predict";
@@ -50,7 +50,7 @@ const PHASE_VAR: Record<string, string> = {
   late: "var(--ci-menstrual)",
 };
 
-export function CycleDial({ analysis, days }: { analysis: CycleAnalysis; days?: DayLog[] }) {
+function CycleDialImpl({ analysis, days }: { analysis: CycleAnalysis; days?: DayLog[] }) {
   const length = Math.max(1, Math.round(analysis.averageLength));
 
   const logged = useMemo(() => {
@@ -281,4 +281,5 @@ export function CycleDial({ analysis, days }: { analysis: CycleAnalysis; days?: 
   );
 }
 
+export const CycleDial = memo(CycleDialImpl);
 export default CycleDial;
