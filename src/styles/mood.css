@@ -267,6 +267,11 @@
   margin-top: var(--space-3);
 }
 .bmood-chip {
+  /* M-313: the chip family M-295's 44px floor didn't reach — these
+     toggle chips drew ~28px tall. One height per chip role. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);

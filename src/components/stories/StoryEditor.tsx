@@ -1075,7 +1075,7 @@ export function StoryEditor({
                       : "border-white/12 bg-white/5",
                   )}
                 >
-                  <span className="flex items-center gap-2 text-[13px] font-semibold text-white">
+                  <span className="flex items-center gap-2 text-[length:var(--text-support)] font-semibold text-white">
                     {visibility === o.key ? <Check className="size-3.5 text-[#eed9a4]" /> : null}
                     {o.label}
                   </span>
@@ -1125,7 +1125,7 @@ export function StoryEditor({
             type="button"
             onClick={() => void publish()}
             disabled={publishing}
-            className="se-chip-btn w-full justify-center !py-3 text-[14px] disabled:opacity-50"
+            className="se-chip-btn w-full justify-center !py-3 text-[length:var(--text-callout)] disabled:opacity-50"
             data-primary="true"
           >
             {publishing
@@ -1138,7 +1138,7 @@ export function StoryEditor({
             type="button"
             onClick={saveImage}
             disabled={exporting}
-            className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/15 text-[13px] font-semibold text-white/80 transition-colors hover:bg-white/5 disabled:opacity-50"
+            className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/15 text-[length:var(--text-support)] font-semibold text-white/80 transition-colors hover:bg-white/5 disabled:opacity-50"
           >
             <Download className="size-4" aria-hidden />
             {exporting ? "Rendering…" : "Save as image (1080×1920)"}
@@ -1157,7 +1157,7 @@ export function StoryEditor({
       >
         <div className="w-full max-w-[340px] rounded-3xl border border-white/10 bg-[#1a1b21] p-6 text-center">
           <p className="display text-[length:var(--text-section)] text-white">Leave the editor?</p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
+          <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed text-white/60">
             Your draft is saved on this device, except video, which can't be kept yet.
           </p>
           <div className="mt-5 flex flex-col gap-2">
@@ -1336,7 +1336,7 @@ export function StoryEditor({
                 <button
                   type="button"
                   onClick={() => openText(selected)}
-                  className="rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white/85 transition-colors hover:bg-white/10"
+                  className="rounded-full px-3.5 py-1.5 text-[length:var(--text-caption)] font-semibold text-white/85 transition-colors hover:bg-white/10"
                 >
                   Edit
                 </button>
@@ -1351,7 +1351,7 @@ export function StoryEditor({
                   );
                   setHistoryTick((t) => t + 1);
                 }}
-                className="rounded-full px-3.5 py-1.5 text-[12px] font-semibold text-white/85 transition-colors hover:bg-white/10"
+                className="rounded-full px-3.5 py-1.5 text-[length:var(--text-caption)] font-semibold text-white/85 transition-colors hover:bg-white/10"
               >
                 Front
               </button>
@@ -1408,7 +1408,7 @@ export function StoryEditor({
             onClick={() => setDrawEraser((v) => !v)}
             aria-pressed={drawEraser}
             className={cn(
-              "se-chip-btn ml-1 shrink-0 !h-9 text-[12px]",
+              "se-chip-btn ml-1 shrink-0 !h-9 text-[length:var(--text-caption)]",
               drawEraser && "!bg-white/20",
             )}
           >
@@ -1417,7 +1417,7 @@ export function StoryEditor({
           <button
             type="button"
             onClick={() => setDrawing(false)}
-            className="se-chip-btn shrink-0 !h-9 text-[12px]"
+            className="se-chip-btn shrink-0 !h-9 text-[length:var(--text-caption)]"
             data-primary="true"
           >
             <Check className="size-3.5" aria-hidden /> Done
@@ -1825,7 +1825,7 @@ function CaptionSheet({
               onChange={(e) => setA(e.target.value.slice(0, 300))}
               placeholder="Describe the image for screen readers…"
               maxLength={300}
-              className="w-full rounded-xl border border-border bg-surface/60 px-3.5 py-2.5 text-[13px] outline-none transition-colors placeholder:text-faint/60 focus:border-border-strong"
+              className="w-full rounded-xl border border-border bg-surface/60 px-3.5 py-2.5 text-[length:var(--text-support)] outline-none transition-colors placeholder:text-faint/60 focus:border-border-strong"
             />
           </label>
         ) : null}

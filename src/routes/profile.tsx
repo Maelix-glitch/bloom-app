@@ -1136,7 +1136,7 @@ function ProfilePage() {
       />
 
       <Dialog open={previewOpen} onOpenChange={(o) => !o && setPreviewOpen(false)}>
-        <DialogContent className="top-1/2 left-1/2 max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-[680px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border-border bg-background">
+        <DialogContent className="top-1/2 left-1/2 max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-[680px] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border-border bg-surface">
           <DialogTitle className="sr-only">Profile preview</DialogTitle>
           {previewModel ? (
             <PublicProfileView

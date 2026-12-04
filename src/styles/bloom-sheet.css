@@ -48,8 +48,10 @@
   top: 50%;
   width: calc(100% - 2rem);
   max-width: 600px;
-  max-height: min(92vh, 820px);
-  max-height: min(92dvh, 820px);
+  /* M-313: the card variant held out at 92dvh while every other sheet
+     family caps at 88dvh (the M-294 re-contract) — one cap per family. */
+  max-height: min(88vh, 820px);
+  max-height: min(88dvh, 820px);
   /*
    * No-JS fallback only: Motion writes the offset itself (see the panel's
    * `style` in bloom-sheet.tsx) because it owns the `transform` property at
@@ -1158,8 +1160,9 @@ textarea.bedit-field-input {
   gap: var(--space-3);
   padding: var(--space-3) var(--space-6) var(--space-4);
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
-  background: color-mix(in oklab, var(--surface) 70%, transparent);
-  backdrop-filter: blur(12px);
+  /* M-313: solid, per the sheet law — at 70% + blur the scrolled sheet
+     content ghosted through this sticky footer (bleed-through class). */
+  background: var(--surface);
 }
 .bedit-footer .bsheet-primary,
 .bedit-footer .bsheet-ghost {

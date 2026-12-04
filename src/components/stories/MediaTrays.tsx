@@ -146,7 +146,7 @@ export function MusicTray({
                   onClick={() => setQuery(mood)}
                   aria-pressed={query === mood}
                   className={cn(
-                    "shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors",
+                    "shrink-0 rounded-full border px-3.5 py-1.5 text-[length:var(--text-caption)] font-medium transition-colors",
                     query === mood
                       ? "border-[color:var(--profile-accent-border,var(--border-strong))] bg-[color:var(--profile-accent-soft,var(--surface-2))] text-foreground"
                       : "border-border text-muted-foreground hover:text-foreground",
@@ -186,12 +186,12 @@ export function MusicTray({
             void onAudioFile(file);
           }}
         />
-        {audioError ? <p className="text-[12px] text-rose">{audioError}</p> : null}
+        {audioError ? <p className="text-[length:var(--text-caption)] text-rose">{audioError}</p> : null}
 
         {!musicProvider.configured ? (
           <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-surface/40 px-4 py-8 text-center">
             <Disc3 className="size-5 text-faint" aria-hidden />
-            <p className="display text-[15px] text-muted-foreground">No song catalog connected.</p>
+            <p className="display text-[length:var(--text-body)] text-muted-foreground">No song catalog connected.</p>
             <p className="max-w-[32ch] text-[length:var(--text-support)] text-faint">
               Bloom only plays music it has the rights to. Your own audio above works beautifully.
             </p>
@@ -203,13 +203,13 @@ export function MusicTray({
             ))}
           </div>
         ) : tracks.length === 0 ? (
-          <p className="py-8 text-center text-[13px] text-faint">
+          <p className="py-8 text-center text-[length:var(--text-support)] text-faint">
             {debounced.trim() ? "No songs match that." : "Nothing trending right now."}
           </p>
         ) : (
           <>
             {musicProvider.attribution ? (
-              <p className="mono text-center text-[11px] uppercase tracking-[0.1em] text-faint">
+              <p className="mono text-center text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-faint">
                 {musicProvider.attribution}
               </p>
             ) : null}
@@ -240,7 +240,7 @@ export function MusicTray({
                         </span>
                       ) : null}
                     </span>
-                    <span className="block truncate text-[12px] text-muted-foreground">
+                    <span className="block truncate text-[length:var(--text-caption)] text-muted-foreground">
                       {track.artist}
                     </span>
                   </span>
@@ -358,7 +358,7 @@ export function CatalogSearchTray({
                 onClick={() => setQuery(chip)}
                 aria-pressed={query === chip}
                 className={cn(
-                  "shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors",
+                  "shrink-0 rounded-full border px-3.5 py-1.5 text-[length:var(--text-caption)] font-medium transition-colors",
                   query === chip
                     ? "border-[color:var(--profile-accent-border,var(--border-strong))] bg-[color:var(--profile-accent-soft,var(--surface-2))] text-foreground"
                     : "border-border text-muted-foreground hover:text-foreground",
@@ -372,9 +372,9 @@ export function CatalogSearchTray({
 
         {!provider.configured ? (
           <div className="py-8 text-center">
-            <p className="text-[13px] leading-relaxed text-faint">{unconfigured}</p>
+            <p className="text-[length:var(--text-support)] leading-relaxed text-faint">{unconfigured}</p>
             {import.meta.env.DEV ? (
-              <p className="mt-2 text-[11px] leading-relaxed text-faint/80">
+              <p className="mt-2 text-[length:var(--text-meta)] leading-relaxed text-faint/80">
                 Add <span className="mono">VITE_SUPABASE_URL</span> and{" "}
                 <span className="mono">VITE_SUPABASE_ANON_KEY</span> to{" "}
                 <span className="mono">.env</span> (copy{" "}
@@ -390,7 +390,7 @@ export function CatalogSearchTray({
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="py-8 text-center text-[13px] text-faint">
+          <p className="py-8 text-center text-[length:var(--text-support)] text-faint">
             {debounced.trim() ? `No ${title.toLowerCase()} match that.` : "Nothing here right now."}
           </p>
         ) : (
@@ -419,7 +419,7 @@ export function CatalogSearchTray({
               ))}
             </div>
             {provider.attribution ? (
-              <p className="mono pt-1 text-center text-[11px] uppercase tracking-[0.1em] text-faint">
+              <p className="mono pt-1 text-center text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-faint">
                 {provider.attribution}
               </p>
             ) : null}

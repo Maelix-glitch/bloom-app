@@ -102,6 +102,31 @@ describe("sheet guard: every sheet family is height-capped", () => {
     ).toBe(true);
   });
 
+  it("BloomSheet's centred card and the add-habit modal hold the family 88dvh cap (M-313)", () => {
+    const card = blocks(read("styles/bloom-sheet.css")).filter((b) =>
+      b.selector.includes(".bsheet--card"),
+    );
+    expect(
+      card.some((b) => b.body.includes("max-height: min(88dvh, 820px)")),
+      ".bsheet--card must cap at min(88dvh, 820px)",
+    ).toBe(true);
+    expect(
+      card.some((b) => b.body.includes("92dvh")),
+      ".bsheet--card must not hold out at 92dvh",
+    ).toBe(false);
+    const habit = blocks(read("styles/add-habit-modal.css")).filter((b) =>
+      b.selector.includes(".bloom-add-habit .modal"),
+    );
+    expect(
+      habit.some((b) => b.body.includes("max-height: 88dvh")),
+      "the add-habit modal must cap at 88dvh",
+    ).toBe(true);
+    expect(
+      habit.some((b) => b.body.includes("90dvh")),
+      "the add-habit modal must not hold out at 90dvh",
+    ).toBe(false);
+  });
+
   it("the Radix dialog and sheet primitives cap their panels", () => {
     /* M-294 re-contract: the dialog primitive carried 92dvh while
        every BloomSheet family caps at 88dvh — the pin now holds the
@@ -183,6 +208,18 @@ describe("sheet guard: every sheet family has a real backdrop", () => {
    * DIM, never a blur scrim — blur lets page text ghost through and
    * stay readable around the panel. Every family's backdrop, and every
    * scoped BloomSheet backdrop override, must carry no backdrop-filter. */
+  it("the BloomSheet edit footer is solid — no bleed-through (M-313)", () => {
+    const foot = blocksFor("styles/bloom-sheet.css", ".bedit-footer");
+    expect(
+      foot.some((b) => b.body.includes("background: var(--surface)")),
+      ".bedit-footer must paint the solid surface",
+    ).toBe(true);
+    expect(
+      foot.some((b) => b.body.includes("backdrop-filter")),
+      ".bedit-footer must not blur the sheet content scrolling under it",
+    ).toBe(false);
+  });
+
   it("no sheet backdrop blurs the page behind it", () => {
     const cases: [string, string][] = [
       ["styles/bloom-sheet.css", ".bsheet-backdrop"],

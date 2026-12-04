@@ -327,7 +327,7 @@ export function TemplateBrowser({
           <ArrowLeft className="size-4" />
         </button>
         <div>
-          <h2 className="display text-[18px] leading-tight">Start somewhere</h2>
+          <h2 className="display text-[length:var(--text-section)] leading-tight">Start somewhere</h2>
           <p className="text-[length:var(--text-caption)] text-muted-foreground">
             {STORY_TEMPLATE_LIBRARY.length} designs, every one a starting point.
           </p>
@@ -476,7 +476,7 @@ export function TemplatePreview({
 
         <div className="stpl-preview-info">
           <p className="stpl-preview-cat">{def.category}</p>
-          <h2 className="display text-[22px] leading-tight">{def.name}</h2>
+          <h2 className="display text-[length:var(--text-title)] leading-tight">{def.name}</h2>
           <p className="stpl-preview-hint">{def.hint}</p>
 
           <ul className="stpl-preview-badges">
