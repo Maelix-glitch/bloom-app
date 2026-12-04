@@ -208,6 +208,12 @@ describe("mergeDayLists", () => {
     expect(newerInTable.newerLocal).toEqual([]);
   });
 
+  it("marks a day the table has never seen as newer-local, so sync sends it up (M-311)", () => {
+    const { days, newerLocal } = mergeDayLists([local], [remoteOnly]);
+    expect(days.map((d) => d.date)).toEqual(["2026-08-29", "2026-08-31"]);
+    expect(newerLocal).toEqual(["2026-08-29"]);
+  });
+
   it("treats a missing timestamp as older than one", () => {
     const { days, newerLocal } = mergeDayLists([{ ...sharedLocal, updatedAt: null }], [sharedRemote]);
     expect(days[0]?.notes).toBe("from the table");
