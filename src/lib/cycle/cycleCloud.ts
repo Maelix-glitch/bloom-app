@@ -23,7 +23,7 @@ export const CYCLE_TABLE = "cycle_entries";
 export const CYCLE_CONFLICT = "profile_id,date";
 
 const COLUMNS =
-  "date, cycle_day, phase, flow, temperature, cervical_mucus, lh_test, pain_level, sexual_activity, contraceptive, energy, sleep_hours, mood, symptoms, notes, logged_at, updated_at";
+  "date, cycle_day, phase, flow, temperature, cervical_mucus, lh_test, clots, pain_level, sexual_activity, contraceptive, energy, sleep_hours, mood, symptoms, symptom_severity, notes, logged_at, updated_at";
 
 /** True when this build actually has a project to talk to. */
 export function hasCloud(): boolean {
@@ -53,6 +53,7 @@ export function rowToDay(row: unknown): DayLog | null {
     date: r["date"],
     flow: r["flow"],
     symptoms: r["symptoms"],
+    symptomSeverity: r["symptom_severity"] ?? r["symptomSeverity"],
     mood: r["mood"],
     energy: r["energy"],
     pain: r["pain_level"] ?? r["pain"],
@@ -60,6 +61,7 @@ export function rowToDay(row: unknown): DayLog | null {
     temperature: r["temperature"],
     mucus: r["cervical_mucus"] ?? r["mucus"],
     lh: r["lh_test"] ?? r["lh"],
+    clots: r["clots"],
     notes: r["notes"],
     updatedAt:
       typeof r["updated_at"] === "string"
@@ -100,11 +102,13 @@ export function dayToRow(
     temperature: day.temperature ?? null,
     cervical_mucus: day.mucus ?? null,
     lh_test: day.lh ?? null,
+    clots: day.clots ?? null,
     pain_level: day.pain ?? null,
     energy: day.energy ?? null,
     sleep_hours: day.sleep ?? null,
     mood: day.mood ?? null,
     symptoms: day.symptoms ?? [],
+    symptom_severity: day.symptomSeverity ?? null,
     notes: day.notes ?? null,
     logged_at: now,
     updated_at: now,
