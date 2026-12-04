@@ -40,6 +40,7 @@ import {
   loadCycleSettings,
 } from "@/lib/cycle/periodStore";
 import { todayKey } from "@/lib/cycle/predict";
+import { coachCycleAllowed } from "@/lib/cycle/coachGate";
 import { getPref } from "@/lib/prefs";
 import { ONBOARDING_PREF, parseOnboarding, tracksCycle } from "@/lib/onboarding/profileKind";
 import { readPersonalVoice } from "@/lib/voice/personal";
@@ -1249,8 +1250,8 @@ export function readCoachRecord(memories: string[] = []): CoachRecord {
     const logs = loadPeriodLogs();
     const settings = loadCycleSettings();
     const mode = effectiveMode(settings, today);
-    const cycleDaysLogged = loadCycleDays().length + logs.length;
-    const usingCycle = mode === "tracking" || mode === "paused";
+    const periodCount = logs.length;
+    const dayCount = loadCycleDays().length;
     /* The profile's "Cycle tracking" switch is the person's own answer about
        whether Bloom includes a cycle at all (kind "no-cycle"). The coach must
        match it exactly, so someone who turned the cycle off never has it
@@ -1272,21 +1273,25 @@ export function readCoachRecord(memories: string[] = []): CoachRecord {
       personalMaxPlausible: settings.personalMaxPlausible,
       expecting: mode === "tracking",
     });
-    cycle =
-      optedOutOfCycle || !usingCycle || cycleDaysLogged === 0
-        ? null
-        : {
-            paused: mode === "paused",
-            daysLogged: cycleDaysLogged,
-            cycleDay: analysis.cycleDay,
-            phaseLabel: analysis.phaseLabel || null,
-            nextStart: analysis.nextStart,
-            daysUntilNext: analysis.daysUntilNext,
-            averageLength: analysis.isGeneric ? null : analysis.averageLength,
-            confidence: analysis.confidence === "none" ? null : String(analysis.confidence),
-            confidenceReason: analysis.confidenceReason || null,
-            nextPeriod: describeNextPeriod(analysis),
-          };
+    cycle = coachCycleAllowed({
+      optedOut: optedOutOfCycle,
+      mode,
+      periods: periodCount,
+      dayLogs: dayCount,
+    })
+      ? {
+          paused: mode === "paused",
+          daysLogged: periodCount + dayCount,
+          cycleDay: analysis.cycleDay,
+          phaseLabel: analysis.phaseLabel || null,
+          nextStart: analysis.nextStart,
+          daysUntilNext: analysis.daysUntilNext,
+          averageLength: analysis.isGeneric ? null : analysis.averageLength,
+          confidence: analysis.confidence === "none" ? null : String(analysis.confidence),
+          confidenceReason: analysis.confidenceReason || null,
+          nextPeriod: describeNextPeriod(analysis),
+        }
+      : null;
   } catch {
     cycle = null;
   }
