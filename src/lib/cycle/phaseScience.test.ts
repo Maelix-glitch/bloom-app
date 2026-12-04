@@ -63,8 +63,9 @@ describe("the population-framing rules — nothing here diagnoses or promises", 
     expect(lines.join(" ")).not.toMatch(/\b(you have|this means you have) (pms|pmdd)\b/i);
   });
 
-  it("the 21–35 day honest range appears in the general model", () => {
-    expect(GENERAL_MODEL_LINES.join(" ")).toMatch(/21 to 35|21–35/);
+  it("the FIGO 24 to 38 day frame, with its source named, appears in the general model (H-3, Q-2)", () => {
+    expect(GENERAL_MODEL_LINES.join(" ")).toMatch(/FIGO/);
+    expect(GENERAL_MODEL_LINES.join(" ")).toMatch(/24 to 38/);
   });
 
   it("every line is a sentence with content", () => {

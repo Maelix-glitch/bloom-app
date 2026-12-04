@@ -51,8 +51,8 @@ function rangeLabel(from: string, to: string): string {
   if (from === to) return shortDay(from);
   const sameMonth = from.slice(0, 7) === to.slice(0, 7);
   return sameMonth
-    ? `${Number(from.slice(8))}–${shortDay(to)}`
-    : `${shortDay(from)} – ${shortDay(to)}`;
+    ? `${Number(from.slice(8))}-${shortDay(to)}`
+    : `${shortDay(from)} - ${shortDay(to)}`;
 }
 
 const CONFIDENCE_LABEL: Record<Confidence, string> = {
@@ -74,8 +74,16 @@ export function estimateLines(a: CycleAnalysis): string[] {
   const lines: string[] = [];
   if (a.nextWindow) {
     lines.push(
-      `Your next start is expected between ${rangeLabel(a.nextWindow.from, a.nextWindow.to)} — a ±${a.nextWindow.spread}-day band around ${longDay(a.nextStart ?? a.nextWindow.from)}.`,
+      `Your next start is estimated between ${rangeLabel(a.nextWindow.from, a.nextWindow.to)}, a ±${a.nextWindow.spread}-day band around ${longDay(a.nextStart ?? a.nextWindow.from)}.`,
     );
+    /* H-15 element (3): the basis, next to the prediction — how many of
+       her own cycles the window rests on, and how far they ranged. The
+       confidence reason below carries element (4), the downgrade. */
+    if (a.cycleLengths.length >= 2) {
+      lines.push(
+        `Based on your last ${a.cycleLengths.length} logged cycles, which ranged ${Math.min(...a.cycleLengths)} to ${Math.max(...a.cycleLengths)} days.`,
+      );
+    }
   }
   lines.push(a.confidenceReason);
   if (a.fertileSuppressed && a.fertileNote) lines.push(a.fertileNote);
@@ -98,7 +106,7 @@ export function cycleBrief(a: CycleAnalysis): { headline: string; lines: string[
   }
   if (a.fertileStart && a.fertileEnd) {
     lines.push(
-      `Fertile window estimated ${rangeLabel(a.fertileStart, a.fertileEnd)} — an estimate from your cycle lengths, not a measurement.`,
+      `Fertile window estimated ${rangeLabel(a.fertileStart, a.fertileEnd)}. An estimate from your cycle lengths, not a measurement. Do not use Bloom to prevent pregnancy. It is not a contraceptive.`,
     );
   }
   return { headline, lines: [...new Set(lines)].slice(0, 4) };
@@ -275,7 +283,7 @@ export function CycleOverviewPanel({
         <p className="mt-3 border-t pt-3 text-[length:var(--text-caption)] leading-relaxed ci-muted ci-hair">
           The grade is a plain-language read of how much evidence stands behind the estimate for
           your record. It is not a probability, not a confidence interval and not an accuracy
-          percentage — the band is what this page reports.
+          percentage. The band is what this page reports.
         </p>
       </Details>
 

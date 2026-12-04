@@ -466,7 +466,7 @@ export function fertileEstimateGate(lengths: readonly number[]): {
     return {
       suppressed: true,
       reason:
-        "Most of your recent cycles sit outside the usual 21-35 day range, where calendar fertile estimates stop being reliable, so Bloom isn't showing one. Your period predictions still come from your own record.",
+        "Most of your recent cycles sit outside the 24 to 38 day range FIGO describes as typical, where calendar fertile estimates stop being reliable, so Bloom isn't showing one. Your period predictions still come from your own record.",
     };
   }
   return { suppressed: false, reason: null };
@@ -544,7 +544,7 @@ export const PHASE_TIPS: Record<Phase, Tip[]> = {
     },
     {
       title: "Most fertile window",
-      body: "This is the stretch of the cycle when pregnancy is most likely, relevant whether you're trying to conceive or trying to avoid it. A calendar estimate is not contraception.",
+      body: "This is the stretch of the cycle when pregnancy is most likely. Estimated from dates only. Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
     },
   ],
   luteal: [
@@ -1031,7 +1031,7 @@ export function analyzeCycle(
       kind: "variability",
       tone: "attention",
       title: "Your cycle lengths move around a fair bit",
-      body: `Across ${cycleLengths.length} cycles your lengths range roughly ±${variability.toFixed(1)} days from the average. Irregular cycles are common and have many ordinary causes, stress, sleep, weight change, coming off hormonal contraception, perimenopause, PCOS or thyroid conditions among them. Worth a conversation with a clinician if the pattern is persistent or a change from your own norm, not because a chart flagged it.`,
+      body: `Across ${cycleLengths.length} cycles your lengths range roughly ±${variability.toFixed(1)} days from the average. Cycles that move around are common, and Bloom can't say why yours do. Worth a conversation with a clinician if the pattern is persistent or a change from your own norm, not because a chart flagged it.`,
     });
   }
 
@@ -1310,12 +1310,18 @@ export function newLogId(): string {
  * the coach) can quote — so none of them promises a date the engine can't
  * vouch for. Returns null when there is nothing to say.
  *
- *   high      → "Next period around 12 Oct · in 9 days"
- *   medium    → "Next period likely 10–14 Oct · around 12 Oct, in 9 days"
- *   low       → "Next period roughly 8–16 Oct · a rough estimate, in about 9 days"
- *   none      → "Next period pencilled in for 12 Oct — a generic 28-day guide, not your pattern yet"
- *   late      → "3 days later than predicted (12 Oct)"
- *   upcoming  → "Your latest entry starts 12 Oct — a date in the future"
+ * Honesty rule H-1: a prediction is always a RANGE and always carries the
+ * word "estimated" — never a bare single date, never a countdown stated as
+ * fact. The engine's window exists at every confidence level, so the
+ * sentence is built from the window, with the midpoint kept only as the
+ * band's centre, never as the prediction itself.
+ *
+ *   high/medium → "Next period estimated between 10 Oct and 14 Oct"
+ *   low         → "Next period roughly estimated between 8 Oct and 16 Oct"
+ *   none        → "Next period estimated between 10 Oct and 14 Oct, from a
+ *                  starting assumption of a 28-day cycle, not your pattern yet"
+ *   late        → "3 days later than predicted (12 Oct)"
+ *   upcoming    → "Your latest entry starts 12 Oct — a date in the future"
  */
 export function describeNextPeriod(a: CycleAnalysis): string | null {
   if (a.upcomingStart) {
@@ -1330,39 +1336,32 @@ export function describeNextPeriod(a: CycleAnalysis): string | null {
     return `${a.overdueDays} ${plural(a.overdueDays, "day", "days")} past your usual ${a.expectedCycleLength}-day cycle, log the first day of a new period to restart the count`;
   }
   const w = a.nextWindow;
-  const span = w ? `${formatDateShort(w.from)}-${formatDateShort(w.to)}` : date;
-  const d = a.daysUntilNext;
-  const soon = d === 0 ? "due today" : d > 0 ? `in ${d} ${plural(d, "day", "days")}` : null;
-  const passed = d < 0 ? `${-d} ${plural(-d, "day", "days")} past the estimate` : null;
+  const span = w ? `between ${formatDateShort(w.from)} and ${formatDateShort(w.to)}` : `around ${date}`;
   switch (a.confidence) {
-    case "high":
-      return `Next period around ${date} · ${soon ?? passed}`;
-    case "medium":
-      return `Next period likely ${span} · around ${date}, ${soon ?? passed}`;
     case "low":
-      return `Next period roughly ${span} · a rough estimate, ${
-        soon ? `in about ${d} ${plural(d, "day", "days")}` : (passed ?? "")
-      }`.trim();
+      return `Next period roughly estimated ${span}`;
     case "none":
+      return `Next period estimated ${span}, from a starting assumption of a ${Math.round(a.averageLength)}-day cycle, not your pattern yet`;
+    case "high":
+    case "medium":
     default:
-      return `Next period pencilled in for ${date}, a generic ${Math.round(a.averageLength)}-day guide, not your pattern yet`;
+      return `Next period estimated ${span}`;
   }
 }
 
-/** The short form for chips and subtitles: "in 9d", "3d late", "~8–16 Oct", "guide only". */
+/** The short form for chips and subtitles: "est. 8-16 Oct", "3d late", "guide only". */
 export function describeNextPeriodShort(a: CycleAnalysis): string | null {
   if (a.upcomingStart) return "starts " + formatDateShort(a.upcomingStart);
   if (!a.nextStart || a.daysUntilNext === null) return null;
   if (a.isLate && a.lateBy > 0) return `${a.lateBy}d late`;
   if (a.overdue) return `${a.overdueDays}d past usual`;
   const d = a.daysUntilNext;
-  if (a.confidence === "none") return "28-day guide only";
-  if (a.confidence === "low") {
-    const w = a.nextWindow;
-    return w ? `~${formatDateShort(w.from)}-${formatDateShort(w.to)}` : `~${d}d`;
+  if (a.confidence === "none") {
+    return `guide only (${Math.round(a.averageLength)}-day)`;
   }
-  if (d === 0) return "due today";
-  return d > 0 ? `next in ${d}d` : `${-d}d past estimate`;
+  const w = a.nextWindow;
+  if (w) return `est. ${formatDateShort(w.from)}-${formatDateShort(w.to)}`;
+  return d >= 0 ? `est. in ~${d}d` : `${-d}d past estimate`;
 }
 
 export function describeCountdown(daysUntilNext: number | null): string {

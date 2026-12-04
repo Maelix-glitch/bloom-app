@@ -112,7 +112,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
       notices.push({
         id: "missed-periods",
         title: "A long gap between periods",
-        body: "One stretch in your record runs to about three periods' worth of time with no period logged. If you weren't pregnant, on contraception that stops periods, or taking a break from tracking, three missed periods in a row are worth discussing with a doctor.",
+        body: "One stretch in your record runs to about three periods' worth of time with no period logged. FIGO, the international federation of gynaecology and obstetrics, treats 90 days with no bleeding as the point where a conversation is due. If you weren't pregnant, on contraception that stops periods, or taking a break from tracking, three missed periods in a row are worth discussing with a doctor.",
       });
     }
   }
@@ -135,7 +135,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
       notices.push({
         id: "heavy-flow",
         title: "Heavier flow, repeating",
-        body: "Several of your recent periods show heavy flow on three or more days, or clots on several days. Bloom can't see how often you change a pad or tampon, but if you're ever soaking through one every hour for more than two hours, or you feel faint or breathless while bleeding heavily, that's same-day care, not a wait-and-see. A repeating heavy pattern is worth discussing with a doctor.",
+        body: "Several of your recent periods show heavy flow on three or more days, or clots on several days. Bloom can't see how often you change a pad or tampon, but if you're ever soaking through one every hour for more than two hours, or you feel faint or breathless while bleeding heavily, that's same-day care, not a wait-and-see. The NHS treats heavy bleeding that gets in the way of daily life as a reason to see a GP, and a repeating heavy pattern is worth discussing with a doctor.",
       });
     }
   }
@@ -148,7 +148,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
       notices.push({
         id: "long-bleeds",
         title: "Longer bleeding, repeating",
-        body: "Your recent periods have each bled for more than 7 days, more than once. Bleeding that regularly runs long is worth discussing with a doctor.",
+        body: "Your recent periods have each bled for more than 7 days, more than once. The NHS advises seeing a GP when periods last longer than 7 days, and FIGO treats bleeding over 8 days as prolonged. Bleeding that regularly runs long is worth discussing with a doctor.",
       });
     }
   }
@@ -177,7 +177,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
       notices.push({
         id: "intermenstrual-spotting",
         title: "Spotting between periods",
-        body: "You've logged spotting between periods in more than one cycle. Occasional spotting is common, but bleeding between periods that keeps happening is worth mentioning to a doctor.",
+        body: "You've logged spotting between periods in more than one cycle. The NHS lists bleeding between periods as a reason to see a GP. Occasional spotting is common, but when it keeps happening it is worth mentioning to a doctor.",
       });
     }
   }
@@ -187,7 +187,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
     notices.push({
       id: "short-cycles",
       title: "Shorter cycles, repeating",
-      body: "Two of your last three cycles were under 21 days. Cycles that keep coming this often are worth discussing with a doctor, especially if the bleeding feels heavier than it used to.",
+      body: "Two of your last three cycles were under 21 days. The NHS treats cycles that keep coming more often than every 21 days as a reason to see a GP, and FIGO describes a typical cycle as 24 to 38 days. Cycles that keep coming this often are worth discussing with a doctor, especially if the bleeding feels heavier than it used to.",
     });
   }
 
@@ -200,7 +200,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
     notices.push({
       id: "long-cycles",
       title: "Longer cycles, repeating",
-      body: "Two of your last three cycles were over 35 days. A pattern like this is worth discussing with a doctor, who can check the common causes.",
+      body: "Two of your last three cycles were over 35 days. The NHS treats cycles that keep running longer than 35 days as a reason to see a GP, and FIGO describes a typical cycle as 24 to 38 days. A pattern like this is worth discussing with a doctor.",
     });
   }
 
@@ -210,16 +210,17 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
     notices.push({
       id: "irregular-swing",
       title: "Your cycle length swings",
-      body: "Your recent cycles vary by more than 9 days from shortest to longest. That much swing is common in the teens and in the years before menopause, and if it continues, it's something a doctor can help make sense of.",
+      body: "Your recent cycles vary by more than 9 days from shortest to longest. FIGO's regularity limits are a swing of up to 7 to 9 days, depending on age, so a wider swing sits outside the range FIGO describes as typical. That much swing is common in the teens and in the years before menopause, and if it continues, it's something a doctor can help make sense of.",
     });
   }
 
-  /* ---- the India PCOS conversation pattern ----------------------------------
+  /* ---- the irregular-cycles-plus-acne conversation pattern ------------------
      Irregular cycles (the swing rule, or repeated lengths outside 21–35)
-     PLUS acne — the one PCOS-relevant sign in Bloom's symptom catalogue —
-     logged across at least three distinct cycles. The copy names only
-     what the log shows and frames a possibility to discuss, never a
-     diagnosis. */
+     PLUS acne logged across at least three distinct cycles. The copy
+     describes only the pattern in the log and points at a clinician
+     conversation. It never names a condition: a cycle record alone can
+     never suggest one (Stream C §5.2 — at most one of the three
+     Rotterdam criteria is even partially visible to an app). */
   {
     const irregular = swing > 9 || last3.filter((d) => d < 21 || d > 35).length >= 2;
     if (irregular && sorted.length >= 3) {
@@ -237,7 +238,7 @@ export function cyclePatterns(input: PatternInput): PatternNotice[] {
         notices.push({
           id: "pcos-conversation",
           title: "A pattern worth a conversation",
-          body: "Your cycles have been irregular, and acne shows up in your log across several cycles. Doctors often look at signs like these together, conditions such as PCOS are common, and only a clinician can assess them. If it continues, it's worth raising at a check-up.",
+          body: "Your cycles have been varying a lot, and acne shows up in your log across several cycles. FIGO describes a typical cycle as 24 to 38 days, with a swing of up to 7 to 9 days depending on age. That's a pattern in your logs, and only a clinician can say what it means. If it continues, it's worth raising at a check-up.",
         });
       }
     }

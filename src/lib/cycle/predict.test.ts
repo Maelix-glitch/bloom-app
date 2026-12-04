@@ -345,18 +345,18 @@ describe("describeNextPeriod, one sentence every surface can quote", () => {
       return { id: `p${i}`, start: s, end: addDays(s, 4), flow: "medium" as const };
     });
 
-  it("gives a single date only at high confidence", () => {
+  it("gives an estimated window even at high confidence (H-1: never a bare date)", () => {
     const a = analyzeCycle(steady(6, 28, 10), TODAY);
     expect(a.confidence).toBe("high");
-    expect(describeNextPeriod(a)).toMatch(/^Next period around .* · in 18 days$/);
-    expect(describeNextPeriodShort(a)).toBe("next in 18d");
+    expect(describeNextPeriod(a)).toMatch(/^Next period estimated between .+ and .+$/);
+    expect(describeNextPeriodShort(a)).toMatch(/^est\. /);
   });
 
   it("gives a window at medium confidence", () => {
     /* four periods → three cycles; too few for "high", steady enough for "medium" */
     const a = analyzeCycle(steady(4, 28, 10), TODAY);
     expect(a.confidence).toBe("medium");
-    expect(describeNextPeriod(a)).toMatch(/^Next period likely .*-.* · around .*, in 18 days$/);
+    expect(describeNextPeriod(a)).toMatch(/^Next period estimated between .+ and .+$/);
   });
 
   it("calls a low-confidence estimate rough and shows the window", () => {
@@ -370,17 +370,17 @@ describe("describeNextPeriod, one sentence every surface can quote", () => {
     ];
     const a = analyzeCycle(logs, TODAY);
     expect(a.confidence).toBe("low");
-    expect(describeNextPeriod(a)).toMatch(
-      /^Next period roughly .*-.* · a rough estimate, in about \d+ days$/,
-    );
-    expect(describeNextPeriodShort(a)).toMatch(/^~.*-.*$/);
+    expect(describeNextPeriod(a)).toMatch(/^Next period roughly estimated between .+ and .+$/);
+    expect(describeNextPeriodShort(a)).toMatch(/^est\. /);
   });
 
   it("never dresses the 28-day fallback up as a prediction", () => {
     const a = analyzeCycle([{ id: "only", start: addDays(TODAY, -10), flow: "medium" }], TODAY);
     expect(a.confidence).toBe("none");
-    expect(describeNextPeriod(a)).toMatch(/generic 28-day guide, not your pattern yet/);
-    expect(describeNextPeriodShort(a)).toBe("28-day guide only");
+    expect(describeNextPeriod(a)).toMatch(
+      /starting assumption of a 28-day cycle, not your pattern yet/,
+    );
+    expect(describeNextPeriodShort(a)).toBe("guide only (28-day)");
   });
 
   it("says how late, once the engine calls it late", () => {

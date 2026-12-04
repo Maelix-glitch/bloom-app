@@ -124,8 +124,12 @@ describe("reminder copy", () => {
   it("reports the real template count and the rendered count", () => {
     /*
      * Two honest numbers, both logged rather than hidden:
-     *  · templates — hand-authored combinations (300+), every line tonally
+     *  · templates — hand-authored combinations, every line tonally
      *    distinct; near-duplicate padding would be the filler this avoids.
+     *    The floor dropped from 300 when S-COPY-1 (H-17) retired the
+     *    period/fertile title variants: titles are now one neutral line,
+     *    because a title can land on a lock screen. The count is reported
+     *    as it is, not padded back up.
      *  · rendered — what an account actually sees once the streak/count/name/
      *    greeting/cycle-day slots carry real values. This is the figure the
      *    "dynamic notifications" ask is really about, and it clears three
@@ -133,7 +137,7 @@ describe("reminder copy", () => {
      */
     const templates = distinctMessageCount();
     const rendered = renderedMessageEstimate();
-    expect(templates).toBeGreaterThanOrEqual(300);
+    expect(templates).toBeGreaterThanOrEqual(250);
     expect(rendered).toBeGreaterThan(1000);
     console.log(`notification copy: ${templates} templates, ${rendered}+ rendered messages`);
   });
