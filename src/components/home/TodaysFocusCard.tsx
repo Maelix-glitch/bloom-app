@@ -11,11 +11,15 @@ import { todaysFocusCopy } from "@/lib/reasons";
  * selector in lib/home/todaysFocus.ts from the person's real
  * state; this card only words and renders it.
  *
- * The card itself is SOLID — a panel on the hero scene's art, not
- * a pane of it (the glass law: panels stay solid; glass lives on
- * the floating/control layer). One card, one title, one line, at
- * most one action. The all-done state carries no button: there is
- * no honest action left, so none is offered.
+ * The card itself is SOLID (the glass law: panels stay solid;
+ * glass lives on the floating/control layer), and since M-302 it
+ * stands BELOW the hero scene in the content column — never over
+ * the hero's art — its edges aligned with the column the sections
+ * below it use. One card, one title, one line, at most one action.
+ * Two states carry no button: all-done (there is no honest action
+ * left, so none is offered) and the night preview (M-302: before
+ * 05:00 the day's first meal is announced as coming up, not
+ * offered for logging).
  *
  * Plan actions navigate to Nutrition, where plan creation and
  * meal logging live with their full context; the mood action
@@ -33,9 +37,11 @@ export function TodaysFocusCard({
       ? todaysFocusCopy.createPlan
       : focus.kind === "next-meal"
         ? todaysFocusCopy.nextMeal(focus.label, focus.name)
-        : focus.kind === "log-mood"
-          ? todaysFocusCopy.logMood
-          : todaysFocusCopy.allDone;
+        : focus.kind === "next-meal-preview"
+          ? todaysFocusCopy.nextMealPreview(focus.label, focus.name)
+          : focus.kind === "log-mood"
+            ? todaysFocusCopy.logMood
+            : todaysFocusCopy.allDone;
 
   return (
     <section
