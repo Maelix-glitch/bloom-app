@@ -118,7 +118,17 @@ export function HomeSidebar() {
      the pane inside never re-lays on a switch (the M-297 scene's
      flaw, answered rather than repeated). The rail itself stays
      solid (his standing correction; the M-309 lens wash over it was
-     removed the same night — it painted the rail whitish). */
+     removed the same night — it painted the rail whitish).
+     M-314 (2026-12-05): the scene additionally FREEZES when idle —
+     see LiquidGlassScene's freezeWhenIdle. The library's aurora
+     loop otherwise draws every frame for as long as the rail is
+     mounted, which is every route, forever (the owner's "the side
+     bar is veryy laggy", minutes after the 186daaf9 deploy). The
+     freeze is the library's own static mode driven from the
+     wrapper; the scene wakes for the slide (its style mutation,
+     plus the wakeSignal below naming the seat it slides to) and
+     re-freezes on its final frame. The glass itself is unchanged:
+     real pane, stock rendering, the same slide. */
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   const [indicatorArmed, setIndicatorArmed] = useState(false);
@@ -201,6 +211,8 @@ export function HomeSidebar() {
             backdrop="aurora"
             colors={BLOOM_AURORA_COLORS}
             dim="0.15"
+            freezeWhenIdle
+            wakeSignal={`${indicator.top}:${indicator.height}`}
             className="app-nav-indicator-scene lg-scene lg-scene--aurora"
             style={{
               transform: `translateY(${indicator.top}px)`,

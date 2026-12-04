@@ -27,7 +27,7 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const SRC = join(process.cwd(), "src");
 const read = (rel: string) => readFileSync(join(SRC, rel), "utf8");
@@ -510,5 +510,117 @@ describe("liquid glass guard: the SVG filter retired on the gates only", () => {
     expect(read("styles/welcome.css")).not.toContain(".wl-mesh");
     expect(read("styles/invite.css")).not.toContain(".ig-mesh");
     expect(read("styles/glass.css")).toContain('url("#lg-refract")');
+  });
+});
+
+describe("liquid glass guard: M-314 — a mounted-forever scene freezes when idle", () => {
+  /* Owner report 2026-12-05 ~00:51 IST, minutes after deploying
+     main 186daaf9: "the side bar is veryy laggy like hella laggy".
+     Measured on the served build before fixing: the library's
+     frame loop never idles for an aurora backdrop — the aurora is
+     time-animated, so the scene is dirtied every frame and each
+     frame costs a scene draw plus a glass composite (~3 GL draw
+     calls per frame per scene over idle windows on a plain route).
+     The sidebar's indicator is an aurora scene mounted on every
+     route: the app paid that forever, everywhere. The fix is
+     wrapper-level ONLY (the owner's M-309 round-4 law: use the
+     library directly, change nothing): the wrapper drives the
+     library's OWN static-mode switch — the `reduce-motion`
+     attribute the bundle reads fresh every frame — parking the
+     scene on its last drawn frame while idle and waking it for
+     the slide, for interaction, for resizes. The vendored bundle
+     is not edited, no --glass-* value appears, and the glass
+     renders stock whenever it renders. The Overview hero was
+     audited and deliberately NOT frozen: a still-image backdrop
+     already draws ~nothing at rest (10 draws over a 30 s idle
+     window — settle noise), and freezing would snap its panes'
+     live springs for no gain. */
+  it("the mechanism the freeze relies on is the library's own, in the stock bundle", () => {
+    const lib = read("lib/glass/vendor/liquid-glass.js");
+    expect(lib).toContain('hasAttribute("reduce-motion")');
+    expect(lib).toContain("animatedScene");
+  });
+
+  it("the wrapper owns the freeze: opt-in prop, the attribute driven from one place", () => {
+    const wrapper = read(WRAPPER);
+    expect(wrapper).toContain("freezeWhenIdle");
+    expect(wrapper).toContain('setAttribute("reduce-motion", "")');
+    expect(wrapper).toContain('removeAttribute("reduce-motion")');
+    expect(wrapper).toContain("FREEZE_AFTER_MS");
+    /* No other Bloom source drives the library's switch. */
+    const drivers = TSX_FILES.filter(
+      (f) =>
+        f !== WRAPPER &&
+        f !== SELF &&
+        (read(f).includes('setAttribute("reduce-motion"') ||
+          read(f).includes('removeAttribute("reduce-motion"')),
+    );
+    expect(drivers).toEqual([]);
+  });
+
+  it("the sidebar's indicator scene — and only it — opts into the freeze", () => {
+    const sidebar = read("components/home/HomeSidebar.tsx");
+    expect(sidebar).toMatch(/freezeWhenIdle[\s\S]{0,300}app-nav-indicator-scene/);
+    expect(sidebar).toContain("wakeSignal");
+    const optIns = TSX_FILES.filter(
+      (f) => f !== SELF && f !== WRAPPER && read(f).includes("freezeWhenIdle"),
+    );
+    expect(optIns).toEqual(["components/home/HomeSidebar.tsx"]);
+  });
+
+  it("behaviour: an opted-in scene freezes after the settle window and wakes on the pointer", async () => {
+    const { render, fireEvent, act, cleanup } = await import("@testing-library/react");
+    const { createElement } = await import("react");
+    const { LiquidGlassScene } = await import("./LiquidGlassScene");
+    vi.useFakeTimers();
+    try {
+      const view = render(
+        createElement(
+          LiquidGlassScene,
+          { backdrop: "aurora", freezeWhenIdle: true, wakeSignal: "a" },
+          createElement("span", { glass: "" }),
+        ),
+      );
+      const el = view.container.querySelector("liquid-glass");
+      expect(el).not.toBeNull();
+      /* Awake on arrival — the first frames render live. */
+      expect(el?.hasAttribute("reduce-motion")).toBe(false);
+      act(() => {
+        vi.advanceTimersByTime(950);
+      });
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
+      /* The pointer wakes it; the window runs again from there. */
+      fireEvent.pointerEnter(el as Element);
+      expect(el?.hasAttribute("reduce-motion")).toBe(false);
+      act(() => {
+        vi.advanceTimersByTime(950);
+      });
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
+      /* A wakeSignal change wakes it too (the sidebar's seat). */
+      view.rerender(
+        createElement(
+          LiquidGlassScene,
+          { backdrop: "aurora", freezeWhenIdle: true, wakeSignal: "b" },
+          createElement("span", { glass: "" }),
+        ),
+      );
+      expect(el?.hasAttribute("reduce-motion")).toBe(false);
+      /* A scene that never opted in never freezes. */
+      const plain = render(
+        createElement(
+          LiquidGlassScene,
+          { backdrop: "aurora" },
+          createElement("span", { glass: "" }),
+        ),
+      );
+      const plainEl = plain.container.querySelector("liquid-glass");
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+      expect(plainEl?.hasAttribute("reduce-motion")).toBe(false);
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+    }
   });
 });

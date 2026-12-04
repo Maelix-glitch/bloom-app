@@ -49,9 +49,39 @@
  * material only). Cleanup is
  * the element's own: removing the scene disconnects its canvas,
  * observers and render loop.
+ *
+ * Idle freeze (M-314, owner report 2026-12-05 ~00:51 IST, minutes
+ * after the 186daaf9 deploy: "the side bar is veryy laggy like hella
+ * laggy"). Diagnosis, measured on the served build before fixing:
+ * the library's frame loop never idles — for an AURORA backdrop it
+ * marks the scene dirty every frame (the aurora is time-animated),
+ * so every frame the element lives costs a full scene draw plus a
+ * glass composite (~3 GL draw calls per frame per scene, counted
+ * over idle windows on a plain route). The sidebar's indicator is
+ * an aurora scene mounted on EVERY route, so the app paid that
+ * forever, everywhere. The library ships its own static mode — the
+ * `reduce-motion` attribute, read fresh on every frame alongside the
+ * real prefers-reduced-motion query: with it set, the aurora's
+ * clock stops, the springs snap instead of integrating, and the
+ * element draws only when something actually dirties it (a resize,
+ * a mutation, a geometry change), holding its last frame between
+ * draws. `freezeWhenIdle` makes the WRAPPER drive that switch —
+ * the vendored bundle is untouched, no --glass-* value is set, the
+ * glass renders stock whenever it renders: the scene wakes (the
+ * attribute comes off) on pointer entry/move, on focus entering it,
+ * on a window resize, on any style/class mutation of the element
+ * (the sidebar's slide IS a style mutation — React rewrites the
+ * scene's transform), and whenever the caller's `wakeSignal` value
+ * changes; FREEZE_AFTER_MS after the last wake it freezes again on
+ * its final frame. The Overview hero was audited the same way and
+ * deliberately NOT frozen: its backdrop is a still image, the
+ * library already draws ~nothing for it at rest (10 draw calls over
+ * a 30 s idle window, settle noise against the indicator's 3 per
+ * frame), and freezing would snap the toolbar panes' live springs
+ * for no gain.
  */
 
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 declare global {
   namespace React {
@@ -109,8 +139,34 @@ export interface LiquidGlassSceneProps {
   dim?: string | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
+  /**
+   * M-314: park the scene in the library's own static mode (its
+   * `reduce-motion` attribute) whenever it has been idle for
+   * FREEZE_AFTER_MS, and wake it on interaction, resize, element
+   * style/class mutation or a `wakeSignal` change. For scenes that
+   * must stay mounted forever but move rarely — the sidebar's
+   * indicator. Scenes whose life is the animation (the gates) and
+   * scenes that already idle at ~zero draws (still-image heroes)
+   * leave it off.
+   */
+  freezeWhenIdle?: boolean | undefined;
+  /**
+   * M-314: any value; when it changes, a `freezeWhenIdle` scene
+   * wakes. For callers whose motion is not a DOM mutation of the
+   * element itself (the sidebar passes its indicator's seat, whose
+   * style mutation already wakes the scene — this is the explicit
+   * twin of that signal).
+   */
+  wakeSignal?: unknown;
   children: ReactNode;
 }
+
+/** How long a `freezeWhenIdle` scene stays awake after its last
+ * wake: the house page motion (--motion-page, 320ms — the sidebar
+ * indicator's slide) plus the library's spring settle, with air.
+ * The frozen scene holds its last drawn frame, so the exact value
+ * is a cost detail, never a visual one. */
+const FREEZE_AFTER_MS = 900;
 
 export function LiquidGlassScene({
   backdrop,
@@ -118,14 +174,74 @@ export function LiquidGlassScene({
   dim,
   className,
   style,
+  freezeWhenIdle,
+  wakeSignal,
   children,
 }: LiquidGlassSceneProps) {
+  const sceneRef = useRef<HTMLElement | null>(null);
+  const wakeRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     loadLiquidGlass();
   }, []);
 
+  /* M-314 idle freeze — wrapper-level only: the sole thing touched
+     is the library's own `reduce-motion` attribute on the element
+     (set = static mode, removed = fully live). React never manages
+     that attribute, so driving it from here cannot fight a render. */
+  useEffect(() => {
+    if (!freezeWhenIdle) return;
+    const el = sceneRef.current;
+    if (!el) return;
+    let timer: number | undefined;
+    const freeze = () => {
+      el.setAttribute("reduce-motion", "");
+    };
+    const wake = () => {
+      el.removeAttribute("reduce-motion");
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(freeze, FREEZE_AFTER_MS);
+    };
+    wakeRef.current = wake;
+    /* Starts awake: the first frames (and any arrival motion, like
+       the indicator's first arm) render live; the first freeze
+       lands one settle window later. Even if a freeze somehow beat
+       the library's upgrade, the static mode still draws the first
+       frame — the backdrop landing dirties the scene, and dirty
+       scenes draw in both modes. */
+    wake();
+    el.addEventListener("pointerenter", wake);
+    el.addEventListener("pointermove", wake);
+    el.addEventListener("focusin", wake);
+    window.addEventListener("resize", wake);
+    /* The element's own style/class changing is motion the scene
+       must answer — for the sidebar indicator it is the slide
+       itself (React rewrites the scene's transform/height). The
+       library's own attribute writes (data-ready, data-renderer)
+       are outside the filter, so this cannot self-wake. */
+    const mo =
+      typeof MutationObserver === "function"
+        ? new MutationObserver(wake)
+        : null;
+    mo?.observe(el, { attributes: true, attributeFilter: ["style", "class"] });
+    return () => {
+      wakeRef.current = null;
+      if (timer !== undefined) window.clearTimeout(timer);
+      el.removeEventListener("pointerenter", wake);
+      el.removeEventListener("pointermove", wake);
+      el.removeEventListener("focusin", wake);
+      window.removeEventListener("resize", wake);
+      mo?.disconnect();
+    };
+  }, [freezeWhenIdle]);
+
+  useEffect(() => {
+    if (wakeSignal !== undefined) wakeRef.current?.();
+  }, [wakeSignal]);
+
   return (
     <liquid-glass
+      ref={sceneRef}
       backdrop={backdrop}
       colors={colors}
       dim={dim}
