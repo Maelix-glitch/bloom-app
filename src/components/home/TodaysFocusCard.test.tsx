@@ -53,6 +53,19 @@ describe("TodaysFocusCard (M-299)", () => {
     expect(action.getAttribute("href")).toBe("/nutrition");
   });
 
+  it("next-meal-preview (M-302): the night names the first meal and offers NO action", () => {
+    render(
+      <TodaysFocusCard
+        focus={{ kind: "next-meal-preview", label: "Breakfast", name: "Vella Kadala Curry" }}
+        onLogMood={() => {}}
+      />,
+    );
+    expect(screen.getByText("Breakfast is next")).toBeTruthy();
+    expect(screen.getByText("Vella Kadala Curry")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("log-mood: the action opens the page's mood composer", () => {
     const onLogMood = vi.fn();
     render(<TodaysFocusCard focus={{ kind: "log-mood" }} onLogMood={onLogMood} />);

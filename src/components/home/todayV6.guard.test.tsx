@@ -116,6 +116,11 @@ describe("today v6 guard: hero (M-116, M-117)", () => {
     expect(index).not.toContain('<VoiceMic presentation="chip" />');
     expect(index).toContain("<TodaysFocusCard");
     expect(index).toContain("todaysFocus({");
+    /* M-302: the card stands BELOW the hero scene, never over its
+       art — its render site sits after the scene's close. */
+    expect(index.indexOf("<TodaysFocusCard")).toBeGreaterThan(
+      index.indexOf("</LiquidGlassScene>"),
+    );
   });
 });
 
