@@ -173,11 +173,14 @@ function TodayPage() {
      plan-log record and today's mood. The selector
      (lib/home/todaysFocus.ts) is pure and deterministic; a refused
      plan offers no plan action, and an outdated plan still counts
-     as the day's plan (Nutrition itself surfaces its staleness). */
+     as the day's plan (Nutrition itself surfaces its staleness).
+     M-302 adds the reader's local hour and whether the next meal
+     is the plan's first, for the selector's night rule. */
   const plan = usePlan();
   const planLog = usePrefValue(PLAN_LOG_KEY, parsePlanLogValue, NO_PLAN_LOG);
   const focusPlan =
     plan.state.kind === "ready" || plan.state.kind === "outdated" ? plan.state.plan : null;
+  const nextFocusMeal = nextUnloggedPlanMeal(focusPlan, nutrition.entries, planLog ?? {});
   const focus = todaysFocus({
     planAvailability:
       plan.state.kind === "can_generate"
@@ -185,8 +188,14 @@ function TodayPage() {
         : plan.state.kind === "refused"
           ? "refused"
           : "exists",
-    nextMeal: nextUnloggedPlanMeal(focusPlan, nutrition.entries, planLog ?? {}),
+    nextMeal: nextFocusMeal
+      ? {
+          ...nextFocusMeal,
+          first: focusPlan !== null && focusPlan.meals[0]?.meal === nextFocusMeal.meal,
+        }
+      : null,
     moodLogged: moodEntry !== null,
+    hour: now.getHours(),
   });
 
   /* When editing a habit, its tick history may know a usual finish time —
@@ -480,15 +489,18 @@ function TodayPage() {
                   chip row (M-117's cluster — mood, metrics, BMI,
                   weekly report, voice) is REPLACED by one Today's
                   focus card: the next meaningful action from the
-                  person's real state, on a solid panel inside the
-                  scene. Nothing the chips reached is lost: mood and
-                  metrics keep their composers (the Mood card and the
-                  bands below open them, and the focus card itself
-                  offers mood when it is the next step), the weekly
-                  report keeps its own route in the nav, and voice
-                  keeps its home in the orb. The BMI chip's target
-                  section left Trackers in M-298. */}
-              <TodaysFocusCard focus={focus} onLogMood={() => setMoodOpen(true)} />
+                  person's real state. Nothing the chips reached is
+                  lost: mood and metrics keep their composers (the
+                  Mood card and the bands below open them, and the
+                  focus card itself offers mood when it is the next
+                  step), the weekly report keeps its own route in the
+                  nav, and voice keeps its home in the orb. The BMI
+                  chip's target section left Trackers in M-298.
+                  M-302 (owner, 2026-12-04): the card no longer stands
+                  here inside the scene — it hung over the hero art's
+                  lower edge and read as covering the image. It now
+                  renders directly below the scene (see after
+                  </LiquidGlassScene>), fully in the content column. */}
               {space.authState === "signed-out" ? (
                 <p className="mt-4 text-[length:var(--text-caption)] text-muted-foreground">
                   You're browsing on this device only.{" "}
@@ -507,6 +519,14 @@ function TodayPage() {
 
           </header>
         </LiquidGlassScene>
+
+        {/* M-302: the Today's focus card stands here, below the hero
+            scene — fully out of the hero's art, in the page's own
+            content column, so its edges align with the hero's edges
+            and with every section below it, on desktop and on phones
+            alike. Same card, same selector, same actions; only the
+            seat moved. */}
+        <TodaysFocusCard focus={focus} onLogMood={() => setMoodOpen(true)} />
 
         <div className="home-hairline" aria-hidden />
 

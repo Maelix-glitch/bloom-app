@@ -1057,6 +1057,13 @@ export const todaysFocusCopy = {
     line: dishName,
     action: `Log ${label.toLowerCase()}`,
   }),
+  /* The night preview (M-302): the same naming — the meal is coming
+     up, with its dish — and deliberately NO action: before 05:00
+     the day's first meal is announced, not offered for logging. */
+  nextMealPreview: (label: string, dishName: string) => ({
+    title: `${label} is next`,
+    line: dishName,
+  }),
   logMood: {
     title: "How does today feel?",
     line: "Your mood is not on today's record yet.",
