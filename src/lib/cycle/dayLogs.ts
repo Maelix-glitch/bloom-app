@@ -123,9 +123,18 @@ export interface DayPlacement {
  * the last logged start are wrapped backwards by the average length — clearly
  * flagged as reconstructed, because only the last start was actually observed.
  */
+/**
+ * The cycle length placement works in: the analysis's average, rounded and
+ * floored at 1. The sync writer sends this same number as the row's
+ * `cycle_length`, so the stored fact and the placement can never disagree.
+ */
+export function cycleLengthOf(analysis: CycleAnalysis): number {
+  return Math.max(1, Math.round(analysis.averageLength));
+}
+
 export function placeDate(analysis: CycleAnalysis, date: string): DayPlacement | null {
   if (!analysis.lastStart || !isValidDateKey(date)) return null;
-  const length = Math.max(1, Math.round(analysis.averageLength));
+  const length = cycleLengthOf(analysis);
   let offset = diffDays(analysis.lastStart, date);
   let reconstructed = false;
   if (offset < 0) {

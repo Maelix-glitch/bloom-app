@@ -92,6 +92,15 @@ describe("dayToRow", () => {
     expect(typeof row["updated_at"]).toBe("string");
   });
 
+  it("carries the cycle length of the placement, and nulls when there is none", () => {
+    const placed = dayToRow(day(), "profile-1", { cycleDay: 12, cycleLength: 28, phase: "follicular" });
+    expect(placed["cycle_length"]).toBe(28);
+    const unplaced = dayToRow(day(), "profile-1", { cycleDay: null, cycleLength: null, phase: null });
+    expect(unplaced["cycle_day"]).toBeNull();
+    expect(unplaced["cycle_length"]).toBeNull();
+    expect(unplaced["phase"]).toBeNull();
+  });
+
   it("survives a round trip through the table", () => {
     const original = day({
       flow: "heavy",
