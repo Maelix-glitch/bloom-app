@@ -68,10 +68,13 @@ describe("liquid glass guard: the library is vendored, licence attached", () => 
 });
 
 describe("liquid glass guard: scenes live only where the audit allowed", () => {
-  it("the scene component is imported by exactly the five surfaces", () => {
+  it("the scene component is imported by exactly the four surfaces", () => {
+    /* M-301 (owner correction 2026-12-04): the sidebar's scene
+       (M-297) is retired — the rail is solid chrome again and its
+       selected tab carries ONE CSS-glass indicator instead (pinned
+       in the M-301 block below), so HomeSidebar leaves this census. */
     expect(importersOf("LiquidGlassScene")).toEqual([
       "components/auth/AccessGate.tsx",
-      "components/home/HomeSidebar.tsx",
       "components/mood/page/MoodPage.tsx",
       "components/welcome/Welcome.tsx",
       "routes/index.tsx",
@@ -81,7 +84,6 @@ describe("liquid glass guard: scenes live only where the audit allowed", () => {
   it("the pane attribute is imported by exactly the pane owners", () => {
     expect(importersOf("glassAttr")).toEqual([
       "components/auth/AccessGate.tsx",
-      "components/home/HomeSidebar.tsx",
       "components/home/LevelCard.tsx",
       "components/home/TopBar.tsx",
       "components/home/VoiceMic.tsx",
@@ -130,12 +132,54 @@ describe("liquid glass guard: pane budgets (the library caps a scene at 16)", ()
     /* The Mood hero is backdrop-only: it imports the scene and marks
        no panes — its check-in faces stay on their solid panel. */
     expect(count("components/mood/page/MoodPage.tsx", "glassAttr")).toBe(0);
-    /* The sidebar scene (M-297, the owner's order of 2026-12-03):
-       two pane sites — the destinations map and the Profile link —
-       rendering at most 8 panes (seven destinations + Profile),
-       inside the cap. */
-    expect(count("components/home/HomeSidebar.tsx", "glassAttr")).toBe(3); // import + 2 sites
-    expect(8).toBeLessThanOrEqual(16);
+    /* The sidebar marks no panes at all since M-301: its glass is
+       the CSS indicator, which is not a scene pane. */
+    expect(count("components/home/HomeSidebar.tsx", "glassAttr")).toBe(0);
+  });
+});
+
+describe("liquid glass guard: the sidebar's glass is one sliding CSS indicator (M-301)", () => {
+  const sidebar = read("components/home/HomeSidebar.tsx");
+  const styles = read("styles.css");
+  const bridge = read("styles/liquid-glass.css");
+
+  it("the rail renders exactly one indicator, and no scene dressing remains", () => {
+    expect(count("components/home/HomeSidebar.tsx", 'data-testid="app-nav-indicator"')).toBe(1);
+    expect(sidebar).not.toContain("sb-pane");
+    expect(sidebar).not.toContain("sb-scene");
+    expect(bridge).not.toContain("sb-scene");
+    expect(bridge).not.toContain("sb-pane");
+  });
+
+  it("the indicator is measured from the one link carrying aria-current", () => {
+    /* One element, positioned from the selected link alone — it can
+       only ever sit under the active destination. */
+    expect(sidebar).toContain("querySelector<HTMLElement>('[aria-current=\"page\"]')");
+    expect(sidebar).toContain("translateY(");
+  });
+
+  it("the indicator wears the CSS recipe and transfers on the house page motion", () => {
+    const block = styles.slice(styles.indexOf(".app-nav-indicator {"));
+    const rule = block.slice(0, block.indexOf("}"));
+    expect(rule).toContain("background-color: var(--lg-fallback)");
+    expect(rule).toContain("background-color: var(--lg-tint)");
+    expect(rule).toContain("backdrop-filter: var(--lg-blur)");
+    expect(rule).toContain("box-shadow: var(--lg-rim-soft)");
+    expect(rule).toContain("transform var(--motion-page) var(--ease-out-expo)");
+    /* It starts disarmed (no transition on first mount) and jumps
+       instantly under reduced motion. */
+    expect(styles).toContain('.app-nav-indicator[data-armed="false"]');
+    const fromIndicator = styles.slice(styles.indexOf(".app-nav-indicator {"));
+    const rmIndex = fromIndicator.indexOf("@media (prefers-reduced-motion: reduce)");
+    expect(rmIndex).toBeGreaterThan(-1);
+    const rmBlock = fromIndicator.slice(rmIndex, rmIndex + 200);
+    expect(rmBlock).toContain(".app-nav-indicator");
+    expect(rmBlock).toContain("transition: none");
+  });
+
+  it("the rail's own ground stays solid", () => {
+    const rail = styles.slice(styles.lastIndexOf(".app-sidebar {"));
+    expect(rail.slice(0, rail.indexOf("}"))).toContain("background: var(--sidebar)");
   });
 });
 

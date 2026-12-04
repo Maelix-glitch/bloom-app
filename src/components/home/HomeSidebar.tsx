@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Settings, UserRound } from "lucide-react";
 
@@ -16,7 +17,6 @@ import { MemberBadges } from "@/components/profile/MemberBadges";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
 import { VerifiedBadge } from "@/components/profile/VerifiedBadge";
 import { BloomLogo } from "@/components/BloomLogo";
-import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
 import { NotificationBell } from "@/components/notifications/NotificationCenter";
 import { PointsChip } from "@/components/system/PointsChip";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -53,9 +53,10 @@ export const HOME_NAV: {
  * that retint the shared tokens (Rewards).
  *
  * Composition (Reskin slice 2, after the owner's prototype; shell form
- * since brief v4): the brand at the top; the destinations as pills — the
- * active one on a filled --surface-2 with a 3px gold bar INSIDE the
- * pill's left edge and a gold glyph; the points card (RailPointsCard:
+ * since brief v4): the brand at the top; the destinations as plain
+ * links on the rail's solid ground — the active one marked by the
+ * glass indicator that slides under it (M-301), a 3px gold bar INSIDE
+ * the pill's left edge and a gold glyph; the points card (RailPointsCard:
  * balance, percent of the way to the next rank, gold-gradient track —
  * the pre-v4 form, restored by owner directive 2026-11-19); Profile
  * below it; and at the foot, in a fixed-height botanical
@@ -85,27 +86,74 @@ export function HomeSidebar() {
   const themeArt = useThemeArt();
   const { pathname } = useLocation();
   const profileActive = pathname === "/profile" || pathname.startsWith("/@");
+
+  /* M-301 (owner correction 2026-12-04, on seeing M-297 live: "make
+     the navigation back to normal — the liquid glass only takes
+     place when we are selecting or a selected tab, not presented if
+     not selected; and when we switch, the liquid glass transfers
+     from today to trackers, not flickers, but smooth animation of
+     transferring"): the M-297 scene is GONE — the rail is its normal
+     solid self and the links wear no material at rest. In the
+     scene's place, ONE glass indicator (Bloom's CSS glass, the
+     control-layer material, in src/styles.css) sits under the
+     ACTIVE destination alone and slides to the newly selected one
+     when the route changes. It is a single element that is never
+     unmounted while a destination is active, so a switch is a
+     transform transition from wherever it currently rests — no
+     flicker, no blink — and rapid switches retarget mid-flight.
+     Measurement runs in a layout effect after every render (the
+     set bails when nothing moved): the first mount and any arrival
+     from a destination-less route (Settings) land with the
+     transition disarmed, so the indicator starts AT the active link
+     and only ever animates a real switch. A route with no active
+     destination shows no indicator at all. */
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
+  const [indicatorArmed, setIndicatorArmed] = useState(false);
+  const indicatorShown = useRef(false);
+
+  useLayoutEffect(() => {
+    let raf = 0;
+    const box = scrollRef.current;
+    const active = box?.querySelector<HTMLElement>('[aria-current="page"]') ?? null;
+    if (!box || !active) {
+      indicatorShown.current = false;
+      setIndicator((prev) => (prev === null ? prev : null));
+      setIndicatorArmed(false);
+    } else {
+      const top = active.offsetTop;
+      const height = active.offsetHeight;
+      setIndicator((prev) =>
+        prev && prev.top === top && prev.height === height ? prev : { top, height },
+      );
+      if (!indicatorShown.current) {
+        indicatorShown.current = true;
+        setIndicatorArmed(false);
+        raf = requestAnimationFrame(() => setIndicatorArmed(true));
+      } else {
+        setIndicatorArmed(true);
+      }
+    }
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+    };
+  });
+
   return (
     <aside className="app-nav app-sidebar z-[2] hidden w-[220px] shrink-0 flex-col overflow-clip border-r border-border lg:fixed lg:inset-y-0 lg:left-0 lg:flex">
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
-        {/* M-297 (owner order 2026-12-03: "I love the liquid glass —
-            implement it on the sidebar"): the rail's scroll region is
-            a Liquid Glass scene whose backdrop is the rail's own art
-            (the equipped theme's sidebar art, the fern photograph as
-            fallback — the same image the footer wears). The
-            destinations and the Profile link are its panes (at most
-            8: seven destinations + Profile, inside the library's 16
-            cap); the brand, the points card and the footer keep
-            their own dress. The rail's own background stays solid
-            (--sidebar, M-223) beneath the scene, and without WebGL
-            the bridge CSS (styles/liquid-glass.css) holds the panes
-            at the rail's existing tint dress — the fallback is the
-            material the rail already had. */}
-        <LiquidGlassScene
-          backdrop={themeArt?.sidebar ?? botanical}
-          dim="0.75"
-          className="sb-scene lg-scene"
-        >
+      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
+        {indicator ? (
+          <span
+            aria-hidden="true"
+            data-testid="app-nav-indicator"
+            data-armed={indicatorArmed ? "true" : "false"}
+            className="app-nav-indicator rounded-xl"
+            style={{
+              transform: `translateY(${indicator.top}px)`,
+              height: `${indicator.height}px`,
+            }}
+          />
+        ) : null}
         <Link
           to="/"
           className="mx-[var(--space-4)] flex h-[64px] items-center gap-[var(--space-3)] px-[var(--space-3)] text-foreground"
@@ -124,9 +172,8 @@ export function HomeSidebar() {
               <Link
                 key={item.label}
                 to={item.to}
-                {...glassAttr}
                 aria-current={active ? "page" : undefined}
-                className={`app-nav-link sb-pane relative flex w-full items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
+                className={`app-nav-link relative flex w-full items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
                   active ? "app-nav-link-active" : ""
                 }`}
               >
@@ -156,9 +203,8 @@ export function HomeSidebar() {
         </div>
         <Link
           to="/profile"
-          {...glassAttr}
           aria-current={profileActive ? "page" : undefined}
-          className={`app-nav-link sb-pane relative mx-[var(--space-4)] mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
+          className={`app-nav-link relative mx-[var(--space-4)] mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
             profileActive ? "app-nav-link-active" : ""
           }`}
         >
@@ -171,7 +217,6 @@ export function HomeSidebar() {
           </span>
           Profile
         </Link>
-        </LiquidGlassScene>
       </div>
 
       {/* Botanical footer: Bloom's own fern photograph, local to the foot

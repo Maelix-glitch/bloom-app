@@ -14,10 +14,12 @@
  *
  * The owner's glass law binds this component's use:
  *   · scenes ONLY where the audit ruled yes — the invitation gate, the
- *     Welcome flow, the Overview hero, the Mood hero — plus, by the
- *     owner's direct order of 2026-12-03 (M-297), the desktop sidebar:
- *     the rail's scroll region is a scene over the rail's own art, the
- *     one piece of chrome that carries its own backdrop with it;
+ *     Welcome flow, the Overview hero, the Mood hero. (The desktop
+ *     sidebar carried a scene under M-297 for one day; the owner's
+ *     correction of 2026-12-04, M-301, retired it — the rail is
+ *     solid chrome whose selected tab wears ONE CSS-glass indicator
+ *     that slides between destinations, because a moving pane would
+ *     re-layout a scene on every switch.);
  *   · never on sheets or modal panels (they stay solid slabs), never
  *     on the orb, the dock or the top bar — floating chrome over live
  *     page content keeps the CSS material, because a scene can only
