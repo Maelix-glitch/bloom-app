@@ -2,22 +2,41 @@
    vendored <liquid-glass> library (src/lib/glass/vendor/, MIT,
    Copyright (c) 2026 zerowing).
  *
- * The library owns the refraction: in WebGL mode it draws the scene's
- * backdrop through every [glass] pane and the panes' own CSS material
- * must stand down, or the two would stack. Where WebGL is missing —
- * or before the lazy chunk lands — the library falls back to a
- * generic frost; the rules below re-assert Bloom's own Night Glass
- * recipe (glass.css) over it at higher specificity, so the fallback
- * is the material Bloom already had, never the library's demo frost.
+ * The library owns the glass — ALL of it (M-309 round 4, owner
+ * ruling 2026-12-04 ~23:40 IST: "the glass is missing — use it
+ * directly from zerowing.in/glass — don't change anything"). In
+ * WebGL mode the library's shader draws the scene's backdrop
+ * through every [glass] pane, and the panes' own CSS material
+ * stands down below so the two never stack. Where WebGL is
+ * missing, the library's OWN frosted CSS fallback dresses every
+ * pane — this bridge no longer re-dresses a single pane over it,
+ * and no rule anywhere in Bloom sets a --glass-* variable on a
+ * pane: tint, frost, depth and the rest render at the library's
+ * shipped defaults, exactly as a visitor to the library's site
+ * sees them. (Rounds 2–3 of M-309 tuned the panes — cream, then
+ * neutral — and the owner rejected the result: the tuning WAS the
+ * difference.) What this file still owns is Bloom's side of the
+ * seat, never the glass: the scenes' layout and host geometry,
+ * the aurora fallback pools (the scene's backdrop content in CSS
+ * mode, as Bloom's `colors` are in WebGL mode), and the WebGL
+ * stand-down that keeps the panes' own class material from
+ * painting under the shader — the library site's own instruction
+ * is that a glass element's own background stays transparent.
  *
  * Scenes exist ONLY where the owner's glass law allows them: the
  * invitation gate, the Welcome flow, the Overview hero and the Mood
  * hero. Sheets and modal panels stay solid (the census in
- * glass.guard.test.tsx keeps them so); the orb, dock and top bar are
- * not scenes and keep the CSS material. The desktop sidebar carried
+ * glass.guard.test.tsx keeps them so); the orb and dock are not
+ * scenes and keep the CSS material. The desktop sidebar carried
  * a scene for one day (M-297) until the owner's correction of
- * 2026-12-04 (M-301): the rail is solid chrome, and its selected tab
- * wears the CSS material as a single sliding indicator — no scene.
+ * 2026-12-04 (M-301) made the rail solid chrome with a CSS sliding
+ * indicator — and his ruling later that day (~22:26 IST) restored
+ * the rail's glass as a REAL pane: one pill-sized aurora scene
+ * carrying the selected-tab indicator (the scene itself slides, so
+ * no pane re-lays on a switch), the rail's ground staying solid.
+ * The Overview toolbar caps (bell, gift, profile) are panes of the
+ * hero scene itself, as M-291 built them — restored by the same
+ * ruling after M-309's brief retirement.
  */
 
 /* ------------------------------------------------------------- host */
@@ -74,8 +93,88 @@ liquid-glass.ov-scene::part(content) {
 }
 @media (min-width: 640px) {
   liquid-glass.ov-scene::part(content) {
-    padding: var(--space-6) var(--space-7) var(--space-7);
+    /* M-309: this once read var(--space-7) — a token that DOES NOT
+       EXIST (the scale runs 1–6, 8, 10, 12, 14). A var() with no
+       definition invalidates the whole declaration at computed
+       time, so at desktop widths the hero's inner air silently
+       computed to ZERO and its first glyphs clipped on the panel's
+       rim ("ive things left to shape your day"). space-6 (1.75rem)
+       is the step the value always meant (the pre-scene hero's
+       p-7 geometry). */
+    padding: var(--space-6);
   }
+}
+/* M-309: the same air rides on a plain class on the wrapper inside
+   the scene (.ov-scene-inner in routes/index.tsx), so the hero
+   keeps its padding even where a ::part rule is dropped or the
+   element is unupgraded — same values, the same missing-token fix. */
+.ov-scene-inner {
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+@media (min-width: 640px) {
+  .ov-scene-inner {
+    padding: var(--space-6);
+  }
+}
+
+/* The panes carry NO tuning (M-309 round 4, owner ruling
+   2026-12-04 ~23:40 IST). Rounds 2–3 set --glass-tint /
+   --glass-frost / --glass-depth on this scene's panes — warm and
+   heavy first (the discs read as opaque beige plastic), then one
+   neutral set repeated everywhere — and the owner still found
+   the glass "missing" next to the library's own site. His
+   instruction: use the library directly, change nothing. So the
+   hero scene's panes state no --glass-* variables at all: the
+   vendor bundle reads each one unset and renders its shipped
+   defaults (no tint, frost 0, depth 1), the same glass the
+   library's site shows. The scene's dim stays 0.5 — that is the
+   scene's own scrim (the library's documented `dim` attribute,
+   set in routes/index.tsx), the hero text's contrast rides on
+   it, and it is backdrop, not glass. */
+
+/* The sidebar's indicator scene (restoration, owner ruling
+   2026-12-04 ~22:26 IST): a pill-sized aurora scene seated in the
+   rail's scroll box where the M-301 CSS indicator sat. The SCENE
+   is the positioned, sliding element (transform + height ride the
+   house page motion, exactly as the CSS indicator's did); its one
+   pane fills it. The rail around it stays flat solid — no lens
+   wash, no tint (M-309 fix pass: the wash painted the rail
+   whitish and ate the pill's contrast). The pane carries no
+   --glass-* tuning either (round 4): it renders the library's
+   defaults over the aurora, like every other pane. */
+liquid-glass.app-nav-indicator-scene {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  top: 0;
+  /* The library's :host sheet floors every scene at 120px tall —
+     right for heroes, wrong for a 44px pill; the document sheet
+     outranks :host, so the pill scene opts out. */
+  min-height: 0;
+  border-radius: 0.75rem;
+  pointer-events: none;
+  transition:
+    transform var(--motion-page) var(--ease-out-expo),
+    height var(--motion-page) var(--ease-out-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  liquid-glass.app-nav-indicator-scene {
+    transition: none;
+  }
+}
+liquid-glass.app-nav-indicator-scene::part(content) {
+  height: 100%;
+}
+.app-nav-indicator-scene .app-nav-indicator {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  transition: none;
 }
 
 /* The rank strip becomes a wide lens: a radius for the shader to
@@ -87,11 +186,15 @@ liquid-glass.ov-scene [glass][data-testid="home-level-strip"] {
   margin-left: calc(-1 * var(--space-3));
   margin-right: calc(-1 * var(--space-3));
 }
-/* The bell's wrap is the pane (the button inside keeps its glyph and
-   badge); it needs the disc's radius for the lens to read round. */
-liquid-glass.ov-scene [glass].bloom-bell-wrap {
-  border-radius: var(--radius-pill);
-}
+
+/* (Today's quick-nav scene stood here in M-309 rounds 1–4; the
+   final trim — owner tap 2026-12-05 ~00:05 IST — removes the
+   quick-nav completely: it duplicated the sidebar, floated in the
+   content's way, and the Vitalis orb is the only floating control.
+   Its scene, panes and styles are gone with it.) */
+/* (The bell's wrap is a pane again since the M-309 restoration;
+   it needs no radius rule of its own — the wrap is pill-shaped by
+   its own layout in shell.css.) */
 
 /* ------------------------------------- WebGL mode: material stands down */
 
@@ -112,6 +215,11 @@ liquid-glass.lg-scene[data-renderer="webgl"] [glass]:active {
 }
 /* A pane that wraps chrome (the bell) clears the chrome's own disc
    too — one material per surface, never two stacked. */
+/* (Round 4 removed the chosen-answer rule that stood here: it set
+   an ink --glass-tint on [data-on] panes in WebGL mode — a custom
+   glass override. Chosen panes now render stock like every pane;
+   their state still reads in their gold words, which the
+   stand-down never touches.) */
 liquid-glass.lg-scene[data-renderer="webgl"] [glass] .bloom-icon-btn {
   background: transparent;
   background-image: none;
@@ -120,86 +228,21 @@ liquid-glass.lg-scene[data-renderer="webgl"] [glass] .bloom-icon-btn {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* The chosen answer keeps its weight in WebGL mode as a dark lens —
-   the shader tints the pane ink-deep while its gold words stay. */
-liquid-glass.lg-scene[data-renderer="webgl"] [glass][data-on="true"],
-liquid-glass.lg-scene[data-renderer="webgl"] [glass][aria-pressed="true"] {
-  --glass-tint: rgba(10, 11, 14, 0.66);
-}
 
-/* ----------------------- fallback mode: Bloom's recipe, re-asserted */
-/* The library's CSS-mode frost (specificity 0,2,1) would otherwise
-   override the Night Glass utilities; these selectors (0,4,1 and up)
-   put Bloom's recipe back on every pane the scenes use. They also
-   dress the panes in the moments before the library upgrades the
-   scene, and in the test environment, where it never loads. */
-
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill,
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cap,
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-field {
-  background-color: rgba(255, 255, 255, 0.05);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06));
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cta {
-  background-color: rgba(255, 255, 255, 0.05);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-/* The rim shadows are per-class in glass.css; the library's flat
-   shadow would replace them all with one generic lift. */
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
-    0 14px 28px rgba(0, 0, 0, 0.2);
-}
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cap {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 10px 24px rgba(0, 0, 0, 0.22);
-}
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-field {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 14px 28px rgba(0, 0, 0, 0.18);
-}
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-cta {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 18px 36px rgba(0, 0, 0, 0.28);
-}
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill[data-on="true"],
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].glass-pill[aria-pressed="true"] {
-  background-color: var(--background);
-  background-image: none;
-  border-color: rgba(246, 233, 205, 0.5);
-  color: var(--gold-soft);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.25),
-    0 14px 28px rgba(0, 0, 0, 0.3);
-}
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].home-chip {
-  background-color: var(--lg-fallback);
-  background-color: var(--lg-tint);
-  background-image: var(--lg-lens);
-  -webkit-backdrop-filter: var(--lg-blur);
-  backdrop-filter: var(--lg-blur);
-  border: 1px solid var(--lg-border);
-  box-shadow: var(--lg-rim-soft);
-}
-/* Panes that wore no material before the scene (the rank strip, the
-   bell's wrap) wear none in fallback either — plain, as they were. */
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass][data-testid="home-level-strip"],
-liquid-glass.lg-scene:not([data-renderer="webgl"]) [glass].bloom-bell-wrap {
-  background: transparent;
-  background-image: none;
-  border: 0;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
+/* ----------------- fallback mode: the library's own frost (round 4) */
+/* Until M-309 round 4 this section re-asserted Bloom's Night Glass
+   recipe over the library's CSS-mode frost at higher specificity —
+   the panes wore Bloom's material whenever WebGL was missing.
+   The owner's round-4 ruling ("use it directly — don't change
+   anything") retires every one of those rules: in CSS mode the
+   panes now wear the frost the VENDOR bundle itself ships
+   (white 0.16 body, white 0.38 border, an inset top highlight,
+   blur 14px at 170% saturation), which outranks the panes' own
+   class dresses on its own. Nothing in this bridge dresses a
+   pane, in either mode; the stand-down above only ever REMOVES
+   Bloom paint so the library's render is the only material.
+   Before the library's chunk lands (or in the test environment,
+   where it never loads) a pane simply wears its own class dress —
+   layout and, for the pre-library classes, Bloom's material —
+   which is the designed un-upgraded state, not a mode of the
+   library. */

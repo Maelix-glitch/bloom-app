@@ -2535,7 +2535,23 @@ html.bloom-navigated .mood-page .mm-hero-copy > * {
     transform var(--motion-micro) var(--ease-out-expo);
 }
 .app-sidebar .app-nav-link:hover {
-  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  /* M-309 (owner, 2026-12-04): the sidebar's glass carries the
+     liquid-glass hover — not a flat fill but a lens of light centred
+     where the pointer rides (--mx/--my, set by HomeSidebar's
+     delegated pointermove), over the link's transparent ground. On
+     the ACTIVE link the same sheen paints over the glass indicator
+     beneath it, so the selected pill answers the pointer too. This
+     was one of two hover-glass surfaces in the product; the other
+     (Today's quick-nav) was REMOVED in the M-309 final trim (owner
+     tap 2026-12-05 ~00:05 IST: it duplicated the sidebar and the
+     orb is the only floating control), so the sidebar's lens is
+     now the ONE hover-glass surface; every other glass surface is
+     hover-inert by the owner's one-glass law. */
+  background-image: radial-gradient(
+    220px 90px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0) 70%
+  );
   color: color-mix(in oklab, var(--foreground) 85%, transparent);
 }
 /* Press feedback (feel layer §3.4, M-297): the link answers a press
@@ -2601,7 +2617,13 @@ html.bloom-navigated .mood-page .mm-hero-copy > * {
   -webkit-backdrop-filter: var(--lg-blur);
   backdrop-filter: var(--lg-blur);
   border: 1px solid var(--lg-border);
-  box-shadow: var(--lg-rim-soft);
+  /* M-309: the FULL specular rim (--lg-rim), not the capsule-soft
+     one — at pill scale over the rail's flat ground the soft rim
+     read as a plain dark fill ("not really liquid glass", owner,
+     2026-12-04). The recipe is unchanged — same tint, same lens,
+     same blur as every glass surface in the product; only the rim
+     strength steps up to the recipe's own full value. */
+  box-shadow: var(--lg-rim);
   pointer-events: none;
   transition:
     transform var(--motion-page) var(--ease-out-expo),
@@ -4058,17 +4080,33 @@ body {
      botanical scrim keeps its own ≥88% legibility band for the
      quote. */
   background: var(--sidebar);
+  /* M-309 put the recipe's lens layer over this ground ("the glass
+     treatment as a surface") plus an inset edge hairline. M-309 FIX
+     PASS (owner, 2026-12-04 ~22:20 IST, reviewing the after-capture:
+     "the side is too whitish — why is that"): REVERSED. The lens is a
+     diagonal specular sweep tuned for small surfaces; stretched over
+     a 220px full-height rail it painted a broad pale wash (measured
+     on the capture: rail luminance ~57 at the top fading to the true
+     11 only near the foot) and, by raising the ground, it ate the
+     selected pill's contrast too. The rail is FLAT SOLID again —
+     background only, no image layer, no edge shadow. The only glass
+     on the rail is the selected-tab indicator and the links'
+     pointer-lens hover, exactly his standing correction (rail stays
+     normal/solid; glass lives on the selected tab). */
 }
 .app-nav-link-active {
-  /* M-221: the active destination takes the preview's glass pill —
-     a tint step with the specular rim, and no backdrop blur of its
-     own. M-223 kept this tint step when the rail's own background
-     went back to solid (the owner's correction spared the in-rail
-     steps). The gold tick, the glyph glow and full-cream text stay
-     the signals. */
-  background-color: var(--lg-fallback);
-  background-color: var(--lg-tint);
-  box-shadow: var(--lg-rim-soft);
+  /* M-221 put a flat tint pill on the active link itself (a tint
+     step with the soft rim, no blur, no lens). M-301 meant to retire
+     it — its stand-down rule sits earlier in this sheet at the same
+     specificity, so THIS later block silently won the cascade and
+     the selected tab kept wearing the flat pill while the real
+     glass indicator was measured onto the brand row (M-309). The
+     duplicate selection is dead: the link wears NO fill and NO rim
+     of its own at any point in this sheet — the one glass indicator
+     is the only selection surface. The gold tick, the gold glyph
+     and full-cream text stay the link's own signals. */
+  background: transparent;
+  box-shadow: none;
 }
 
 /* ========================================================================

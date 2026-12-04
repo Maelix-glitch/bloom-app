@@ -3,6 +3,8 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Settings, UserRound } from "lucide-react";
 
 import { BloomIcon, type BloomIconName } from "@/components/icons/BloomIcon";
+import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
+import { BLOOM_AURORA_COLORS } from "@/lib/glass/aurora";
 import { routeShowsAppNav } from "@/lib/appNav";
 
 import botanical from "@/assets/home/sidebar-botanical.jpg";
@@ -106,16 +108,36 @@ export function HomeSidebar() {
      from a destination-less route (Settings) land with the
      transition disarmed, so the indicator starts AT the active link
      and only ever animates a real switch. A route with no active
-     destination shows no indicator at all. */
+     destination shows no indicator at all.
+     RESTORATION (owner ruling, 2026-12-04 ~22:26 IST): the CSS
+     indicator read as a plain dark pill in his screenshot ("its not
+     reallyy liquid glass"), and he ordered the sidebar's glass
+     treatment from the build he loved restored. The indicator is a
+     real library pane again — but seated in its OWN pill-sized
+     aurora scene that carries the slide on the scene element, so
+     the pane inside never re-lays on a switch (the M-297 scene's
+     flaw, answered rather than repeated). The rail itself stays
+     solid (his standing correction; the M-309 lens wash over it was
+     removed the same night — it painted the rail whitish). */
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   const [indicatorArmed, setIndicatorArmed] = useState(false);
   const indicatorShown = useRef(false);
 
+  /* M-309: the measurement is scoped to the destination links
+     (data-nav-dest). TanStack's Link ALSO stamps aria-current="page"
+     on the brand link (to="/") whenever Today is active — the brand
+     precedes the nav in document order, so the M-301 unscoped query
+     measured the BRAND row and the indicator spent its life parked
+     over the logo as an empty pill at the rail's top, while the
+     selected tab showed only the old flat M-221 tint. Scoped to the
+     real destinations, the one indicator can only ever sit under a
+     destination link. */
   useLayoutEffect(() => {
     let raf = 0;
     const box = scrollRef.current;
-    const active = box?.querySelector<HTMLElement>('[aria-current="page"]') ?? null;
+    const active =
+      box?.querySelector<HTMLElement>('[data-nav-dest][aria-current="page"]') ?? null;
     if (!box || !active) {
       indicatorShown.current = false;
       setIndicator((prev) => (prev === null ? prev : null));
@@ -139,20 +161,61 @@ export function HomeSidebar() {
     };
   });
 
+  /* M-309: the sidebar's liquid-glass hover — the pointer's position
+     rides two custom properties on whichever nav link is under it,
+     and the link's hover sheen (styles.css) centres its lens there.
+     One delegated listener on the scroll box; positions only, the
+     painting is CSS. */
+  const onNavPointerMove = (e: React.PointerEvent) => {
+    const link = (e.target as HTMLElement).closest<HTMLElement>(".app-nav-link");
+    if (!link) return;
+    const r = link.getBoundingClientRect();
+    link.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    link.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+
   return (
     <aside className="app-nav app-sidebar z-[2] hidden w-[220px] shrink-0 flex-col overflow-clip border-r border-border lg:fixed lg:inset-y-0 lg:left-0 lg:flex">
-      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto">
+      <div
+        ref={scrollRef}
+        onPointerMove={onNavPointerMove}
+        className="relative min-h-0 flex-1 overflow-y-auto"
+      >
         {indicator ? (
-          <span
-            aria-hidden="true"
-            data-testid="app-nav-indicator"
-            data-armed={indicatorArmed ? "true" : "false"}
-            className="app-nav-indicator rounded-xl"
+          /* The indicator is a REAL Liquid Glass pane now (owner
+             ruling, 2026-12-04 ~22:26 IST: restore the sidebar's
+             glass treatment from the build he loved). The scene is a
+             pill-sized aurora scene seated exactly where the CSS
+             indicator sat; its one pane fills it, and the SCENE
+             carries the slide — transform on the scene element, so
+             the library never re-lays a pane when the selection
+             switches (the M-301 objection to the M-297 scene, whose
+             panes were the links themselves). The pane carries no
+             --glass-* tuning (M-309 round 4: the library renders
+             stock); its .app-nav-indicator dress in styles.css is
+             the pre-upgrade dress only — in WebGL mode the bridge
+             stands it down, in CSS mode the vendor's own frost
+             outranks it. Measurement is unchanged (M-309: scoped to
+             the destination links, never the brand). */
+          <LiquidGlassScene
+            backdrop="aurora"
+            colors={BLOOM_AURORA_COLORS}
+            dim="0.15"
+            className="app-nav-indicator-scene lg-scene lg-scene--aurora"
             style={{
               transform: `translateY(${indicator.top}px)`,
               height: `${indicator.height}px`,
+              ...(indicatorArmed ? {} : { transition: "none" }),
             }}
-          />
+          >
+            <span
+              {...glassAttr}
+              aria-hidden="true"
+              data-testid="app-nav-indicator"
+              data-armed={indicatorArmed ? "true" : "false"}
+              className="app-nav-indicator rounded-xl"
+            />
+          </LiquidGlassScene>
         ) : null}
         <Link
           to="/"
@@ -172,6 +235,7 @@ export function HomeSidebar() {
               <Link
                 key={item.label}
                 to={item.to}
+                data-nav-dest
                 aria-current={active ? "page" : undefined}
                 className={`app-nav-link relative flex w-full items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
                   active ? "app-nav-link-active" : ""
@@ -203,6 +267,7 @@ export function HomeSidebar() {
         </div>
         <Link
           to="/profile"
+          data-nav-dest
           aria-current={profileActive ? "page" : undefined}
           className={`app-nav-link relative mx-[var(--space-4)] mt-[var(--space-3)] flex items-center gap-[var(--space-3)] rounded-xl px-[var(--space-3)] py-[var(--space-3)] text-[length:var(--text-callout)] font-medium leading-[var(--leading-callout)] ${
             profileActive ? "app-nav-link-active" : ""

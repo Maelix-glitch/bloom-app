@@ -216,13 +216,16 @@ describe("true liquid glass (M-224): the floating-layer allowlist", () => {
       .sort();
     expect(stylesConsumers).toEqual(
       /* M-249: ".app-mobile-bar" left the census — the brand strip is
-         gone; its buttons float on .bloom-icon-btn chips (a plain
-         blur(14px), not a --lg- recipe, so they never entered it).
+         gone; its buttons float on .bloom-icon-btn chips.
          M-301: ".app-nav-indicator" joins the census — the sidebar's
          selected-tab glass, a control-layer surface by the owner's
          correction of 2026-12-04 (glass on the selected tab only,
          sliding between destinations; the rail itself stays solid
-         and its scene is retired). */
+         and its scene is retired).
+         M-309: the .bloom-icon-btn discs and the mobile nav now wear
+         the --lg- recipe too — in shell.css / responsive.css, which
+         this census does not read; the styles.css census below is
+         unchanged. */
       [".app-nav-indicator", ".dock__log", ".dock__top", ".home-chip", ".home-sync-pill"].sort(),
     );
     expect(lgBackdropConsumers(ORB).sort()).toEqual(
@@ -306,7 +309,7 @@ describe("true liquid glass (M-224): the solid list holds", () => {
   });
 });
 
-describe("the sidebar rail — SOLID (M-223, spliced in at M-224 integration)", () => {
+describe("the sidebar rail — SOLID ground, glass treatment (M-223, M-309)", () => {
   /* M-224's census above deliberately leaves the rail blocks out of
      scope (M-223's territory). At integration the two slices land in
      order, so M-223's positive rail pin is spliced in here verbatim:
@@ -314,21 +317,38 @@ describe("the sidebar rail — SOLID (M-223, spliced in at M-224 integration)", 
      background: var(--sidebar), no glass tokens, no backdrop blur —
      and the de-box separation stands (no border returns). Inside the
      rail, the points card and active pill keep their M-221 tint
-     steps with no blur of their own (M-223 kept them deliberately). */
-  it("the winning .app-sidebar block is solid: var(--sidebar), no --lg-, no backdrop-filter", () => {
+     steps with no blur of their own (M-223 kept them deliberately).
+     M-309 re-contract (owner, 2026-12-04: "make the navigation bar
+     liquid glass… one glass everywhere"): the ground STAYS solid
+     (var(--sidebar), still no backdrop blur — a translucent rail has
+     nothing behind it to refract, and M-223 recorded it disappearing),
+     but the block gains the recipe's LENS layer over that ground —
+     the glass treatment as a surface, on an opaque backing, per the
+     glass law. And the M-221 active pill is retired outright: the
+     link carries no fill of its own; the one glass indicator is the
+     selection. The points card keeps its tint step.
+     M-309 FIX PASS (owner, same evening, on the after-capture: "the
+     side is too whitish"): the lens layer is REMOVED again — a
+     diagonal specular sweep stretched over a full-height rail is a
+     pale wash (measured ~4x the ground's luminance at the rail's
+     top) and it ate the selected pill's contrast. The block is flat
+     solid once more; the rail's only glass is the indicator pane in
+     its own aurora scene (liquidGlass.guard). */
+  it("the winning .app-sidebar block: solid ground only, no backdrop-filter", () => {
     const rail = lastBlock(STYLES, ".app-sidebar")!;
     expect(rail.body).toContain("background: var(--sidebar)");
-    expect(rail.body).not.toContain("--lg-");
+    expect(rail.body).not.toContain("background-image");
     expect(rail.body).not.toContain("backdrop-filter");
     expect(rail.body).toContain("border-right: none");
   });
 
-  it("inside the rail: tint steps only — the points card and active pill carry no blur of their own", () => {
+  it("inside the rail: the points card keeps its tint step; the active link carries no fill (M-309)", () => {
     const card = lastBlock(STYLES, ".rail-points-card")!;
     expect(card.body).toContain("background-color: var(--lg-tint)");
     expect(card.body).not.toContain("backdrop-filter");
     const pill = lastBlock(STYLES, ".app-nav-link-active")!;
-    expect(pill.body).toContain("background-color: var(--lg-tint)");
+    expect(pill.body).toContain("background: transparent");
+    expect(pill.body).toContain("box-shadow: none");
     expect(pill.body).not.toContain("backdrop-filter");
   });
 });

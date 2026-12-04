@@ -486,6 +486,12 @@ export function NotificationBell({
    * TopBar passes this — its toolbar sits inside the hero scene. The
    * other headers (phone bar, Mood) keep the CSS disc untouched; the
    * NotificationCenter sheet the bell opens is never glass.
+   * M-309 retired the option (the panes read as dark blobs over the
+   * dimmed hero art); the owner's ruling of 2026-12-04 ~22:26 IST
+   * RESTORES it — the panes are the build he loved. Rounds 2–3
+   * tuned the panes for visibility; round 4 (~23:40 IST: "use it
+   * directly — don't change anything") removes every tuning: the
+   * pane renders the library's shipped defaults.
    */
   glassPane?: boolean | undefined;
 }) {

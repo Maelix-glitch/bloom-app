@@ -25,11 +25,37 @@
 /* ==========================================================================
  * Bloom header icon system — the bell, and the buttons beside it.
  *
- * One Apple-grade glass treatment shared by every circular header action:
- * the notification bell, the rewards shortcut, the profile shortcut. A
- * frosted 40px disc with a top inner highlight (the light source), a real
- * drop shadow, a quiet lift on hover and a tactile press — so the bell
- * feels machined, not drawn.
+ * One glass treatment shared by every circular header action: the
+ * notification bell, the rewards shortcut, the profile shortcut.
+ * (M-309 rounds 1–3 dressed Today's quick-nav buttons as these same
+ * discs; round 4 made them real panes, and the final trim — owner
+ * tap 2026-12-05 ~00:05 IST — removed the quick-nav completely.)
+ * M-309 (owner, 2026-12-04: "one glass everywhere"): the disc now wears
+ * THE product recipe — the Night Glass tokens from glass.css (the
+ * plain fallback, then the tint overlay, the lens layer, the shared
+ * border, the full-strength blur) — the exact
+ * material the hero scenes' CSS dress and the sidebar's indicator
+ * wear, so no surface keeps a private variant. The old private recipe
+ * (a 14px blur, a surface-2 tint and a separate gloss sheet) is gone;
+ * the lens layer does the gloss's work.
+ *
+ * M-309 FIX PASS (owner, 2026-12-04 ~22:20 IST, on the after-capture:
+ * the discs "photograph as plain dark shapes"): the disc's rim steps
+ * up from the capsule-soft rim to the recipe's FULL rim (--lg-rim) —
+ * the same step M-309 took for the indicator. Measured on the
+ * rejected capture, the soft rim's 0.42 top line over dark content
+ * left the disc reading as a dark marble: body darker than the
+ * ground at its base, a uniform hairline ring for an edge. The full
+ * rim's 0.62 specular top line, its side reflections and its shaded
+ * pool are the recipe's own values — no new material, the recipe at
+ * its full strength, at the scale where the soft step was lost.
+ *
+ * NO hover effects (the owner's glass law): no lift, no glow, no
+ * brightening on hover — the one sanctioned hover-glass surface is
+ * the sidebar's links (the quick-nav, the other, was removed in the
+ * M-309 final trim), and theirs is a light layer, not a state
+ * change. The press dip stays (feedback, not hover), and so does
+ * the keyboard focus ring.
  *
  * Everything lives in @layer components so layout utilities at the call
  * sites (`hidden lg:grid`) still win where they must.
@@ -49,23 +75,19 @@
     border-radius: var(--radius-pill);
     cursor: pointer;
     color: var(--muted-foreground);
-    background:
-      radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 55%),
-      color-mix(in oklab, var(--surface-2) 64%, transparent);
-    border: 1px solid color-mix(in oklab, var(--foreground) 13%, transparent);
+    background-color: var(--lg-fallback);
+    background-color: var(--lg-tint);
+    background-image: var(--lg-lens);
+    border: 1px solid var(--lg-border);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-      inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-      0 1px 2px rgba(0, 0, 0, 0.45),
+      var(--lg-rim),
       0 8px 18px -10px rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
     -webkit-tap-highlight-color: transparent;
     transition:
-      transform var(--motion-standard) var(--ease-out-expo),
-      box-shadow var(--motion-page) var(--ease-out-expo),
-      border-color var(--motion-page) var(--ease-out-expo),
-      color var(--motion-standard) var(--ease-out-expo),
-      background-color var(--motion-page) var(--ease-out-expo);
+      transform var(--motion-micro) var(--ease-out-expo),
+      color var(--motion-standard) var(--ease-out-expo);
   }
 
   /* A 48px touch target around the 40px visual — the layout never knows. */
@@ -76,45 +98,10 @@
     border-radius: var(--radius-pill);
   }
 
-  /* The gloss: a static sheet of light across the top half, iOS-icon style. */
-  .bloom-icon-btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.13),
-      rgba(255, 255, 255, 0.03) 42%,
-      transparent 58%
-    );
-    opacity: 0.75;
-    transition: opacity var(--motion-page) var(--ease-out-expo);
-  }
-
-  @media (hover: hover) {
-    .bloom-icon-btn:hover {
-      transform: translateY(-1px);
-      color: var(--foreground);
-      border-color: color-mix(in oklab, var(--foreground) 24%, transparent);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
-        inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-        0 1px 2px rgba(0, 0, 0, 0.45),
-        0 12px 26px -10px rgba(0, 0, 0, 0.7),
-        0 0 18px -8px color-mix(in oklab, var(--gold) 55%, transparent);
-    }
-    .bloom-icon-btn:hover::after {
-      opacity: 1;
-    }
-  }
-
   .bloom-icon-btn:active {
     transform: translateY(0) scale(0.96);
-    transition-duration: var(--motion-micro);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+      var(--lg-rim),
       inset 0 2px 6px rgba(0, 0, 0, 0.35),
       0 1px 2px rgba(0, 0, 0, 0.4);
   }
@@ -205,17 +192,9 @@
       0 0 20px -6px color-mix(in oklab, var(--gold) 55%, transparent);
   }
 
-  @media (hover: hover) {
-    .bloom-bell[data-unread="true"]:hover {
-      border-color: color-mix(in oklab, var(--gold) 58%, transparent);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 0 rgba(0, 0, 0, 0.3),
-        0 1px 2px rgba(0, 0, 0, 0.45),
-        0 12px 26px -10px rgba(0, 0, 0, 0.7),
-        0 0 26px -6px color-mix(in oklab, var(--gold) 70%, transparent);
-    }
-  }
+  /* M-309: the unread bell's hover brightening is removed with every
+     other glass hover — the gold wash above is a STATE (something
+     waits), not a hover, and it stays. */
 
   /* ------------------------------ the bell glyph --------------------------- */
 
@@ -226,12 +205,8 @@
     transition: transform var(--motion-page) var(--ease-out-expo);
   }
 
-  /* Hover leans the bell a touch; release springs it back. */
-  @media (hover: hover) {
-    .bloom-bell:hover .bloom-bell__swing {
-      transform: rotate(-11deg);
-    }
-  }
+  /* M-309: the hover lean is removed (no hover effects on glass);
+     the swing still rings once on a new arrival, below. */
 
   /* A new arrival rings it once — a decaying swing, then stillness. */
   .bloom-bell__swing[data-ring="true"] {
@@ -447,11 +422,10 @@
   .bloom-icon-btn__dot {
     animation: none;
   }
-  .bloom-bell:hover .bloom-bell__swing {
-    transform: none;
-  }
+  /* M-309: the hover rules this block once neutralised are gone
+     with the hovers themselves; the press keeps its reduced-motion
+     stand-down. */
   .bloom-icon-btn,
-  .bloom-icon-btn:hover,
   .bloom-icon-btn:active {
     transition: none;
     transform: none;

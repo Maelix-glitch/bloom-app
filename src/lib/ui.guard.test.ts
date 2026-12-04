@@ -1217,7 +1217,14 @@ describe("UI guard: reskin chrome (R-2)", () => {
        .app-nav-link-active block is what this pin now reads.
        Pin re-contracted for M-221 (owner's glass picks, 2026-11-23):
        the rail wears glass and the active link takes the preview's
-       glass pill — the tint step + rim, still no --surface-2 fill. */
+       glass pill — the tint step + rim, still no --surface-2 fill.
+       Pin re-contracted for M-309 (owner, 2026-12-04): the M-221
+       tint pill is RETIRED — it was the flat dark pill the owner
+       rejected ("not really liquid glass"), and it silently won the
+       cascade over M-301's stand-down. The link now carries NO fill
+       and NO rim in ANY block; the one glass indicator is the only
+       selection surface. The tick, gold glyph and full-cream text
+       stay the link's signals. */
     expect(SIDEBAR.text).toContain("app-nav-tick");
     const tick = blockFor(STYLES.text, ".app-nav-tick")!;
     expect(tick.body).toContain("width: 3px");
@@ -1227,10 +1234,11 @@ describe("UI guard: reskin chrome (R-2)", () => {
       (b) => b.selector.trim() === ".app-nav-link-active",
     );
     expect(activeBlocks.length).toBeGreaterThanOrEqual(2);
-    const active = activeBlocks[activeBlocks.length - 1]!;
-    expect(active.body).toContain("background-color: var(--lg-tint)");
-    expect(active.body).toContain("box-shadow: var(--lg-rim-soft)");
-    expect(active.body).not.toContain("var(--surface-2)");
+    for (const active of activeBlocks) {
+      expect(active.body).toContain("background: transparent");
+      expect(active.body).toContain("box-shadow: none");
+      expect(active.body).not.toContain("var(--surface-2)");
+    }
   });
 
   it("derives the points card from Bloom's wallet and rank ladder, never hardcoded maths", () => {
@@ -1277,19 +1285,27 @@ describe("UI guard: reskin chrome (R-2)", () => {
     expect(TOPBAR.text).toContain("home-sync-dot--live");
   });
 
-  it("floats the mobile nav as a white-glass pill with a white 15% active item (M-249)", () => {
+  it("floats the mobile nav as a plain solid pill — no glass dress (M-309 round 4)", () => {
     /* M-295: inset-x-3 joins the spacing tokens (same 12px, token form). */
     expect(SIDEBAR.text).toContain("app-mobile-nav fixed inset-x-[var(--space-3)]");
     const bar = blockFor(RESPONSIVE.text, "nav.app-mobile-nav")!;
     /* M-295: the bar's radius names the base token directly now
        (--radius-lg bridges to var(--radius) — the same 16px). */
     expect(bar.body).toContain("border-radius: var(--radius)");
-    /* M-249 (owner, 2026-11-25): white glass — a pale foreground tint at
-       16% replaces the ink panel at 90%. */
-    expect(bar.body).toContain("color-mix(in oklab, var(--foreground) 16%, transparent)");
-    expect(bar.body).toContain("backdrop-filter: blur(16px)");
+    /* M-249 (owner, 2026-11-25) dressed the bar in WHITE glass — a
+       pale foreground tint at 16%. M-309 first retired that private
+       variant for the product recipe; round 4 (owner, 2026-12-04
+       ~23:40 IST: "use it directly from zerowing.in/glass — don't
+       change anything") goes further: the tab bar floats over live
+       page content on every route and cannot be a pane of a scene,
+       so it wears NO glass dress at all — a solid surface panel.
+       The active destination is a plain ink pill with gold text. */
+    expect(bar.body).toContain("background-color: var(--surface)");
+    expect(bar.body).not.toContain("--lg-");
+    expect(bar.body).not.toContain("backdrop-filter");
     const active = blockFor(RESPONSIVE.text, '.app-mobile-nav > a[aria-current="page"]')!;
-    expect(active.body).toContain("color-mix(in oklab, var(--foreground) 15%, transparent)");
+    expect(active.body).toContain("background-color: var(--background)");
+    expect(active.body).not.toContain("--lg-");
     expect(active.body).toContain("color: var(--gold)");
   });
 

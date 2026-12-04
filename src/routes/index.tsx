@@ -17,7 +17,8 @@ import { LevelCard, LevelStrip } from "@/components/home/LevelCard";
 import { TodayStoryCard } from "@/components/home/TodayStoryCard";
 import { MoodCard } from "@/components/home/MoodCard";
 import { TopBar } from "@/components/home/TopBar";
-import { LiquidGlassScene } from "@/components/glass/LiquidGlassScene";
+import { VoiceMic } from "@/components/home/VoiceMic";
+import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
 import { FeelIn, useFeelIn } from "@/components/system/FeelIn";
 import { WeekChart } from "@/components/home/WeekChart";
 import { ConnectionConstellation } from "@/components/home/ConnectionConstellation";
@@ -416,6 +417,13 @@ function TodayPage() {
           dim="0.5"
           className="ov-scene lg-scene"
         >
+          {/* M-309: the scene's children ride in .ov-scene-inner — the
+              hero's inner air lives on this wrapper as a twin of the
+              ::part(content) padding, whose desktop rule silently
+              computed to zero for want of a --space-7 token that does
+              not exist (see styles/liquid-glass.css); without the air
+              the hero text sat flush on the panel's rim and clipped. */}
+          <div className="ov-scene-inner">
           {/* TopBar — the prototype's top row in Bloom's build: the live
               date, the honest sync pill ("Synced with your account" and
               its settled kin), the real notifications bell and rewards. */}
@@ -500,7 +508,17 @@ function TodayPage() {
                   here inside the scene — it hung over the hero art's
                   lower edge and read as covering the image. It now
                   renders directly below the scene (see after
-                  </LiquidGlassScene>), fully in the content column. */}
+                  </LiquidGlassScene>), fully in the content column.
+                  M-309 round 3 (owner ruling, 2026-12-04 ~23:30 IST):
+                  the chip row itself is RESTORED below — reviewing the
+                  restoration capture he asked where the glass buttons
+                  under the hero had gone ("there were buttons") and
+                  directed them back. The focus card keeps its M-302
+                  seat below the scene; the chips return as the hero's
+                  own glass row, exactly the M-291 cluster minus the
+                  BMI chip, whose target (Trackers' body-tools
+                  section) M-298 removed — a restored chip must not
+                  link to a section that no longer exists. */}
               {space.authState === "signed-out" ? (
                 <p className="mt-4 text-[length:var(--text-caption)] text-muted-foreground">
                   You're browsing on this device only.{" "}
@@ -510,6 +528,42 @@ function TodayPage() {
                   to sync habits, mood, cycle and trackers to your account.
                 </p>
               ) : null}
+              {/* M-309 round 3 (owner ruling, 2026-12-04 ~23:30 IST):
+                  the hero's glass button row, restored. In the M-291
+                  build this cluster — mood, metrics, weekly report,
+                  voice, each wearing the `glass` attribute as a pane
+                  of this scene — stood at the foot of the hero text,
+                  directly above the browsing line; M-299 retired it
+                  for the focus card. The owner, reviewing the
+                  restoration capture, remembered the buttons under
+                  that line ("there were buttons… like Mood and all
+                  those stuff") and directed them back: the row stands
+                  here, under the browsing line, inside the scene, as
+                  real panes again. The BMI chip is the one member not
+                  restored: M-298 removed its target section from
+                  Trackers, and a pane must not link to a section that
+                  no longer exists. ONE action style, as M-117 wrote
+                  it: state lives in the label, never in a second
+                  visual style. */}
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button type="button" {...glassAttr} onClick={() => setMoodOpen(true)} className="home-chip">
+                  {moodEntry ? `Mood ${Math.round(moodEntry.mood)}/10 logged` : "Log today's mood"}
+                </button>
+                <button type="button" {...glassAttr} onClick={() => setMetricsOpen(true)} className="home-chip">
+                  {trackers.analysis.goalsMetToday > 0
+                    ? `${trackers.analysis.goalsMetToday} of 6 goals met`
+                    : "Log today's metrics"}
+                </button>
+                <Link to="/report" {...glassAttr} className="home-chip">
+                  Weekly report
+                </Link>
+                {/* Voice-First India (System 11): speak a command, confirm
+                    the chip, and only then does anything happen. It sits
+                    in the cluster as the same-style chip; where the
+                    browser has no speech recognition it renders one
+                    honest line instead. */}
+                <VoiceMic presentation="chip" />
+              </div>
               {habits.error || habitNotice ? (
                 <p className="mt-3 text-[length:var(--text-caption)] text-rose" role="status">
                   {habitNotice ?? habits.error}
@@ -518,6 +572,7 @@ function TodayPage() {
             </div>
 
           </header>
+          </div>
         </LiquidGlassScene>
 
         {/* M-302: the Today's focus card stands here, below the hero
