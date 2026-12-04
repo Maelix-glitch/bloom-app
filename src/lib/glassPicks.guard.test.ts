@@ -193,6 +193,9 @@ describe("true liquid glass (M-224): the floating-layer allowlist", () => {
       [STYLES, ".dock__log"],
       [STYLES, ".home-sync-pill"],
       [STYLES, ".home-chip"],
+      /* M-301: the sidebar's selected-tab indicator wears the recipe
+         at full element opacity, like every allowlisted surface. */
+      [STYLES, ".app-nav-indicator"],
       [ORB, ".coach-orb"],
       [INVITE, ".ag-input"],
       [INVITE, ".ag-btn--quiet"],
@@ -214,8 +217,13 @@ describe("true liquid glass (M-224): the floating-layer allowlist", () => {
     expect(stylesConsumers).toEqual(
       /* M-249: ".app-mobile-bar" left the census — the brand strip is
          gone; its buttons float on .bloom-icon-btn chips (a plain
-         blur(14px), not a --lg- recipe, so they never entered it). */
-      [".dock__log", ".dock__top", ".home-chip", ".home-sync-pill"].sort(),
+         blur(14px), not a --lg- recipe, so they never entered it).
+         M-301: ".app-nav-indicator" joins the census — the sidebar's
+         selected-tab glass, a control-layer surface by the owner's
+         correction of 2026-12-04 (glass on the selected tab only,
+         sliding between destinations; the rail itself stays solid
+         and its scene is retired). */
+      [".app-nav-indicator", ".dock__log", ".dock__top", ".home-chip", ".home-sync-pill"].sort(),
     );
     expect(lgBackdropConsumers(ORB).sort()).toEqual(
       [".coach-orb", ".coach-orb::before"].sort(),
