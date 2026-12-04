@@ -175,6 +175,10 @@ import {
   decideAiConsent,
   type AiConsentDecision,
 } from "./consent-core.ts";
+import {
+  decideCycleGate,
+  type CycleGateDecision,
+} from "./cycle-gate-core.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -526,6 +530,62 @@ async function aiConsentGateCheck(req: Request, rid: string): Promise<AiConsentD
     console.info(`coach request=${rid} ai_consent=${decision.kind}`);
   }
   return decision;
+}
+
+/* ==========================================================================
+   CYCLE GATE CHECK (M-304, F-26) — the server half of the Coach cycle
+   gate. The client gate (lib/cycle/coachGate) decides whether the app
+   sends cycle facts, but it reads device-local stores, so this
+   re-derives the same rule from the caller's SYNCED record before the
+   facts reach the prompt. The transport reads cycle_state,
+   cycle_periods and cycle_entries under the caller's own JWT — RLS
+   scopes the reads to the caller, and there is no service-role key in
+   this function — with 4 s timeouts, and hands the outcome to the
+   pure core (cycle-gate-core.ts, unit-tested). A strip is NOT an
+   error: facts.cycle is nulled in place, the request proceeds, and
+   factsToPrompt's "does NOT track a cycle" line is what the model
+   sees. A read that does not answer strips as strip_unverified —
+   unverified facts are never cited.
+   ========================================================================== */
+async function cycleGateCheck(req: Request, facts: unknown, rid: string): Promise<void> {
+  const record =
+    facts && typeof facts === "object" ? (facts as Record<string, unknown>) : null;
+  const hasCycleFacts = Boolean(record && record["cycle"]);
+  if (!hasCycleFacts) return;
+  const url = Deno.env.get("SUPABASE_URL") ?? "";
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const auth = req.headers.get("authorization") ?? "";
+  let decision: CycleGateDecision;
+  if (!url || !anon || !auth) {
+    decision = decideCycleGate({ ok: false }, hasCycleFacts);
+  } else {
+    try {
+      const headers: Record<string, string> = {};
+      headers["apikey"] = anon;
+      headers["Authorization"] = auth;
+      const get = async (path: string): Promise<unknown> => {
+        const res = await fetch(`${url}/rest/v1/${path}`, {
+          method: "GET",
+          headers,
+          signal: AbortSignal.timeout(4_000),
+        });
+        if (!res.ok) throw new Error("cycle gate read failed");
+        return res.json();
+      };
+      const [stateRows, periodRows, entryRows] = await Promise.all([
+        get("cycle_state?select=settings"),
+        get("cycle_periods?select=id&deleted_at=is.null&limit=1"),
+        get("cycle_entries?select=date&limit=1"),
+      ]);
+      decision = decideCycleGate({ ok: true, stateRows, periodRows, entryRows }, hasCycleFacts);
+    } catch {
+      decision = decideCycleGate({ ok: false }, hasCycleFacts);
+    }
+  }
+  if (decision.kind !== "keep" && record) {
+    record["cycle"] = null;
+    console.info(`coach request=${rid} cycle_gate=${decision.kind}`);
+  }
 }
 
 async function billingGateCheck(
@@ -1806,6 +1866,13 @@ Deno.serve(async (req: Request) => {
         onSuccess: (outcome) => billingCharge(req, gate, rid, outcome),
       });
     }
+
+    /* Cycle gate (M-304, F-26) — Coach path only (Vitalis returned
+       above): the client-sent cycle facts are re-verified against
+       the caller's synced record; a strip nulls facts.cycle in
+       place and the prompt below renders the "does NOT track a
+       cycle" line instead. */
+    await cycleGateCheck(req, body.facts, rid);
 
     /* The Assessment digest, when the client sent one: a section of
        its own in the Coach's context, absent entirely when there is
