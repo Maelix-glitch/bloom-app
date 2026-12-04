@@ -129,6 +129,44 @@ describe("cycle sync", () => {
     await waitFor(() => expect(result.current.sync.state).toBe("saved"));
   });
 
+  it("sends up a day that exists only on this device when sync runs (M-311)", async () => {
+    state.session = { user: { id: "p1" } };
+    window.localStorage.setItem(
+      "bloom.cycle.days.v1",
+      JSON.stringify([{ date: "2026-08-30", flow: "medium", updatedAt: "2026-08-30T09:00:00.000Z" }]),
+    );
+    const { result } = renderHook(() => usePeriodLog());
+    /* the table has never seen this day: the pull itself must queue it,
+       not wait for the next edit — a stranded day is a lost day */
+    await waitFor(() => expect(state.upserts.some((u) => u["date"] === "2026-08-30")).toBe(true), {
+      timeout: 3000,
+    });
+    await waitFor(() => expect(result.current.sync.state).toBe("saved"));
+  });
+
+  it("retries a day whose first push failed when the page comes back (M-311)", async () => {
+    state.session = { user: { id: "p1" } };
+    state.failPush = true;
+    const first = renderHook(() => usePeriodLog());
+    await waitFor(() => expect(first.result.current.sync.state).toBe("saved"));
+
+    act(() => {
+      first.result.current.saveDay({ date: "2026-08-30", flow: "medium" });
+    });
+    await waitFor(() => expect(first.result.current.sync.state).toBe("error"), { timeout: 3000 });
+    const attempts = () => state.upserts.filter((u) => u["date"] === "2026-08-30").length;
+    expect(attempts()).toBe(1);
+    first.unmount();
+
+    /* the account answers again; the day is still only on this device,
+       so the fresh sync must try once more — and land it this time */
+    state.failPush = false;
+    const second = renderHook(() => usePeriodLog());
+    await waitFor(() => expect(attempts()).toBe(2), { timeout: 3000 });
+    await waitFor(() => expect(second.result.current.sync.state).toBe("saved"));
+    expect(second.result.current.days.map((d) => d.date)).toContain("2026-08-30");
+  });
+
   it("keeps the day on the device when the table can't be reached", async () => {
     state.session = { user: { id: "p1" } };
     state.failPush = true;

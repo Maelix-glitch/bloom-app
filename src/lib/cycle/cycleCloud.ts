@@ -120,7 +120,9 @@ export function dayToRow(
  *
  * Newer `updatedAt` wins on a shared date; days that exist on only one side are
  * kept. `newerLocal` lists the dates the device holds that are ahead of the
- * table, so the caller can push them back up.
+ * table, so the caller can push them back up — including a day the table has
+ * never seen at all: without that, a day whose first push failed (M-311) is
+ * stranded on the device forever, behind a sync line that reads "saved".
  */
 export function mergeDayLists(
   local: readonly DayLog[],
@@ -128,8 +130,12 @@ export function mergeDayLists(
 ): { days: DayLog[]; newerLocal: string[] } {
   const byDate = new Map<string, DayLog>();
   const newerLocal: string[] = [];
+  const remoteDates = new Set(remote.map((d) => d.date));
 
-  for (const day of local) byDate.set(day.date, day);
+  for (const day of local) {
+    byDate.set(day.date, day);
+    if (!remoteDates.has(day.date)) newerLocal.push(day.date);
+  }
 
   for (const remoteDay of remote) {
     const mine = byDate.get(remoteDay.date);

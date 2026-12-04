@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { CYCLE_CONFLICT, dayToRow } from "@/lib/cycle/cycleCloud";
+import { cycleLengthOf, placeDate } from "@/lib/cycle/dayLogs";
+import { analyzeCycle } from "@/lib/cycle/predict";
 import {
   isEmptyState,
   mergeState,
@@ -115,8 +117,11 @@ describe("the repair migration says what D1/D2 need", () => {
     expect([...DROPPED_NOT_NULL].sort()).toEqual(["cycle_day", "cycle_length", "phase"]);
   });
 
-  it("drops the one-row-per-person unique index", () => {
-    expect(MIGRATION).toMatch(/drop index if exists public\.cycle_entries_profile_id_key/);
+  it("drops the one-row-per-person unique constraint", () => {
+    /* the live object was a UNIQUE CONSTRAINT, not an index — the file was
+       corrected to the DDL actually applied (M-311 found this assertion
+       still expecting the pre-correction wording, so it could never pass) */
+    expect(MIGRATION).toMatch(/drop constraint if exists cycle_entries_profile_id_key/);
   });
 
   it("stands on the composite (profile_id, date) unique — the writer's conflict target", () => {
@@ -208,5 +213,150 @@ describe("cycle settings travel whole (D7)", () => {
     /* and a fresher row that turned them off wins over a stale one that had them on */
     const freshOff: CycleState = { ...stale, updatedAt: T2 };
     expect(mergeState(withPrefs, freshOff).settings.predictionsOff).toBeUndefined();
+  });
+});
+
+/**
+ * The second legacy layer (M-311): CHECK constraints.
+ *
+ * The column model above could not see these either. Read from
+ * pg_constraint on the live table, 2026-12-04: the phase check speaks
+ * the dead snapshot model's capitalised vocabulary while the writer
+ * sends the engine's lowercase phases, and the range checks cap
+ * cycle_day at 45 and cycle_length at 20–45 — a veto on real bodies
+ * (a 46-day average can never be written). Proven live with the
+ * client's exact payload: 23514 on cycle_entries_phase_check.
+ *
+ * The post-migration checks are derived by parsing the alignment
+ * migration's own DDL, the same discipline as the NOT NULLs above.
+ */
+
+interface Checks {
+  /** Allowed phase values, or null when no phase check stands. */
+  phaseIn: string[] | null;
+  ranges: Record<string, { min: number; max: number | null }>;
+}
+
+/** Live cycle_entries CHECK constraints, 2026-12-04 (pg_constraint). */
+const LIVE_CHECKS: Checks = {
+  phaseIn: ["Menstrual", "Follicular", "Ovulation", "Luteal"],
+  ranges: {
+    cycle_day: { min: 1, max: 45 },
+    cycle_length: { min: 20, max: 45 },
+  },
+};
+
+const CHECK_MIGRATION = readFileSync(
+  join(process.cwd(), "supabase/migrations/20261204_cycle_entries_check_alignment.sql"),
+  "utf8",
+);
+
+const DROPPED_CHECKS = new Set(
+  [...CHECK_MIGRATION.matchAll(/drop constraint if exists (\w+)/g)].map((m) => m[1]),
+);
+
+const addedPhaseIn = ((): string[] | null => {
+  const m = /add constraint cycle_entries_phase_check\s+check \(phase in \(([^)]*)\)\)/.exec(
+    CHECK_MIGRATION,
+  );
+  return m ? [...m[1].matchAll(/'([^']+)'/g)].map((g) => g[1]) : null;
+})();
+
+const addedFloor = (name: string): number | null => {
+  const m = new RegExp(`add constraint ${name}\\s+check \\(\\w+ >= (\\d+)\\)`).exec(CHECK_MIGRATION);
+  return m ? Number(m[1]) : null;
+};
+
+const POST_CHECKS: Checks = {
+  phaseIn: DROPPED_CHECKS.has("cycle_entries_phase_check") ? addedPhaseIn : LIVE_CHECKS.phaseIn,
+  ranges: Object.fromEntries(
+    Object.entries(LIVE_CHECKS.ranges).map(([column, r]) => {
+      const name = `cycle_entries_${column}_check`;
+      if (!DROPPED_CHECKS.has(name)) return [column, r];
+      const floor = addedFloor(name);
+      return [column, floor === null ? r : { min: floor, max: null }];
+    }),
+  ),
+};
+
+/** Every way a payload can violate the CHECK constraints: a phase the
+ *  check doesn't speak, or a number outside a checked range. Nulls pass
+ *  CHECKs — that is what made the M-305 unplaceable-day fix work. */
+function checkViolations(payload: Record<string, unknown>, checks: Checks): string[] {
+  const out: string[] = [];
+  const phase = payload["phase"];
+  if (typeof phase === "string" && checks.phaseIn && !checks.phaseIn.includes(phase)) {
+    out.push(`phase: '${phase}' violates cycle_entries_phase_check`);
+  }
+  for (const [column, r] of Object.entries(checks.ranges)) {
+    const v = payload[column];
+    if (typeof v === "number" && (v < r.min || (r.max !== null && v > r.max))) {
+      out.push(`${column}: ${v} violates cycle_entries_${column}_check`);
+    }
+  }
+  return out;
+}
+
+describe("the alignment migration says what M-311 needs", () => {
+  it("drops exactly the three legacy checks", () => {
+    expect([...DROPPED_CHECKS].sort()).toEqual([
+      "cycle_entries_cycle_day_check",
+      "cycle_entries_cycle_length_check",
+      "cycle_entries_phase_check",
+    ]);
+  });
+
+  it("re-states the phase check in the writer's own vocabulary", () => {
+    expect(POST_CHECKS.phaseIn).toEqual(["menstrual", "follicular", "ovulation", "luteal"]);
+  });
+
+  it("keeps a sanity floor and drops the ceilings that veto real cycles", () => {
+    expect(POST_CHECKS.ranges["cycle_day"]).toEqual({ min: 1, max: null });
+    expect(POST_CHECKS.ranges["cycle_length"]).toEqual({ min: 1, max: null });
+  });
+});
+
+describe("dayToRow payloads against the CHECK constraints", () => {
+  it("every phase the engine writes is refused by the live check — and clean after alignment", () => {
+    for (const phase of ["menstrual", "follicular", "ovulation", "luteal"] as const) {
+      const row = dayToRow(day(), "profile-1", { cycleDay: 12, cycleLength: 28, phase });
+      expect(checkViolations(row, LIVE_CHECKS)).toEqual([
+        `phase: '${phase}' violates cycle_entries_phase_check`,
+      ]);
+      expect(checkViolations(row, POST_CHECKS)).toEqual([]);
+    }
+  });
+
+  it("a 46-day average cycle is refused live on its length (and its 46th day) — and clean after alignment", () => {
+    const row = dayToRow(day(), "profile-1", { cycleDay: 46, cycleLength: 46, phase: "luteal" });
+    const live = checkViolations(row, LIVE_CHECKS);
+    expect(live).toContain("cycle_length: 46 violates cycle_entries_cycle_length_check");
+    expect(live).toContain("cycle_day: 46 violates cycle_entries_cycle_day_check");
+    expect(checkViolations(row, POST_CHECKS)).toEqual([]);
+  });
+
+  it("an unplaceable day passes the checks on both schemas (nulls pass CHECKs)", () => {
+    const row = dayToRow(day(), "profile-1", { cycleDay: null, cycleLength: null, phase: null });
+    expect(checkViolations(row, LIVE_CHECKS)).toEqual([]);
+    expect(checkViolations(row, POST_CHECKS)).toEqual([]);
+  });
+
+  it("the real writer path — analysis, placement, payload — is refused live and clean after alignment", () => {
+    const analysis = analyzeCycle(
+      [{ id: "p1", start: "2026-08-02", end: "2026-08-06", flow: "medium", notes: null }],
+      "2026-08-30",
+      { expecting: true },
+    );
+    const placement = placeDate(analysis, "2026-08-30");
+    expect(placement).not.toBeNull();
+    const row = dayToRow(day({ date: "2026-08-30" }), "profile-1", {
+      cycleDay: placement?.cycleDay ?? null,
+      cycleLength: placement ? cycleLengthOf(analysis) : null,
+      phase: placement?.phase ?? null,
+    });
+    expect(checkViolations(row, LIVE_CHECKS)).toEqual([
+      `phase: '${placement?.phase}' violates cycle_entries_phase_check`,
+    ]);
+    expect(checkViolations(row, POST_CHECKS)).toEqual([]);
   });
 });
