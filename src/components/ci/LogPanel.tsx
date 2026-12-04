@@ -11,7 +11,7 @@
  * and neither one is saved silently. Validation is inline and specific.
  */
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { AlertCircle, ChevronDown, Plus, Trash2, X } from "lucide-react";
 
 import { Button, Card } from "./primitives";
@@ -92,7 +92,7 @@ export interface LogPanelProps {
   notice?: string | null;
 }
 
-export function LogPanel({
+function LogPanelImpl({
   logs,
   days,
   today,
@@ -1152,4 +1152,5 @@ export function LogPanel({
   );
 }
 
+export const LogPanel = memo(LogPanelImpl);
 export default LogPanel;

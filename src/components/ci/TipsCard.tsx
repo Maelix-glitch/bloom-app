@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * TipsCard — phase-matched wellness suggestions. General framing only:
  * never medical advice, never diagnostic language.
@@ -35,7 +36,7 @@ function phaseSymptomNote(
   return `In your own log, ${row.label} has come up on ${row.count} of the days you've logged in this phase.`;
 }
 
-export function TipsCard({
+function TipsCardImpl({
   analysis,
   dayAnalysis,
   compact = false,
@@ -85,3 +86,5 @@ export function TipsCard({
     </Card>
   );
 }
+
+export const TipsCard = memo(TipsCardImpl);

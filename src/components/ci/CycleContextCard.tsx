@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * CycleContextCard — the Women's Health foundation surface (SYSTEM 16).
  *
@@ -19,7 +20,7 @@ import { Card, ConfidenceBadge } from "./primitives";
 import { formatDateShort } from "@/lib/cycle/predict";
 import type { CyclePhaseContext } from "@/lib/womens/context";
 
-export function CycleContextCard({ context }: { context: CyclePhaseContext }) {
+function CycleContextCardImpl({ context }: { context: CyclePhaseContext }) {
   if (context.state !== "available") return null;
 
   const windowLine = context.nextWindow
@@ -62,3 +63,5 @@ export function CycleContextCard({ context }: { context: CyclePhaseContext }) {
     </Card>
   );
 }
+
+export const CycleContextCard = memo(CycleContextCardImpl);

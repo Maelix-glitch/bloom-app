@@ -24,19 +24,24 @@
 
 
 /* ------------------------------ 2. Garnet ink ----------------------------- */
-/* Warm charcoal ground, garnet bleed, jade and brass. Glassier raised panels.
+/* Garnet bleed, jade and brass. Rounder geometry, deeper shadow.
    (Theme id stays "orchid" — it is the stored selection key; M-233
-   re-grounded every plum/violet value in this block to the brand family.) */
+   re-grounded every plum/violet value in this block to the brand family.
+   M-312: in EVERY direction block below, the ground/surface/line/text
+   tokens resolve to the app theme's tokens — the same mapping the default
+   nocturne block at the foot of this file uses — so the page always sits
+   on the equipped Bloom theme. A direction now flavours only the phase
+   hues, the accent, the geometry and the shadow character.) */
 .ci[data-theme="orchid"] {
-  --ci-bg: #131110;
-  --ci-bg-deep: #0c0a09;
-  --ci-surface: #1d1917;
-  --ci-surface-2: #262019;
-  --ci-line: #2e2620;
-  --ci-line-strong: #453a2e;
-  --ci-text: #f4efe9;
-  --ci-text-soft: #d8cec2;
-  --ci-text-mute: #a29890;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #d2608f;
   --ci-follicular: #52b69b;
   --ci-luteal: #3e8c90;
@@ -48,7 +53,7 @@
   --ci-ok: #52b69b;
   --ci-warn: #e3b55e;
   --ci-danger: #e2795f;
-  --ci-input-bg: #171310;
+  --ci-input-bg: var(--surface);
   --ci-veil:
     radial-gradient(120% 80% at 8% -10%, rgba(210, 96, 143, 0.16), transparent 60%),
     radial-gradient(90% 70% at 100% 0%, rgba(82, 182, 155, 0.1), transparent 55%);
@@ -63,15 +68,15 @@
 /* ------------------------------- 3. Deep tide ----------------------------- */
 /* Neutral ink, crisp and technical (M-240: was charcoal-slate blue). Raspberry / aqua / saffron. */
 .ci[data-theme="tide"] {
-  --ci-bg: #0a0b0e;
-  --ci-bg-deep: #07080a;
-  --ci-surface: #111318;
-  --ci-surface-2: #171a21;
-  --ci-line: #1d2026;
-  --ci-line-strong: #2c3038;
-  --ci-text: #edf1f5;
-  --ci-text-soft: #c3ced7;
-  --ci-text-mute: #93918b;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #c4557a;
   --ci-follicular: #3fb6c6;
   --ci-luteal: #2f8ca0;
@@ -83,7 +88,7 @@
   --ci-ok: #3fb6c6;
   --ci-warn: #edbb5f;
   --ci-danger: #e5765c;
-  --ci-input-bg: #0d0e12;
+  --ci-input-bg: var(--surface);
   --ci-veil:
     radial-gradient(120% 80% at 10% -10%, rgba(63, 182, 198, 0.13), transparent 60%),
     radial-gradient(90% 70% at 100% 0%, rgba(196, 85, 122, 0.1), transparent 55%);
@@ -98,15 +103,15 @@
 /* ------------------------------- 4. Fern & fig ---------------------------- */
 /* Deep charcoal-green. Shadow-built surfaces, no hairlines. Softer geometry. */
 .ci[data-theme="fern"] {
-  --ci-bg: #0d1512;
-  --ci-bg-deep: #070c0a;
-  --ci-surface: #131e19;
-  --ci-surface-2: #18261f;
-  --ci-line: #16221c;
-  --ci-line-strong: #22332a;
-  --ci-text: #eef1e7;
-  --ci-text-soft: #c7d0c2;
-  --ci-text-mute: #8e9a8c;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #b4547c;
   --ci-follicular: #7fb8a6;
   --ci-luteal: #5f8f9d;
@@ -118,7 +123,7 @@
   --ci-ok: #7fb8a6;
   --ci-warn: #dfb35c;
   --ci-danger: #dd7a5c;
-  --ci-input-bg: #101a15;
+  --ci-input-bg: var(--surface);
   --ci-veil:
     radial-gradient(120% 80% at 10% -10%, rgba(201, 168, 106, 0.12), transparent 60%),
     radial-gradient(90% 70% at 100% 0%, rgba(180, 84, 124, 0.1), transparent 55%);
@@ -133,16 +138,15 @@
 /* --------------------- 5. Daybreak (light, optional) ---------------------- */
 /* The same structure in daylight — warm paper, ink text, muted accents. */
 .ci[data-theme="daybreak"] {
-  color-scheme: light;
-  --ci-bg: #f3efe6;
-  --ci-bg-deep: #e9e4d8;
-  --ci-surface: #fbf9f3;
-  --ci-surface-2: #f5f1e7;
-  --ci-line: #e3ddcd;
-  --ci-line-strong: #cdc4b0;
-  --ci-text: #1b211e;
-  --ci-text-soft: #454f49;
-  --ci-text-mute: #6c756e;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #a63e68;
   --ci-follicular: #1f7f74;
   --ci-luteal: #16636f;
@@ -154,7 +158,7 @@
   --ci-ok: #1f7f74;
   --ci-warn: #a8781f;
   --ci-danger: #b4462f;
-  --ci-input-bg: #ffffff;
+  --ci-input-bg: var(--surface);
   --ci-veil:
     radial-gradient(120% 80% at 10% -10%, rgba(31, 127, 116, 0.09), transparent 60%),
     radial-gradient(90% 70% at 100% 0%, rgba(166, 62, 104, 0.07), transparent 55%);
@@ -742,15 +746,15 @@ textarea.ci-input {
    ========================================================================= */
 
 .ci[data-theme="aurora"] {
-  --ci-bg: #090b0d;
-  --ci-bg-deep: #050708;
-  --ci-surface: rgba(17, 19, 24, 0.72);
-  --ci-surface-2: rgba(23, 26, 33, 0.6);
-  --ci-line: rgba(120, 200, 210, 0.14);
-  --ci-line-strong: rgba(120, 200, 210, 0.26);
-  --ci-text: #e8f6f4;
-  --ci-text-soft: #b9d6d6;
-  --ci-text-mute: #7fa3a8;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #e2578c;
   --ci-follicular: #45e0c0;
   --ci-luteal: #2f9fbb;
@@ -762,7 +766,7 @@ textarea.ci-input {
   --ci-ok: #45e0c0;
   --ci-warn: #ffd166;
   --ci-danger: #f2805f;
-  --ci-input-bg: rgba(10, 11, 14, 0.7);
+  --ci-input-bg: var(--surface);
   --ci-veil: none;
   --ci-atmos-1: #1fb8a6;
   --ci-atmos-2: #dcc08f;
@@ -783,15 +787,15 @@ textarea.ci-input {
    ========================================================================= */
 
 .ci[data-theme="ember"] {
-  --ci-bg: #14100e;
-  --ci-bg-deep: #0c0908;
-  --ci-surface: #1d1714;
-  --ci-surface-2: #251d18;
-  --ci-line: #31251f;
-  --ci-line-strong: #43342b;
-  --ci-text: #f6ece1;
-  --ci-text-soft: #d6c3b2;
-  --ci-text-mute: #9c8676;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #d05a6e;
   --ci-follicular: #4fae9b;
   --ci-luteal: #3a8c86;
@@ -803,7 +807,7 @@ textarea.ci-input {
   --ci-ok: #4fae9b;
   --ci-warn: #f0a94c;
   --ci-danger: #e0705a;
-  --ci-input-bg: #171210;
+  --ci-input-bg: var(--surface);
   --ci-veil:
     radial-gradient(120% 80% at 12% -10%, rgba(240, 169, 76, 0.12), transparent 60%),
     radial-gradient(90% 70% at 100% 0%, rgba(208, 90, 110, 0.09), transparent 55%);
@@ -825,15 +829,15 @@ textarea.ci-input {
    ========================================================================= */
 
 .ci[data-theme="ink"] {
-  --ci-bg: #0a0a0b;
-  --ci-bg-deep: #050506;
-  --ci-surface: #111113;
-  --ci-surface-2: #17171a;
-  --ci-line: #242428;
-  --ci-line-strong: #34343a;
-  --ci-text: #f4f4f1;
-  --ci-text-soft: #c4c4bf;
-  --ci-text-mute: #8a8a85;
+  --ci-bg: var(--background);
+  --ci-bg-deep: var(--sidebar);
+  --ci-surface: var(--surface);
+  --ci-surface-2: var(--surface-2);
+  --ci-line: var(--border-subtle);
+  --ci-line-strong: var(--border);
+  --ci-text: var(--foreground);
+  --ci-text-soft: var(--muted-foreground);
+  --ci-text-mute: var(--faint-strong);
   --ci-menstrual: #e35d84;
   --ci-follicular: #7fd1c3;
   --ci-luteal: #4fa3ae;
@@ -845,7 +849,7 @@ textarea.ci-input {
   --ci-ok: #7fd1c3;
   --ci-warn: #f2c46b;
   --ci-danger: #e8654f;
-  --ci-input-bg: #0d0d0f;
+  --ci-input-bg: var(--surface);
   --ci-veil: none;
   --ci-atmos-opacity: 0;
   --ci-grain: 0.35;
@@ -857,49 +861,17 @@ textarea.ci-input {
   --ci-display-track: -0.02em;
 }
 
-/* ------------------------------- atmosphere ------------------------------ */
-
-.ci-atmos {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.ci-atmos i {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: var(--ci-atmos-opacity, 0.22);
-  will-change: transform;
-}
-
-.ci-atmos i:nth-child(1) {
-  width: 46vw;
-  height: 46vw;
-  top: -14vw;
-  left: -8vw;
-  background: var(--ci-atmos-1, var(--ci-follicular));
-  animation: ci-drift-a 38s ease-in-out infinite alternate;
-}
-.ci-atmos i:nth-child(2) {
-  width: 38vw;
-  height: 38vw;
-  top: 18vh;
-  right: -10vw;
-  background: var(--ci-atmos-2, var(--ci-luteal));
-  animation: ci-drift-b 46s ease-in-out infinite alternate;
-}
-.ci-atmos i:nth-child(3) {
-  width: 30vw;
-  height: 30vw;
-  bottom: -8vw;
-  left: 26vw;
-  background: var(--ci-atmos-3, var(--ci-menstrual));
-  animation: ci-drift-c 54s ease-in-out infinite alternate;
-}
+/* --------------------------- atmosphere (M-312) ---------------------------
+ * The drifting atmosphere is GONE. It was three page-sized layers, each with
+ * a 70px blur filter, animating forever — the single most expensive paint on
+ * the page, and the source of the off-palette colour washes behind the
+ * record. The page's decoration is now the equipped Bloom theme's artwork
+ * (the art band below) over the theme's own ground. The film grain stays:
+ * it is part of Bloom's kept texture, but it no longer blend-modes against
+ * the whole scrolling page — a plain low-opacity layer composites cheaply.
+ * Cards are solid in every direction, aurora included: glass belongs to the
+ * floating layer, never to stacked cards, so the aurora backdrop-filter is
+ * removed with the orbs. */
 
 .ci-grain {
   position: absolute;
@@ -907,39 +879,33 @@ textarea.ci-input {
   pointer-events: none;
   z-index: 1;
   opacity: calc(var(--ci-grain, 0.5) * 0.16);
-  mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* glass panels for the aurora direction */
-.ci[data-theme="aurora"] .ci-card,
-.ci[data-theme="aurora"] .ci-flag {
-  backdrop-filter: blur(16px);
+/* The equipped theme's artwork, as the page's one decorative band. It sits
+   at the top of the shell where the wordy header used to be; the fade at its
+   foot hands over to the page ground so the band reads as part of the page,
+   not a pasted picture. Decorative only — no caption, no text over it. */
+.ci-artband {
+  position: relative;
+  height: clamp(118px, 26vw, 172px);
+  margin-bottom: var(--space-5);
+  border-radius: var(--ci-radius-lg);
+  overflow: hidden;
+  background: var(--ci-surface);
 }
-
-@keyframes ci-drift-a {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(6vw, 5vh, 0) scale(1.12);
-  }
+.ci-artband img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-@keyframes ci-drift-b {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.08);
-  }
-  to {
-    transform: translate3d(-7vw, -4vh, 0) scale(1);
-  }
-}
-@keyframes ci-drift-c {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(4vw, -6vh, 0) scale(1.15);
-  }
+.ci-artband::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, var(--ci-bg) 100%);
+  pointer-events: none;
 }
 
 /* --------------------------------- motion -------------------------------- */
@@ -964,15 +930,11 @@ textarea.ci-input {
   .ci-lift {
     transition:
       transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 320ms ease,
-      box-shadow 320ms ease;
+      border-color 320ms ease;
   }
   .ci-lift:hover {
     transform: translateY(-3px);
     border-color: color-mix(in oklab, var(--ci-accent) 40%, var(--ci-line));
-    box-shadow:
-      var(--ci-shadow),
-      0 0 0 1px color-mix(in oklab, var(--ci-accent) 14%, transparent);
   }
 }
 
@@ -1040,7 +1002,9 @@ textarea.ci-input {
     transparent 80%
   );
   transform: translateX(-100%);
-  animation: ci-sheen 4.5s ease-in-out infinite;
+  /* One pass when the strip first paints, then it rests — a loop here was
+     decoration with no meaning (M-312). */
+  animation: ci-sheen 1.6s ease-in-out 1 both;
 }
 
 @keyframes ci-sheen {
@@ -1084,7 +1048,6 @@ textarea.ci-input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ci-atmos i,
   .ci-sheen::after,
   .ci-pulse,
   .ci-dial-pulse,

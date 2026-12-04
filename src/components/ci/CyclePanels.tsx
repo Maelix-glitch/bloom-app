@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * Cycle panels — the overview, the brief, the pattern summary and the
  * evidence-backed insight list.
@@ -158,7 +159,7 @@ export function IntelTabs({
 
 /* ------------------------------ overview ------------------------------ */
 
-export function CycleOverviewPanel({
+function CycleOverviewPanelImpl({
   analysis,
   onLogPeriod,
   onLogSymptoms,
@@ -301,7 +302,7 @@ export function CycleOverviewPanel({
 
 /* -------------------------------- brief -------------------------------- */
 
-export function CycleBriefPanel({ analysis }: { analysis: CycleAnalysis }) {
+function CycleBriefPanelImpl({ analysis }: { analysis: CycleAnalysis }) {
   const brief = cycleBrief(analysis);
   return (
     <Card className="ci-brief">
@@ -323,7 +324,7 @@ export function CycleBriefPanel({ analysis }: { analysis: CycleAnalysis }) {
 
 /* ------------------------------- pattern ------------------------------- */
 
-export function PersonalPatternPanel({ analysis }: { analysis: CycleAnalysis }) {
+function PersonalPatternPanelImpl({ analysis }: { analysis: CycleAnalysis }) {
   const a = analysis;
   const { stats } = a;
   const flow = stats.mostCommonFlow;
@@ -416,7 +417,7 @@ export function InsightList({ flags }: { flags: readonly InsightFlag[] }) {
 
 const CHANGE_KINDS: ReadonlySet<InsightFlag["kind"]> = new Set(["trend", "variability", "anomaly", "long-cycles"]);
 
-export function WhatChangedPanel({ analysis }: { analysis: CycleAnalysis }) {
+function WhatChangedPanelImpl({ analysis }: { analysis: CycleAnalysis }) {
   const changes = analysis.flags.filter((f) => CHANGE_KINDS.has(f.kind));
   return (
     <Card>
@@ -500,7 +501,7 @@ function recentCycleRows(a: CycleAnalysis, days: readonly DayLog[], count: numbe
   });
 }
 
-export function CycleComparisonPanel({
+function CycleComparisonPanelImpl({
   analysis,
   days,
 }: {
@@ -554,7 +555,7 @@ export function CycleComparisonPanel({
 
 /* ------------------------------- model note ------------------------------- */
 
-export function ModelNote({ analysis }: { analysis: CycleAnalysis }) {
+function ModelNoteImpl({ analysis }: { analysis: CycleAnalysis }) {
   const a = analysis;
   const { stats } = a;
   return (
@@ -653,3 +654,15 @@ export function Details({
     </details>
   );
 }
+
+export const CycleOverviewPanel = memo(CycleOverviewPanelImpl);
+
+export const CycleBriefPanel = memo(CycleBriefPanelImpl);
+
+export const PersonalPatternPanel = memo(PersonalPatternPanelImpl);
+
+export const WhatChangedPanel = memo(WhatChangedPanelImpl);
+
+export const CycleComparisonPanel = memo(CycleComparisonPanelImpl);
+
+export const ModelNote = memo(ModelNoteImpl);

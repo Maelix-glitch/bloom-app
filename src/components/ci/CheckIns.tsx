@@ -1,3 +1,4 @@
+import { memo } from "react";
 /**
  * CheckIns — the questions the record is asking right now.
  *
@@ -34,7 +35,7 @@ const ICON: Record<CheckInKind, LucideIcon> = {
   "missed-log": CalendarSearch,
 };
 
-export function CheckIns({
+function CheckInsImpl({
   checkIns,
   onAnswer,
   limit = 2,
@@ -99,3 +100,5 @@ export function CheckIns({
     </section>
   );
 }
+
+export const CheckIns = memo(CheckInsImpl);

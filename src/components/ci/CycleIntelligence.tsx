@@ -11,7 +11,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { PhaseWave } from "./PhaseWave";
-import { Atmosphere } from "./Atmosphere";
 import { Reveal, CountUp } from "./motion";
 import { SymptomPhaseGrid } from "./SymptomPhaseGrid";
 import { CycleHeatmap } from "./CycleHeatmap";
@@ -34,6 +33,7 @@ import { UndoToast } from "./UndoToast";
 import { Button, Card, Disclaimer } from "./primitives";
 import { SyncLine } from "./SyncLine";
 import { usePeriodLog } from "@/hooks/usePeriodLog";
+import { useThemeArt } from "@/hooks/useThemeArt";
 import { daysToCsv, logsToCsv } from "@/lib/cycle/periodStore";
 import { DEFAULT_THEME_ID } from "@/lib/cycle/themes";
 import {
@@ -73,6 +73,10 @@ export function CycleIntelligence({
 }) {
   const store = usePeriodLog();
   const { analysis, logs, today, hydrated } = store;
+  /* The equipped Bloom theme's artwork — the page's one decorative surface
+     (M-312). Null when no theme is equipped; the page then opens straight
+     into its controls, on the theme's own ground either way. */
+  const themeArt = useThemeArt();
   const [editing, setEditing] = useState<PeriodLog | null>(null);
   const [pendingStart, setPendingStart] = useState<string | null>(null);
   /** Survives the panel remounting when the first entry switches the layout. */
@@ -143,7 +147,7 @@ export function CycleIntelligence({
       }
       return result;
     },
-    [editing, store],
+    [editing, store.add, store.update],
   );
 
   /* a check-in answer either edits the record itself or hands over to the form */
@@ -172,7 +176,7 @@ export function CycleIntelligence({
           break;
       }
     },
-    [store, logs, focusForm],
+    [store.answerCheckIn, logs, focusForm],
   );
 
   const exportCsv = useCallback(() => {
@@ -191,6 +195,45 @@ export function CycleIntelligence({
     if (store.days.length > 0) download(`bloom-daily-log-${stamp}.csv`, daysToCsv(store.days));
   }, [logs, store.days, today]);
 
+  /* Stable handlers for the memoized panels (M-312). The store's own
+     functions are useCallback-stable, so these keep one identity across the
+     page's local state changes (notice, log date, editing) — that is what
+     lets the heavy panels below skip re-rendering when only those change. */
+  const cancelEdit = useCallback(() => setEditing(null), []);
+  const consumePendingStart = useCallback(() => setPendingStart(null), []);
+  const logPeriodFromOverview = useCallback(() => {
+    setEditing(null);
+    setPendingStart(today);
+    focusForm();
+  }, [today, focusForm]);
+  const logSymptomsFromOverview = useCallback(() => focusDayLog(today), [focusDayLog, today]);
+  const editFromHistory = useCallback(
+    (entry: PeriodLog) => {
+      setEditing(entry);
+      focusForm();
+    },
+    [focusForm],
+  );
+  const deleteFromHistory = useCallback((id: string) => store.remove(id), [store.remove]);
+  const toggleExcludedFromHistory = useCallback(
+    (entry: PeriodLog) => store.setPeriodExcluded(entry.id, entry.excluded !== true),
+    [store.setPeriodExcluded],
+  );
+  const clearAllFromHistory = useCallback(() => {
+    store.clearAll();
+    store.clearDays();
+    setEditing(null);
+  }, [store.clearAll, store.clearDays]);
+  const openImport = useCallback(() => setImportOpen(true), []);
+  const addSuggestedFromInsights = useCallback(
+    (start: string) => {
+      setEditing(null);
+      setPendingStart(start);
+      focusForm();
+    },
+    [focusForm],
+  );
+
   const logPanel = (
     <LogPanel
       logs={logs}
@@ -202,9 +245,9 @@ export function CycleIntelligence({
       {...(hasEntries
         ? {
             editing,
-            onCancelEdit: () => setEditing(null),
+            onCancelEdit: cancelEdit,
             pendingStart,
-            onPendingConsumed: () => setPendingStart(null),
+            onPendingConsumed: consumePendingStart,
           }
         : {})}
       disabled={preview}
@@ -218,31 +261,27 @@ export function CycleIntelligence({
 
   return (
     <div className="ci ci-root" data-theme={theme}>
-      <Atmosphere />
       <div className="ci-grain" aria-hidden />
       <div className="ci-veil" aria-hidden />
       <div className="ci-shell">
-        {/* ------------------------------- header ------------------------------ */}
-        <header className="ci-rise max-w-[62ch]">
-          <h1 className="ci-display mt-2.5 text-[28px] leading-[var(--leading-page)] sm:text-[36px]">
-            Your cycle, read from your record.
-          </h1>
-          <p className="mt-3 text-[length:var(--text-callout)] leading-relaxed ci-soft sm:text-[14px]">
-            Dates, phases and patterns computed from what you log, with the evidence, the sample
-            size and the uncertainty shown next to every estimate.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[length:var(--text-caption)] ci-soft">
-            <SyncLine sync={store.sync} onRetry={store.syncNow} />
-            <span aria-hidden>·</span>
-            <span>estimates, not medical advice</span>
-            {preview ? (
-              <>
-                <span aria-hidden>·</span>
-                <span style={{ color: "var(--ci-ovulation)" }}>preview, editing disabled</span>
-              </>
-            ) : null}
+        {/* --------------------- no header (M-312) ---------------------------
+            The wordy header block is removed on the owner's order — the
+            title, the explainer paragraph and the fine-print line under it
+            were words the page didn't need (the disclaimer itself lives in
+            the footer, as it always did). The page opens on the equipped
+            theme's artwork, then its controls. The sync line stays: it is
+            live account status, not copy. */}
+        {themeArt ? (
+          <div className="ci-artband" aria-hidden="true">
+            <img src={themeArt.overview} alt="" />
           </div>
-        </header>
+        ) : null}
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[length:var(--text-caption)] ci-soft">
+          <SyncLine sync={store.sync} onRetry={store.syncNow} />
+          {preview ? (
+            <span style={{ color: "var(--ci-ovulation)" }}>preview, editing disabled</span>
+          ) : null}
+        </div>
 
         {hydrated ? (
           <CycleModeCard
@@ -335,12 +374,8 @@ export function CycleIntelligence({
                         <CycleOverviewPanel
                           analysis={analysis}
                           disabled={preview}
-                          onLogPeriod={() => {
-                            setEditing(null);
-                            setPendingStart(today);
-                            focusForm();
-                          }}
-                          onLogSymptoms={() => focusDayLog(today)}
+                          onLogPeriod={logPeriodFromOverview}
+                          onLogSymptoms={logSymptomsFromOverview}
                         />
                         <CycleBriefPanel analysis={analysis} />
                         <CycleContextCard context={cycleContext} />
@@ -420,14 +455,7 @@ export function CycleIntelligence({
                             </p>
                           </div>
                           {analysis.overdue && !preview ? (
-                            <Button
-                              variant="primary"
-                              onClick={() => {
-                                setEditing(null);
-                                setPendingStart(today);
-                                focusForm();
-                              }}
-                            >
+                            <Button variant="primary" onClick={logPeriodFromOverview}>
                               Log a period start
                             </Button>
                           ) : null}
@@ -658,15 +686,7 @@ export function CycleIntelligence({
                     >
                       <InsightsPanel
                         analysis={analysis}
-                        onAddSuggested={
-                          preview
-                            ? undefined
-                            : (start) => {
-                                setEditing(null);
-                                setPendingStart(start);
-                                focusForm();
-                              }
-                        }
+                        onAddSuggested={preview ? undefined : addSuggestedFromInsights}
                       />
                     </Collapse>
 
@@ -699,21 +719,12 @@ export function CycleIntelligence({
                       analysis={analysis}
                       logs={logs}
                       disabled={preview}
-                      onEdit={(entry) => {
-                        setEditing(entry);
-                        focusForm();
-                      }}
-                      onDelete={(id) => store.remove(id)}
-                      onToggleExcluded={(entry) =>
-                        store.setPeriodExcluded(entry.id, entry.excluded !== true)
-                      }
-                      onClearAll={() => {
-                        store.clearAll();
-                        store.clearDays();
-                        setEditing(null);
-                      }}
+                      onEdit={editFromHistory}
+                      onDelete={deleteFromHistory}
+                      onToggleExcluded={toggleExcludedFromHistory}
+                      onClearAll={clearAllFromHistory}
                       onExport={exportCsv}
-                      onImport={preview ? undefined : () => setImportOpen(true)}
+                      onImport={preview ? undefined : openImport}
                       storedOn={
                         store.sync.signedIn && !store.sync.periodsOnDevice ? "account" : "device"
                       }

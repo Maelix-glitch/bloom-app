@@ -15,7 +15,7 @@
  * paused/off so the state is never a mystery.
  */
 
-import { useState } from "react";
+import { memo, useState } from "react";
 import { PauseCircle, PlayCircle, Power } from "lucide-react";
 
 import { Button } from "./primitives";
@@ -24,7 +24,7 @@ import type { CycleMode, CyclePause, CycleSettings } from "@/lib/cycle/periodSto
 
 const REASONS = ["Pregnant", "Postpartum", "Contraception", "Menopause", "A break"] as const;
 
-export function CycleModeCard({
+function CycleModeCardImpl({
   mode,
   settings,
   today,
@@ -220,3 +220,5 @@ export function CycleModeCard({
     </div>
   );
 }
+
+export const CycleModeCard = memo(CycleModeCardImpl);
