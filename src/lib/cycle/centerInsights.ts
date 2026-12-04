@@ -2,10 +2,14 @@
  * centerInsights — the Notification Center's cycle read, from the REAL
  * cycle system.
  *
- * The Cycle page's system — periodStore + the one cycle engine
- * (predict.analyzeCycle) — is the one record there is, so the center reads
- * that, on this device, with no sync side effects (the page's own hook
- * keeps the device copy current whenever it's visited).
+ * This used to come from the legacy `cycle_entries` engine (the stack
+ * deleted in M-307): a store the current app never writes,
+ * so for every current user the bell's "Insights" section was silently
+ * empty or frozen on a record from the old page. The Cycle page's system —
+ * periodStore + the one cycle engine (predict.analyzeCycle) — is the one
+ * record there is, so the center now reads that, on this device, with no
+ * sync side effects (the page's own hook keeps the device copy current
+ * whenever it's visited).
  *
  * Mode honesty: `off` means the cycle leaves every surface, this one
  * included. While paused (or predictions are hidden), forward-looking
