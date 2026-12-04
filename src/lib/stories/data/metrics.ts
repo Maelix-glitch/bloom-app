@@ -11,7 +11,7 @@ import type { BloomStoryData, StoryDataMetric } from "@/lib/stories/types";
 import { EMPTY_BLOOM_DATA } from "@/lib/stories/types";
 import { loadDays as loadTrackerDays, loadGoals } from "@/lib/trackers/store";
 import { loadLogs as loadPeriodLogs } from "@/lib/cycle/periodStore";
-import { diffDays } from "@/lib/cycle/engine";
+import { diffDays } from "@/lib/cycle/predict";
 import { todayLocal } from "@/lib/localDay";
 import { EMOTION_MAP } from "@/lib/mood/types";
 import type { MoodEntry } from "@/lib/mood/types";

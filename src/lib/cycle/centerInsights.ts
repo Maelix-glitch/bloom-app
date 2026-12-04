@@ -2,8 +2,8 @@
  * centerInsights — the Notification Center's cycle read, from the REAL
  * cycle system.
  *
- * This used to come from the legacy `cycle_entries` engine (via
- * useCycleSystem + intelligence.ts): a store the current app never writes,
+ * This used to come from the legacy `cycle_entries` engine (the stack
+ * deleted in M-307): a store the current app never writes,
  * so for every current user the bell's "Insights" section was silently
  * empty or frozen on a record from the old page. The Cycle page's system —
  * periodStore + the canonical engine — is the one record there is, so the
