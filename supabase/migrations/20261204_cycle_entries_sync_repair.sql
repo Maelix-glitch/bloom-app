@@ -36,7 +36,7 @@ alter table public.cycle_entries alter column phase drop not null;
 -- ---------------------------------------------------------------------------
 -- 2. one row per person per day — not one row per person, ever
 -- ---------------------------------------------------------------------------
-drop index if exists public.cycle_entries_profile_id_key;
+alter table public.cycle_entries drop constraint if exists cycle_entries_profile_id_key;
 
 create unique index if not exists cycle_entries_owner_day_key
   on public.cycle_entries (profile_id, date);
