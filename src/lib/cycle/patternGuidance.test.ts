@@ -163,7 +163,7 @@ describe("cyclePatterns — what the day log can see", () => {
   });
 });
 
-describe("cyclePatterns — the PCOS conversation pattern", () => {
+describe("cyclePatterns — the irregular-cycles-plus-acne conversation pattern", () => {
   it("needs irregular cycles AND acne across three cycles", () => {
     const logs = series("2026-01-01", [24, 36, 25, 35]);
     const acne: DayLog[] = [logs[0]!, logs[1]!, logs[2]!].map((p) => ({

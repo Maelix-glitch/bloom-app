@@ -50,7 +50,7 @@ const PHASE_SCIENCE: Record<PhaseKey, string[]> = {
   ],
   ovulation: [
     "Around ovulation, oestrogen peaks and then drops; some people feel a clear energy and confidence bump, others mostly notice the dip on the far side of it.",
-    "This is the fertile window in a calendar estimate, useful for awareness, and deliberately imprecise: cycles ovulate on average 14 days before the *next* period, not 14 days after the last one.",
+    "This is the fertile window in a calendar estimate, useful for awareness, and deliberately imprecise: cycles ovulate on average 14 days before the *next* period, not 14 days after the last one, and in real data the average cycle is 29.3 days and only about 13 in 100 cycles are exactly 28 days.",
   ],
   luteal: [
     "The luteal phase, after ovulation, runs on progesterone, which raises core temperature, can fragment sleep slightly, and for many people pulls mood and energy down towards the period. It's the most studied and most predictable part of the cycle.",
@@ -113,7 +113,7 @@ export function phaseBrief(): PhaseBriefLine[] {
  * This is the "0 entries" answer — not a nag to log, but real knowledge.
  */
 export const GENERAL_MODEL_LINES = [
-  "The textbook 28-day cycle is an average, not a rule, anything from about 21 to 35 days counts as a regular cycle, and day-to-day life, stress and sleep all move it.",
+  "The textbook 28-day cycle is an average, not a rule: FIGO, the international federation of gynaecology and obstetrics, describes a typical cycle as 24 to 38 days, and day-to-day life, stress and sleep all move it.",
   "Cycles are counted from the first day of one period to the first day of the next; the luteal half is the most stable part, which is why predictions lean on it.",
   "Two logged period starts are what turn every general number on the cycle page into a personal one, until then the app deliberately shows population patterns, labelled as such.",
 ];

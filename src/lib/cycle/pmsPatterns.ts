@@ -64,7 +64,11 @@ export function premenstrualPatterns(
   return { cyclesTotal, symptoms, lowMoodCycles };
 }
 
-/** One plain sentence for a pattern row — counts only, no interpretation. */
+/**
+ * One plain sentence for a pattern row — counts with their denominator,
+ * and the H-11 tail: a pattern in the logs is an observation, and only a
+ * clinician can say what it means. Never a conclusion about the body.
+ */
 export function premenstrualLine(p: PremenstrualPattern): string {
-  return `In the run-up to ${p.cyclesSeen} of your ${p.cyclesTotal} periods`;
+  return `In the run-up to ${p.cyclesSeen} of your ${p.cyclesTotal} periods. That's a pattern in your logs, only a clinician can say what it means`;
 }

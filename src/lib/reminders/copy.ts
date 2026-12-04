@@ -10,8 +10,8 @@
  * from real state, not a thousand hand-written strings — so each reminder
  * assembles a message from the person's actual data: their habit's name,
  * their streak, how many days late a period is, the cycle day, the hour of
- * day, what they've logged. `distinctMessageCount()` (300+ hand-authored
- * combinations) and `renderedMessageEstimate()` (thousands once the slots
+ * day, what they've logged. `distinctMessageCount()` (the real count of
+ * hand-authored combinations) and `renderedMessageEstimate()` (thousands once the slots
  * carry real values) report the real numbers, and the tests assert them.
  *
  * Two rules this file does not break:
@@ -167,13 +167,16 @@ function habitCopy(ctx: ReminderContext, seed: string): ReminderCopy {
 
 /* ----------------------------------------------------------------- period */
 
-const PERIOD_LATE_TITLE = [
-  "{days} later than predicted",
-  "About {days} past when Bloom expected it",
-  "Running {days} late against your pattern",
-  "{days} beyond your usual rhythm",
-  "Your period is {days} past prediction",
-];
+/**
+ * H-17: notification text is a privacy surface. A title can land on a
+ * shared phone's lock screen, so cycle reminder titles carry no period,
+ * cycle or fertility vocabulary at all — one neutral line, the same
+ * standard the open-entry reminder already keeps. The detail lives in
+ * the body, read inside the app. (The retired period/fertile title
+ * variants are gone for the same reason; variety was never worth a
+ * lock-screen disclosure.)
+ */
+const NEUTRAL_TITLE = "A reminder from Bloom";
 
 const PERIOD_LATE_BODY = [
   "If it's started, logging day one sharpens every prediction after it.",
@@ -182,14 +185,6 @@ const PERIOD_LATE_BODY = [
   "If it has started, one tap keeps your record accurate.",
   "Stress, sleep, seasons, all of it moves cycles. Log it when you're ready.",
   "A late line in the record is still a useful line.",
-];
-
-const PERIOD_SOON_TITLE = [
-  "A period is likely in a couple of days",
-  "Your next period looks close",
-  "Heads up, a period may start soon",
-  "Around day {day}, a period looks near",
-  "Your pattern points to a period in a couple of days",
 ];
 
 const PERIOD_SOON_BODY = [
@@ -208,13 +203,16 @@ function periodCopy(ctx: ReminderContext, seed: string): ReminderCopy {
   const late = ctx.daysLate ?? 0;
   const day = ctx.cycleDay !== undefined ? String(ctx.cycleDay) : undefined;
   if (late > 0) {
+    /* The day count is real state, not decoration: it is prefixed to
+       whichever body variant the seed picks, so the late reminder always
+       says how late — inside the app, never in the lock-screen title. */
     return {
-      title: compose(seed, "pt", PERIOD_LATE_TITLE, { days: plural(late, "day", "days") }),
-      body: compose(seed, "pb", PERIOD_LATE_BODY, {}),
+      title: NEUTRAL_TITLE,
+      body: `Running ${plural(late, "day", "days")} later than the estimate. ${compose(seed, "pb", PERIOD_LATE_BODY, {})}`,
     };
   }
   return {
-    title: compose(seed, "pt", PERIOD_SOON_TITLE, { day }),
+    title: NEUTRAL_TITLE,
     body: compose(seed, "pb", PERIOD_SOON_BODY, { day }),
   };
 }
@@ -240,20 +238,16 @@ const OPEN_ENTRY_BODY = [
 
 /* ---------------------------------------------------------------- fertile */
 
-const FERTILE_TITLE = [
-  "Your fertile window opens today",
-  "Fertile window begins",
-  "Today starts your fertile window",
-  "The fertile window opens on day {day}",
-  "Fertile days start today, per your pattern",
-];
-
+/* H-8: wherever a fertile window appears, the contraception line rides
+   with it — estimated from dates only, never to be read as a way to
+   prevent pregnancy. It is appended to every body variant below, so no
+   seed can produce a fertile reminder without it. */
 const FERTILE_BODY = [
-  "Estimated from your logged cycles, an educated guess, not a guarantee.",
-  "From your own record. Cycles vary, so treat it as a guide.",
-  "Predicted from your pattern; it can move.",
-  "Day {day} of this cycle, estimated, not certain.",
-  "Your logs made this estimate possible. It's still an estimate.",
+  "Estimated from your logged cycles, an educated guess, not a guarantee. Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
+  "From your own record. Cycles vary, so treat it as a guide. Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
+  "Predicted from your pattern; it can move. Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
+  "Day {day} of this cycle, estimated, not certain. Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
+  "Your logs made this estimate possible. It's still an estimate. Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
 ];
 
 /* ---------------------------------------------------------------- evening */
@@ -355,9 +349,7 @@ export function reminderCopy(ctx: ReminderContext, key: string): ReminderCopy {
       return periodCopy(ctx, seed);
     case "fertile":
       return {
-        title: compose(seed, "ft", FERTILE_TITLE, {
-          day: ctx.cycleDay !== undefined ? String(ctx.cycleDay) : undefined,
-        }),
+        title: NEUTRAL_TITLE,
         body: compose(seed, "fb", FERTILE_BODY, {
           day: ctx.cycleDay !== undefined ? String(ctx.cycleDay) : undefined,
         }),
@@ -389,11 +381,11 @@ export function distinctMessageCount(): number {
   total += n(HABIT_OPEN_STREAK) * n(HABIT_BODY_STREAK);
   // habit · fresh branch
   total += n(HABIT_OPEN_FRESH) * n(HABIT_BODY_FRESH);
-  // period · late (title fixed set × body) and soon
-  total += n(PERIOD_LATE_TITLE) * n(PERIOD_LATE_BODY);
-  total += n(PERIOD_SOON_TITLE) * n(PERIOD_SOON_BODY);
-  // fertile
-  total += n(FERTILE_TITLE) * n(FERTILE_BODY);
+  // period · late and soon (titles are the one neutral H-17 line; bodies vary)
+  total += n(PERIOD_LATE_BODY);
+  total += n(PERIOD_SOON_BODY);
+  // fertile (neutral title; bodies vary)
+  total += n(FERTILE_BODY);
   // open-entry (the discreet finish-the-entry reminder)
   total += n(OPEN_ENTRY_TITLE) * n(OPEN_ENTRY_BODY);
   // evening · nothing / some / done
