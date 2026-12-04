@@ -89,7 +89,6 @@ describe("every module touching supabase can survive no config", () => {
    * the decision point this test exists to force.
    */
   const SESSION_ONLY = [
-    "lib/cycle/storage.ts",
     "lib/profile/profileService.ts",
     "lib/profile/storyService.ts",
   ];

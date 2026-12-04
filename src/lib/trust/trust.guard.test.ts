@@ -72,7 +72,8 @@ describe("no AI or payment secrets in the client source", () => {
    */
   const PUBLIC_ENV_KEYS = [
     "DEV",
-    "PROD",
+    /* "PROD" was read only by the legacy cycle hook deleted in M-307;
+       if a PROD read returns, it is re-added here consciously. */
     "VITE_COACH_FUNCTION",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_URL",
