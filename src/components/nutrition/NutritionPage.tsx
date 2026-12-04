@@ -438,8 +438,13 @@ export function NutritionPage() {
             title="Nothing logged yet"
             description="When you log a food, this page fills in, your totals, your week and the patterns behind them, every value labelled with its source."
             action={
+              /* M-310: secondary, not the gold default — the page
+                 header's "Add food" is this state's ONE primary
+                 action (the D v2 spec carries one primary per
+                 hero); the two buttons open the same sheet. */
               <Button
                 type="button"
+                variant="secondary"
                 onClick={() => setSheet({ open: true, meal: null, editing: null })}
               >
                 <Plus className="size-4" aria-hidden /> Log your first food
@@ -449,45 +454,53 @@ export function NutritionPage() {
         </section>
       ) : (
         <div id="nut-today" data-nut-view="today">
-          <NutritionHero
-            day={day}
-            today={nutrition.today}
-            log={dayLog}
-            targetState={nutrition.targetState}
-            comparison={comparison}
-            bmr={body.targets?.bmr ?? null}
-            tdee={body.targets?.tdee ?? null}
-          />
+          <FeelIn className="grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
+            {/* M-310: the Day totals hero and the empty-day row ride
+                INSIDE this grid as first-column items (the week and
+                fine measures span the second column), so the desktop
+                top composes two-column like the plan and dishes
+                grids below it — the D v2 desktop composition the
+                owner's ≥1024px decision set. On phone the same grid
+                stacks in DOM order: hero, log, week, measures —
+                exactly the order this view has always read in. */}
+            <NutritionHero
+              day={day}
+              today={nutrition.today}
+              log={dayLog}
+              targetState={nutrition.targetState}
+              comparison={comparison}
+              bmr={body.targets?.bmr ?? null}
+              tdee={body.targets?.tdee ?? null}
+            />
 
-          {dayLog.entries.length === 0 ? (
-            /* An empty DAY is one compact row, not a full card (M-125,
-               the empty-state rules): the hero above already carries
-               the day, so this row only says nothing is in it yet and
-               offers the log action. The fresh-account state above
-               keeps the full EmptyState — there the empty state IS
-               the page's main content. */
-            <div className="empty-row nut-rise mt-4" role="status">
-              <p className="empty-row-text">
-                <strong>Nothing logged yet</strong>, when you log a food, it appears here with
-                its source attached, and your totals above start to move.
-              </p>
-              <button
-                type="button"
-                className="nut-btn nut-btn-ghost nut-btn-sm empty-row-action"
-                onClick={() => setSheet({ open: true, meal: null, editing: null })}
-              >
-                <Plus className="size-3.5" aria-hidden /> Log your first food
-              </button>
-            </div>
-          ) : null}
+            {dayLog.entries.length === 0 ? (
+              /* An empty DAY is one compact row, not a full card (M-125,
+                 the empty-state rules): the hero above already carries
+                 the day, so this row only says nothing is in it yet and
+                 offers the log action. The fresh-account state above
+                 keeps the full EmptyState — there the empty state IS
+                 the page's main content. */
+              <div className="empty-row nut-rise lg:col-start-1" role="status">
+                <p className="empty-row-text">
+                  <strong>Nothing logged yet</strong>, when you log a food, it appears here with
+                  its source attached, and your totals above start to move.
+                </p>
+                <button
+                  type="button"
+                  className="nut-btn nut-btn-ghost nut-btn-sm empty-row-action"
+                  onClick={() => setSheet({ open: true, meal: null, editing: null })}
+                >
+                  <Plus className="size-3.5" aria-hidden /> Log your first food
+                </button>
+              </div>
+            ) : null}
 
-          <FeelIn className="mt-4 grid items-start gap-4 lg:grid-cols-[1.25fr_1fr]">
             {/* M-293 (the owner's graded de-box steer): the day's log
                 is a BARE-INK section — a kicker and a hairline over
                 the timeline, no card chrome. The timeline itself is
                 untouched (its open rows and borderless add buttons
                 are contract-pinned elsewhere). */}
-            <div>
+            <div className="lg:col-start-1">
               <span className="rc-wkicker">{recipeCardsCopy.logKicker}</span>
               <div className="rc-bare">
                 <NutritionTimeline
@@ -498,7 +511,7 @@ export function NutritionPage() {
                 />
               </div>
             </div>
-            <div className="space-y-8">
+            <div className="space-y-8 lg:col-start-2 lg:row-span-3 lg:row-start-1">
               <WeekPanel week={week} targets={targets} reportDay={day} today={nutrition.today} />
               {/* M-293: Fine Measures, bare-ink and collapsed by
                   default — the summary line and the toggle are the

@@ -215,6 +215,15 @@ export function NutritionHero({
           <p className="type-label">{dayLabel(day, today)}</p>
           <h2 className="hero-spread__headline">{headline}</h2>
         </div>
+        {empty ? (
+          /* M-310: the empty day's hero carries the redesign's
+             signature — the gold double rule the plan hero wears
+             (.rc-hero__rule's twin) — so a day with nothing logged
+             yet still opens on the Day card's mark instead of a
+             bare serif zero. Scoped to the empty state: the filled
+             hero's composition is contract-pinned (M-124/M-126). */
+          <div className="nut-hero-rule" aria-hidden="true" />
+        ) : null}
         <div className="hero-spread__figures">
           <div className="hero-figure">
             <span className="hero-figure__label">Calories</span>
