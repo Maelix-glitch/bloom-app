@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   isEmptyState,
+  isMissingTable,
   liveLogs,
   mergePeriodRecords,
   mergeState,
@@ -10,6 +11,7 @@ import {
   recordsFromLogs,
   rowToPeriod,
   rowToState,
+  sameState,
   stateToRow,
   type CycleState,
   type PeriodRecord,
@@ -164,6 +166,8 @@ describe("check-in memory + settings travel together", () => {
   const local: CycleState = {
     memory: { dismissed: { "late:x": "2026-09-01" }, snoozed: { "still-open:y": "2026-09-05" } },
     settings: { personalMaxPlausible: 52, mode: "tracking", pause: null },
+    enabled: true,
+    enabledAt: "2026-08-10T00:00:00.000Z",
     updatedAt: T2,
   };
   const remote: CycleState = {
@@ -172,6 +176,8 @@ describe("check-in memory + settings travel together", () => {
       snoozed: { "still-open:y": "2026-09-08" },
     },
     settings: { personalMaxPlausible: 58, mode: "tracking", pause: null },
+    enabled: false,
+    enabledAt: null,
     updatedAt: T1,
   };
 
@@ -198,6 +204,8 @@ describe("check-in memory + settings travel together", () => {
     expect(rowToState({ checkins: "junk", settings: { personalMaxPlausible: -3 } })).toEqual({
       memory: { dismissed: {}, snoozed: {} },
       settings: { personalMaxPlausible: null, mode: "tracking", pause: null },
+      enabled: false,
+      enabledAt: null,
       updatedAt: new Date(0).toISOString(),
     });
   });
@@ -232,10 +240,71 @@ describe("check-in memory + settings travel together", () => {
       isEmptyState({
         memory: { dismissed: {}, snoozed: {} },
         settings: { personalMaxPlausible: null, mode: "off", pause: null },
+        enabled: false,
+        enabledAt: null,
         updatedAt: T1,
       }),
     ).toBe(false);
     /* round trip keeps the pause */
     expect(rowToState(stateToRow(paused, "p1"))).toEqual(paused);
+  });
+});
+
+describe("account-level enablement (M-308)", () => {
+  const base: CycleState = {
+    memory: { dismissed: {}, snoozed: {} },
+    settings: { personalMaxPlausible: null, mode: "tracking", pause: null },
+    enabled: false,
+    enabledAt: null,
+    updatedAt: T1,
+  };
+
+  it("round-trips the enablement columns through the row", () => {
+    const on: CycleState = { ...base, enabled: true, enabledAt: "2026-08-10T00:00:00.000Z" };
+    const row = stateToRow(on, "p1");
+    expect(row["enabled"]).toBe(true);
+    expect(row["enabled_at"]).toBe("2026-08-10T00:00:00.000Z");
+    expect(rowToState(row)).toEqual(on);
+  });
+
+  it("a legacy row without the columns reads as never enabled", () => {
+    const row = stateToRow(base, "p1");
+    delete row["enabled"];
+    delete row["enabled_at"];
+    const s = rowToState(row);
+    expect(s?.enabled).toBe(false);
+    expect(s?.enabledAt).toBeNull();
+  });
+
+  it("an enabled state is never empty — enablement alone earns the row", () => {
+    expect(isEmptyState(base)).toBe(true);
+    expect(isEmptyState({ ...base, enabled: true, enabledAt: T1 })).toBe(false);
+  });
+
+  it("merge: the later-written state's enablement wins, the stamp is the earliest", () => {
+    const older: CycleState = {
+      ...base,
+      enabled: true,
+      enabledAt: "2026-08-10T00:00:00.000Z",
+      updatedAt: T1,
+    };
+    const newerOff: CycleState = { ...base, enabled: false, enabledAt: null, updatedAt: T2 };
+    const off = mergeState(newerOff, older);
+    expect(off.enabled).toBe(false);
+    expect(off.enabledAt).toBe("2026-08-10T00:00:00.000Z");
+    const on = mergeState(older, { ...newerOff, enabled: true, enabledAt: "2026-08-20T00:00:00.000Z" });
+    expect(on.enabled).toBe(true);
+    expect(on.enabledAt).toBe("2026-08-10T00:00:00.000Z");
+  });
+
+  it("sameState notices an enablement difference", () => {
+    expect(sameState(base, { ...base })).toBe(true);
+    expect(sameState(base, { ...base, enabled: true, enabledAt: T1 })).toBe(false);
+  });
+
+  it("a missing enablement column degrades like a missing table", () => {
+    expect(isMissingTable({ code: "42703", message: "column cycle_state.enabled does not exist" })).toBe(true);
+    expect(isMissingTable({ code: "PGRST204", message: "'enabled' column not found in cycle_state" })).toBe(true);
+    expect(isMissingTable({ code: "23505", message: "duplicate key" })).toBe(false);
   });
 });
