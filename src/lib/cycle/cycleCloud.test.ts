@@ -130,6 +130,58 @@ describe("dayToRow", () => {
   });
 });
 
+describe("clots and symptom_severity sync (M-303)", () => {
+  it("sends clots and symptom_severity in the upsert payload", () => {
+    const row = dayToRow(
+      day({ symptoms: ["cramps", "acne"], symptomSeverity: { cramps: 3, acne: 1 }, clots: true }),
+      "profile-1",
+    );
+    expect(row["clots"]).toBe(true);
+    expect(row["symptom_severity"]).toEqual({ cramps: 3, acne: 1 });
+  });
+
+  it("sends nulls when the day never recorded them", () => {
+    const row = dayToRow(day({}), "profile-1");
+    expect(row["clots"]).toBeNull();
+    expect(row["symptom_severity"]).toBeNull();
+  });
+
+  it("restores clots and symptom_severity from a table row", () => {
+    const result = rowToDay({
+      date: "2026-08-30",
+      symptoms: ["cramps", "acne"],
+      symptom_severity: { cramps: 2, acne: 3 },
+      clots: true,
+    });
+    expect(result?.clots).toBe(true);
+    expect(result?.symptomSeverity).toEqual({ cramps: 2, acne: 3 });
+  });
+
+  it("survives a round trip through the table with both fields intact", () => {
+    const original = day({
+      symptoms: ["headache"],
+      symptomSeverity: { headache: 2 },
+      clots: false,
+    });
+    const back = rowToDay({ ...dayToRow(original, "profile-1") });
+    expect(back?.symptomSeverity).toEqual({ headache: 2 });
+    /* normalizeDayLog keeps clots only as true-or-null: an explicit "no
+       clots" reads back as null, never as a fabricated observation. */
+    expect(back?.clots).toBeNull();
+  });
+
+  it("drops severity for symptoms the row does not list, and out-of-range values", () => {
+    const result = rowToDay({
+      date: "2026-08-30",
+      symptoms: ["cramps"],
+      symptom_severity: { cramps: 9, headache: 2 },
+      clots: "yes",
+    });
+    expect(result?.symptomSeverity).toBeUndefined();
+    expect(result?.clots).toBeNull();
+  });
+});
+
 describe("mergeDayLists", () => {
   const local = day({ date: "2026-08-29", notes: "on this device", updatedAt: "2026-08-29T20:00:00.000Z" });
   const sharedLocal = day({ date: "2026-08-30", notes: "edited here", updatedAt: "2026-08-30T20:00:00.000Z" });
