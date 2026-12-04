@@ -70,21 +70,31 @@ export function rowToDay(row: unknown): DayLog | null {
   });
 }
 
+export interface DayRowMeta {
+  cycleDay?: number | null;
+  cycleLength?: number | null;
+  phase?: string | null;
+}
+
 /**
- * A DayLog becomes a `cycle_entries` payload. `cycleDay` and `phase` are
- * passed in rather than computed here — they come from the analysis, and this
- * module stays free of it.
+ * A DayLog becomes a `cycle_entries` payload. `cycleDay`, `cycleLength` and
+ * `phase` are passed in rather than computed here — they come from the
+ * analysis, and this module stays free of it. A day the analysis cannot
+ * place (no period logged yet) carries null for all three: the columns are
+ * nullable since 20261204_cycle_entries_sync_repair, and a null here is the
+ * honest record — the day was logged, its place in a cycle is not known.
  */
 export function dayToRow(
   day: DayLog,
   profileId: string,
-  meta: { cycleDay?: number | null; phase?: string | null } = {},
+  meta: DayRowMeta = {},
 ): Record<string, unknown> {
   const now = new Date().toISOString();
   return {
     profile_id: profileId,
     date: day.date,
     cycle_day: meta.cycleDay ?? null,
+    cycle_length: meta.cycleLength ?? null,
     phase: meta.phase ?? null,
     flow: day.flow ?? null,
     temperature: day.temperature ?? null,
@@ -135,6 +145,32 @@ export function mergeDayLists(
 
 /* ------------------------------- the network ------------------------------ */
 
+/** A sync failure that keeps the server's own error code, when it sent one. */
+export interface SyncError extends Error {
+  code?: string;
+}
+
+const raiseSync = (e: unknown): never => {
+  const err = new Error(errorText(e)) as SyncError;
+  if (e && typeof e === "object" && "code" in e) {
+    const code = (e as { code: unknown }).code;
+    if (typeof code === "string" && code) err.code = code;
+  }
+  throw err;
+};
+
+/**
+ * True when the server answered and refused the write (a Postgres or
+ * PostgREST error code came back) — a different failure from never reaching
+ * the server at all, and the sync line says so rather than blaming the
+ * connection for a rejection.
+ */
+export function isSyncRejection(error: unknown): boolean {
+  if (!error || typeof error !== "object" || !("code" in error)) return false;
+  const code = (error as { code: unknown }).code;
+  return typeof code === "string" && /^(22|23|42|PGRST)/.test(code);
+}
+
 /** Every row for this profile, oldest first. Throws only on a real failure. */
 export async function pullDays(profileId: string): Promise<DayLog[]> {
   const { data, error } = await pageAll<unknown>((from, to) =>
@@ -145,7 +181,7 @@ export async function pullDays(profileId: string): Promise<DayLog[]> {
       .order("date", { ascending: true })
       .range(from, to),
   );
-  if (error) throw new Error(errorText(error));
+  if (error) raiseSync(error);
   const rows = data ?? [];
   return rows.map(rowToDay).filter((d): d is DayLog => d !== null);
 }
@@ -159,12 +195,12 @@ const errorText = (e: unknown): string =>
 export async function pushDay(
   profileId: string,
   day: DayLog,
-  meta: { cycleDay?: number | null; phase?: string | null } = {},
+  meta: DayRowMeta = {},
 ): Promise<void> {
   const { error } = await supabase
     .from(CYCLE_TABLE)
     .upsert(dayToRow(day, profileId, meta), { onConflict: CYCLE_CONFLICT });
-  if (error) throw new Error(error.message);
+  if (error) raiseSync(error);
 }
 
 /** Remove one day. */
@@ -174,7 +210,7 @@ export async function deleteDay(profileId: string, date: string): Promise<void> 
     .delete()
     .eq("profile_id", profileId)
     .eq("date", date);
-  if (error) throw new Error(error.message);
+  if (error) raiseSync(error);
 }
 
 /** What the old HTML page left in this browser, if anything. */

@@ -264,6 +264,10 @@ export function stateToRow(state: CycleState, profileId: string): Record<string,
       pause: state.settings.pause,
       /* the mode is a deliberate choice, so it carries its own stamp for merging */
       modeChangedAt: state.settings.modeChangedAt ?? null,
+      /* the two display/opt-in preferences travel too — until they were
+         written here they silently reset on every other device (M-305) */
+      predictionsOff: state.settings.predictionsOff === true,
+      easeBeforePeriod: state.settings.easeBeforePeriod === true,
     },
     updated_at: state.updatedAt,
   };
@@ -290,6 +294,8 @@ export function mergeState(local: CycleState, remote: CycleState): CycleState {
   const la = local.settings.modeChangedAt ?? "";
   const ra = remote.settings.modeChangedAt ?? "";
   const modeSource = ra > la ? remote.settings : local.settings;
+  /* the two preferences carry no stamp of their own — the fresher row wins */
+  const prefSource = remote.updatedAt > local.updatedAt ? remote.settings : local.settings;
   const updatedAt = local.updatedAt > remote.updatedAt ? local.updatedAt : remote.updatedAt;
   const settings: CycleSettings = {
     personalMaxPlausible,
@@ -297,6 +303,8 @@ export function mergeState(local: CycleState, remote: CycleState): CycleState {
     pause: modeSource.pause,
   };
   if (modeSource.modeChangedAt) settings.modeChangedAt = modeSource.modeChangedAt;
+  if (prefSource.predictionsOff === true) settings.predictionsOff = true;
+  if (prefSource.easeBeforePeriod === true) settings.easeBeforePeriod = true;
   return { memory: { dismissed, snoozed }, settings, updatedAt };
 }
 
@@ -306,7 +314,9 @@ export function isEmptyState(s: CycleState): boolean {
     Object.keys(s.memory.dismissed).length === 0 &&
     Object.keys(s.memory.snoozed).length === 0 &&
     s.settings.personalMaxPlausible === null &&
-    s.settings.mode === "tracking"
+    s.settings.mode === "tracking" &&
+    s.settings.predictionsOff !== true &&
+    s.settings.easeBeforePeriod !== true
   );
 }
 
@@ -316,7 +326,9 @@ export function sameState(a: CycleState, b: CycleState): boolean {
     JSON.stringify(a.memory.snoozed) === JSON.stringify(b.memory.snoozed) &&
     a.settings.personalMaxPlausible === b.settings.personalMaxPlausible &&
     a.settings.mode === b.settings.mode &&
-    JSON.stringify(a.settings.pause) === JSON.stringify(b.settings.pause)
+    JSON.stringify(a.settings.pause) === JSON.stringify(b.settings.pause) &&
+    (a.settings.predictionsOff === true) === (b.settings.predictionsOff === true) &&
+    (a.settings.easeBeforePeriod === true) === (b.settings.easeBeforePeriod === true)
   );
 }
 
@@ -362,7 +374,11 @@ function raise(error: { code?: string; message: string }): never {
     tablesReady = false;
     throw new PeriodTablesMissing();
   }
-  throw new Error(error.message);
+  /* keep the server's code on the error, so callers can tell a rejection
+     (the account answered and refused) from a connection failure */
+  const err = new Error(error.message) as Error & { code?: string };
+  if (error.code) err.code = error.code;
+  throw err;
 }
 
 /** Every period row for this profile, tombstones included, oldest first. */

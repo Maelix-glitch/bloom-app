@@ -81,12 +81,13 @@ import {
   currentProfileId,
   deleteDay,
   hasCloud,
+  isSyncRejection,
   legacyLocalDays,
   mergeDayLists,
   pullDays,
   pushDay,
 } from "@/lib/cycle/cycleCloud";
-import { placeDate } from "@/lib/cycle/dayLogs";
+import { cycleLengthOf, placeDate } from "@/lib/cycle/dayLogs";
 import { DEFAULT_THEME_ID } from "@/lib/cycle/themes";
 
 /** Where a day currently lives. Shown on the page, never as an error state. */
@@ -342,6 +343,9 @@ export function usePeriodLog(): PeriodLogStore {
         const placement = placeDate(analysisRef.current, day.date);
         await pushDay(pid, day, {
           cycleDay: placement?.cycleDay ?? null,
+          /* the length of the very cycle the day was placed in — the row
+             carries it as a fact, from the same analysis */
+          cycleLength: placement ? cycleLengthOf(analysisRef.current) : null,
           phase: placement?.phase ?? null,
         });
       }
@@ -358,7 +362,7 @@ export function usePeriodLog(): PeriodLogStore {
         for (const id of periodIds) dirtyPeriods.current.add(id);
         if (stateDirty) dirtyState.current = true;
       }
-    } catch {
+    } catch (e) {
       /* Put them back so the next attempt (or the next save) retries. */
       for (const { date } of pushes) dirtyDates.current.add(date);
       for (const date of removals) deletedDates.current.add(date);
@@ -366,7 +370,11 @@ export function usePeriodLog(): PeriodLogStore {
       if (stateDirty) dirtyState.current = true;
       setSync({
         state: "error",
-        message: "Couldn't reach your account, this day is safe on this device.",
+        /* A rejection is not a connection problem: when the account itself
+           refused the write, the line says so instead of blaming the reach. */
+        message: isSyncRejection(e)
+          ? "Your account couldn't save this day. It's safe on this device and will keep trying."
+          : "Couldn't reach your account, this day is safe on this device.",
         signedIn: true,
       });
     } finally {
