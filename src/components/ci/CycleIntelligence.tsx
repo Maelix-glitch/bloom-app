@@ -57,8 +57,9 @@ import {
   ModelNote,
   PersonalPatternPanel,
   WhatChangedPanel,
+  cycleBrief,
   type IntelTab,
-} from "./intel/CycleIntelPanels";
+} from "./CyclePanels";
 import { greetingFor } from "@/lib/home/today";
 import type { CheckIn } from "@/lib/cycle/reconcile";
 
@@ -86,8 +87,8 @@ export function CycleIntelligence({
      stay, everything forward-looking goes quiet */
   const expecting = store.mode === "tracking" && !store.predictionsOff;
 
-  /* One engine result for the whole page — see src/lib/cycle/canonical.ts. */
-  const intel = store.intel;
+  /* One engine result for the whole page — predict.analyzeCycle, via the store. */
+  const brief = cycleBrief(analysis);
 
   /* Women's Health (SYSTEM 16): today's cycle context, built from the same
      logs + effective mode — the prediction module's values verbatim. */
@@ -273,10 +274,10 @@ export function CycleIntelligence({
               <div className="mt-7 grid gap-4 lg:grid-cols-[1fr_1.05fr]">
                 <Card className="ci-rise ci-rise-1">
                   <h2 className="ci-display mt-2 text-[22px] leading-tight sm:text-[26px]">
-                    {intel.brief.headline}
+                    {brief.headline}
                   </h2>
                   <ul className="ci-bullets mt-3">
-                    {intel.brief.lines.map((line) => (
+                    {brief.lines.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
                   </ul>
@@ -322,7 +323,7 @@ export function CycleIntelligence({
                   <IntelTabs
                     active={tab}
                     onChange={setTab}
-                    counts={{ insights: intel.insights.length + intel.changes.length }}
+                    counts={{ insights: analysis.flags.length }}
                   />
                 </div>
 
@@ -332,7 +333,7 @@ export function CycleIntelligence({
                     {expecting ? (
                       <>
                         <CycleOverviewPanel
-                          intel={intel}
+                          analysis={analysis}
                           disabled={preview}
                           onLogPeriod={() => {
                             setEditing(null);
@@ -341,7 +342,7 @@ export function CycleIntelligence({
                           }}
                           onLogSymptoms={() => focusDayLog(today)}
                         />
-                        <CycleBriefPanel intel={intel} />
+                        <CycleBriefPanel analysis={analysis} />
                         <CycleContextCard context={cycleContext} />
                         <Reveal delay={90}>
                           <TipsCard analysis={analysis} dayAnalysis={store.dayAnalysis} />
@@ -376,7 +377,7 @@ export function CycleIntelligence({
                       </Card>
                     )}
 
-                    <PersonalPatternPanel intel={intel} />
+                    <PersonalPatternPanel analysis={analysis} />
 
                     <PatternGuidanceCard
                       logs={logs}
@@ -395,7 +396,7 @@ export function CycleIntelligence({
                       <Reveal>{logPanel}</Reveal>
                     </div>
 
-                    <ModelNote intel={intel} />
+                    <ModelNote analysis={analysis} />
                   </div>
                 ) : null}
 
@@ -502,7 +503,7 @@ export function CycleIntelligence({
                         Only what your own records support, each line carries the count behind it.
                       </p>
                       <div className="mt-4">
-                        <InsightList insights={intel.insights} />
+                        <InsightList flags={analysis.flags} />
                       </div>
                     </Card>
 
@@ -525,26 +526,23 @@ export function CycleIntelligence({
                             Counted from the days you logged. A symptom only appears once you have
                             recorded it, nothing here is suggested from a general list.
                           </p>
-                          {intel.symptoms.patterns.length > 0 ? (
+                          {store.dayAnalysis.symptoms.length > 0 ? (
                             <ul className="mt-3.5 space-y-2.5">
-                              {intel.symptoms.patterns.slice(0, 5).map((pattern) => (
-                                <li key={pattern.symptom} className="min-w-0">
+                              {store.dayAnalysis.symptoms.slice(0, 5).map((tally) => (
+                                <li key={tally.key} className="min-w-0">
                                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                                     <span className="text-[length:var(--text-support)] font-medium capitalize">
-                                      {pattern.symptom}
+                                      {tally.key}
                                     </span>
                                     <span className="text-[11px] ci-muted">
-                                      {pattern.cyclesSeen} of {pattern.totalCycles} cycles
+                                      {Math.round(tally.share * 100)}% of logged days
                                     </span>
                                   </div>
                                   <p className="mt-0.5 text-[length:var(--text-caption)] leading-relaxed ci-muted">
-                                    {pattern.daysLogged}{" "}
-                                    {pattern.daysLogged === 1 ? "day" : "days"} logged
-                                    {pattern.dominantPhase
-                                      ? ` · mostly ${PHASE_LABEL[pattern.dominantPhase]}`
-                                      : ""}
-                                    {pattern.medianCycleDay !== null
-                                      ? ` · around day ${pattern.medianCycleDay}`
+                                    {tally.count}{" "}
+                                    {tally.count === 1 ? "day" : "days"} logged
+                                    {tally.topPhase
+                                      ? ` · mostly ${PHASE_LABEL[tally.topPhase]}`
                                       : ""}
                                   </p>
                                 </li>
@@ -564,10 +562,10 @@ export function CycleIntelligence({
                     </Card>
 
                     {/* 3 — meaningful historical changes. */}
-                    <WhatChangedPanel intel={intel} />
+                    <WhatChangedPanel analysis={analysis} />
 
                     {/* 4 — cycle comparisons. */}
-                    <CycleComparisonPanel intel={intel} />
+                    <CycleComparisonPanel analysis={analysis} days={store.days} />
 
                     {/* Everything below is depth: kept, folded, one tap away. */}
                     <CollapsibleSection
@@ -610,35 +608,42 @@ export function CycleIntelligence({
                         </div>
                         <div className="min-w-0 space-y-3">
                           <p className="text-[length:var(--text-support)] font-medium">By estimated phase</p>
-                          {intel.symptoms.metrics.map((metric) => (
-                            <div key={metric.metric}>
-                              <div className="flex items-baseline justify-between gap-2">
-                                <p className="text-[length:var(--text-support)] font-medium">{metric.label}</p>
-                                <span className="text-[11px] ci-muted">
-                                  {metric.n} {metric.n === 1 ? "log" : "logs"}
-                                </span>
+                          {[
+                            { metric: "energy", label: "Energy", rows: store.dayAnalysis.energyByPhase },
+                            { metric: "mood", label: "Mood", rows: store.dayAnalysis.moodByPhase },
+                          ].map((metric) => {
+                            const n = metric.rows.reduce((sum, r) => sum + r.days, 0);
+                            return (
+                              <div key={metric.metric}>
+                                <div className="flex items-baseline justify-between gap-2">
+                                  <p className="text-[length:var(--text-support)] font-medium">{metric.label}</p>
+                                  <span className="text-[11px] ci-muted">
+                                    {n} {n === 1 ? "log" : "logs"}
+                                  </span>
+                                </div>
+                                <div className="ci-phasebars">
+                                  {metric.rows.map((phase) => (
+                                    <div key={phase.phase} className="ci-phasebars__row">
+                                      <span className="ci-phasebars__label">{PHASE_LABEL[phase.phase]}</span>
+                                      <span className="ci-phasebars__track">
+                                        <span
+                                          className="ci-phasebars__fill"
+                                          style={{
+                                            width: `${phase.average !== null ? Math.round((phase.average / 5) * 100) : 0}%`,
+                                          }}
+                                        />
+                                      </span>
+                                      <span className="ci-phasebars__value">
+                                        {phase.average !== null ? phase.average.toFixed(1) : "-"}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
-                              <div className="ci-phasebars">
-                                {metric.byPhase.map((phase) => (
-                                  <div key={phase.phase} className="ci-phasebars__row">
-                                    <span className="ci-phasebars__label">{phase.phase}</span>
-                                    <span className="ci-phasebars__track">
-                                      <span
-                                        className="ci-phasebars__fill"
-                                        style={{
-                                          width: `${phase.average !== null ? Math.round((phase.average / 5) * 100) : 0}%`,
-                                        }}
-                                      />
-                                    </span>
-                                    <span className="ci-phasebars__value">
-                                      {phase.average !== null ? phase.average.toFixed(1) : "-"}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                          {intel.symptoms.metrics.every((m) => !m.meaningful) ? (
+                            );
+                          })}
+                          {!store.dayAnalysis.energyByPhase.some((r) => r.days >= 3) &&
+                          !store.dayAnalysis.moodByPhase.some((r) => r.days >= 3) ? (
                             <p className="text-[length:var(--text-caption)] leading-relaxed ci-muted">
                               Phase averages appear once a phase has at least three logged values.
                             </p>
@@ -721,7 +726,7 @@ export function CycleIntelligence({
                       dates, lengths, symptoms and the patterns Bloom noticed, ready to print.
                       Free, always.
                     </p>
-                    <ModelNote intel={intel} />
+                    <ModelNote analysis={analysis} />
                   </div>
                 ) : null}
               </>

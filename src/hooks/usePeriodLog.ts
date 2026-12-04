@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
+  analyzeCycle,
   formatDate,
   newLogId,
   todayKey,
@@ -18,8 +19,6 @@ import {
   type LogDraft,
   type PeriodLog,
 } from "@/lib/cycle/predict";
-import { buildCanonicalCycle } from "@/lib/cycle/canonical";
-import type { IntelligenceResult } from "@/lib/cycle/intel/types";
 import {
   analyzeDayLogs,
   validateDayLog,
@@ -122,9 +121,7 @@ export interface PeriodLogStore {
   /** Pull the table again and reconcile. Safe to call at any time. */
   syncNow: () => void;
   logs: PeriodLog[];
-  /** The one engine result every cycle view renders from. */
-  intel: IntelligenceResult;
-  /** Projection of `intel` for the existing visualisations. */
+  /** The one engine result every cycle view renders from (predict.analyzeCycle). */
   analysis: CycleAnalysis;
   /** Advanced daily log, newest first. */
   days: DayLog[];
@@ -716,21 +713,17 @@ export function usePeriodLog(): PeriodLogStore {
 
   const mode = effectiveMode(settings, today);
   const predictionsOff = settings.predictionsOff === true;
-  /* One normalise -> analyse -> project pass. Every view reads this result, so
-     editing or deleting a record changes all of them together. Predictions
-     hidden by choice quiet the forward-looking analysis exactly like a
-     pause does — the record and its averages are computed either way. */
-  const canonical = useMemo(
+  /* One analysis pass through the single cycle engine. Every view reads this
+     result, so editing or deleting a record changes all of them together.
+     Predictions hidden by choice quiet the forward-looking analysis exactly
+     like a pause does — the record and its averages are computed either way. */
+  const analysis = useMemo(
     () =>
-      buildCanonicalCycle({
-        today,
-        logs,
-        days,
+      analyzeCycle(logs, today, {
         expecting: mode === "tracking" && !predictionsOff,
       }),
-    [logs, days, today, mode, predictionsOff],
+    [logs, today, mode, predictionsOff],
   );
-  const { analysis, intel } = canonical;
 
   const setMode = useCallback(
     (nextMode: CycleMode, pause?: Partial<Omit<CyclePause, "since">>) => {
@@ -892,7 +885,6 @@ export function usePeriodLog(): PeriodLogStore {
     sync,
     syncNow,
     logs,
-    intel,
     analysis,
     days: useMemo(() => [...days].sort((a, b) => b.date.localeCompare(a.date)), [days]),
     dayAnalysis,
