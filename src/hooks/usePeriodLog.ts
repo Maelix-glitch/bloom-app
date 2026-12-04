@@ -67,6 +67,8 @@ import {
   type PeriodRecord,
 } from "@/lib/cycle/periodCloud";
 import { watchAccountCheck } from "@/lib/accountCheck";
+import { getPref } from "@/lib/prefs";
+import { ONBOARDING_PREF, parseOnboarding, tracksCycle } from "@/lib/onboarding/profileKind";
 import { UNDO_WINDOW_MS, type Undoable } from "@/lib/undo";
 import {
   EMPTY_MEMORY,
@@ -231,6 +233,19 @@ export function usePeriodLog(): PeriodLogStore {
   const memoryRef = useRef<CheckInMemory>(EMPTY_MEMORY);
   const settingsRef = useRef<CycleSettings>(DEFAULT_CYCLE_SETTINGS);
   const stateStamp = useRef<string>(new Date(0).toISOString());
+  /* Account-level enablement (M-308): read from the onboarding doc until a
+     synced state row says otherwise; the merge in syncNow updates the ref. */
+  const enablementRef = useRef<{ enabled: boolean; enabledAt: string | null } | null>(null);
+  const readEnablement = useCallback((): { enabled: boolean; enabledAt: string | null } => {
+    if (enablementRef.current) return enablementRef.current;
+    const onboarding = getPref(ONBOARDING_PREF, parseOnboarding, null);
+    const enabled = Boolean(onboarding && onboarding.done && tracksCycle(onboarding));
+    enablementRef.current = {
+      enabled,
+      enabledAt: enabled ? (onboarding?.at ?? null) : null,
+    };
+    return enablementRef.current;
+  }, []);
   const [undoable, setUndoable] = useState<Undoable | null>(null);
   /** The record as it was just before the last delete / clear. */
   const snapshot = useRef<{ id: number; at: number; logs: PeriodLog[]; days: DayLog[] } | null>(
@@ -329,6 +344,7 @@ export function usePeriodLog(): PeriodLogStore {
             await pushState(pid, {
               memory: memoryRef.current,
               settings: settingsRef.current,
+              ...readEnablement(),
               updatedAt: stateStamp.current,
             });
           }
@@ -451,9 +467,11 @@ export function usePeriodLog(): PeriodLogStore {
         const localState: CycleState = {
           memory: memoryRef.current,
           settings: settingsRef.current,
+          ...readEnablement(),
           updatedAt: stateStamp.current,
         };
         const combined = remoteState ? mergeState(localState, remoteState) : localState;
+        enablementRef.current = { enabled: combined.enabled, enabledAt: combined.enabledAt };
         if (!sameState(combined, localState)) {
           memoryRef.current = combined.memory;
           settingsRef.current = combined.settings;
