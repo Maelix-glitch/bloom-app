@@ -81,7 +81,7 @@
 .coach-page :focus-visible {
   outline: 2px solid rgb(220 192 143 / 0.85);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
 }
 
 .coach-page ::selection {
@@ -304,7 +304,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   transition: background var(--motion-micro) var(--ease-out-expo);
 }
 
@@ -380,7 +380,7 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 0;
   background: transparent;
   color: var(--faint-strong);
@@ -404,7 +404,7 @@
   flex: 1;
   min-width: 0;
   border: 1px solid color-mix(in oklab, var(--coach-gold) 22%, transparent);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   padding: 2px 7px;
   background: var(--surface);
   color: var(--foreground);
@@ -431,7 +431,7 @@
   gap: 9px;
   width: 100%;
   padding: var(--space-2) 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 0;
   background: none;
   color: var(--muted-foreground);
@@ -586,7 +586,7 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   border: none;
   background: transparent;
   color: var(--faint-strong);
@@ -915,7 +915,7 @@
 
 .coach-user-bubble {
   padding: 11px var(--space-4);
-  border-radius: 19px 19px 6px 19px;
+  border-radius: var(--radius) var(--radius) var(--radius-control) var(--radius);
   border: none;
   background: var(--dbx-tone);
   box-shadow: var(--dbx-specular);
@@ -1867,7 +1867,7 @@
   align-items: center;
   gap: 7px;
   padding: 5px var(--space-1) 5px 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 0;
   background: transparent;
   color: var(--faint-strong);
@@ -2030,7 +2030,7 @@
   width: 28px;
   height: 28px;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   border: 0;
   background: transparent;
   color: var(--faint-strong);
@@ -2210,7 +2210,7 @@
   min-width: 170px;
   padding: 6px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--surface-2);
   box-shadow: 0 22px 48px -18px rgb(0 0 8 / 0.85);
   animation: coach-pop var(--motion-standard) var(--ease-out-expo) both;
@@ -2222,7 +2222,7 @@
   gap: 10px;
   width: 100%;
   padding: 9px 11px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   border: 0;
   background: transparent;
   color: var(--muted-foreground);
@@ -2334,7 +2334,7 @@
 .coach-attachment-thumb {
   width: 38px;
   height: 38px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   object-fit: cover;
   display: grid;
   place-items: center;
@@ -2372,7 +2372,7 @@
   width: 26px;
   height: 26px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 0;
   background: transparent;
   color: var(--faint-strong);
@@ -2782,7 +2782,7 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: 0;
   background: transparent;
   color: var(--faint-strong);
@@ -2971,7 +2971,8 @@
 
 .coach-log-chip {
   min-height: 34px;
-  padding: 0 14px;
+  /* M-313: 14px is not a spacing step — the chip pads on --space-3. */
+  padding: 0 var(--space-3);
   border: none;
   border-radius: var(--radius-pill);
   background: var(--dbx-tone);
@@ -3070,7 +3071,7 @@
   color: var(--faint-strong);
   border: none;
   background: var(--dbx-tone);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   padding: 2px 7px;
 }
 
@@ -3129,7 +3130,7 @@
   width: 30px;
   height: 30px;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: rgb(255 255 255 / 0.04);
   color: var(--coach-gold);
   flex-shrink: 0;
@@ -3219,7 +3220,7 @@
 }
 
 .coach-camera-stage {
-  border-radius: 18px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: color-mix(in oklab, var(--background) 52%, black);
   border: 1px solid color-mix(in oklab, var(--foreground) 5%, transparent);
@@ -3664,6 +3665,16 @@
   content: "";
   position: absolute;
   inset: -4px;
+}
+/* M-313: the rail mode button (34×34) was the last Coach control with
+   no floor at all — same tap-area expansion. */
+.coach-rail-mode {
+  position: relative;
+}
+.coach-rail-mode::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
 .coach-log-chip {
   min-height: 44px;

@@ -97,7 +97,7 @@ const Stat = ({
   <div className="flex items-start gap-3">
     <span className="mt-1 text-muted-foreground">{icon}</span>
     <span>
-      <span className="block font-display text-[22px] leading-tight text-foreground">{value}</span>
+      <span className="block font-display text-[length:var(--text-title)] leading-tight text-foreground">{value}</span>
       <span className="block text-[length:var(--text-meta)] text-muted-foreground">{caption}</span>
     </span>
   </div>
@@ -398,7 +398,7 @@ export function WeeklyReportPage() {
               <Card label="Cycle">
                 {report.cycle ? (
                   <div className="space-y-1">
-                    <p className="font-display text-[22px] leading-tight">{report.cycle.phase}</p>
+                    <p className="font-display text-[length:var(--text-title)] leading-tight">{report.cycle.phase}</p>
                     <p className="text-[length:var(--text-caption)] text-muted-foreground">
                       {report.cycle.cycleDay > 0
                         ? `day ${report.cycle.cycleDay} of this cycle`

@@ -80,7 +80,7 @@ export function StoryArchive({
       <div className="mx-auto flex h-full w-full max-w-[640px] flex-col">
         <div className="flex items-center justify-between px-5 pt-[max(16px,env(safe-area-inset-top))]">
           <div>
-            <h2 className="display mt-1 text-[24px]">Memory vault</h2>
+            <h2 className="display mt-1 text-[length:var(--text-page)]">Memory vault</h2>
           </div>
           <button
             type="button"
@@ -109,8 +109,8 @@ export function StoryArchive({
               {groups.map(([key, stories]) => (
                 <section key={key} aria-label={archiveMonthLabel(key)}>
                   <div className="mb-3 flex items-baseline justify-between">
-                    <h3 className="display text-[18px]">{archiveMonthLabel(key)}</h3>
-                    <span className="mono text-[11px] uppercase tracking-[0.08em] text-faint">
+                    <h3 className="display text-[length:var(--text-section)]">{archiveMonthLabel(key)}</h3>
+                    <span className="mono text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-faint">
                       {stories.length} {stories.length === 1 ? "memory" : "memories"}
                     </span>
                   </div>
@@ -249,7 +249,7 @@ function ArchiveCard({
               <Eye className="size-3" />
             </span>
             <span
-              className="display line-clamp-4 text-[11px] leading-snug"
+              className="display line-clamp-4 text-[length:var(--text-meta)] leading-snug"
               style={{ color: background.ink }}
             >
               {story.title || story.body || "A moment"}
@@ -261,7 +261,7 @@ function ArchiveCard({
           style={{ background: "linear-gradient(0deg, rgba(8,6,16,0.6), transparent)" }}
           aria-hidden
         />
-        <span className="mono absolute bottom-1.5 left-2 text-[length:var(--text-micro)] tracking-[0.06em] text-white/75">
+        <span className="mono absolute bottom-1.5 left-2 text-[length:var(--text-micro)] tracking-[var(--tracking-label)] text-white/75">
           {new Date(story.createdAt).toLocaleDateString(undefined, {
             day: "numeric",
             month: "short",
@@ -269,7 +269,7 @@ function ArchiveCard({
         </span>
         {story.audience === "close" ? (
           <span
-            className="absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-[0.06em]"
+            className="absolute left-1.5 top-1.5 rounded-full px-1.5 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-[var(--tracking-label)]"
             style={{ background: "rgba(18,19,24,0.7)", color: "var(--sage)" }}
             aria-label="Close friends story"
           >

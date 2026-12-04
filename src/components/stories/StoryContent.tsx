@@ -87,12 +87,12 @@ export function StoryContent({
           {mediaState === "failed" ? (
             <div className="absolute inset-0 grid place-items-center px-6">
               <div className="text-center">
-                <p className="display text-[16px] text-muted-foreground">
+                <p className="display text-[length:var(--text-card)] text-muted-foreground">
                   Couldn't load this moment.
                 </p>
                 <button
                   type="button"
-                  className="mono mt-3 rounded-full border border-border px-4 py-1.5 text-[11px] uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+                  className="mono mt-3 rounded-full border border-border px-4 py-1.5 text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
                   onClick={() => {
                     setMediaState("loading");
                     setReloadKey((k) => k + 1);

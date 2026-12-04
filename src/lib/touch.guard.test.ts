@@ -166,6 +166,9 @@ const GROWN: [string, string, ("height" | "width")[]][] = [
   ["styles/coach.css", ".coach-panel-tab", ["height"]],
   ["styles/stories.css", ".se-slide-chip", ["height", "width"]],
   ["styles/progression.css", ".pg-chip", ["height"]],
+  /* M-313: the Mood composer chips drew ~28px — the last chip family
+     the M-295 floor pass did not reach. */
+  ["styles/mood.css", ".bmood-chip", ["height"]],
   ["styles/profile.css", ".pf-btn", ["height"]],
   ["styles/profile.css", ".pf-icon-btn", ["height", "width"]],
   ["styles/profile.css", ".pf-confirm-btn", ["height"]],
@@ -206,6 +209,9 @@ const TAP_AREAS: [string, string, string][] = [
      button (34px) and the Coach rail fab (36px). */
   ["styles/orb.css", ".coach-orb-send::after", "inset: -5px"],
   ["styles/coach.css", ".coach-rail-fab::after", "inset: -4px"],
+  /* M-313: the rail mode button (34×34) — the last Coach control with
+     no tap area at all. */
+  ["styles/coach.css", ".coach-rail-mode::after", "inset: -5px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .modal-close::after", "inset: -5px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .step-btn::after", "inset: -7px"],
   ["styles/add-habit-modal.css", ".bloom-add-habit .swatch::after", "inset: -7px"],

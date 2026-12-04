@@ -203,7 +203,7 @@ function QuestionBuilder({ onAdd }: { onAdd: (el: StoryElement) => void }) {
           className={inputCls}
         />
       </Row>
-      <p className="text-[12px] text-faint">
+      <p className="text-[length:var(--text-caption)] text-faint">
         Answers arrive privately, only you see who wrote what.
       </p>
       <AddButton disabled={!prompt.trim()} onClick={() => onAdd(makeQuestionElement(prompt))}>
@@ -309,7 +309,7 @@ function MentionBuilder({ onAdd }: { onAdd: (el: StoryElement) => void }) {
         />
       </Row>
       {!valid && handle.trim() ? (
-        <p className="text-[12px] text-rose">
+        <p className="text-[length:var(--text-caption)] text-rose">
           Usernames are 3-30 letters, numbers, or underscores.
         </p>
       ) : null}
@@ -335,7 +335,7 @@ function DateBuilder({ onAdd }: { onAdd: (el: StoryElement) => void }) {
               aria-checked={style === s}
               onClick={() => setStyle(s)}
               className={cn(
-                "flex-1 rounded-xl border px-3 py-2.5 text-[13px] capitalize transition-colors",
+                "flex-1 rounded-xl border px-3 py-2.5 text-[length:var(--text-support)] capitalize transition-colors",
                 style === s
                   ? "border-border-strong bg-surface-3 text-foreground"
                   : "border-border text-muted-foreground",

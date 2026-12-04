@@ -128,8 +128,9 @@
   position: relative;
   width: 100%;
   max-width: 520px;
-  max-height: 90vh;
-  max-height: 90dvh;
+  /* M-313: the sheet family's cap is 88dvh — this modal held out at 90. */
+  max-height: 88vh;
+  max-height: 88dvh;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, var(--ahm-surface), var(--ahm-surface-2));

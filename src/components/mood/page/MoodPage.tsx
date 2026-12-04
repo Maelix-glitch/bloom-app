@@ -501,7 +501,7 @@ function LogMood({
 }) {
   return (
     <section className="mp-panel overflow-hidden" data-testid="mood-log">
-      <div className="p-6 sm:p-9 lg:p-11">
+      <div className="p-[var(--space-5)] sm:p-[var(--space-6)] lg:p-[var(--space-8)]">
         <SectionHead
           icon={LogMoodIcon}
           title="Log your mood"
@@ -567,7 +567,7 @@ function LogMood({
         />
         <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/55" />
 
-        <div className="relative grid gap-8 p-6 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-11">
+        <div className="relative grid gap-8 p-[var(--space-5)] sm:p-[var(--space-6)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:p-[var(--space-8)]">
           <div className="flex min-w-0 items-start gap-4">
             <Quote className="mt-1 h-5 w-5 shrink-0 text-gold/60" strokeWidth={1.5} />
             <p className="font-display text-lg leading-relaxed text-foreground sm:text-2xl">
@@ -642,7 +642,7 @@ function MoodJourney({
     ? new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(new Date(`${best}T12:00:00`))
     : null;
   return (
-    <section className="mp-panel p-6 sm:p-9 lg:p-11" data-testid="mood-journey">
+    <section className="mp-panel p-[var(--space-5)] sm:p-[var(--space-6)] lg:p-[var(--space-8)]" data-testid="mood-journey">
       <SectionHead
         icon={ChartNoAxesColumn}
         title="Your mood over time"
@@ -677,7 +677,7 @@ function MoodJourney({
       </div>
 
       <div className="mp-insight-callout relative mt-[var(--space-8)]">
-        <div className="relative grid gap-6 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-8">
+        <div className="relative grid gap-6 p-[var(--space-5)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-[var(--space-6)]">
           <div className="min-w-0">
             <div className="flex items-center gap-3">
               <Leaf className="h-4.5 w-4.5 shrink-0 text-gold" strokeWidth={1.5} />
@@ -727,7 +727,7 @@ function MoodDistribution({
   onRange: (k: RangeKey) => void;
 }) {
   return (
-    <section className="mp-panel p-6 sm:p-9 lg:p-11" data-testid="mood-distribution">
+    <section className="mp-panel p-[var(--space-5)] sm:p-[var(--space-6)] lg:p-[var(--space-8)]" data-testid="mood-distribution">
       <SectionHead
         icon={Sun}
         title="Mood distribution"
@@ -774,7 +774,7 @@ function QuickInsights({
   entries: number;
 }) {
   return (
-    <section className="mp-panel p-6 sm:p-9 lg:p-11" data-testid="mood-insights">
+    <section className="mp-panel p-[var(--space-5)] sm:p-[var(--space-6)] lg:p-[var(--space-8)]" data-testid="mood-insights">
       <SectionHead
         icon={Sun}
         title="Quick insights"
@@ -798,7 +798,7 @@ function QuickInsights({
               <li key={id}>
                 <Link
                   to="/mood/intelligence"
-                  className="mm-insight grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 p-5 text-left sm:p-6"
+                  className="mm-insight grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 p-[var(--space-4)] text-left sm:p-[var(--space-5)]"
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary">
                     <Icon className="mm-insight-icon h-5 w-5 text-gold" strokeWidth={1.5} />
@@ -860,7 +860,7 @@ function Streak({
       <div className="mm-candle absolute inset-y-0 right-0 w-1/2" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/95 to-surface/60" />
 
-      <div className="relative p-6 sm:p-9 lg:p-11">
+      <div className="relative p-[var(--space-5)] sm:p-[var(--space-6)] lg:p-[var(--space-8)]">
         <SectionHead
           icon={Zap}
           title="Streak & consistency"

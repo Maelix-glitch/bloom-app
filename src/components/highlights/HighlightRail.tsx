@@ -133,7 +133,7 @@ export function HighlightRail({
               type="button"
               onClick={() => onEdit(highlight)}
               aria-label={`Edit ${highlight.name} highlight`}
-              className="mono absolute -top-[var(--space-1)] right-0 hidden rounded-full border border-border bg-surface-2 px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[0.06em] text-faint transition-colors hover:text-foreground group-hover/hi:block group-focus-within/hi:block"
+              className="mono absolute -top-[var(--space-1)] right-0 hidden rounded-full border border-border bg-surface-2 px-[var(--space-2)] py-[var(--space-1)] text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-label)] text-faint transition-colors hover:text-foreground group-hover/hi:block group-focus-within/hi:block"
             >
               Edit
             </button>

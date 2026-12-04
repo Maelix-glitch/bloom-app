@@ -34,7 +34,7 @@ function Toggle({
     >
       <span className="min-w-0">
         <span className="block text-[length:var(--text-callout)] font-semibold">{label}</span>
-        <span className="block text-[12px] text-muted-foreground">{hint}</span>
+        <span className="block text-[length:var(--text-caption)] text-muted-foreground">{hint}</span>
       </span>
       <span
         aria-hidden
@@ -139,7 +139,7 @@ export function StorySettings({ userId, onClose }: { userId: string | null; onCl
                     : "border-border bg-surface/60 hover:border-border-strong",
                 )}
               >
-                <span className="flex items-center gap-2 text-[13px] font-semibold">
+                <span className="flex items-center gap-2 text-[length:var(--text-support)] font-semibold">
                   {settings.defaultAudience === o.key ? <Check className="size-3.5" /> : null}
                   {o.label}
                 </span>

@@ -89,18 +89,18 @@ export function HighlightComposer({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="top-1/2 left-1/2 max-h-[min(90dvh,700px)] w-[calc(100%-1.5rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border-border bg-background p-0 gap-0 flex flex-col"
+        className="top-1/2 left-1/2 max-h-[min(88dvh,700px)] w-[calc(100%-1.5rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border-border bg-surface p-0 gap-0 flex flex-col"
       >
         <>
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <DialogTitle className="display text-[16px]">
+            <DialogTitle className="display text-[length:var(--text-card)]">
               {editing ? "Edit highlight" : "New highlight"}
             </DialogTitle>
             <button
               type="button"
               aria-label="Close highlight editor"
               onClick={onClose}
-              className="mono rounded-full border border-border px-3 py-1 text-[11px] uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+              className="mono rounded-full border border-border px-3 py-1 text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-meta)] text-muted-foreground transition-colors hover:text-foreground"
             >
               Close
             </button>
@@ -114,7 +114,7 @@ export function HighlightComposer({
                 onChange={(e) => setName(e.target.value.slice(0, 40))}
                 placeholder="Moments, Wins, Routines…"
                 maxLength={40}
-                className="display w-full rounded-xl border border-transparent bg-transparent px-3 py-2 text-[18px] outline-none transition-colors placeholder:text-faint/60 focus:border-border focus:bg-surface-2/40"
+                className="display w-full rounded-xl border border-transparent bg-transparent px-3 py-2 text-[length:var(--text-section)] outline-none transition-colors placeholder:text-faint/60 focus:border-border focus:bg-surface-2/40"
               />
             </label>
 
@@ -191,10 +191,10 @@ export function HighlightComposer({
                             ) : null}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] font-medium">
+                            <span className="block truncate text-[length:var(--text-support)] font-medium">
                               {story.title || STORY_KIND_LABELS[story.kind]}
                             </span>
-                            <span className="mono block text-[11px] uppercase tracking-[0.06em] text-faint">
+                            <span className="mono block text-[length:var(--text-meta)] uppercase tracking-[var(--tracking-label)] text-faint">
                               {STORY_KIND_LABELS[story.kind]} · {formatRelativeDay(story.createdAt)}
                             </span>
                           </span>
@@ -214,7 +214,7 @@ export function HighlightComposer({
               <button
                 type="button"
                 onClick={() => void onDelete(editing.id).then(onClose)}
-                className="inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-2 text-[12px] text-muted-foreground transition-colors hover:border-rose/40 hover:text-rose"
+                className="inline-flex items-center gap-2 rounded-full border border-border px-3.5 py-2 text-[length:var(--text-caption)] text-muted-foreground transition-colors hover:border-rose/40 hover:text-rose"
               >
                 <Trash2 className="size-3.5" aria-hidden /> Delete
               </button>
@@ -225,7 +225,7 @@ export function HighlightComposer({
               type="button"
               onClick={() => void save()}
               disabled={saving || allStories.length === 0}
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-medium transition-transform duration-300 enabled:hover:scale-[1.02] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[length:var(--text-support)] font-medium transition-transform duration-300 enabled:hover:scale-[1.02] disabled:opacity-50"
               style={{
                 background: `linear-gradient(135deg, ${accentVar[accent]}, var(--sky))`,
                 color: "var(--primary-foreground)",
