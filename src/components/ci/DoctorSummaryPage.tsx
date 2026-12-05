@@ -1,6 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, Printer } from "lucide-react";
 import { usePeriodLog, useCycleTheme } from "@/hooks/usePeriodLog";
+import { BloomSheet } from "@/components/ui/bloom-sheet";
+import { DotsCartridge } from "@/components/dots/DotsControls";
 import {
   buildDoctorReportExtras,
   buildDoctorSummary,
@@ -72,6 +74,19 @@ export function DoctorSummaryPage({
 
   const reportId = doctorReportId(displayName || "account holder", addDays(today, -365), today);
 
+  /* M-319: printing is prepared by the data cartridge. The Print
+     button opens the preparation pop; the cartridge runs one
+     stream and, as it settles, the pop closes and the print
+     dialogue opens — the snap to SAVED is the export actually
+     starting. "Print now" stays for every case the cartridge
+     cannot carry (it never upgrades, or she does not want to
+     wait): the report prints exactly as it always did. */
+  const [prepOpen, setPrepOpen] = useState(false);
+  const printNow = () => {
+    setPrepOpen(false);
+    window.setTimeout(() => window.print(), 60);
+  };
+
   const honestyBlock = (
     <p className="ci-report__honesty">
       This report is a summary of data{" "}
@@ -95,7 +110,7 @@ export function DoctorSummaryPage({
         <button
           type="button"
           className="ci-btn ci-btn--primary ci-btn--sm"
-          onClick={() => window.print()}
+          onClick={() => setPrepOpen(true)}
         >
           <Printer size={13} aria-hidden />
           Print / save as PDF
@@ -393,6 +408,39 @@ export function DoctorSummaryPage({
           </footer>
         </>
       )}
+
+      {/* M-319: the print preparation pop. Print-hidden twice over:
+          it closes before the print dialogue opens, and its panel
+          carries the report's print-hide class besides. */}
+      <BloomSheet
+        open={prepOpen}
+        onClose={() => setPrepOpen(false)}
+        title="Preparing your report"
+        placement="pop"
+        panelClassName="ci-report-print-hide"
+      >
+        <div className="dots-shred">
+          <h2 className="dots-shred__title">Preparing your report</h2>
+          <p className="dots-shred__line">
+            One moment while the report is made ready to print.
+          </p>
+          <div className="dots-cart">
+            <DotsCartridge
+              autoStart
+              finish
+              onSettled={printNow}
+              ariaLabel="Preparing your report for print"
+            />
+          </div>
+          <button
+            type="button"
+            className="ci-btn ci-btn--ghost ci-btn--sm"
+            onClick={printNow}
+          >
+            Print now
+          </button>
+        </div>
+      </BloomSheet>
     </div>
   );
 }

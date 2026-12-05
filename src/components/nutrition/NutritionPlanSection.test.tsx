@@ -226,6 +226,29 @@ describe("NutritionPlanSection", () => {
     }
   });
 
+  it("the building view carries the data cartridge seat, and the reveal does not wait for it here (M-319)", () => {
+    vi.useFakeTimers();
+    try {
+      seedAssessment(COMPLETE);
+      render(<NutritionPlanSection />);
+      fireEvent.click(screen.getByRole("button", { name: "Create my plan" }));
+
+      /* The cartridge seat stands under the steps while the plan
+         composes. In this environment the element never upgrades
+         (no ResizeObserver), so the reveal stays the sequence's
+         own — the P8 timing above is untouched. */
+      expect(document.querySelector("te-download")).toBeTruthy();
+
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      expect(screen.queryByRole("status", { name: "Building your plan" })).toBeNull();
+      expect(readPlan()).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("meal row meta lines show the composed sum of the listed dishes and foods, not the target split (P3, P5)", async () => {
     seedAssessment(COMPLETE);
     render(<NutritionPlanSection />);

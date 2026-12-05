@@ -31,6 +31,9 @@ import { CycleModeCard } from "./CycleModeCard";
 import { ImportPeriods } from "./ImportPeriods";
 import { UndoToast } from "./UndoToast";
 import { Button } from "./primitives";
+import { DotsShredder } from "@/components/dots/DotsControls";
+import { BloomSheet } from "@/components/ui/bloom-sheet";
+import { Button as UiButton } from "@/components/ui/button";
 import { CYCLE_ONLY_ART } from "./cycleArtwork";
 import {
   CYCLE_ONLY_THEMES,
@@ -116,7 +119,9 @@ function CycleSettingsSectionImpl() {
   const [theme] = useCycleTheme();
   const { logs, today, settings } = store;
   const [importOpen, setImportOpen] = useState(false);
-  const [clearArmed, setClearArmed] = useState(false);
+  /* M-319: the clear's two-step arm is replaced by the Safety
+     Shredder sheet — the clear fires only when the shred completes. */
+  const [clearOpen, setClearOpen] = useState(false);
   const [title, setTitle] = useState("Mrs");
   const [name, setName] = useState("");
   const [parts, setParts] = useState<DoctorPart[]>(DOCTOR_PARTS.map((p) => p.id));
@@ -146,7 +151,7 @@ function CycleSettingsSectionImpl() {
   const clearAll = useCallback(() => {
     store.clearAll();
     store.clearDays();
-    setClearArmed(false);
+    setClearOpen(false);
   }, [store.clearAll, store.clearDays]);
 
   /* The onboarding answer said the cycle isn't part of their Bloom —
@@ -315,19 +320,9 @@ function CycleSettingsSectionImpl() {
             <Button size="sm" onClick={() => setImportOpen(true)}>
               Import history
             </Button>
-            {clearArmed ? (
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={clearAll}
-              >
-                Tap again to clear everything
-              </Button>
-            ) : (
-              <Button size="sm" variant="ghost" disabled={!hasRecords} onClick={() => setClearArmed(true)}>
-                Clear all
-              </Button>
-            )}
+            <Button size="sm" variant="ghost" disabled={!hasRecords} onClick={() => setClearOpen(true)}>
+              Clear all
+            </Button>
           </div>
           <p className="mt-2 text-[length:var(--text-caption)] leading-relaxed ci-muted">
             Clearing can be undone from the toast straight after. Export and import use the
@@ -429,6 +424,28 @@ function CycleSettingsSectionImpl() {
         today={today}
         onAdd={store.add}
       />
+      {/* M-319: the Safety Shredder carries the clear. The heading
+          names the record being destroyed, and the clear runs the
+          same store path as before, so the undo toast's promise
+          ("Clearing can be undone from the toast straight after")
+          stays true. */}
+      <BloomSheet open={clearOpen} onClose={() => setClearOpen(false)} title="Clear your cycle record">
+        <div className="dots-shred">
+          <h2 className="dots-shred__title">Clear your cycle record</h2>
+          <p className="dots-shred__line">
+            Shredding deletes every period you have logged and every daily entry with it.
+            Clearing can be undone from the toast straight after.
+          </p>
+          <DotsShredder
+            ariaLabel="Shred your cycle record"
+            onShred={clearAll}
+          />
+          <p className="dots-shred__hint">Press the shredder to clear. Nothing happens until the shred finishes.</p>
+          <UiButton type="button" variant="secondary" onClick={() => setClearOpen(false)}>
+            Keep my record
+          </UiButton>
+        </div>
+      </BloomSheet>
     </section>
   );
 }

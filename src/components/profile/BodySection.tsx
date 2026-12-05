@@ -35,6 +35,9 @@ import {
 } from "lucide-react";
 
 import { NUM } from "@/components/health/HealthTools";
+import { DotsShredder } from "@/components/dots/DotsControls";
+import { BloomSheet } from "@/components/ui/bloom-sheet";
+import { Button } from "@/components/ui/button";
 import { useBodyProfile } from "@/hooks/useBodyProfile";
 import { formatDate } from "@/lib/cycle/predict";
 import { usePrefValue } from "@/lib/prefsStore";
@@ -55,7 +58,10 @@ export function BodySection() {
   const waterHeatOn = usePrefValue(WATER_HEAT_KEY, parseWaterHeatAllowance, false);
   const [weighIn, setWeighIn] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
-  const [confirmClear, setConfirmClear] = useState(false);
+  /* M-319: the clear's confirm is the Safety Shredder sheet now —
+     the sheet opens here, and the clear itself fires only from the
+     shredder's completion (see the sheet below). */
+  const [clearOpen, setClearOpen] = useState(false);
 
   const lastWeighIns = body.weighIns.slice(-6).reverse();
   const weightDelta =
@@ -74,20 +80,13 @@ export function BodySection() {
     window.setTimeout(() => setSaved(null), 3200);
   };
 
-  /* Clearing is destructive, so it takes the house two-tap
-     confirmation, as it did in the old section: the first tap
-     only arms the button and says what will happen; the second
-     tap, within four seconds, is the one that clears. Walking
-     away disarms. */
+  /* Clearing is destructive. M-319: the house two-tap is replaced
+     by the Safety Shredder — this runs only when the shred
+     completes inside the sheet, never from a plain tap. */
   const clearBodyData = () => {
-    if (!confirmClear) {
-      setConfirmClear(true);
-      window.setTimeout(() => setConfirmClear(false), 4000);
-      return;
-    }
     body.clear();
     setWeighIn("");
-    setConfirmClear(false);
+    setClearOpen(false);
   };
 
   return (
@@ -164,12 +163,6 @@ export function BodySection() {
               ) : (
                 <p className="bt-note">No weigh-ins yet. One a week is plenty.</p>
               )}
-              {confirmClear ? (
-                <p className="bt-note" role="status">
-                  Tapping again resets your body details, height, weight and goal, and deletes
-                  every weigh-in you have logged. This cannot be undone.
-                </p>
-              ) : null}
               <div className="bt-weigh__foot">
                 {body.profile.heightCm != null ? (
                   <p className="bt-note">
@@ -177,9 +170,9 @@ export function BodySection() {
                     Height {body.profile.heightCm} cm · logged privately on your account.
                   </p>
                 ) : null}
-                <button type="button" className="bt-danger" onClick={clearBodyData}>
+                <button type="button" className="bt-danger" onClick={() => setClearOpen(true)}>
                   <Trash2 className="size-3.5" aria-hidden />
-                  {confirmClear ? "Tap again to confirm" : "Clear body data"}
+                  Clear body data
                 </button>
               </div>
             </article>
@@ -204,6 +197,29 @@ export function BodySection() {
               </span>
             </button>
       </div>
+
+      {/* M-319: the Safety Shredder carries the clear. The heading
+          names the record being destroyed (the component's sliced
+          document is its own fixed visual), the consequence stands
+          in plain words above the control, and nothing clears until
+          the shred completes. */}
+      <BloomSheet open={clearOpen} onClose={() => setClearOpen(false)} title="Clear body data">
+        <div className="dots-shred">
+          <h2 className="dots-shred__title">Clear your body record</h2>
+          <p className="dots-shred__line">
+            Shredding resets your body details, height, weight and goal, and deletes every
+            weigh-in you have logged. This cannot be undone.
+          </p>
+          <DotsShredder
+            ariaLabel="Shred your body record"
+            onShred={clearBodyData}
+          />
+          <p className="dots-shred__hint">Press the shredder to clear. Nothing happens until the shred finishes.</p>
+          <Button type="button" variant="secondary" onClick={() => setClearOpen(false)}>
+            Keep my record
+          </Button>
+        </div>
+      </BloomSheet>
     </div>
   );
 }
