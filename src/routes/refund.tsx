@@ -26,7 +26,7 @@ function RefundRoute() {
         {
           heading: "Failed or duplicate charges",
           paras: [
-            "If a payment fails after money has left your account, or you are charged twice for the same purchase, the charge is refunded in full, automatically. You do not need to ask, but if you notice it first, email us and we will chase it.",
+            "If a payment fails after money has left your account, or you are charged twice for the same purchase, the charge is refunded in full. We block duplicate charges before they can happen; if one ever slips through, email us and we will sort it.",
           ],
         },
         {
