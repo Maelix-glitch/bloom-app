@@ -76,10 +76,30 @@ function setAttr(name: string, value: string | null): void {
 
 /** Publish a skin (equipped or preview) to <html>. */
 export function applySkin(skin: ActiveSkin, previewOfId?: string | null): void {
+  /* M-323 (hack 7): a skin switch suppresses transitions while it
+     applies — without this, every surface crossfades from the old
+     theme's colours to the new one's on its own clock and the whole
+     app morphs unevenly. The class (styles.css) kills transitions;
+     it is released two frames after the attributes land, so the
+     switch reads as one clean cut and later state changes animate
+     normally again. */
+  const rootEl = typeof document !== "undefined" ? document.documentElement : null;
+  rootEl?.classList.add("bloom-skin-switching");
   for (const slot of Object.keys(SKIN_ATTRS) as (keyof ActiveSkin)[]) {
     setAttr(SKIN_ATTRS[slot], skin[slot] ?? null);
   }
   setAttr("data-bloom-preview", previewOfId ?? null);
+  if (rootEl) {
+    /* Force the suppressed state to commit before releasing. */
+    void rootEl.offsetWidth;
+    if (typeof requestAnimationFrame !== "undefined") {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => rootEl.classList.remove("bloom-skin-switching"));
+      });
+    } else {
+      rootEl.classList.remove("bloom-skin-switching");
+    }
+  }
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(SKIN_CHANGED));
   }
