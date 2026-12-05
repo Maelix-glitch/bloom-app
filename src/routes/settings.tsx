@@ -18,6 +18,7 @@ import profileCss from "../styles/profile.css?url";
 import progressionCss from "../styles/progression.css?url";
 import storiesCss from "../styles/stories.css?url";
 import storiesFontsCss from "../styles/fonts-stories.css?url";
+import cycleCss from "../styles/cycle.css?url";
 
 import { useProfileSpace } from "@/hooks/useProfileSpace";
 import { Atmosphere } from "@/components/mood/Atmosphere";
@@ -45,6 +46,11 @@ export const Route = createFileRoute("/settings")({
          on /profile. */
       { rel: "stylesheet", href: storiesCss },
       { rel: "stylesheet", href: storiesFontsCss },
+      /* The Cycle section (M-318) carries the cycle surfaces' own
+         .ci-* styles — switches, the theme gallery, the doctor
+         section — namespaced under .ci, so they style only the
+         section that carries the class. */
+      { rel: "stylesheet", href: cycleCss },
     ],
     meta: [
       { title: "Bloom - Settings" },
