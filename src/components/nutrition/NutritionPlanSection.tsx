@@ -1633,6 +1633,9 @@ export function NutritionPlanSection() {
         with their dashed guides, and the one setGoal path is the
         segmented control below. */}
     <section className="nut-card nut-rise section rc-card rc-hero" aria-label="Your plan for today">
+      {/* M-321: the shared gradient grain over the Day hero's dark
+          ink gradient (styles.css .grain-layer). */}
+      <div className="grain-layer" aria-hidden />
       <span className="rc-tab rc-tab--hero" aria-hidden="true">
         {recipeCardsCopy.dayTab}
       </span>
