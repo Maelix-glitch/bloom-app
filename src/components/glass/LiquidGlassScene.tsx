@@ -79,6 +79,21 @@
  * a 30 s idle window, settle noise against the indicator's 3 per
  * frame), and freezing would snap the toolbar panes' live springs
  * for no gain.
+ *
+ * Signal-only wake (M-318, owner report 2026-12-05 ~11:50 IST: the
+ * sidebar still laggy on his device after M-314 deployed). The
+ * M-314 wake set included pointerenter/pointermove — on a desktop
+ * the pointer lives near or over the rail while he works, so the
+ * indicator scene was being woken continuously and the WebGL loop
+ * ran on under his cursor: the freeze helped everywhere EXCEPT
+ * where his pointer actually was. `signalOnlyWake` narrows a
+ * frozen scene's wake set to exactly two events — mount, and a
+ * `wakeSignal` change (for the sidebar: the selection's seat, i.e.
+ * the slide itself). No pointer listener, no focus listener, no
+ * MutationObserver, no resize listener is registered in this mode:
+ * the library still redraws a frozen scene itself when a resize
+ * dirties it (the static mode draws on dirty, it does not draw on
+ * a clock), so nothing visual is lost — only the wake sources are.
  */
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -158,6 +173,15 @@ export interface LiquidGlassSceneProps {
    * twin of that signal).
    */
   wakeSignal?: unknown;
+  /**
+   * M-318: with `freezeWhenIdle`, narrow the wake set to mount +
+   * `wakeSignal` changes ONLY — pointer entry/move, focus, element
+   * mutation and window resize never wake the scene. For the
+   * sidebar's indicator, whose only real motion IS the selection
+   * change the caller already signals; a desktop pointer resting
+   * near the rail must not keep the scene's render loop alive.
+   */
+  signalOnlyWake?: boolean | undefined;
   children: ReactNode;
 }
 
@@ -176,6 +200,7 @@ export function LiquidGlassScene({
   style,
   freezeWhenIdle,
   wakeSignal,
+  signalOnlyWake,
   children,
 }: LiquidGlassSceneProps) {
   const sceneRef = useRef<HTMLElement | null>(null);
@@ -210,6 +235,19 @@ export function LiquidGlassScene({
        frame — the backdrop landing dirties the scene, and dirty
        scenes draw in both modes. */
     wake();
+    /* M-318: a signal-only scene registers NO wake listeners at
+       all — mount (the wake() above) and `wakeSignal` changes (the
+       effect below) are its whole wake set. Pointer, focus, resize
+       and mutation are deliberately absent: the pointer resting
+       near the sidebar was keeping the M-314 scene awake forever,
+       and a resize still redraws through the library's own dirty
+       path in static mode. */
+    if (signalOnlyWake) {
+      return () => {
+        wakeRef.current = null;
+        if (timer !== undefined) window.clearTimeout(timer);
+      };
+    }
     el.addEventListener("pointerenter", wake);
     el.addEventListener("pointermove", wake);
     el.addEventListener("focusin", wake);
@@ -233,7 +271,7 @@ export function LiquidGlassScene({
       window.removeEventListener("resize", wake);
       mo?.disconnect();
     };
-  }, [freezeWhenIdle]);
+  }, [freezeWhenIdle, signalOnlyWake]);
 
   useEffect(() => {
     if (wakeSignal !== undefined) wakeRef.current?.();
