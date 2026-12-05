@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeDayLog, normalizeLog } from "./periodStore";
+import { normalizeDayLog, normalizeLog, normalizeSettings } from "./periodStore";
 
 /**
  * The strict parsers are the trust boundary for everything on disk and
@@ -42,5 +42,21 @@ describe("normalizeDayLog — clots + severity (Wave B10)", () => {
     });
     expect(day?.symptomSeverity).toBeUndefined();
     expect(normalizeDayLog({ date: "2026-01-05", symptomSeverity: "bad" })?.symptomSeverity).toBeUndefined();
+  });
+});
+
+describe("normalizeSettings — the M-316 preferences", () => {
+  it("fertileReminder is a separate opt-in: only a literal true turns it on", () => {
+    expect(normalizeSettings({ fertileReminder: true }).fertileReminder).toBe(true);
+    expect(normalizeSettings({ fertileReminder: false }).fertileReminder).toBeUndefined();
+    expect(normalizeSettings({}).fertileReminder).toBeUndefined();
+    expect(normalizeSettings({ fertileReminder: "yes" }).fertileReminder).toBeUndefined();
+  });
+
+  it("predictionDisplay defaults to ranges: only 'best' is kept", () => {
+    expect(normalizeSettings({ predictionDisplay: "best" }).predictionDisplay).toBe("best");
+    expect(normalizeSettings({ predictionDisplay: "ranges" }).predictionDisplay).toBeUndefined();
+    expect(normalizeSettings({}).predictionDisplay).toBeUndefined();
+    expect(normalizeSettings({ predictionDisplay: "single" }).predictionDisplay).toBeUndefined();
   });
 });

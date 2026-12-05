@@ -27,14 +27,14 @@ import { CycleContextCard } from "./CycleContextCard";
 import { buildCycleContext } from "@/lib/womens/context";
 import { HistoryTable } from "./HistoryTable";
 import { CheckIns } from "./CheckIns";
-import { CycleModeCard } from "./CycleModeCard";
+import { CycleHero } from "./CycleHero";
+import { CycleMonthGrid } from "./CycleMonthGrid";
+import { CycleSettingsSheet } from "./CycleSettingsSheet";
 import { ImportPeriods } from "./ImportPeriods";
 import { UndoToast } from "./UndoToast";
 import { Button, Card, Disclaimer } from "./primitives";
-import { SyncLine } from "./SyncLine";
 import { usePeriodLog } from "@/hooks/usePeriodLog";
-import { useThemeArt } from "@/hooks/useThemeArt";
-import { daysToCsv, logsToCsv } from "@/lib/cycle/periodStore";
+import { daysToCsv, logsToCsv, saveThemeId } from "@/lib/cycle/periodStore";
 import { DEFAULT_THEME_ID } from "@/lib/cycle/themes";
 import {
   CYCLE_DEFAULTS,
@@ -73,10 +73,7 @@ export function CycleIntelligence({
 }) {
   const store = usePeriodLog();
   const { analysis, logs, today, hydrated } = store;
-  /* The equipped Bloom theme's artwork — the page's one decorative surface
-     (M-312). Null when no theme is equipped; the page then opens straight
-     into its controls, on the theme's own ground either way. */
-  const themeArt = useThemeArt();
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [editing, setEditing] = useState<PeriodLog | null>(null);
   const [pendingStart, setPendingStart] = useState<string | null>(null);
   /** Survives the panel remounting when the first entry switches the layout. */
@@ -264,35 +261,109 @@ export function CycleIntelligence({
       <div className="ci-grain" aria-hidden />
       <div className="ci-veil" aria-hidden />
       <div className="ci-shell">
-        {/* --------------------- no header (M-312) ---------------------------
-            The wordy header block is removed on the owner's order — the
-            title, the explainer paragraph and the fine-print line under it
-            were words the page didn't need (the disclaimer itself lives in
-            the footer, as it always did). The page opens on the equipped
-            theme's artwork, then its controls. The sync line stays: it is
-            live account status, not copy. */}
-        {themeArt ? (
-          <div className="ci-artband" aria-hidden="true">
-            <img src={themeArt.overview} alt="" />
-          </div>
+        {/* --------------------- the hero (M-316) ---------------------------
+            No header block (M-312 stands). The page opens on its own
+            dedicated artwork with the day state and the drawn estimate
+            band over it. The sync line is GONE on the owner's order — the
+            record still syncs, silently; no account text rides the page.
+            Under the hero: one slim line — the usual pattern, the
+            predictions switch, and the way into Cycle settings, where the
+            full mode card now lives. */}
+        <CycleHero
+          analysis={analysis}
+          theme={theme}
+          today={today}
+          expecting={expecting}
+          quietReason={
+            store.mode !== "tracking" ? "paused" : store.predictionsOff ? "off" : undefined
+          }
+          predictionDisplay={store.settings.predictionDisplay ?? "ranges"}
+        />
+        {preview ? (
+          <p
+            className="mt-2 text-[length:var(--text-caption)]"
+            style={{ color: "var(--ci-ovulation)" }}
+          >
+            preview, editing disabled
+          </p>
         ) : null}
-        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[length:var(--text-caption)] ci-soft">
-          <SyncLine sync={store.sync} onRetry={store.syncNow} />
-          {preview ? (
-            <span style={{ color: "var(--ci-ovulation)" }}>preview, editing disabled</span>
-          ) : null}
-        </div>
 
         {hydrated ? (
-          <CycleModeCard
-            mode={store.mode}
-            settings={store.settings}
-            today={today}
-            disabled={preview}
-            onChange={store.setMode}
-            predictionsOff={store.predictionsOff}
-            onTogglePredictions={store.setPredictionsOff}
-          />
+          <div className="ci-modeline" data-testid="cycle-modeline">
+            <p className="ci-modeline__usual">
+              {analysis.averageLength !== null
+                ? `Usually every ~${Math.round(analysis.averageLength)} days${
+                    analysis.stats.averageBleed !== null
+                      ? ` · periods ~${Math.round(analysis.stats.averageBleed)} days`
+                      : ""
+                  }${
+                    analysis.stats.predictability !== null
+                      ? ` · ${
+                          analysis.stats.predictability >= 0.75
+                            ? "fairly regular"
+                            : analysis.stats.predictability >= 0.45
+                              ? "some variation"
+                              : "varies quite a bit"
+                        }`
+                      : ""
+                  }`
+                : "Your usual pattern appears here once a few cycles are logged."}
+            </p>
+            <div className="ci-modeline__controls">
+              {store.mode === "tracking" ? (
+                <span className="ci-modeline__switch">
+                  <span aria-hidden="true">Predictions</span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!store.predictionsOff}
+                    aria-label="Predictions"
+                    className="ci-switch"
+                    data-on={!store.predictionsOff ? "true" : "false"}
+                    disabled={preview}
+                    onClick={() => store.setPredictionsOff(!store.predictionsOff)}
+                  >
+                    <span className="ci-switch__thumb" aria-hidden="true" />
+                  </button>
+                </span>
+              ) : null}
+              <button
+                type="button"
+                className="ci-modeline__settings"
+                onClick={() => setSettingsOpen(true)}
+                disabled={preview}
+                data-testid="cycle-settings-open"
+              >
+                Cycle settings
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {hydrated && store.mode !== "tracking" ? (
+          <div className="ci-card ci-card--pad mt-4" data-testid="cycle-mode-banner">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[13px] leading-relaxed ci-soft">
+                {store.mode === "paused"
+                  ? `Paused${store.settings.pause?.reason ? ` · ${store.settings.pause.reason}` : ""}${
+                      store.settings.pause?.until
+                        ? ` · until ${formatDate(store.settings.pause.until)}`
+                        : ""
+                    }. Nothing is predicted and nothing is late.`
+                  : "Cycle tracking is off. The cycle is out of Today, the sidebar and the coach. Your history is kept."}
+              </p>
+              {!preview ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => store.setMode("tracking")}
+                  data-testid="cycle-mode-resume"
+                >
+                  Periods are back
+                </Button>
+              ) : null}
+            </div>
+          </div>
         ) : null}
 
         {hydrated && store.checkIns.length > 0 ? (
@@ -472,6 +543,25 @@ export function CycleIntelligence({
                         </div>
                       </Card>
                     ) : null}
+
+                    <Card>
+                      <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
+                        This month
+                      </h2>
+                      <p className="mt-1.5 text-[length:var(--text-support)] leading-relaxed ci-soft">
+                        The month as a calendar. The same record the dial below reads, in the
+                        shape a wall calendar has.
+                      </p>
+                      <div className="mt-4">
+                        <CycleMonthGrid
+                          analysis={analysis}
+                          logs={logs}
+                          days={store.days}
+                          today={today}
+                          onSelectDay={preview ? undefined : focusDayLog}
+                        />
+                      </div>
+                    </Card>
 
                     <Card>
                       <h2 className="ci-display mt-1.5 text-[length:var(--text-section)] leading-tight sm:text-[22px]">
@@ -759,6 +849,25 @@ export function CycleIntelligence({
             logs={logs}
             today={today}
             onAdd={store.add}
+          />
+          <CycleSettingsSheet
+            open={settingsOpen}
+            onClose={() => setSettingsOpen(false)}
+            mode={store.mode}
+            settings={store.settings}
+            today={today}
+            onChangeMode={store.setMode}
+            predictionsOff={store.predictionsOff}
+            onTogglePredictions={store.setPredictionsOff}
+            onSetEase={store.setEaseBeforePeriod}
+            onSetFertileReminder={store.setFertileReminder}
+            onSetPredictionDisplay={store.setPredictionDisplay}
+            theme={theme}
+            onThemeChange={saveThemeId}
+            hasRecords={logs.length > 0 || store.days.length > 0}
+            onExport={exportCsv}
+            onImport={openImport}
+            onClearAll={clearAllFromHistory}
           />
         </>
       ) : null}

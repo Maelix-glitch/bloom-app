@@ -308,3 +308,45 @@ describe("account-level enablement (M-308)", () => {
     expect(isMissingTable({ code: "23505", message: "duplicate key" })).toBe(false);
   });
 });
+
+describe("the M-316 settings fields ride the same state row", () => {
+  const base: CycleState = {
+    memory: { dismissed: {}, snoozed: {} },
+    settings: { personalMaxPlausible: null, mode: "tracking", pause: null },
+    enabled: false,
+    enabledAt: null,
+    updatedAt: T1,
+  };
+
+  it("round-trips fertileReminder + predictionDisplay through the row", () => {
+    const s: CycleState = {
+      ...base,
+      settings: { ...base.settings, fertileReminder: true, predictionDisplay: "best" },
+      updatedAt: T2,
+    };
+    expect(rowToState(stateToRow(s, "p1"))).toEqual(s);
+  });
+
+  it("a state carrying only the new prefs is not 'empty'", () => {
+    expect(
+      isEmptyState({ ...base, settings: { ...base.settings, fertileReminder: true } }),
+    ).toBe(false);
+    expect(
+      isEmptyState({ ...base, settings: { ...base.settings, predictionDisplay: "best" } }),
+    ).toBe(false);
+  });
+
+  it("mergeState carries both fields from the fresher state", () => {
+    const fresh: CycleState = {
+      ...base,
+      settings: { ...base.settings, fertileReminder: true, predictionDisplay: "best" },
+      updatedAt: T3,
+    };
+    const m = mergeState(base, fresh);
+    expect(m.settings.fertileReminder).toBe(true);
+    expect(m.settings.predictionDisplay).toBe("best");
+    const back = mergeState(fresh, { ...base, updatedAt: T1 });
+    expect(back.settings.fertileReminder).toBe(true);
+    expect(back.settings.predictionDisplay).toBe("best");
+  });
+});

@@ -333,6 +333,23 @@ export interface CycleSettings {
    * the record keeps learning in the background.
    */
   predictionsOff?: boolean | undefined;
+  /**
+   * Fertile-window reminder — a SEPARATE opt-in (cycle research decision,
+   * built M-316). The period-soon and open-entry reminders ride the general
+   * reminder schedule; this one fires only when the person has asked for it
+   * by name. Undefined/false = never sent. Deliberately independent of
+   * `predictionsOff`: hiding estimates on the page and being reminded about
+   * a window are different choices.
+   */
+  fertileReminder?: boolean | undefined;
+  /**
+   * How the next-period estimate is presented (M-316): "ranges" (the
+   * default — the drawn band leads, "around <date>") or "best" (the single
+   * most likely date leads, worded "most likely", with the band still drawn
+   * beneath it). A display choice only — the engine's window is computed
+   * either way and is never hidden.
+   */
+  predictionDisplay?: "ranges" | "best" | undefined;
 }
 
 export const DEFAULT_CYCLE_SETTINGS: CycleSettings = {
@@ -379,6 +396,8 @@ export function normalizeSettings(v: unknown): CycleSettings {
   if (typeof stamp === "string" && !Number.isNaN(Date.parse(stamp))) out.modeChangedAt = stamp;
   if (v["easeBeforePeriod"] === true) out.easeBeforePeriod = true;
   if (v["predictionsOff"] === true) out.predictionsOff = true;
+  if (v["fertileReminder"] === true) out.fertileReminder = true;
+  if (v["predictionDisplay"] === "best") out.predictionDisplay = "best";
   return out;
 }
 
