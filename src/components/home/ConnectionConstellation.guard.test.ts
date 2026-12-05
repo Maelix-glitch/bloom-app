@@ -37,7 +37,9 @@ describe("constellation guard: the section's own gate and data source", () => {
   it("resolves settled through constellationSettled and skeletons first", () => {
     expect(SECTION).toContain("constellationSettled({");
     expect(SECTION).toContain("periodHydrated: period.hydrated");
-    expect(SECTION).toContain("periodSyncState: period.sync.state");
+    /* M-328: the gate no longer consults the account sync state —
+       the skeleton once held for the sync's 12s watchdog. */
+    expect(SECTION).not.toContain("periodSyncState");
     const gate = SECTION.indexOf("if (!settled) return <ConnectionConstellationSkeleton />");
     const view = SECTION.indexOf("<ConnectionConstellationView");
     expect(gate).toBeGreaterThan(-1);

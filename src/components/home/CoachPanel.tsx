@@ -191,9 +191,16 @@ function CoachPanelView({
             ) : null}
           </>
         ) : (
-          <p className="flex items-center gap-[var(--space-2)] text-muted-foreground">
-            <Loader2 className="size-4.5 animate-spin" /> Reading your record…
-          </p>
+          /* M-328: shaped pulse lines in the answer's own shape — the
+             spinner + "Reading your record…" line was a spinner-block
+             where the layout is known. The panel's aria state is
+             carried by the section landmark; the lines are the one
+             treatment. */
+          <div className="space-y-2" aria-hidden="true">
+            <span className="block h-4 w-3/5 animate-pulse rounded-full bg-surface-2/60" />
+            <span className="block h-4 w-4/5 animate-pulse rounded-full bg-surface-2/60" />
+            <span className="block h-4 w-2/5 animate-pulse rounded-full bg-surface-2/60" />
+          </div>
         )}
       </div>
 

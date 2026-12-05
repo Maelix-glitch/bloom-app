@@ -393,16 +393,28 @@ export function InsightsPanel({
   loading?: boolean | undefined;
 }) {
   return (
-    <section className="home-panel p-[var(--space-4)]" aria-labelledby="home-insights-title">
+    <section
+      className="home-panel p-[var(--space-4)]"
+      aria-labelledby="home-insights-title"
+      aria-busy={loading || undefined}
+    >
       <h2 id="home-insights-title" className="font-display text-xl">
         Bloom noticed
       </h2>
       {items.length === 0 ? (
-        <p className="mt-[var(--space-4)] text-sm leading-snug text-muted-foreground">
-          {loading
-            ? "Reading your record…"
-            : "Patterns surface once a few days of logs overlap, runs, drifts, the shape of your week. Nothing here is ever a guess."}
-        </p>
+        loading ? (
+          /* M-328: shaped pulse lines, not a bare "Reading your
+             record…" sentence in the panel. */
+          <div className="mt-[var(--space-4)] space-y-2" aria-hidden="true">
+            <span className="block h-4 w-4/5 animate-pulse rounded-full bg-surface-2/60" />
+            <span className="block h-4 w-3/5 animate-pulse rounded-full bg-surface-2/60" />
+          </div>
+        ) : (
+          <p className="mt-[var(--space-4)] text-sm leading-snug text-muted-foreground">
+            Patterns surface once a few days of logs overlap, runs, drifts, the shape of your
+            week. Nothing here is ever a guess.
+          </p>
+        )
       ) : (
         <ul className="mt-[var(--space-4)] space-y-[var(--space-3)]">
           {items.map((ins) => {

@@ -5,7 +5,6 @@ import {
   Check,
   Flame,
   History,
-  Loader2,
   MoreHorizontal,
   PauseCircle,
   Pencil,
@@ -205,6 +204,7 @@ export function HabitsSection({
       className="home-panel home-rise h-full p-5 sm:p-7"
       style={{ animationDelay: "130ms" }}
       aria-labelledby="home-habits-title"
+      aria-busy={showSkeleton}
       data-testid="home-habits-section"
     >
       <header className="flex items-start justify-between gap-4">
@@ -245,24 +245,24 @@ export function HabitsSection({
 
       {showSkeleton ? (
         showLoadingVisual ? (
-          <div>
-            <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin" /> Loading your habits…
-            </p>
-            {/* Three rows shaped like habit rows — round tile, two bars —
-                so the list's arrival is a fill-in, not a jump. */}
-            <ul className="mt-2 divide-y divide-white/[0.05]" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <li key={i} className="flex items-center gap-3 py-3.5">
-                  <Skeleton className="size-10 shrink-0 rounded-full" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-3.5 w-2/5" />
-                    <Skeleton className="h-3 w-3/5" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+          /* M-328: ONE treatment — the shaped rows alone. A spinner
+             line used to ride above them; the section's aria-busy
+             carries the state for screen readers. */
+          <ul
+            className="mt-5 divide-y divide-white/[0.05]"
+            aria-hidden="true"
+            data-testid="home-habits-skeleton"
+          >
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="flex items-center gap-3 py-3.5">
+                <Skeleton className="size-10 shrink-0 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-2/5" />
+                  <Skeleton className="h-3 w-3/5" />
+                </div>
+              </li>
+            ))}
+          </ul>
         ) : (
           /* Inside the 300ms grace window: hold the space, show nothing. */
           <div className="min-h-40" aria-hidden="true" />
