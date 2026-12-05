@@ -515,8 +515,9 @@ export function NutritionPage() {
               <WeekPanel week={week} targets={targets} reportDay={day} today={nutrition.today} />
               {/* M-293: Fine Measures, bare-ink and collapsed by
                   default — the summary line and the toggle are the
-                  surface; the spectrum mounts on Expand (its own
-                  card and contracts unchanged inside). */}
+                  surface; the spectrum lives inside the fold (its
+                  own card and contracts unchanged), which opens on
+                  the animated grid-rows track since M-323. */}
               <div>
                 <span className="rc-wkicker">{recipeCardsCopy.measuresKicker}</span>
                 <div className="rc-bare rc-measures">
@@ -533,11 +534,19 @@ export function NutritionPage() {
                       aria-hidden
                     />
                   </button>
-                  {measuresOpen ? (
-                    <div className="rc-measures__body">
+                  {/* M-323 (hack 5): the body stays mounted and its
+                      height animates on the grid-rows track in
+                      nutrition.css, instead of popping in on mount;
+                      aria-hidden + the clip's visibility keep the
+                      folded spectrum out of the tab order. */}
+                  <div
+                    className={`rc-measures__body${measuresOpen ? " is-open" : ""}`}
+                    aria-hidden={!measuresOpen}
+                  >
+                    <div className="rc-measures__clip">
                       <Spectrum rows={spectrum} sex={nutrition.spectrumSex} />
                     </div>
-                  ) : null}
+                  </div>
                 </div>
               </div>
             </div>

@@ -3979,9 +3979,33 @@ a.nut-chip {
 .rc-expand__chev.is-open {
   transform: rotate(180deg);
 }
+/* M-323 (the ten animation hacks, hack 5): the Fine Measures body
+   stays mounted and its height animates smoothly on the
+   grid-template-rows track (0fr → 1fr) — a smooth height animation
+   that needs no JS measuring and degrades to an instant toggle
+   where grid tracks can't interpolate. The clip hides the fold;
+   its visibility drops the folded spectrum out of the tab order
+   and returns it the moment the fold opens. (The mount-triggered
+   rc-settle animation this block used to carry is retired — the
+   fold IS the motion now.) */
 .rc-measures__body {
-  margin-top: var(--space-3);
-  animation: rc-settle var(--motion-page) var(--ease-out-expo) backwards;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-standard) var(--ease-out-expo);
+}
+.rc-measures__body.is-open {
+  grid-template-rows: 1fr;
+}
+.rc-measures__clip {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: var(--space-3);
+  visibility: hidden;
+  transition: visibility 0s linear var(--motion-standard);
+}
+.rc-measures__body.is-open .rc-measures__clip {
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* — the Week strip — */
@@ -4021,11 +4045,12 @@ a.nut-chip {
   .rc-course .meal-row__body,
   .rc-stamp,
   .rc-course--next::after,
-  .rc-hero .stat-strip__bar i,
-  .rc-measures__body {
+  .rc-hero .stat-strip__bar i {
     animation: none;
   }
-  .rc-expand__chev {
+  .rc-expand__chev,
+  .rc-measures__body,
+  .rc-measures__clip {
     transition: none;
   }
 }

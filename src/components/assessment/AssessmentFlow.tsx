@@ -7,8 +7,9 @@
  * the summary.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
 import { BloomSheet, SheetBody, SheetItem } from "@/components/ui/bloom-sheet";
 import { Button } from "@/components/ui/button";
@@ -513,6 +514,18 @@ export function AssessmentFlow({
   }, [open]);
 
   const stepIndex = ASSESSMENT_STEPS.indexOf(step);
+  /* M-323 (the ten animation hacks, hack 4): step changes slide in
+     the direction of travel — forward steps enter from the right,
+     back steps from the left — instead of every step crossfading in
+     place. The direction is the sign of the index change; the first
+     step of a sitting (and any same-index reset) just fades. */
+  const reducedMotion = useReducedMotion();
+  const prevStepIndex = useRef(stepIndex);
+  const [stepDir, setStepDir] = useState(0);
+  useEffect(() => {
+    setStepDir(Math.sign(stepIndex - prevStepIndex.current));
+    prevStepIndex.current = stepIndex;
+  }, [stepIndex]);
   const questionIndex = QUESTION_STEPS.indexOf(step as (typeof QUESTION_STEPS)[number]);
   const progress =
     step === "summary"
@@ -658,6 +671,12 @@ export function AssessmentFlow({
         <Progress value={progress} className="mt-[var(--space-4)]" aria-label="Assessment progress" />
 
         <div className="bsheet-scroll no-scrollbar mt-[var(--space-4)] pr-[var(--space-1)]">
+          <motion.div
+            key={step}
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: stepDir * 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+          >
           <SheetBody key={step}>
             {step !== "intro" && step !== "summary" ? (
               <SheetItem>
@@ -1171,6 +1190,7 @@ export function AssessmentFlow({
               </SheetItem>
             ) : null}
           </SheetBody>
+          </motion.div>
         </div>
 
         <div className="mt-[var(--space-5)] flex items-center justify-between gap-[var(--space-3)] border-t border-border pt-[var(--space-4)]">

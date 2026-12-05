@@ -20,7 +20,7 @@ function PrivacyRoute() {
   return (
     <LegalPage
       title="Privacy, in plain words."
-      updated="28 November 2026"
+      updated="5 December 2026"
       intro="This page says what Bloom does with what you write into it. Bloom Vitalis is a personal health companion, and the arrangement is simple: your record is yours, it lives on your device first, it syncs to your account only when you sign in, and it is never sold."
       sections={[
         {
@@ -33,7 +33,7 @@ function PrivacyRoute() {
         {
           heading: "What Bloom holds",
           paras: [
-            "Your account email, it is how you sign in. And the record you build: food logs and nutrition, habits, activity, sleep, cycle logs, body measurements, mood check-ins and your assessment answers.",
+            "Your account email, it is how you sign in. And the record you build: food logs and nutrition, habits, activity, sleep, cycle logs, body measurements, mood check-ins, your assessment answers, and your conversations with Coach and Vitalis.",
             "Photos only when you choose a photo feature, for example, asking for an estimate of a meal. Preferences and settings live on your device. If you never sign in, your record stays on this device only, and the app tells you so on screen.",
           ],
         },
@@ -45,9 +45,16 @@ function PrivacyRoute() {
           ],
         },
         {
+          heading: "Cookies and device storage",
+          paras: [
+            "Bloom sets no cookies of its own: no tracking cookies, no advertising cookies, no analytics cookies. What the app uses is your browser's local storage on this device. Your record is written there first, your preferences and settings live there, and your sign-in session is kept there so you stay signed in.",
+            "Clearing this site's data in your browser removes those copies from the device. Anything already synced to your account stays in your account until you erase it, which Your rights below covers.",
+          ],
+        },
+        {
           heading: "The AI features",
           paras: [
-            "Bloom has two AI companions, Coach and Vitalis. When you use them, only the content needed for that reply is sent to our AI providers, your message and the parts of your record the reply depends on. A photo you send for an estimate goes to the AI provider for that estimate, and when a reply is spoken aloud, its text goes to ElevenLabs, which provides the voice.",
+            "Bloom has two AI companions, Coach and Vitalis. When you use them, only the content needed for that reply is sent to the AI provider handling it, your message and the parts of your record the reply depends on. The providers Bloom uses are Anthropic, OpenAI, Google, Groq and FreeModel, chosen per feature. A photo you send for an estimate goes to the AI provider for that estimate, and when a reply is spoken aloud, its text goes to ElevenLabs, which provides the voice.",
             "AI answers are conversation and estimates, labelled as estimates where numbers are involved, never a diagnosis.",
           ],
         },
@@ -96,6 +103,7 @@ function PrivacyRoute() {
           heading: "Changes",
           paras: [
             "When this page changes, the date above changes with it, and material changes are summarised here rather than hidden.",
+            "5 December 2026: this page now names the AI providers Bloom uses, lists your conversations with Coach and Vitalis among what Bloom holds, and states plainly that Bloom sets no cookies and uses this device's local storage instead.",
           ],
         },
       ]}
