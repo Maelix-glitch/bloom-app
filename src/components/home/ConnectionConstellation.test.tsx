@@ -288,10 +288,15 @@ describe("ConnectionConstellation — the settled gate", () => {
     expect(screen.queryByTestId("home-constellation-empty")).toBeNull();
   });
 
-  it("holds the skeleton while the cycle store is still checking the account", () => {
+  it("renders the record while the account check is still running (M-328)", () => {
+    /* The gate no longer waits on the sync: with the device read done
+       and the page latch set, the section paints the device record;
+       the sync's merge re-renders it when it lands. */
     world.current = { ...world.current, periodHydrated: true, periodSyncState: "loading" };
+    setRecord(0);
     render(<ConnectionConstellation ready={true} />);
-    expect(screen.getByTestId("home-constellation-skeleton")).toBeTruthy();
+    expect(screen.queryByTestId("home-constellation-skeleton")).toBeNull();
+    expect(screen.getByTestId("home-constellation-empty")).toBeTruthy();
   });
 
   it("holds the skeleton until the cycle store has read the device", () => {

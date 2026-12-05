@@ -18,9 +18,10 @@
  *     and fire only from DotsShredder's completion — and neither
  *     surface keeps its old two-tap arm ("Tap again to confirm" /
  *     "Tap again to clear everything" are gone from both);
- *   · the Daybreak row stands in Settings' Appearance group, maps
- *     to Honey Hour (th-honey-hour) through setEquipped, and its
- *     copy carries the honesty line (no light mode);
+ *   · the Daybreak row stands in Settings' Appearance group and
+ *     maps to Daybreak (th-daybreak — M-327's real light theme;
+ *     M-319's Honey Hour mapping was the owner's "brown, not white"
+ *     catch) through setEquipped, at a compact settings-row seat;
  *   · the cartridge rides the plan-building view (finish wired to
  *     the compose sequence's real end) and the doctor report's
  *     print preparation, which keeps a "Print now" fallback;
@@ -95,16 +96,24 @@ describe("shredder confirms (M-319)", () => {
   });
 });
 
-describe("daybreak (M-319)", () => {
-  it("stands in the Appearance group, mapped to Honey Hour", () => {
+describe("daybreak (M-319, re-founded by M-327)", () => {
+  it("stands in the Appearance group, mapped to the light theme", () => {
     expect(ACCOUNT).toContain("DaybreakRow");
-    expect(ACCOUNT).toContain('"th-honey-hour"');
+    expect(ACCOUNT).toContain('"th-daybreak"');
     expect(ACCOUNT).toContain("DotsDaybreak");
     expect(ACCOUNT).toContain("setEquipped({ themeId: DAYBREAK_THEME_ID })");
   });
 
-  it("the copy is honest: no light mode is claimed", () => {
-    expect(ACCOUNT).toContain("Bloom has no light mode");
+  it("the copy claims the light theme it now actually equips", () => {
+    expect(ACCOUNT).toContain("Bloom&rsquo;s light theme");
+    expect(ACCOUNT).not.toContain("Bloom has no light mode");
+    expect(ACCOUNT).not.toContain("th-honey-hour");
+  });
+
+  it("the seat is a compact settings-row control, not the M-319 centrepiece", () => {
+    const dotsCss = read("styles/dots.css");
+    expect(dotsCss).toContain("max-width: 184px");
+    expect(dotsCss).not.toContain("max-width: 400px");
   });
 });
 

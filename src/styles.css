@@ -2514,6 +2514,15 @@ html.bloom-navigated .mood-page .mm-hero-copy > * {
   --faint-strong: #aba69c;
   --gold: #dcc08f;
   --primary: #dcc08f;
+  /* M-327: the glass tints are :root declarations, so they compute
+     var(--surface) at the root — under a theme (Daybreak above all)
+     the rail's glass points card tinted itself with the THEME's
+     surface and washed its cream text out. Re-declared here, the
+     same formulas compute against the rail's own pinned surface,
+     so the card is the same glass on every theme. */
+  --lg-tint: color-mix(in oklab, var(--surface) 50%, transparent);
+  --lg-tint-strong: color-mix(in oklab, var(--surface) 68%, transparent);
+  --lg-tint-clear: color-mix(in oklab, var(--surface) 26%, transparent);
   --radius: 1rem;
   color: var(--foreground);
 }
@@ -3726,6 +3735,76 @@ html[data-bloom-theme="th-ember"] {
   --border: oklch(0.25 0.001 40);
   --border-strong: oklch(0.325 0.001 40);
   --accent-secondary: oklch(0.68 0.16 45);
+}
+
+/* M-327 — Daybreak, the one LIGHT theme. The owner's verdict on the
+   M-319 flip was that it landed on Honey Hour: "brown or red, not
+   white". So Daybreak is a real light theme, token-level like every
+   theme — but where the twelve dark themes restyle only the seven
+   surface tokens, a light theme must invert the hierarchy that sits
+   on them, or cream text would land on paper. The block therefore
+   carries the seven mirrored tokens PLUS the text, chrome and
+   semantic tokens whose base values assume a dark ground:
+     · text goes warm ink (#292219 family, 14:1 on the paper);
+     · borders and glass switch from white-alpha to ink-alpha;
+     · the gold family deepens until it holds AA on paper (the
+       accent channel measures 5.1:1; --gold itself 4.6:1);
+     · sage/rose/warning deepen to their light-ground values;
+     · shadows warm and soften (deep umber at low alpha, not black).
+   --ink itself is NOT overridden: it is the dark ink that sits on
+   gold and on the glass pill, and it stays correct on both. The
+   pairings are pinned by the M-327 block in themes.guard.test.ts. */
+html[data-bloom-theme="th-daybreak"] {
+  --background: oklch(0.962 0.012 85);
+  --surface: oklch(0.985 0.008 85);
+  --surface-2: oklch(0.945 0.012 85);
+  --surface-3: oklch(0.912 0.014 85);
+  --border: oklch(0.862 0.016 85);
+  --border-strong: oklch(0.74 0.02 85);
+  --accent-secondary: oklch(0.52 0.105 72);
+
+  --foreground: #292219;
+  --text-secondary: #5c5546;
+  --muted-foreground: #5c5546;
+  --faint: #71695a;
+  --faint-strong: #655e4f;
+  --cream-2: #292219;
+
+  --sidebar: #efe9da;
+  --panel: #fbf9f3;
+  --border-subtle: rgba(41, 34, 25, 0.05);
+  --glass-bg: linear-gradient(180deg, rgba(41, 34, 25, 0.035), rgba(41, 34, 25, 0.012));
+  --glass-border: rgba(41, 34, 25, 0.09);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 30px 60px -36px rgba(101, 84, 40, 0.35);
+  --hairline-gradient: linear-gradient(90deg, transparent, rgba(41, 34, 25, 0.14), transparent);
+  --elevation-card: var(--glass-shadow);
+  --elevation-panel: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 34px 64px -36px rgba(101, 84, 40, 0.38);
+  --elevation-float: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 30px 60px -30px rgba(101, 84, 40, 0.4);
+  --elevation-dialog: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 40px 90px -40px rgba(101, 84, 40, 0.45), 0 0 0 1px rgba(41, 34, 25, 0.05);
+  --lift-shadow: 0 12px 32px rgb(101 84 40 / 0.18), 0 2px 8px rgb(101 84 40 / 0.14);
+
+  --gold: #8a6a1c;
+  --gold-soft: #7a5c14;
+  --gold-bright: #e3c078;
+  --gold-grad-hi: #f0d79c;
+  --gold-grad-lo: #b98f2e;
+  --gold-champagne: #8a6a1c;
+  --gold-deep: #e9dfc6;
+  --bell-gold: #8a6a1c;
+  --bell-gold-hi: #caa14a;
+  --logo-grad-a: #2e7d4f;
+  --logo-grad-b: #b98f2e;
+  --accent-secondary-muted: #e7dfca;
+
+  --success: #2e7d4f;
+  --warning: #8a6a1c;
+  --danger: #b23a50;
+  --destructive: #b23a50;
+  --rose: #b23a50;
+  --rose-bright: #c04a63;
+  --info: #2e7d4f;
+  --silver: #6a6e73;
+  --chart-4: #4a4438;
 }
 
 /* ------------------------------- palettes ------------------------------- */

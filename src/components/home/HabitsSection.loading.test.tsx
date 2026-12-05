@@ -90,10 +90,13 @@ describe("HabitsSection — signed-in loading shows the skeleton, not stale rows
        has NOT appeared yet — it waits out the 300ms skeleton delay. */
     expect(screen.queryByText("Stale mirror habit")).toBeNull();
     expect(screen.queryByTestId("home-habit-h1")).toBeNull();
-    expect(screen.queryByText("Loading your habits…")).toBeNull();
-    /* After the delay the loading line shows — rows still hidden. */
+    expect(screen.queryByTestId("home-habits-skeleton")).toBeNull();
+    /* After the delay the shaped skeleton shows — rows still hidden.
+       M-328: the skeleton is the ONLY treatment; the stacked spinner
+       line ("Loading your habits…") is gone for good. */
     advancePastDelay();
-    expect(screen.getByText("Loading your habits…")).toBeTruthy();
+    expect(screen.getByTestId("home-habits-skeleton")).toBeTruthy();
+    expect(screen.queryByText("Loading your habits…")).toBeNull();
     expect(screen.queryByText("Stale mirror habit")).toBeNull();
     expect(screen.queryByTestId("home-habit-h1")).toBeNull();
   });
@@ -101,9 +104,10 @@ describe("HabitsSection — signed-in loading shows the skeleton, not stale rows
   it("still shows the skeleton with no rows while signed in and loading", () => {
     renderSection({ habits: [], loading: true, signedIn: true });
     expect(screen.queryByText("No habits yet.")).toBeNull();
-    expect(screen.queryByText("Loading your habits…")).toBeNull();
+    expect(screen.queryByTestId("home-habits-skeleton")).toBeNull();
     advancePastDelay();
-    expect(screen.getByText("Loading your habits…")).toBeTruthy();
+    expect(screen.getByTestId("home-habits-skeleton")).toBeTruthy();
+    expect(screen.queryByText("Loading your habits…")).toBeNull();
     expect(screen.queryByText("No habits yet.")).toBeNull();
   });
 

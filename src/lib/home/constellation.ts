@@ -114,22 +114,26 @@ export function strongestLinkFor(links: readonly CrossLink[], id: SignalId): Cro
 /* ------------------------------- readiness ------------------------------- */
 
 /**
- * The section's settled gate — Today's hard-won invariant, applied to
- * this section's own sources. The page's latched `ready` already covers
+ * The section's settled gate. The page's latched `ready` already covers
  * habits, mood and trackers (see `overviewRecordsSettled`); the cycle
  * store is this section's one extra source, so it must ALSO have read
- * the device (`periodHydrated`) and finished its account check
- * (`periodSyncState` not "loading" — "error" counts as settled, exactly
- * as the Overview predicate treats a failed tracker sync: the honest
- * device state, never a hang). While this is false the section renders
- * its skeleton and paints NO numbers, mirror or otherwise.
+ * the device (`periodHydrated`). While this is false the section
+ * renders its skeleton and paints NO numbers, mirror or otherwise.
+ *
+ * M-328: the gate used to ALSO wait for the cycle store's account
+ * sync state to leave "loading" — a cloud round-trip whose watchdog
+ * runs 12 seconds, so the skeleton (three stacked treatments deep)
+ * could hold a whole page visit hostage to the network. The model
+ * below is computed from the device's own stores; when the account
+ * sync lands it merges into those same stores and the section
+ * re-renders with the merged record. Local hydration is the gate;
+ * the network never is.
  */
 export function constellationSettled(state: {
   ready: boolean;
   periodHydrated: boolean;
-  periodSyncState: string;
 }): boolean {
-  return state.ready && state.periodHydrated && state.periodSyncState !== "loading";
+  return state.ready && state.periodHydrated;
 }
 
 /**

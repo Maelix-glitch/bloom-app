@@ -23,10 +23,12 @@
  *
  * Readiness: the section sits behind the same settled gate as the
  * rest of Today. The page's latched `ready` covers habits, mood and
- * trackers; this section's extra sources — the cycle store, and the
- * food log / weigh-ins behind the insights — must also have settled
- * (`constellationSettled`). Until then the skeleton holds the
- * section's geometry and NO data paints, mirror or otherwise.
+ * trackers; this section's extra source — the cycle store — must
+ * also have read the device (`constellationSettled`). Until then
+ * the skeleton holds the section's geometry and NO data paints,
+ * mirror or otherwise. The gate never waits on the account sync
+ * (M-328): the model reads the device's stores, and a sync landing
+ * re-renders the section with the merged record.
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -93,9 +95,15 @@ const NO_LINKS_YET = "Arcs appear once two signals have enough shared days to co
 
 /**
  * The unsettled twin: same panel, same header, a hollow ring resting
- * where the orbit will draw. Shown until every source behind the
- * section has settled — a cold load reads as "reading your record",
- * never as an empty map.
+ * where the orbit will draw. Shown until the section's local sources
+ * have settled — a cold load reads as "reading your record", never
+ * as an empty map.
+ *
+ * M-328: ONE treatment only. This skeleton used to stack three — the
+ * pulse bars, a pulsing ghost orbit, AND a spinner with a visible
+ * "Reading your record…" line under it. The shaped skeleton is the
+ * treatment; the loading words live in the aria-label alone (the
+ * M-202 house rule), and there is no spinner.
  */
 export function ConnectionConstellationSkeleton() {
   const slots = orbitLayout(
@@ -129,11 +137,6 @@ export function ConnectionConstellationSkeleton() {
           </span>
         ))}
       </div>
-
-      <p className="mt-[var(--space-3)] flex min-h-[2.5em] items-center justify-center gap-[var(--space-2)] text-center text-[length:var(--text-meta)] text-faint-strong">
-        <span className="size-3 animate-spin rounded-full border border-border border-t-primary" />
-        Reading your record…
-      </p>
     </section>
   );
 }
@@ -639,7 +642,6 @@ export function ConnectionConstellation({ ready }: { ready: boolean }) {
   const settled = constellationSettled({
     ready,
     periodHydrated: period.hydrated,
-    periodSyncState: period.sync.state,
   });
 
   const model = useMemo(() => {

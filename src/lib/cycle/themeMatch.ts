@@ -28,6 +28,7 @@ export const APP_TO_CYCLE_THEME: Readonly<Record<string, string>> = {
   "th-moss-rest": "cycle:jade-garden",
   "th-dusk-rose": "cycle:desert-rose",
   "th-midnight-tide": "tide",
+  "th-daybreak": "cycle:first-light",
   "th-ink-serenity": "ink",
   "th-clay-court": "cycle:rosewood",
   "th-brass-lamp": "ember",

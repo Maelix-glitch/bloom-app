@@ -124,9 +124,17 @@ describe("cycle rebuild (M-316)", () => {
       expect(block, t.id).toContain("--ci-menstrual:");
       expect(block, t.id).not.toMatch(/--ci-bg:\s*#/);
     }
-    /* the gallery lives in the Settings page's Cycle section,
-       not as Cycle-page furniture (M-318) */
-    expect(sheet).toContain("CYCLE_ONLY_THEMES");
+    /* M-329: the gallery lives in the Themes surface as its "Cycle"
+       category (CycleThemesCategory, rendered by ThemesGallery) —
+       the Settings page's Cycle section hosts no theme picker. */
+    const gallery = readFileSync(join(SRC, "components/progression/ThemesGallery.tsx"), "utf8");
+    const category = readFileSync(
+      join(SRC, "components/progression/CycleThemesCategory.tsx"),
+      "utf8",
+    );
+    expect(gallery).toContain("CycleThemesCategory");
+    expect(category).toContain("CYCLE_ONLY_THEMES");
+    expect(sheet).not.toContain("CYCLE_ONLY_THEMES");
   });
 
   it("every direction re-lights the one artwork (hero filter + tint vars)", () => {

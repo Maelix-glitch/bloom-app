@@ -10,7 +10,8 @@ import { THEME_PALETTE_IDS, themePalette } from "./themePalettes";
 /**
  * Themes guard (M-237).
  *
- * The approved line-up is twelve founded themes. A theme only counts as
+ * The approved line-up is the founded themes — twelve dark (M-237)
+ * plus Daybreak, the one light theme (M-327). A theme only counts as
  * shipped when all three of its parts exist together:
  *
  *   1. a catalogue entry (kind "theme") in the rewards catalog, free
@@ -40,13 +41,14 @@ const TOKENS = [
 
 const themes = CATALOG.components.filter((c) => c.kind === "theme");
 
-describe("M-237 · the twelve founded themes are complete", () => {
-  it("the catalogue carries exactly the twelve approved themes, free at 0 points", () => {
+describe("M-237 · the founded themes are complete (thirteen since M-327)", () => {
+  it("the catalogue carries exactly the approved themes, free at 0 points", () => {
     expect(themes.map((t) => t.id).sort()).toEqual(
       [
         "th-brass-lamp",
         "th-cedar-shelf",
         "th-clay-court",
+        "th-daybreak",
         "th-dusk-rose",
         "th-ember",
         "th-honey-hour",
@@ -128,6 +130,105 @@ describe("M-237 · the twelve founded themes are complete", () => {
       expect(words, theme.id).not.toContain("sky accent");
       expect(words, theme.id).not.toContain("ink-blue");
       expect(words, theme.id).not.toContain("deep blue");
+    }
+  });
+});
+
+/* ------------------------- M-327 · Daybreak ------------------------- */
+
+/* WCAG 2.x relative luminance over sRGB, with a small oklch bridge so
+   the guard measures the block's real values, hex and oklch alike. */
+function srgbLuminance(r: number, g: number, b: number): number {
+  const f = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function parseColour(value: string): [number, number, number] {
+  const hex = value.match(/^#([0-9a-f]{6})$/i);
+  if (hex) {
+    const n = parseInt(hex[1]!, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  const ok = value.match(/^oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)$/);
+  if (ok) {
+    const L = parseFloat(ok[1]!);
+    const C = parseFloat(ok[2]!);
+    const H = (parseFloat(ok[3]!) * Math.PI) / 180;
+    const a = C * Math.cos(H);
+    const b = C * Math.sin(H);
+    const l = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
+    const m = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
+    const s = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
+    const lin = [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+    ];
+    return lin.map((c) => {
+      const v = Math.max(0, Math.min(1, c));
+      return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    }) as [number, number, number];
+  }
+  throw new Error(`unparseable colour in the Daybreak block: ${value}`);
+}
+
+function contrast(a: string, b: string): number {
+  const la = srgbLuminance(...parseColour(a));
+  const lb = srgbLuminance(...parseColour(b));
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+describe("M-327 · Daybreak is a real light theme, not a warm dark one", () => {
+  const css = readFileSync(join(SRC, "styles.css"), "utf8").replace(
+    /\/\*[\s\S]*?\*\//g,
+    "",
+  );
+  const block =
+    css.match(/html\[data-bloom-theme="th-daybreak"\]\s*\{[^}]*\}/)?.[0] ?? "";
+  const token = (name: string): string => {
+    const m = block.match(new RegExp(`${name}:\\s*([^;]+);`));
+    if (!m) throw new Error(`th-daybreak block is missing ${name}`);
+    return m[1]!.trim();
+  };
+
+  it("the ground is genuinely light (oklch lightness at least 0.9)", () => {
+    expect(block).not.toBe("");
+    const bg = token("--background").match(/^oklch\(([\d.]+)/);
+    expect(Number(bg?.[1]), "--background lightness").toBeGreaterThanOrEqual(0.9);
+    const surface = token("--surface").match(/^oklch\(([\d.]+)/);
+    expect(Number(surface?.[1]), "--surface lightness").toBeGreaterThanOrEqual(0.9);
+  });
+
+  it("the text and accent pairings hold WCAG AA on the light ground", () => {
+    const bg = token("--background");
+    const surface = token("--surface");
+    const surface2 = token("--surface-2");
+    for (const ground of [bg, surface]) {
+      expect(contrast(token("--foreground"), ground), "foreground").toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("--muted-foreground"), ground), "muted").toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("--accent-secondary"), ground), "accent").toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token("--gold"), ground), "gold").toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(token("--faint-strong"), surface2), "faint-strong").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("--success"), bg), "success").toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token("--danger"), bg), "danger").toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("the block inverts the chrome, not just the seven surfaces", () => {
+    /* A light theme that only restyled the seven surface tokens would
+       leave cream text on paper. These are the tokens whose base
+       values assume a dark ground; the block must carry them. */
+    for (const name of [
+      "--foreground",
+      "--muted-foreground",
+      "--faint",
+      "--faint-strong",
+      "--glass-bg",
+      "--glass-border",
+      "--gold-soft",
+      "--sidebar",
+    ]) {
+      expect(block, name).toContain(`${name}:`);
     }
   });
 });

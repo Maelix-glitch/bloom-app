@@ -149,6 +149,20 @@ const RAW: Record<string, Record<string, string>> = {
     "--border-strong": "oklch(0.325 0.001 40)",
     "--accent-secondary": "oklch(0.68 0.16 45)",
   },
+  /* M-327: the light theme's seven mirrored tokens. The block in
+     styles.css carries more than these seven (the whole text and
+     chrome hierarchy inverts there); these are the seven the gallery
+     shows, mirrored value for value like every other theme. The
+     accent is Bloom's gold deepened until it holds AA on paper. */
+  "th-daybreak": {
+    "--background": "oklch(0.962 0.012 85)",
+    "--surface": "oklch(0.985 0.008 85)",
+    "--surface-2": "oklch(0.945 0.012 85)",
+    "--surface-3": "oklch(0.912 0.014 85)",
+    "--border": "oklch(0.862 0.016 85)",
+    "--border-strong": "oklch(0.74 0.02 85)",
+    "--accent-secondary": "oklch(0.52 0.105 72)",
+  },
 };
 
 /** The full palette of one theme, in presentation order. */

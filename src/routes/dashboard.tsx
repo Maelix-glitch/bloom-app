@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Check, Flame, Plus, Target, TrendingUp, CalendarDays, Trophy } from "lucide-react";
 
 import { BloomHeader } from "@/components/BloomHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTrackers } from "@/hooks/useTrackers";
 import { AddHabitModal } from "@/components/tk/AddHabitModal";
 import { useHabits } from "@/hooks/useHabits";
@@ -44,9 +45,24 @@ function DashboardRoute() {
   const [voice] = useState(() => readPersonalVoice());
 
   if (!hydrated) {
+    /* M-328: a content-shaped skeleton, not a bare centred line of
+       text on an empty screen — the page's own geometry (header,
+       four stat tiles, a panel) holds while the record reads. The
+       loading words are screen-reader-only (the M-202 rule). */
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background">
-        <p className="text-sm text-muted-foreground">Reading your record…</p>
+      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6" aria-busy="true">
+        <span className="sr-only">Reading your record…</span>
+        <Skeleton className="h-9 w-64" aria-hidden="true" />
+        <Skeleton className="mt-3 h-4 w-96 max-w-full" aria-hidden="true" />
+        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="rounded-2xl border border-border bg-surface p-4">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="mt-3 h-8 w-20" />
+            </div>
+          ))}
+        </div>
+        <Skeleton className="mt-6 h-64 w-full rounded-2xl" aria-hidden="true" />
       </div>
     );
   }

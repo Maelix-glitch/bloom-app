@@ -23,7 +23,10 @@
 
 .dots-seat--daybreak {
   aspect-ratio: 960 / 500;
-  max-width: 400px;
+  /* M-327: a settings-row switch, not a centrepiece — roughly half
+     the M-319 seat, which also quarters the canvas the control
+     repaints while it flips. */
+  max-width: 184px;
 }
 
 .dots-seat--stepper {
@@ -66,13 +69,28 @@
   text-align: center;
 }
 
-/* The Daybreak block inside Settings' Appearance group: a label, one
-   honest line, then the control on its own seat. */
+/* The Daybreak row inside Settings' Appearance group (M-327): a
+   compact settings row — label and one line on the left, the control
+   seated on the right at switch size. */
 .dots-daybreak {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.dots-daybreak__text {
+  display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-4) var(--space-5);
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.dots-daybreak .dots-seat--daybreak {
+  flex: none;
+  width: 184px;
+  margin-inline: 0;
 }
 
 .dots-daybreak__label {
