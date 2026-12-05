@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useLayoutEffect, useRef, useState } from "react";
 /**
  * Cycle panels — the overview, the brief, the pattern summary and the
  * evidence-backed insight list.
@@ -10,6 +10,9 @@ import { memo } from "react";
 
 import { ChevronDown, Moon, RefreshCw } from "lucide-react";
 
+import { LiquidGlassScene, glassAttr } from "@/components/glass/LiquidGlassScene";
+import { heroArtFor } from "./cycleArtwork";
+import { DEFAULT_THEME_ID } from "@/lib/cycle/themes";
 import { Button, Card } from "./primitives";
 import {
   describeNextPeriod,
@@ -117,14 +120,46 @@ export function cycleBrief(a: CycleAnalysis): { headline: string; lines: string[
 
 export type IntelTab = "overview" | "calendar" | "insights" | "history";
 
+/**
+ * The section switcher — the zerowing glass CONTROL, replicated
+ * exactly (M-318, owner order 2026-12-05 ~12:00 IST: "turn this
+ * navigation bar into the control one exact too exact no changes").
+ *
+ * The control is the library demo's own segmented control
+ * (zerowing.in/glass, CONTROL section), built the way the demo
+ * builds it: a `glass` container holding one `glass` indicator
+ * span in front of plain buttons; the selected button carries
+ * `is-on`. Its geometry, material and slide are the demo's values,
+ * held in cycle.css (.ci-navcontrol) exactly as the demo states
+ * them — 48px height, 4px padding, 999px radius, --glass-press: 1
+ * on the container; the indicator at top/bottom 4px with the
+ * demo's --glass-tint .5 override; the slide a .55s
+ * cubic-bezier(.3, 1.35, .45, 1) transition of left/width to the
+ * clicked button's offsetLeft/offsetWidth; and on load, resize
+ * and font-ready the indicator re-settles WITHOUT animation.
+ * Those two --glass-* declarations are the demo's own, carried
+ * with the control on the owner's exact-replication order — the
+ * one sanctioned exception to the M-309 no-tuning law, pinned in
+ * the glass guard. Bloom invents nothing here.
+ *
+ * The scene's backdrop is the page's own artwork for the equipped
+ * cycle theme (the demo refracts a photograph; Cycle refracts
+ * its own). The seat stays sticky, as the tab bar before it was —
+ * the sections stay reachable however long the panel is. The
+ * tablist semantics the page's panels answer to are unchanged:
+ * same four views, same state, same counts.
+ */
 export function IntelTabs({
   active,
   onChange,
   counts,
+  theme = DEFAULT_THEME_ID,
 }: {
   active: IntelTab;
   onChange: (tab: IntelTab) => void;
   counts?: Partial<Record<IntelTab, number>>;
+  /** The equipped cycle theme — its artwork is the scene's backdrop. */
+  theme?: string;
 }) {
   const tabs: { id: IntelTab; label: string }[] = [
     { id: "overview", label: "Overview" },
@@ -132,27 +167,93 @@ export function IntelTabs({
     { id: "insights", label: "Insights" },
     { id: "history", label: "History" },
   ];
+  const controlRef = useRef<HTMLDivElement | null>(null);
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [seat, setSeat] = useState<{ left: number; width: number } | null>(null);
+  const [animate, setAnimate] = useState(false);
+
+  /* The demo's settle: place the indicator on the active button.
+     Runs on mount, on selection change, on resize and when the
+     fonts land — the first placement is animation-free (the
+     transition arms only after it), every later one slides. */
+  useLayoutEffect(() => {
+    const control = controlRef.current;
+    if (!control) return;
+    let raf = 0;
+    const settle = (withAnimation: boolean) => {
+      const idx = tabs.findIndex((t) => t.id === active);
+      const btn = buttonRefs.current[idx];
+      if (!btn) return;
+      const next = { left: btn.offsetLeft, width: btn.offsetWidth };
+      setSeat((prev) =>
+        prev && prev.left === next.left && prev.width === next.width ? prev : next,
+      );
+      if (withAnimation) setAnimate(true);
+    };
+    settle(animate);
+    if (!animate) {
+      raf = requestAnimationFrame(() => setAnimate(true));
+    }
+    const onResize = () => settle(true);
+    window.addEventListener("resize", onResize);
+    const fonts = document.fonts;
+    if (fonts) {
+      void fonts.ready.then(() => settle(true));
+    }
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, counts]);
+
   return (
-    <div className="ci-tabs" role="tablist" aria-label="Cycle sections">
-      {tabs.map((tab) => {
-        const count = counts?.[tab.id];
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={active === tab.id}
-            className="ci-tab"
-            data-active={active === tab.id}
-            onClick={() => onChange(tab.id)}
-          >
-            {tab.label}
-            {count !== undefined && count > 0 ? (
-              <span className="ci-tab__count">{count}</span>
-            ) : null}
-          </button>
-        );
-      })}
+    <div className="ci-navseat">
+      <LiquidGlassScene
+        backdrop={heroArtFor(theme)}
+        className="ci-navscene lg-scene"
+      >
+        <div
+          {...glassAttr}
+          ref={controlRef}
+          className="ci-navcontrol"
+          role="tablist"
+          aria-label="Cycle sections"
+        >
+          <span
+            {...glassAttr}
+            aria-hidden="true"
+            className="ci-navcontrol__indicator"
+            data-animate={animate ? "true" : "false"}
+            style={
+              seat
+                ? { left: `${seat.left}px`, width: `${seat.width}px` }
+                : undefined
+            }
+          />
+          {tabs.map((tab, i) => {
+            const count = counts?.[tab.id];
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  buttonRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                aria-selected={active === tab.id}
+                className={active === tab.id ? "is-on" : undefined}
+                onClick={() => onChange(tab.id)}
+              >
+                {tab.label}
+                {count !== undefined && count > 0 ? (
+                  <span className="ci-tab__count">{count}</span>
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </LiquidGlassScene>
     </div>
   );
 }

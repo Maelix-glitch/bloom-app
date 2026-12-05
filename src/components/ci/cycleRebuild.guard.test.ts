@@ -16,8 +16,10 @@ import { CYCLE_ONLY_ART } from "./cycleArtwork";
  *
  *   - the hero draws the estimate as a hatched band, never a bare date;
  *   - no sync/account text rides the page (the record syncs silently);
- *   - the settings sheet holds the mode, the gathered preferences, the
- *     SEPARATE fertile-reminder opt-in and the doctor section;
+ *   - the settings hold the mode, the gathered preferences, the
+ *     SEPARATE fertile-reminder opt-in and the doctor section —
+ *     since M-318 they live in the Settings page's Cycle section,
+ *     and the Cycle page carries no settings surface at all;
  *   - the doctor report carries the institute's full name and the
  *     honesty block, and never claims clinical verification;
  *   - the twelve cycle-only themes each have artwork + a token-grounded
@@ -30,7 +32,10 @@ const read = (p: string) => readFileSync(join(SRC, p), "utf8");
 const css = read("styles/cycle.css").replace(/\/\*[\s\S]*?\*\//g, " ");
 const page = read("components/ci/CycleIntelligence.tsx");
 const hero = read("components/ci/CycleHero.tsx");
-const sheet = read("components/ci/CycleSettingsSheet.tsx");
+/* M-318: the settings sheet left the Cycle page for the main
+   Settings page (owner order) — the gathered sections now live in
+   CycleSettingsSection, and the pins below follow them there. */
+const sheet = read("components/ci/CycleSettingsSection.tsx");
 const report = read("components/ci/DoctorSummaryPage.tsx");
 
 function blockOf(text: string, theme: string): string {
@@ -65,18 +70,25 @@ describe("cycle rebuild (M-316)", () => {
     expect(hero.toLowerCase()).not.toContain("account");
   });
 
-  it("the settings sheet gathers mode, preferences and the doctor section", () => {
+  it("the settings section on the Settings page gathers mode, preferences and the doctor section (M-318)", () => {
     expect(sheet).toContain("CycleModeCard");
     expect(sheet).toContain("Ease this week");
     expect(sheet).toContain("Fertile-window reminder");
-    /* the H-8 line rides the fertile surface in the sheet too */
+    /* the H-8 line rides the fertile surface in the section too */
     expect(sheet).toContain(
       "Do not use Bloom to prevent pregnancy. It is not a contraceptive.",
     );
     expect(sheet).toContain("How the next period is shown");
     expect(sheet).toContain("For your doctor");
     expect(sheet).toContain("DOCTOR_PARTS");
-    expect(page).toContain("CycleSettingsSheet");
+    /* M-318: the Cycle page itself carries NO settings surface —
+       no sheet, no settings button; the section is mounted by the
+       Settings page's AccountSettings instead. */
+    expect(existsSync(join(SRC, "components/ci/CycleSettingsSheet.tsx"))).toBe(false);
+    expect(page).not.toContain("CycleSettingsSheet");
+    expect(page).not.toContain("cycle-settings-open");
+    expect(page).not.toContain("Cycle settings");
+    expect(read("components/profile/AccountSettings.tsx")).toContain("CycleSettingsSection");
     expect(page).toContain("CycleMonthGrid");
   });
 
@@ -112,7 +124,8 @@ describe("cycle rebuild (M-316)", () => {
       expect(block, t.id).toContain("--ci-menstrual:");
       expect(block, t.id).not.toMatch(/--ci-bg:\s*#/);
     }
-    /* the gallery lives in the settings sheet, not as page furniture */
+    /* the gallery lives in the Settings page's Cycle section,
+       not as Cycle-page furniture (M-318) */
     expect(sheet).toContain("CYCLE_ONLY_THEMES");
   });
 
