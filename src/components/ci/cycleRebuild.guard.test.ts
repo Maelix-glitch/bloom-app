@@ -136,4 +136,17 @@ describe("cycle rebuild (M-316)", () => {
       expect(block, theme).toContain("--hero-tint:");
     }
   });
+
+  it("the nav control's seat carries the M-320 corrections (owner catches on the M-318 captures)", () => {
+    /* (1) the selected label is Bloom's ink on the pale pill — the
+       demo's dark-on-pale pairing; the inherited cream washed out. */
+    expect(css).toMatch(/\.ci-navcontrol button\.is-on\s*\{[^}]*color:\s*var\(--ink\)/);
+    /* (2) the seat centres in the column instead of hugging the left. */
+    expect(css).toMatch(/\.ci-navseat\s*\{[^}]*margin-inline:\s*auto/);
+    /* (3) the scene host clips to the pill radius — the library's
+       :host has overflow hidden and no radius of its own, so an
+       unrounded host painted the artwork as a square-cornered
+       rectangle behind the rounded glass. */
+    expect(css).toMatch(/liquid-glass\.ci-navscene\s*\{[^}]*border-radius:\s*var\(--radius-pill\)/);
+  });
 });
