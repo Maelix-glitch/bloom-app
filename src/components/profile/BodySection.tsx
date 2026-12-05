@@ -1,42 +1,42 @@
 /**
- * Your body — the body inputs' home on Profile (M-300).
+ * Your body — the body record's home on Profile (M-300; the
+ * editor removed by M-317).
  *
  * Slice C (M-298) took the Body & daily targets section out of
  * Trackers and surfaced four inputs that lived only there: the
  * BodyForm editor, the weigh-in logger and its history, the M-268
  * hot-day water switch, and the M-279 clear-body-data control.
- * The owner re-homed them here, beside the Assessment's starting
- * point (decision 2026-12-03 ~22:21 IST).
+ * Slice E (M-300) re-homed them here, beside the Assessment's
+ * starting point (decision 2026-12-03 ~22:21 IST).
  *
- * This is a re-homing, not a rewrite: the editor is HealthTools'
- * own BodyForm, the form seed is the same resolved record
- * HealthTools built (M-267), and every control writes through the
- * same hooks and stores — a weigh-in still lands in the same
- * weigh-in store the same way, so Adaptation V2's trend
- * re-anchoring keeps its feed. The BMI / targets readouts do NOT
- * come back: the Assessment-led single profile owns the numbers
- * and Nutrition reads them from there.
+ * M-317 (owner order 2026-12-05): the BodyForm editor is REMOVED
+ * from this page, completely. The Assessment is the one place the
+ * body numbers are set — the "Your starting point" card on this
+ * same page carries its Retake — so a second editor here only
+ * duplicated it. What stays is what the editor never owned: the
+ * weigh-in logger and its history (the feed Adaptation V2's trend
+ * re-anchoring reads), the hot-day water switch, and the
+ * clear-body-data control, each writing through the same hooks
+ * and stores as before. The data layer is untouched: the
+ * Assessment-led profile still resolves and mirrors into
+ * health.body.v1 exactly as it did (M-267), and targets compute
+ * from it unchanged. BodyForm itself still exists inside
+ * HealthTools (the unmounted shell) — this slice removes only
+ * its Profile mount.
  */
 
 import { useState, type CSSProperties } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Pencil,
   Ruler,
   Scale,
   Trash2,
 } from "lucide-react";
 
-import { BodyForm, NUM } from "@/components/health/HealthTools";
-import { useAssessment } from "@/hooks/useAssessment";
+import { NUM } from "@/components/health/HealthTools";
 import { useBodyProfile } from "@/hooks/useBodyProfile";
 import { formatDate } from "@/lib/cycle/predict";
-import {
-  isBodyReady,
-  type BodyGoal,
-  type BodyProfile,
-} from "@/lib/health/body";
 import { usePrefValue } from "@/lib/prefsStore";
 import { waterHeatCopy } from "@/lib/reasons";
 import {
@@ -45,50 +45,18 @@ import {
   setWaterHeatAllowance,
 } from "@/lib/trackers/waterHeat";
 import { cn } from "@/lib/utils";
-import { LEGACY_ACTIVITY, legacyGoal } from "@/lib/vitalis/calc/body";
 
 export function BodySection() {
   const body = useBodyProfile();
-  const assessment = useAssessment();
   /* M-268: the hot-day water switch — the same preference the
      water card hosted. useBodyProfile's own targets resolve with
      the flag, so flipping it here moves every surface, exactly
      as it did there. */
   const waterHeatOn = usePrefValue(WATER_HEAT_KEY, parseWaterHeatAllowance, false);
-  const [editing, setEditing] = useState(false);
   const [weighIn, setWeighIn] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
-  /* The form opens on the RESOLVED record — the same seed
-     HealthTools builds (M-267): the Assessment's stated answers
-     win field by field and the body document fills the blanks,
-     because the submit writes that record. Before an Assessment
-     is ever started there are no answers to win, and the form
-     opens on the body document as it always did. */
-  const statedGoal = assessment.state.answers.goal;
-  const savedGoal: BodyGoal =
-    statedGoal === null ? body.profile.goal : legacyGoal(statedGoal);
-  const answers = assessment.state.answers;
-  const formInitial: BodyProfile =
-    assessment.state.startedAt !== null
-      ? {
-          ...body.profile,
-          heightCm: answers.heightCm ?? body.profile.heightCm,
-          weightKg: answers.weightKg ?? body.profile.weightKg,
-          targetWeightKg: answers.targetWeightKg ?? body.profile.targetWeightKg,
-          age: answers.ageYears ?? body.profile.age,
-          sex: answers.sex,
-          activity:
-            answers.activity !== null
-              ? LEGACY_ACTIVITY[answers.activity]
-              : body.profile.activity,
-          goal: savedGoal,
-          rateKgPerWeek: answers.rateKgPerWeek ?? body.profile.rateKgPerWeek,
-        }
-      : { ...body.profile, goal: savedGoal };
-
-  const ready = isBodyReady(body.profile) && body.targets !== null;
   const lastWeighIns = body.weighIns.slice(-6).reverse();
   const weightDelta =
     body.weighIns.length >= 2
@@ -128,17 +96,11 @@ export function BodySection() {
         <div>
           <h2 className="pf-title">Your body</h2>
         </div>
-        {ready && !editing ? (
-          <button type="button" className="bt-ghost" onClick={() => setEditing(true)}>
-            <Pencil className="size-3.5" strokeWidth={1.8} aria-hidden />
-            Edit numbers
-          </button>
-        ) : null}
       </div>
 
-      {/* The re-homed controls keep their own dress — the .bt-*
+      {/* The remaining controls keep their own dress — the .bt-*
           family in health-tools.css, which arrives with the
-          BodyForm import. That family's two surface vars were
+          HealthTools import. That family's two surface vars were
           defined by the old section's shell, so the wrapper sets
           them here instead. */}
       <div
@@ -149,11 +111,7 @@ export function BodySection() {
           } as CSSProperties
         }
       >
-        {!ready || editing ? (
-          <BodyForm initial={formInitial} onDone={() => setEditing(false)} />
-        ) : (
-          <>
-            <article className="bt-weigh">
+        <article className="bt-weigh">
               <div className="bt-weigh__head">
                 <p className="bt-card__label">
                   <Scale className="size-3.5" strokeWidth={1.8} aria-hidden />
@@ -213,10 +171,12 @@ export function BodySection() {
                 </p>
               ) : null}
               <div className="bt-weigh__foot">
-                <p className="bt-note">
-                  <Ruler className="mr-1 inline size-3" aria-hidden />
-                  Height {body.profile.heightCm} cm · logged privately on your account.
-                </p>
+                {body.profile.heightCm != null ? (
+                  <p className="bt-note">
+                    <Ruler className="mr-1 inline size-3" aria-hidden />
+                    Height {body.profile.heightCm} cm · logged privately on your account.
+                  </p>
+                ) : null}
                 <button type="button" className="bt-danger" onClick={clearBodyData}>
                   <Trash2 className="size-3.5" aria-hidden />
                   {confirmClear ? "Tap again to confirm" : "Clear body data"}
@@ -243,8 +203,6 @@ export function BodySection() {
                 <span className="bt-switch-knob" />
               </span>
             </button>
-          </>
-        )}
       </div>
     </div>
   );

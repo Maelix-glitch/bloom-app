@@ -1,12 +1,17 @@
 // @vitest-environment jsdom
 /**
- * BodySection (M-300) — the four body inputs re-homed to Profile.
- * Pinned here:
- *   · the card shows all four: the editor's entry ("Edit numbers"),
- *     the weigh-in logger with its history, the M-268 hot-day water
- *     switch, and the M-279 clear-body-data control;
- *   · a weigh-in writes through to the same store (and shows in the
- *     history) — the feed Adaptation V2 reads;
+ * BodySection (M-300; the editor removed by M-317) — the body
+ * record re-homed to Profile. Pinned here:
+ *   · the card shows the three surviving controls: the weigh-in
+ *     logger with its history, the M-268 hot-day water switch,
+ *     and the M-279 clear-body-data control;
+ *   · the BodyForm editor is GONE (M-317, owner order 2026-12-05):
+ *     no "Edit numbers" entry, no form, no "Save my numbers" —
+ *     not even for an account with no body record yet, where the
+ *     form used to be the first thing shown. The Assessment is
+ *     the one place the body numbers are set;
+ *   · a weigh-in writes through to the same store (and shows in
+ *     the history) — the feed Adaptation V2 reads;
  *   · the switch flips the same health.waterHeat.v1 preference;
  *   · clear keeps the house two-tap: first tap arms only, the
  *     second clears profile and weigh-ins.
@@ -64,23 +69,45 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("BodySection — the re-homed body inputs (M-300)", () => {
-  it("shows all four inputs on the Your body card", () => {
+describe("BodySection — the re-homed body record (M-300, editor removed by M-317)", () => {
+  it("shows the weigh-in, the water switch and the clear control", () => {
     render(<BodySection />);
 
     expect(screen.getByRole("heading", { name: "Your body" })).toBeTruthy();
-    /* (1) the editor's entry point */
-    expect(screen.getByRole("button", { name: /Edit numbers/ })).toBeTruthy();
-    /* (2) the weigh-in logger and its history */
+    /* (1) the weigh-in logger and its history */
     expect(screen.getByText("Weight check-in")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Log today" })).toBeTruthy();
     expect(screen.getByText("81.2 kg")).toBeTruthy();
     expect(screen.getByText("80 kg")).toBeTruthy();
-    /* (3) the hot-day water switch, off until flipped */
+    /* (2) the hot-day water switch, off until flipped */
     const heatSwitch = screen.getByRole("switch");
     expect(heatSwitch.getAttribute("aria-checked")).toBe("false");
     expect(screen.getByText("Hot-day water")).toBeTruthy();
-    /* (4) the clear-body-data control */
+    /* (3) the clear-body-data control */
+    expect(screen.getByRole("button", { name: /Clear body data/ })).toBeTruthy();
+  });
+
+  it("never renders the body editor — no Edit numbers, no form, no Save my numbers (M-317)", () => {
+    render(<BodySection />);
+
+    expect(screen.queryByRole("button", { name: /Edit numbers/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Save my numbers/ })).toBeNull();
+    expect(screen.queryByText("Biological sex (for the estimate)")).toBeNull();
+    expect(screen.queryByText("Goal weight")).toBeNull();
+    expect(screen.queryByText("Pace")).toBeNull();
+  });
+
+  it("renders no editor even with no body record yet — the state that used to open on the form (M-317)", () => {
+    window.localStorage.clear();
+    resetPrefCache();
+    render(<BodySection />);
+
+    expect(screen.queryByRole("button", { name: /Edit numbers/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Save my numbers/ })).toBeNull();
+    expect(screen.queryByText("Biological sex (for the estimate)")).toBeNull();
+    /* the surviving controls still stand */
+    expect(screen.getByText("Weight check-in")).toBeTruthy();
+    expect(screen.getByRole("switch")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Clear body data/ })).toBeTruthy();
   });
 
