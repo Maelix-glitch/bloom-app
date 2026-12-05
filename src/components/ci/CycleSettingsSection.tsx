@@ -1,32 +1,35 @@
 /**
- * CycleSettingsSheet (M-316) — every cycle preference in one place, on
- * the house BloomSheet (capped height, opaque panel, real backdrop).
+ * CycleSettingsSection (M-318) — every cycle preference, living on the
+ * main Settings page.
  *
- * Sections:
- *   · Tracking mode — the full CycleModeCard logic, moved here verbatim.
- *   · Preferences — predictions display, ease-before-period (gathered in
- *     from Today's PhaseCard; that path still works), and the
- *     fertile-window reminder as its own SEPARATE opt-in (default off),
- *     carrying the H-8 contraception line because it names the fertile
- *     window.
- *   · Look — the eight directions plus Cycle's own twelve themes, each
- *     with its own artwork; the choice rides the existing stored theme
- *     key (bloom.cycle.theme.v1), no new store.
- *   · Your record — CSV export, import, clear all (the same guarded
- *     paths History uses).
- *   · For your doctor — the print section: she picks the parts, the
- *     title and the name; the report itself lives at /cycle-report.
+ * Until M-318 these lived in a sheet on the Cycle page itself
+ * (CycleSettingsSheet, M-316). The owner ordered the settings button
+ * off the Cycle page (2026-12-05 ~12:00 IST: "remove the cycle
+ * setting button from the cycle — we will be adding setting related
+ * things in the real setting page"), so the sheet's whole contents
+ * moved here, verbatim: the tracking mode card, the gathered
+ * preferences, the look gallery, the record actions and the doctor
+ * print section. Nothing about the plumbing changed — every
+ * preference still writes through the one settings doc (device +
+ * cycle_state cloud row) via the period store's setters, the theme
+ * choice still rides the stored theme key (bloom.cycle.theme.v1),
+ * and the report still lives at /cycle-report.
  *
- * Every preference writes through the one settings doc (device +
- * cycle_state cloud row) via the store setters — nothing here keeps a
- * second copy.
+ * The section renders only for someone whose Bloom includes the
+ * cycle at all (the onboarding answer). Mode "off" still renders:
+ * this section is the way back, exactly as the sheet was.
+ *
+ * The content carries `.ci` + the cycle theme itself, the way the
+ * sheet did — every --ci-* token (switch, seg, inputs, theme chips)
+ * resolves from here, and the Settings route loads cycle.css for it.
  */
 
-import { memo, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 
-import { BloomSheet } from "@/components/ui/bloom-sheet";
 import { CycleModeCard } from "./CycleModeCard";
+import { ImportPeriods } from "./ImportPeriods";
+import { UndoToast } from "./UndoToast";
 import { Button } from "./primitives";
 import { CYCLE_ONLY_ART } from "./cycleArtwork";
 import {
@@ -39,7 +42,9 @@ import {
   DOCTOR_PARTS,
   type DoctorPart,
 } from "@/lib/cycle/doctorSummary";
-import type { CycleMode, CyclePause, CycleSettings } from "@/lib/cycle/periodStore";
+import { daysToCsv, logsToCsv, saveThemeId } from "@/lib/cycle/periodStore";
+import { useCycleTheme, usePeriodLog } from "@/hooks/usePeriodLog";
+import { useCycleVisible } from "@/hooks/useCycleVisible";
 import { localIdentity } from "@/lib/profile/localIdentity";
 
 const REPORT_NAME_KEY = "bloom.cycle.reportName.v1";
@@ -105,57 +110,50 @@ function Switch({
   );
 }
 
-function CycleSettingsSheetImpl({
-  open,
-  onClose,
-  mode,
-  settings,
-  today,
-  disabled = false,
-  onChangeMode,
-  predictionsOff,
-  onTogglePredictions,
-  onSetEase,
-  onSetFertileReminder,
-  onSetPredictionDisplay,
-  theme,
-  onThemeChange,
-  hasRecords,
-  onExport,
-  onImport,
-  onClearAll,
-}: {
-  open: boolean;
-  onClose: () => void;
-  mode: CycleMode;
-  settings: CycleSettings;
-  today: string;
-  disabled?: boolean | undefined;
-  onChangeMode: (mode: CycleMode, pause?: Partial<Omit<CyclePause, "since">>) => void;
-  predictionsOff: boolean;
-  onTogglePredictions: (off: boolean) => void;
-  onSetEase: (on: boolean) => void;
-  onSetFertileReminder: (on: boolean) => void;
-  onSetPredictionDisplay: (display: "ranges" | "best") => void;
-  theme: string;
-  onThemeChange: (id: string) => void;
-  hasRecords: boolean;
-  onExport: () => void;
-  onImport: () => void;
-  onClearAll: () => void;
-}) {
+function CycleSettingsSectionImpl() {
+  const { optedOut } = useCycleVisible();
+  const store = usePeriodLog();
+  const [theme] = useCycleTheme();
+  const { logs, today, settings } = store;
+  const [importOpen, setImportOpen] = useState(false);
   const [clearArmed, setClearArmed] = useState(false);
   const [title, setTitle] = useState("Mrs");
   const [name, setName] = useState("");
   const [parts, setParts] = useState<DoctorPart[]>(DOCTOR_PARTS.map((p) => p.id));
 
   useEffect(() => {
-    if (!open) return;
     const saved = loadReportName();
     setTitle(saved.title);
     setName(saved.name);
+  }, []);
+
+  const exportCsv = useCallback(() => {
+    if (logs.length === 0 && store.days.length === 0) return;
+    const stamp = today.replace(/-/g, "");
+    const download = (name: string, body: string) => {
+      const blob = new Blob([body], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    if (logs.length > 0) download(`bloom-cycle-entries-${stamp}.csv`, logsToCsv(logs));
+    if (store.days.length > 0) download(`bloom-daily-log-${stamp}.csv`, daysToCsv(store.days));
+  }, [logs, store.days, today]);
+
+  const clearAll = useCallback(() => {
+    store.clearAll();
+    store.clearDays();
     setClearArmed(false);
-  }, [open ]);
+  }, [store.clearAll, store.clearDays]);
+
+  /* The onboarding answer said the cycle isn't part of their Bloom —
+     no section, no trace, exactly as the nav treats it. */
+  if (optedOut) return null;
+
+  const hasRecords = logs.length > 0 || store.days.length > 0;
 
   const togglePart = (id: DoctorPart) =>
     setParts((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
@@ -175,8 +173,7 @@ function CycleSettingsSheetImpl({
       type="button"
       className="ci-theme-chip"
       aria-pressed={theme === t.id}
-      disabled={disabled}
-      onClick={() => onThemeChange(t.id)}
+      onClick={() => saveThemeId(t.id)}
     >
       <span className="ci-theme-chip__dots" aria-hidden="true">
         {t.palette.slice(3).map((p) => (
@@ -193,8 +190,7 @@ function CycleSettingsSheetImpl({
       type="button"
       className="ci-theme-card"
       aria-pressed={theme === t.id}
-      disabled={disabled}
-      onClick={() => onThemeChange(t.id)}
+      onClick={() => saveThemeId(t.id)}
       data-testid={`cycle-theme-${t.id}`}
     >
       <img src={CYCLE_ONLY_ART[t.id]} alt="" aria-hidden="true" />
@@ -211,23 +207,25 @@ function CycleSettingsSheetImpl({
   );
 
   return (
-    <BloomSheet open={open} onClose={onClose} title="Cycle settings" size="lg">
-      {/* The sheet renders in a portal outside the page's .ci root, so the
-          content carries the class + theme itself — every --ci-* token
-          (switch, seg, inputs, theme chips) resolves from here. */}
-      <div className="ci ci-settings" data-theme={theme} data-testid="cycle-settings-sheet">
-        <h2 className="ci-display text-[22px] leading-tight">Cycle settings</h2>
-
+    <section id="pf-cycle" className="pf-section pf-jump" aria-label="Cycle">
+      <div className="pf-section-head">
+        <div>
+          <h2 className="pf-title">Cycle</h2>
+        </div>
+      </div>
+      {/* The content carries the class + theme itself — every --ci-*
+          token (switch, seg, inputs, theme chips) resolves from
+          here, as it did inside the retired sheet. */}
+      <div className="ci ci-settings" data-theme={theme} data-testid="cycle-settings-section">
         {/* ------------------------- tracking mode ------------------------- */}
         <section aria-label="Tracking mode">
           <CycleModeCard
-            mode={mode}
+            mode={store.mode}
             settings={settings}
             today={today}
-            disabled={disabled}
-            onChange={onChangeMode}
-            predictionsOff={predictionsOff}
-            onTogglePredictions={onTogglePredictions}
+            onChange={store.setMode}
+            predictionsOff={store.predictionsOff}
+            onTogglePredictions={store.setPredictionsOff}
           />
         </section>
 
@@ -246,8 +244,7 @@ function CycleSettingsSheetImpl({
             <Switch
               label="Ease this week"
               on={settings.easeBeforePeriod === true}
-              onToggle={onSetEase}
-              disabled={disabled}
+              onToggle={store.setEaseBeforePeriod}
             />
           </div>
 
@@ -263,8 +260,7 @@ function CycleSettingsSheetImpl({
             <Switch
               label="Fertile-window reminder"
               on={settings.fertileReminder === true}
-              onToggle={onSetFertileReminder}
-              disabled={disabled}
+              onToggle={store.setFertileReminder}
             />
           </div>
 
@@ -281,8 +277,7 @@ function CycleSettingsSheetImpl({
                 type="button"
                 className="ci-seg-item"
                 aria-pressed={settings.predictionDisplay !== "best"}
-                disabled={disabled}
-                onClick={() => onSetPredictionDisplay("ranges")}
+                onClick={() => store.setPredictionDisplay("ranges")}
               >
                 Range
               </button>
@@ -290,8 +285,7 @@ function CycleSettingsSheetImpl({
                 type="button"
                 className="ci-seg-item"
                 aria-pressed={settings.predictionDisplay === "best"}
-                disabled={disabled}
-                onClick={() => onSetPredictionDisplay("best")}
+                onClick={() => store.setPredictionDisplay("best")}
               >
                 Most likely day
               </button>
@@ -315,34 +309,22 @@ function CycleSettingsSheetImpl({
         <section className="ci-settings__section" aria-label="Your record">
           <h3 className="type-label">Your record</h3>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button size="sm" onClick={onExport} disabled={disabled || !hasRecords}>
+            <Button size="sm" onClick={exportCsv} disabled={!hasRecords}>
               Download CSV
             </Button>
-            <Button
-              size="sm"
-              disabled={disabled}
-              onClick={() => {
-                onClose();
-                onImport();
-              }}
-            >
+            <Button size="sm" onClick={() => setImportOpen(true)}>
               Import history
             </Button>
             {clearArmed ? (
               <Button
                 size="sm"
                 variant="primary"
-                disabled={disabled}
-                onClick={() => {
-                  onClearAll();
-                  setClearArmed(false);
-                  onClose();
-                }}
+                onClick={clearAll}
               >
                 Tap again to clear everything
               </Button>
             ) : (
-              <Button size="sm" variant="ghost" disabled={disabled || !hasRecords} onClick={() => setClearArmed(true)}>
+              <Button size="sm" variant="ghost" disabled={!hasRecords} onClick={() => setClearArmed(true)}>
                 Clear all
               </Button>
             )}
@@ -368,7 +350,6 @@ function CycleSettingsSheetImpl({
                 <select
                   className="ci-input"
                   value={title}
-                  disabled={disabled}
                   onChange={(e) => {
                     setTitle(e.target.value);
                     saveReportName(e.target.value, name);
@@ -389,7 +370,6 @@ function CycleSettingsSheetImpl({
                   value={name}
                   maxLength={80}
                   placeholder="Your full name"
-                  disabled={disabled}
                   onChange={(e) => {
                     setName(e.target.value);
                     saveReportName(title, e.target.value);
@@ -409,7 +389,6 @@ function CycleSettingsSheetImpl({
                     type="checkbox"
                     className="ci-check"
                     checked={parts.includes(p.id)}
-                    disabled={disabled}
                     onChange={() => togglePart(p.id)}
                     data-testid={`doctor-part-${p.id}`}
                   />
@@ -437,9 +416,21 @@ function CycleSettingsSheetImpl({
             diagnosis, and no doctor has verified it.
           </p>
         </section>
+        {/* The record actions above promise an undo toast ("Clearing
+            can be undone from the toast straight after") — the toast
+            rides along, inside the .ci root so its tokens resolve,
+            so the promise stays true on this page too. */}
+        <UndoToast undoable={store.undoable} onUndo={store.undo} onDismiss={store.dismissUndo} />
       </div>
-    </BloomSheet>
+      <ImportPeriods
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        logs={logs}
+        today={today}
+        onAdd={store.add}
+      />
+    </section>
   );
 }
 
-export const CycleSettingsSheet = memo(CycleSettingsSheetImpl);
+export const CycleSettingsSection = memo(CycleSettingsSectionImpl);

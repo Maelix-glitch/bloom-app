@@ -29,12 +29,11 @@ import { HistoryTable } from "./HistoryTable";
 import { CheckIns } from "./CheckIns";
 import { CycleHero } from "./CycleHero";
 import { CycleMonthGrid } from "./CycleMonthGrid";
-import { CycleSettingsSheet } from "./CycleSettingsSheet";
 import { ImportPeriods } from "./ImportPeriods";
 import { UndoToast } from "./UndoToast";
 import { Button, Card, Disclaimer } from "./primitives";
 import { usePeriodLog } from "@/hooks/usePeriodLog";
-import { daysToCsv, logsToCsv, saveThemeId } from "@/lib/cycle/periodStore";
+import { daysToCsv, logsToCsv } from "@/lib/cycle/periodStore";
 import { DEFAULT_THEME_ID } from "@/lib/cycle/themes";
 import {
   CYCLE_DEFAULTS,
@@ -73,7 +72,6 @@ export function CycleIntelligence({
 }) {
   const store = usePeriodLog();
   const { analysis, logs, today, hydrated } = store;
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [editing, setEditing] = useState<PeriodLog | null>(null);
   const [pendingStart, setPendingStart] = useState<string | null>(null);
   /** Survives the panel remounting when the first entry switches the layout. */
@@ -266,9 +264,10 @@ export function CycleIntelligence({
             dedicated artwork with the day state and the drawn estimate
             band over it. The sync line is GONE on the owner's order — the
             record still syncs, silently; no account text rides the page.
-            Under the hero: one slim line — the usual pattern, the
-            predictions switch, and the way into Cycle settings, where the
-            full mode card now lives. */}
+            Under the hero: one slim line — the usual pattern and the
+            predictions switch. (M-318: the settings button that sat
+            here is GONE on the owner's order — every cycle setting now
+            lives on the main Settings page, in CycleSettingsSection.) */}
         <CycleHero
           analysis={analysis}
           theme={theme}
@@ -327,15 +326,6 @@ export function CycleIntelligence({
                   </button>
                 </span>
               ) : null}
-              <button
-                type="button"
-                className="ci-modeline__settings"
-                onClick={() => setSettingsOpen(true)}
-                disabled={preview}
-                data-testid="cycle-settings-open"
-              >
-                Cycle settings
-              </button>
             </div>
           </div>
         ) : null}
@@ -434,6 +424,7 @@ export function CycleIntelligence({
                     active={tab}
                     onChange={setTab}
                     counts={{ insights: analysis.flags.length }}
+                    theme={theme}
                   />
                 </div>
 
@@ -849,25 +840,6 @@ export function CycleIntelligence({
             logs={logs}
             today={today}
             onAdd={store.add}
-          />
-          <CycleSettingsSheet
-            open={settingsOpen}
-            onClose={() => setSettingsOpen(false)}
-            mode={store.mode}
-            settings={store.settings}
-            today={today}
-            onChangeMode={store.setMode}
-            predictionsOff={store.predictionsOff}
-            onTogglePredictions={store.setPredictionsOff}
-            onSetEase={store.setEaseBeforePeriod}
-            onSetFertileReminder={store.setFertileReminder}
-            onSetPredictionDisplay={store.setPredictionDisplay}
-            theme={theme}
-            onThemeChange={saveThemeId}
-            hasRecords={logs.length > 0 || store.days.length > 0}
-            onExport={exportCsv}
-            onImport={openImport}
-            onClearAll={clearAllFromHistory}
           />
         </>
       ) : null}

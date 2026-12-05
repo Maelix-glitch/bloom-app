@@ -32,6 +32,7 @@ import { PointsAwardToast } from "@/components/system/PointsAwardToast";
 import { RemindersEngine } from "@/components/system/RemindersEngine";
 import { RouteProgress } from "@/components/system/RouteProgress";
 import { BloomSkin } from "@/components/rewards/BloomSkin";
+import { CycleThemeMatchPrompt } from "@/components/ci/CycleThemeMatchPrompt";
 import { CoachSystemProvider } from "@/components/coach/CoachSystemProvider";
 import { CoachOrbGate } from "@/components/coach/CoachOrb";
 import { PaywallHost } from "@/components/billing/PaywallSheet";
@@ -436,6 +437,10 @@ function RootComponent() {
         <PaywallHost />
         {/* Equipped Atelier look → app-wide skin (no-op until something is equipped). */}
         <BloomSkin />
+        {/* M-318: after a whole-app theme change, offers to match the
+            Cycle theme too — gated exactly (female + cycle open) in
+            lib/cycle/themeMatch; renders nothing otherwise. */}
+        <CycleThemeMatchPrompt />
         {/* Reminder delivery: fires due nudges from boot on every route. */}
         <RemindersEngine />
         {/* One toast surface for every route — a confirmation that never renders

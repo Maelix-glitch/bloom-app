@@ -128,7 +128,17 @@ export function HomeSidebar() {
      wrapper; the scene wakes for the slide (its style mutation,
      plus the wakeSignal below naming the seat it slides to) and
      re-freezes on its final frame. The glass itself is unchanged:
-     real pane, stock rendering, the same slide. */
+     real pane, stock rendering, the same slide.
+     M-318 (2026-12-05, the owner's on-device check after the
+     M-314 deploy: still laggy): the M-314 wake set still included
+     pointerenter/pointermove, and on a desktop the pointer rests
+     near the rail while he works — the scene was awake, rendering,
+     exactly where his cursor was. The indicator now wakes on
+     SIGNAL ONLY (the wrapper's signalOnlyWake): mount, and the
+     wakeSignal below changing — the seat it slides to IS the
+     selection change, so the slide still renders live and the
+     re-freeze still lands on its final frame. Pointer, focus,
+     resize and mutation no longer wake it. */
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [indicator, setIndicator] = useState<{ top: number; height: number } | null>(null);
   const [indicatorArmed, setIndicatorArmed] = useState(false);
@@ -212,6 +222,7 @@ export function HomeSidebar() {
             colors={BLOOM_AURORA_COLORS}
             dim="0.15"
             freezeWhenIdle
+            signalOnlyWake
             wakeSignal={`${indicator.top}:${indicator.height}`}
             className="app-nav-indicator-scene lg-scene lg-scene--aurora"
             style={{

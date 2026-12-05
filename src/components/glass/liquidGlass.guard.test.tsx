@@ -70,7 +70,7 @@ describe("liquid glass guard: the library is vendored, licence attached", () => 
 });
 
 describe("liquid glass guard: scenes live only where the audit allowed", () => {
-  it("the scene component is imported by exactly the five surfaces", () => {
+  it("the scene component is imported by exactly the six surfaces", () => {
     /* M-301 (owner correction 2026-12-04): the sidebar's scene
        (M-297) was retired — the rail solid chrome, its selected tab
        ONE CSS-glass indicator. The owner's ruling later that day
@@ -85,9 +85,17 @@ describe("liquid glass guard: scenes live only where the audit allowed", () => {
        quick-nav before merging") removes the quick-nav completely
        — it duplicated the sidebar, floated in the content's way,
        and the Vitalis orb is the only floating control — so the
-       census is five again and the component file is gone. */
+       census is five again and the component file is gone.
+       M-318 (owner order 2026-12-05 ~12:00 IST) makes it six once
+       more, by his direct instruction: the Cycle page's section
+       navigation becomes the zerowing glass CONTROL, replicated
+       exactly — a control-layer scene (the library's own demo
+       pattern) whose backdrop is the page's own artwork. It is a
+       navigation control, not content glass: no stacked card or
+       panel joins it, and the census below counts its two panes. */
     expect(importersOf("LiquidGlassScene")).toEqual([
       "components/auth/AccessGate.tsx",
+      "components/ci/CyclePanels.tsx",
       "components/home/HomeSidebar.tsx",
       "components/mood/page/MoodPage.tsx",
       "components/welcome/Welcome.tsx",
@@ -112,6 +120,7 @@ describe("liquid glass guard: scenes live only where the audit allowed", () => {
        and it leaves this census with it. */
     expect(importersOf("glassAttr")).toEqual([
       "components/auth/AccessGate.tsx",
+      "components/ci/CyclePanels.tsx",
       "components/home/HomeSidebar.tsx",
       "components/home/LevelCard.tsx",
       "components/home/TopBar.tsx",
@@ -186,6 +195,10 @@ describe("liquid glass guard: pane budgets (the library caps a scene at 16)", ()
        ~00:05 IST) removed the quick-nav completely — its scene and
        its 4 panes are gone with the component; the removal itself
        is pinned in the M-309 block below. */
+    /* M-318: the Cycle nav control's scene carries exactly two
+       panes — the control container and its sliding indicator —
+       the demo's own two. Import + two spreads = 3 mentions. */
+    expect(count("components/ci/CyclePanels.tsx", "glassAttr")).toBe(3);
   });
 });
 
@@ -618,6 +631,95 @@ describe("liquid glass guard: M-314 — a mounted-forever scene freezes when idl
         vi.advanceTimersByTime(5000);
       });
       expect(plainEl?.hasAttribute("reduce-motion")).toBe(false);
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("liquid glass guard: M-318 — the sidebar indicator wakes on signal only", () => {
+  /* Owner report 2026-12-05 ~11:50 IST, after M-314 deployed: the
+     sidebar was still laggy on his device. The M-314 wake set
+     included pointerenter/pointermove — a desktop pointer resting
+     near the rail kept the indicator's WebGL scene awake and
+     rendering under his cursor. The fix narrows the indicator
+     scene's wake set to mount + wakeSignal changes (the selection's
+     seat = the slide itself). The DEFAULT freeze behaviour above
+     is untouched — other scenes keep the interaction wake set;
+     only a scene that opts into signalOnlyWake loses it. */
+  it("the wrapper carries the opt-in and the sidebar — only it — takes it", () => {
+    const wrapper = read(WRAPPER);
+    expect(wrapper).toContain("signalOnlyWake");
+    const sidebar = read("components/home/HomeSidebar.tsx");
+    expect(sidebar).toContain("signalOnlyWake");
+    const optIns = TSX_FILES.filter(
+      (f) => f !== SELF && f !== WRAPPER && read(f).includes("signalOnlyWake"),
+    );
+    expect(optIns).toEqual(["components/home/HomeSidebar.tsx"]);
+  });
+
+  it("the cycle nav control carries the demo's own two --glass-* values, and no others (M-318)", () => {
+    /* The M-309 law stands everywhere else: no Bloom-invented
+       tuning. The zerowing CONTROL the owner ordered replicated
+       EXACTLY ("exact too exact no changes") ships with two values
+       of its own — --glass-press: 1 on the container and the
+       indicator, and the indicator's --glass-tint .5 override.
+       They are the demo's, in cycle.css's nav block, and they are
+       the ONLY --glass-* declarations cycle.css may carry. */
+    const cycleCss = read("styles/cycle.css").replace(/\/\*[\s\S]*?\*\//g, " ");
+    const decls = cycleCss.match(/--glass-[a-z-]+\s*:/g) ?? [];
+    expect(decls).toEqual(["--glass-press:", "--glass-tint:", "--glass-press:"]);
+    const panels = read("components/ci/CyclePanels.tsx");
+    expect(panels).toContain("ci-navcontrol");
+    expect(panels).toContain("ci-navcontrol__indicator");
+    expect(cycleCss).toContain("height: 48px");
+    expect(cycleCss).toContain("cubic-bezier(0.3, 1.35, 0.45, 1)");
+    expect(cycleCss).toContain("--glass-tint: rgba(255, 255, 255, 0.5) !important");
+  });
+
+  it("behaviour: pointer and focus never wake a signal-only scene; a signal change does", async () => {
+    const { render, fireEvent, act, cleanup } = await import("@testing-library/react");
+    const { createElement } = await import("react");
+    const { LiquidGlassScene } = await import("./LiquidGlassScene");
+    vi.useFakeTimers();
+    try {
+      const view = render(
+        createElement(
+          LiquidGlassScene,
+          { backdrop: "aurora", freezeWhenIdle: true, signalOnlyWake: true, wakeSignal: "a" },
+          createElement("span", { glass: "" }),
+        ),
+      );
+      const el = view.container.querySelector("liquid-glass");
+      expect(el).not.toBeNull();
+      /* Mount wakes it (arrival renders live), then it freezes. */
+      expect(el?.hasAttribute("reduce-motion")).toBe(false);
+      act(() => {
+        vi.advanceTimersByTime(950);
+      });
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
+      /* The pointer — the M-314 leak — must NOT wake it now. */
+      fireEvent.pointerEnter(el as Element);
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
+      fireEvent.pointerMove(el as Element);
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
+      fireEvent.focusIn(el as Element);
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
+      /* A selection change (the wakeSignal) still wakes it — the
+         slide renders live — and it re-freezes on its final frame. */
+      view.rerender(
+        createElement(
+          LiquidGlassScene,
+          { backdrop: "aurora", freezeWhenIdle: true, signalOnlyWake: true, wakeSignal: "b" },
+          createElement("span", { glass: "" }),
+        ),
+      );
+      expect(el?.hasAttribute("reduce-motion")).toBe(false);
+      act(() => {
+        vi.advanceTimersByTime(950);
+      });
+      expect(el?.hasAttribute("reduce-motion")).toBe(true);
     } finally {
       cleanup();
       vi.useRealTimers();

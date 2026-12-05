@@ -4,8 +4,9 @@
  * senior diagnosis slice 5). A move, not a rewrite: the sections are the
  * same components with the same copy and behaviour — AccountRow (Account &
  * data, Personalisation, Privacy with Consent + Trust, Stories, Sharing &
- * data), PremiumSection (Membership), TrainerSection, HouseholdSection and
- * SessionsSection (with its danger zone) — and this component owns the
+ * data), PremiumSection (Membership), TrainerSection, HouseholdSection,
+ * CycleSettingsSection (Cycle — moved here from the Cycle page in M-318)
+ * and SessionsSection (with its danger zone) — and this component owns the
  * sheets those sections open, exactly as the profile page owned them
  * before: editor, privacy, share, preview, archive, story settings,
  * export, reminders, erase, restore and the sign-in dialog.
@@ -50,6 +51,7 @@ import { PremiumSection } from "@/components/billing/PremiumSection";
 import { TrainerSection } from "@/components/trainer/TrainerSection";
 import { TrainerReferralSection } from "@/components/trainer/TrainerReferralSection";
 import { HouseholdSection } from "@/components/household/HouseholdSection";
+import { CycleSettingsSection } from "@/components/ci/CycleSettingsSection";
 import { AccountRow } from "@/components/profile/AccountRow";
 import { EraseSheet, ExportSheet, RemindersSheet } from "@/components/profile/DataSheets";
 import { useExportBundle } from "@/hooks/useExportBundle";
@@ -531,6 +533,13 @@ function AccountSettingsInner({
       <section id="pf-household" className="pf-section pf-jump" aria-label="Household">
         <HouseholdSection />
       </section>
+
+      {/* Cycle (M-318): every cycle preference moved here from the
+          Cycle page's own settings sheet, on the owner's order —
+          settings belong on the Settings page. The section gates
+          itself: it renders nothing for someone whose Bloom has no
+          cycle in it. */}
+      <CycleSettingsSection />
 
       {/* Launch compliance: where you're signed in, and how to end it. */}
       <section

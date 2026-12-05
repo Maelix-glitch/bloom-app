@@ -128,14 +128,26 @@ describe("de-box complete: audit fixes (Profile, Cycle)", () => {
     expect(group.body).toContain("box-shadow: none");
   });
 
-  it("Cycle's layout container loses rim and shadow, keeps its surface", () => {
+  it("Cycle's layout container is bare ink (M-318 supersedes the audit's keep-the-surface landing)", () => {
+    /* The audit pass kept the tonal surface and the ::before
+       specular catch as the depth cues. M-318 (owner, 2026-12-05:
+       "debox it… transform it completely") takes the slab too:
+       the cascade-end .ci-card rule is transparent, rimless and
+       shadowless, divided from its neighbours by the accent-tinted
+       hairline rule alone, and the ::before catch is stood down
+       with the box it edged. The base rule still defines the
+       surface for the surfaces that keep it (the settings mode
+       card's instruments, the report) — the page's sections no
+       longer wear it. */
     const card = lastBlock(CYCLE, ".ci-card")!;
+    expect(card.body).toContain("background: transparent");
     expect(card.body).toContain("border: none");
     expect(card.body).toContain("box-shadow: none");
-    /* The base rule's tonal surface and the ::before specular catch
-       are the depth cues that remain — both still defined. */
+    expect(card.body).toContain("border-top: 1px solid");
     const base = exactBlocks(CYCLE, ".ci-card")[0]!;
     expect(base.body).toContain("background: var(--ci-surface)");
     expect(CYCLE).toContain(".ci-card::before");
+    const stoodDown = lastBlock(CYCLE, ".ci-card::before")!;
+    expect(stoodDown.body).toContain("display: none");
   });
 });
