@@ -68,10 +68,10 @@ function card(container: HTMLElement, id: string): HTMLElement {
 }
 
 describe("M-238 · Themes gallery", () => {
-  it("renders all twelve themes with artwork, name, world and swatches", () => {
+  it("renders all thirteen themes with artwork, name, world and swatches", () => {
     const { container } = renderGallery();
     const cards = container.querySelectorAll("[data-theme-card]");
-    expect(cards).toHaveLength(12);
+    expect(cards).toHaveLength(13);
     for (const theme of THEMES) {
       const el = card(container, theme.id);
       expect(within(el).getByText(theme.title)).toBeTruthy();
@@ -83,7 +83,7 @@ describe("M-238 · Themes gallery", () => {
     }
   });
 
-  it("the twelve themes are free in the catalogue and no price renders", () => {
+  it("the thirteen themes are free in the catalogue and no price renders", () => {
     for (const theme of THEMES) {
       expect(theme.points, theme.id).toBe(0);
     }

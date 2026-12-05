@@ -247,7 +247,7 @@ export function AtelierPage() {
 
             <p className="pg-goal-note" style={{ marginTop: "1.2rem" }}>
               Effects and palettes open first because they change the least; wallpapers come
-              later. The twelve themes are free for everyone. None of them are required to use
+              later. The founded themes are free for everyone. None of them are required to use
               Bloom.
             </p>
           </div>

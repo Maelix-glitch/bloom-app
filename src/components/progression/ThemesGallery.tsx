@@ -16,7 +16,11 @@
  * equip action is the Atelier's existing one, passed in as a prop and
  * used unchanged: equipping still republishes the skin app-wide
  * through the store. Premium themes will arrive later as their own
- * separate set; they are not part of this gallery's twelve.
+ * separate set; they are not part of this gallery's set.
+ *
+ * M-327 adds the thirteenth: Daybreak, the one light theme — the
+ * gallery treats it like any other (its own artwork, its real
+ * palette), because in the theme system that is exactly what it is.
  */
 
 import { useState } from "react";
@@ -24,6 +28,7 @@ import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BloomSheet, SheetBody } from "@/components/ui/bloom-sheet";
+import { CycleThemesCategory } from "./CycleThemesCategory";
 import type { ComponentDef } from "@/lib/rewards/types";
 import { THEME_ART } from "@/lib/rewards/themeArt";
 import { themePalette } from "@/lib/rewards/themePalettes";
@@ -83,7 +88,7 @@ export function ThemesGallery({
   return (
     <section className="thg" aria-label="Themes">
       <p className="thg-note">
-        Twelve founded themes, free for everyone. Each one restyles every Bloom surface and
+        Thirteen founded themes, free for everyone. Each one restyles every Bloom surface and
         carries its own artwork for the rail, Today and Mood. Open a theme to see its colours
         and pictures before you use it.
       </p>
@@ -138,6 +143,10 @@ export function ThemesGallery({
           );
         })}
       </div>
+
+      {/* M-329: the cycle themes' only home — a category of this
+          gallery, never a settings section. */}
+      <CycleThemesCategory />
 
       <ThemeDetailSheet
         theme={detail}
