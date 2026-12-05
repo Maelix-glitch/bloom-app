@@ -42,6 +42,16 @@
  * client could influence. Verified events are also recorded in
  * billing_webhook_events (keyed by the SHA-256 of the raw body)
  * before they are acted on, so a replayed delivery is ignored.
+ *
+ * Money moving BACK is honoured the same way (M-326): a verified
+ * refund.processed — Razorpay's documented "the refund is
+ * successfully processed" event — or a lost dispute revokes what
+ * the payment bought, through the revoke mapping below and the
+ * revoke_refunded_payment RPC. (Razorpay's documented refund
+ * events are refund.created / refund.processed / refund.failed /
+ * refund.speed_changed; there is NO payment.refunded event in
+ * Razorpay's set — that name is Stripe's. Only refund.processed
+ * acts: created is not yet money back, failed never will be.)
  */
 
 export type PaidTier = "premium" | "premium_plus";
@@ -334,6 +344,31 @@ export type WebhookAction =
       status: "past_due" | "cancelled" | "expired";
       periodEnd: string | null;
     }
+  | {
+      kind: "revoke";
+      /** Set when the payload itself attributes the payment (the
+       *  Orders rail: the payment entity carries the notes the
+       *  checkout wrote). Null on the subscription rail, whose
+       *  payment entities name only the provider subscription —
+       *  the caller resolves the member from it, or ignores the
+       *  event; attribution is never guessed here either. */
+      userId: string | null;
+      plan: PaidTier | null;
+      /** The provider id the entitlement row carries for this
+       *  purchase: the order id (Orders rail) or the subscription
+       *  id (Autopay rail). The caller checks the live row still
+       *  carries it before revoking, so a refund for a superseded
+       *  purchase never touches the current entitlement. */
+      providerSubscriptionId: string | null;
+      providerPaymentId: string;
+      /** The refund id (rfnd_…) or dispute id (disp_…): the
+       *  clawback's dedupe ref. The same refund can surface under
+       *  more than one delivery; the RPC ledgers the clawback
+       *  under this ref and a second arrival is a no-op. */
+      refundRef: string;
+      refundedAt: string | null;
+      source: "refund" | "dispute";
+    }
   | { kind: "ignore"; event: string };
 
 function asRecord(v: unknown): Record<string, unknown> | null {
@@ -410,6 +445,145 @@ function mapCapturedPayment(root: Record<string, unknown> | null, event: string)
 }
 
 /**
+ * A payment whose money went back → the "revoke" write, shared by
+ * the refund and dispute mappers below. Every guard must hold,
+ * else the event is ignored:
+ *   · the returned amount covers the WHOLE payment. Bloom sells
+ *     whole periods; a partial refund or partial dispute has no
+ *     honest mapping onto a partial period, so it is left for the
+ *     owner to sort by hand (the refund page already promises
+ *     exactly that) rather than revoked by halves here;
+ *   · the payment is attributable: either it carries the notes
+ *     create_order wrote (kind bloom_plan, a user id, a paid tier,
+ *     a period) AND its amount equals the server price for that
+ *     tier+period — the same guards as mapCapturedPayment — or it
+ *     names the provider subscription that produced it, in which
+ *     case the caller resolves the member from that id.
+ */
+function mapRevokedPayment(
+  entity: Record<string, unknown>,
+  input: { ref: unknown; returnedAmount: unknown; at: unknown; source: "refund" | "dispute" },
+  event: string,
+): WebhookAction {
+  const paymentId = typeof entity["id"] === "string" ? entity["id"] : "";
+  const ref = typeof input.ref === "string" ? input.ref : "";
+  if (!paymentId || !ref) return { kind: "ignore", event };
+  if (entity["currency"] !== "INR") return { kind: "ignore", event };
+  const paid = typeof entity["amount"] === "number" ? entity["amount"] : Number(entity["amount"]);
+  const returned =
+    typeof input.returnedAmount === "number"
+      ? input.returnedAmount
+      : Number(input.returnedAmount);
+  if (!Number.isInteger(paid) || paid <= 0 || !Number.isInteger(returned) || returned !== paid) {
+    return { kind: "ignore", event };
+  }
+  const refundedAt = unixToIso(input.at);
+
+  const notes = asRecord(entity["notes"]) ?? {};
+  const userId = typeof notes["user_id"] === "string" ? notes["user_id"] : "";
+  const tier = notes["tier"];
+  const period = notes["period"];
+  if (
+    notes["kind"] === ORDER_NOTES_KIND &&
+    userId &&
+    (tier === "premium" || tier === "premium_plus") &&
+    (period === "monthly" || period === "yearly") &&
+    paid === orderAmountPaiseFor(tier, period)
+  ) {
+    const orderId = typeof entity["order_id"] === "string" ? entity["order_id"] : "";
+    if (!orderId) return { kind: "ignore", event };
+    return {
+      kind: "revoke",
+      userId,
+      plan: tier,
+      providerSubscriptionId: orderId,
+      providerPaymentId: paymentId,
+      refundRef: ref,
+      refundedAt,
+      source: input.source,
+    };
+  }
+
+  const subscriptionId =
+    typeof entity["subscription_id"] === "string" ? entity["subscription_id"] : "";
+  if (subscriptionId) {
+    return {
+      kind: "revoke",
+      userId: null,
+      plan: null,
+      providerSubscriptionId: subscriptionId,
+      providerPaymentId: paymentId,
+      refundRef: ref,
+      refundedAt,
+      source: input.source,
+    };
+  }
+  return { kind: "ignore", event };
+}
+
+/**
+ * refund.processed — the refund has actually been paid back to the
+ * member (refund.created only says one was opened; refund.failed
+ * says the money never moved). The payload carries the refund
+ * entity and the payment entity side by side; the pair must agree
+ * on the payment id before either is believed.
+ */
+function mapProcessedRefund(root: Record<string, unknown> | null, event: string): WebhookAction {
+  const payloadRec = asRecord(root?.["payload"]);
+  const refundEntity = asRecord(asRecord(payloadRec?.["refund"])?.["entity"]);
+  const entity = asRecord(asRecord(payloadRec?.["payment"])?.["entity"]);
+  if (!refundEntity || !entity) return { kind: "ignore", event };
+  if (refundEntity["status"] !== "processed") return { kind: "ignore", event };
+  if (
+    typeof refundEntity["payment_id"] === "string" &&
+    refundEntity["payment_id"] !== entity["id"]
+  ) {
+    return { kind: "ignore", event };
+  }
+  return mapRevokedPayment(
+    entity,
+    {
+      ref: refundEntity["id"],
+      returnedAmount: refundEntity["amount"],
+      at: refundEntity["created_at"],
+      source: "refund",
+    },
+    event,
+  );
+}
+
+/**
+ * payment.dispute.lost — the bank took the money and the dispute
+ * is settled against the merchant (payment.dispute.created only
+ * opens the case, and a dispute that is later won returns the
+ * money, so neither created nor won revokes anything). The
+ * dispute entity and the payment entity ride together; the pair
+ * must agree on the payment id.
+ */
+function mapLostDispute(root: Record<string, unknown> | null, event: string): WebhookAction {
+  const payloadRec = asRecord(root?.["payload"]);
+  const disputeEntity = asRecord(asRecord(payloadRec?.["dispute"])?.["entity"]);
+  const entity = asRecord(asRecord(payloadRec?.["payment"])?.["entity"]);
+  if (!disputeEntity || !entity) return { kind: "ignore", event };
+  if (
+    typeof disputeEntity["payment_id"] === "string" &&
+    disputeEntity["payment_id"] !== entity["id"]
+  ) {
+    return { kind: "ignore", event };
+  }
+  return mapRevokedPayment(
+    entity,
+    {
+      ref: disputeEntity["id"],
+      returnedAmount: disputeEntity["amount"],
+      at: disputeEntity["created_at"],
+      source: "dispute",
+    },
+    event,
+  );
+}
+
+/**
  * Map a VERIFIED Razorpay webhook payload to the entitlement write
  * it authorises. Subscription lifecycle events act, and so does a
  * captured one-time payment for a Bloom plan order; everything else
@@ -423,6 +597,8 @@ export function mapRazorpayEvent(payload: unknown): WebhookAction {
   const root = asRecord(payload);
   const event = typeof root?.["event"] === "string" ? (root["event"] as string) : "";
   if (event === "payment.captured") return mapCapturedPayment(root, event);
+  if (event === "refund.processed") return mapProcessedRefund(root, event);
+  if (event === "payment.dispute.lost") return mapLostDispute(root, event);
   const sub = asRecord(asRecord(root?.["payload"])?.["subscription"]);
   const entity = asRecord(sub?.["entity"]);
   if (!entity) return { kind: "ignore", event };
