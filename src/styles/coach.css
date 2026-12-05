@@ -79,6 +79,15 @@
   background: radial-gradient(120% 90% at 50% 40%, transparent 58%, rgb(0 0 5 / 0.5) 100%);
 }
 
+/* M-321: Coach's grain layer rides fixed over the ground gradient
+   above, at the ground's own z (the canvas sits at z 1 and up).
+   Positioning only — the grain recipe is the shared .grain-layer
+   in styles.css, never re-stated here. */
+.coach-page > .grain-layer {
+  position: fixed;
+  z-index: 0;
+}
+
 .coach-page button {
   font: inherit;
   -webkit-tap-highlight-color: transparent;
