@@ -518,6 +518,10 @@ function CoachPageView({ coach }: { coach: CoachSystem }) {
 
   return (
     <div ref={pageRef} className="coach-page app-shell">
+      {/* M-321: the shared gradient grain over the page ground (the
+          ground gradient is painted by .coach-page::before; this
+          layer is pinned fixed above it by coach.css). */}
+      <div className="grain-layer" aria-hidden />
       <main className="coach-canvas">
         <CoachSidebar
           expanded={railExpanded}
