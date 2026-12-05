@@ -8,12 +8,21 @@
  * setting button from the cycle — we will be adding setting related
  * things in the real setting page"), so the sheet's whole contents
  * moved here, verbatim: the tracking mode card, the gathered
- * preferences, the look gallery, the record actions and the doctor
- * print section. Nothing about the plumbing changed — every
- * preference still writes through the one settings doc (device +
- * cycle_state cloud row) via the period store's setters, the theme
- * choice still rides the stored theme key (bloom.cycle.theme.v1),
- * and the report still lives at /cycle-report.
+ * preferences, the record actions and the doctor print section.
+ * Nothing about the plumbing changed — every preference still
+ * writes through the one settings doc (device + cycle_state cloud
+ * row) via the period store's setters, and the report still lives
+ * at /cycle-report.
+ *
+ * M-329 (2026-12-05): the look gallery does NOT live here any more.
+ * The owner ruled that theme pickers live only in the Themes
+ * surface, so the eight directions and the twelve cycle-only themes
+ * moved into the Themes gallery as its "Cycle" category
+ * (CycleThemesCategory). This section keeps no theme picker — the
+ * standing rule is in the repo's AGENTS.md and pinned by
+ * themesCategory.guard. The root still carries the worn cycle
+ * theme (data-theme) so the section's own --ci-* tokens resolve in
+ * the chosen look; that is styling, not a picker.
  *
  * The section renders only for someone whose Bloom includes the
  * cycle at all (the onboarding answer). Mode "off" still renders:
@@ -25,7 +34,7 @@
  */
 
 import { memo, useCallback, useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { CycleModeCard } from "./CycleModeCard";
 import { ImportPeriods } from "./ImportPeriods";
@@ -34,18 +43,11 @@ import { Button } from "./primitives";
 import { DotsShredder } from "@/components/dots/DotsControls";
 import { BloomSheet } from "@/components/ui/bloom-sheet";
 import { Button as UiButton } from "@/components/ui/button";
-import { CYCLE_ONLY_ART } from "./cycleArtwork";
-import {
-  CYCLE_ONLY_THEMES,
-  CYCLE_THEMES,
-  type CycleTheme,
-  type CycleOnlyTheme,
-} from "@/lib/cycle/themes";
 import {
   DOCTOR_PARTS,
   type DoctorPart,
 } from "@/lib/cycle/doctorSummary";
-import { daysToCsv, logsToCsv, saveThemeId } from "@/lib/cycle/periodStore";
+import { daysToCsv, logsToCsv } from "@/lib/cycle/periodStore";
 import { useCycleTheme, usePeriodLog } from "@/hooks/usePeriodLog";
 import { useCycleVisible } from "@/hooks/useCycleVisible";
 import { localIdentity } from "@/lib/profile/localIdentity";
@@ -172,45 +174,6 @@ function CycleSettingsSectionImpl() {
     return `/cycle-report?${q.toString()}`;
   })();
 
-  const directionChip = (t: CycleTheme) => (
-    <button
-      key={t.id}
-      type="button"
-      className="ci-theme-chip"
-      aria-pressed={theme === t.id}
-      onClick={() => saveThemeId(t.id)}
-    >
-      <span className="ci-theme-chip__dots" aria-hidden="true">
-        {t.palette.slice(3).map((p) => (
-          <i key={p.label} style={{ background: p.hex }} />
-        ))}
-      </span>
-      {t.name}
-    </button>
-  );
-
-  const cycleOnlyCard = (t: CycleOnlyTheme) => (
-    <button
-      key={t.id}
-      type="button"
-      className="ci-theme-card"
-      aria-pressed={theme === t.id}
-      onClick={() => saveThemeId(t.id)}
-      data-testid={`cycle-theme-${t.id}`}
-    >
-      <img src={CYCLE_ONLY_ART[t.id]} alt="" aria-hidden="true" />
-      <span className="ci-theme-card__meta">
-        <span className="ci-theme-card__name">{t.name}</span>
-        <span className="ci-theme-card__mood">{t.mood}</span>
-      </span>
-      {theme === t.id ? (
-        <span className="ci-theme-card__on">
-          <Check size={12} aria-hidden /> On
-        </span>
-      ) : null}
-    </button>
-  );
-
   return (
     <section id="pf-cycle" className="pf-section pf-jump" aria-label="Cycle">
       <div className="pf-section-head">
@@ -242,8 +205,7 @@ function CycleSettingsSectionImpl() {
             <div>
               <p className="text-[13px] font-medium">Ease this week</p>
               <p className="mt-0.5 text-[length:var(--text-support)] leading-relaxed ci-soft">
-                On the days just before a period is due, Today suggests one habit instead of
-                two. The same switch as on Today. One preference, two places.
+                Before a period is due, Today suggests one habit instead of two.
               </p>
             </div>
             <Switch
@@ -258,8 +220,7 @@ function CycleSettingsSectionImpl() {
               <p className="text-[13px] font-medium">Fertile-window reminder</p>
               <p className="mt-0.5 text-[length:var(--text-support)] leading-relaxed ci-soft">
                 A reminder when the estimated fertile window begins. Off unless you ask for
-                it. It is separate from the period reminders.{" "}
-                {"Do not use Bloom to prevent pregnancy. It is not a contraceptive."}
+                it. {"Do not use Bloom to prevent pregnancy. It is not a contraceptive."}
               </p>
             </div>
             <Switch
@@ -273,8 +234,7 @@ function CycleSettingsSectionImpl() {
             <div>
               <p className="text-[13px] font-medium">How the next period is shown</p>
               <p className="mt-0.5 text-[length:var(--text-support)] leading-relaxed ci-soft">
-                As a range, or with the single most likely day leading. The stretch is drawn
-                either way. The estimate never becomes one bare date.
+                As a range, or with the most likely day leading.
               </p>
             </div>
             <div className="ci-seg" role="group" aria-label="Prediction display">
@@ -298,18 +258,6 @@ function CycleSettingsSectionImpl() {
           </div>
         </section>
 
-        {/* ------------------------------ look ------------------------------ */}
-        <section className="ci-settings__section" aria-label="Look">
-          <h3 className="type-label">Look</h3>
-          <p className="mt-1 text-[length:var(--text-support)] leading-relaxed ci-soft">
-            The eight directions re-light the page's one artwork. The twelve below are
-            Cycle's own. Each has its own artwork and colours, and they live only on this
-            page.
-          </p>
-          <div className="ci-theme-row mt-3">{CYCLE_THEMES.map(directionChip)}</div>
-          <div className="ci-theme-grid mt-3">{CYCLE_ONLY_THEMES.map(cycleOnlyCard)}</div>
-        </section>
-
         {/* --------------------------- your record -------------------------- */}
         <section className="ci-settings__section" aria-label="Your record">
           <h3 className="type-label">Your record</h3>
@@ -325,8 +273,7 @@ function CycleSettingsSectionImpl() {
             </Button>
           </div>
           <p className="mt-2 text-[length:var(--text-caption)] leading-relaxed ci-muted">
-            Clearing can be undone from the toast straight after. Export and import use the
-            same files as the History tab.
+            Clearing can be undone from the toast straight after.
           </p>
         </section>
 
@@ -334,8 +281,7 @@ function CycleSettingsSectionImpl() {
         <section className="ci-settings__section" aria-label="For your doctor" data-testid="doctor-section">
           <h3 className="type-label">For your doctor</h3>
           <p className="mt-1 text-[length:var(--text-support)] leading-relaxed ci-soft">
-            A formal report of your record, issued by Vitalis International, to take to an
-            appointment. Choose what goes in. Nothing is included that you did not tick.
+            A formal report of your record, issued by Vitalis International. Choose what goes in.
           </p>
 
           <div className="mt-3 grid gap-3 sm:grid-cols-[110px_1fr]">
