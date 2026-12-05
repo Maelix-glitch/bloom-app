@@ -62,6 +62,16 @@
  *     Premium. A checkout click, a client claim, a returned browser:
  *     none of those grant anything.
  *
+ *   · refunds (M-326): a verified refund.processed — or a lost
+ *     dispute — for a Bloom payment revokes what that payment
+ *     bought, through revoke_refunded_payment: the entitlement ends
+ *     at the refund instant and the payment's credit grant is
+ *     clawed back (floored at zero, the shortfall logged, the
+ *     clawback ledgered under the refund id so a second delivery
+ *     of the same refund is a no-op). Partial refunds revoke
+ *     nothing — Bloom sells whole periods, and the owner sorts
+ *     partials by hand, as the refund page promises.
+ *
  * Secrets (Supabase vault, never the client):
  *   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
  *   RAZORPAY_PLAN_PREMIUM_MONTHLY, RAZORPAY_PLAN_PREMIUM_YEARLY,
@@ -213,6 +223,107 @@ async function handleWebhook(req: Request, rawBody: string): Promise<Response> {
     }
     await trackSubscription(admin, payload);
     return json({ ok: true, handled: "activate" }, 200);
+  }
+
+  if (action.kind === "revoke") {
+    /* M-326: the money for this payment went back (a processed
+       refund, or a dispute the bank settled against us) — revoke
+       what it bought. The live entitlement row must still carry
+       the provider id of THIS purchase: a member who has since
+       bought again (or holds a manual grant) is never revoked
+       for a superseded purchase. Unattributable or superseded
+       events are answered 200 with the receipt kept — handled, by
+       deciding there is nothing of ours to revoke. */
+    type SubRow = { user_id?: unknown; plan?: unknown; provider_subscription_id?: unknown };
+    let resolved: SubRow | null = null;
+    if (action.userId) {
+      /* Orders rail: the notes named the member — their live row
+         must still carry this order's id. */
+      const { data, error: lookupError } = await admin
+        .from("subscriptions")
+        .select("user_id, plan, provider_subscription_id")
+        .eq("user_id", action.userId)
+        .maybeSingle();
+      if (lookupError) {
+        console.error(`billing webhook: revoke lookup failed: ${lookupError.message}`);
+        await dropReceipt();
+        return json({ error: "write_failed" }, 500);
+      }
+      resolved = data as SubRow | null;
+    } else if (action.providerSubscriptionId) {
+      /* Subscription rail: the payload named only the provider
+         subscription — resolve the member from it. */
+      const { data, error: lookupError } = await admin
+        .from("subscriptions")
+        .select("user_id, plan, provider_subscription_id")
+        .eq("provider_subscription_id", action.providerSubscriptionId)
+        .maybeSingle();
+      if (lookupError) {
+        console.error(`billing webhook: revoke lookup failed: ${lookupError.message}`);
+        await dropReceipt();
+        return json({ error: "write_failed" }, 500);
+      }
+      resolved = data as SubRow | null;
+    }
+    const userId =
+      typeof resolved?.user_id === "string" ? resolved.user_id : (action.userId ?? "");
+    const plan =
+      resolved?.plan === "premium" || resolved?.plan === "premium_plus"
+        ? resolved.plan
+        : action.plan;
+    if (
+      !userId ||
+      !plan ||
+      resolved?.provider_subscription_id !== action.providerSubscriptionId
+    ) {
+      console.error(
+        `billing webhook: refund ${action.refundRef} not attributable to a live entitlement; nothing revoked`,
+      );
+      return json({ ok: true, handled: "revoke_unattributed" }, 200);
+    }
+
+    const { data, error } = await admin.rpc("revoke_refunded_payment", {
+      p_user_id: userId,
+      p_plan: plan,
+      p_refunded_at: action.refundedAt,
+      p_ref: action.refundRef,
+    });
+    if (error) {
+      console.error(`billing webhook: revoke failed: ${error.message}`);
+      await dropReceipt();
+      return json({ error: "write_failed" }, 500);
+    }
+    const outcome = (Array.isArray(data) ? data[0] : data) as {
+      clawed?: unknown;
+      shortfall?: unknown;
+      already?: unknown;
+    } | null;
+    const clawed = typeof outcome?.clawed === "number" ? outcome.clawed : 0;
+    const shortfall = typeof outcome?.shortfall === "number" ? outcome.shortfall : 0;
+    if (shortfall > 0) {
+      /* The balance held less than the grant (some was already
+         spent): the RPC floored at zero, and the unrecoverable
+         remainder is on the record here — never silently dropped. */
+      console.error(
+        `billing webhook: refund ${action.refundRef} clawback shortfall ${shortfall} credits for user ${userId}`,
+      );
+    }
+    /* The autopay tracking row, when this was a real provider
+       subscription, follows the entitlement: refunded. Best-effort,
+       like every tracking write. */
+    if (action.providerSubscriptionId?.startsWith("sub_")) {
+      const { error: trackError } = await admin
+        .from("billing_subscriptions")
+        .update({ status: "refunded", updated_at: new Date().toISOString() })
+        .eq("provider_subscription_id", action.providerSubscriptionId);
+      if (trackError) {
+        console.error(`billing tracking: refund mark failed: ${trackError.message}`);
+      }
+    }
+    return json(
+      { ok: true, handled: "revoke", clawed, already: outcome?.already === true },
+      200,
+    );
   }
 
   const { error } = await admin.rpc("set_subscription_status", {

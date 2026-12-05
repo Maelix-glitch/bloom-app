@@ -177,7 +177,7 @@ export function UserSearchSheet({
               </p>
             </div>
           ) : (
-            <ul className="no-scrollbar -mx-[var(--space-1)] max-h-[46dvh] divide-y divide-border-subtle overflow-y-auto px-[var(--space-1)]">
+            <ul className="bm-stagger no-scrollbar -mx-[var(--space-1)] max-h-[46dvh] divide-y divide-border-subtle overflow-y-auto px-[var(--space-1)]">
               {phase.results.map((person) => (
                 <SearchResultRow
                   key={person.userId}
@@ -231,10 +231,10 @@ function SearchResultRow({
 
   /* No @username, no public page — the row informs, it does not tap. */
   if (!person.username) {
-    return <li className="flex items-center gap-[var(--space-3)] py-[var(--space-3)]">{inner}</li>;
+    return <li className="bm-arrive flex items-center gap-[var(--space-3)] py-[var(--space-3)]">{inner}</li>;
   }
   return (
-    <li>
+    <li className="bm-arrive">
       <button
         type="button"
         onClick={() => onOpenProfile(person.username!)}

@@ -430,6 +430,9 @@
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
+  /* M-325: the menu grows out of its trigger (the row's top-right
+     corner), not out of its own centre. */
+  transform-origin: top right;
   z-index: 30;
   min-width: 148px;
   padding: 5px;
@@ -2221,6 +2224,8 @@
   position: absolute;
   bottom: calc(100% + 8px);
   left: 0;
+  /* M-325: opens upward from the attach button at its bottom-left. */
+  transform-origin: bottom left;
   z-index: 30;
   min-width: 170px;
   padding: 6px;
