@@ -3191,10 +3191,11 @@ liquid-glass.ci-navscene {
 }
 .dossier-formal {
   font-family: var(--font-display, Fraunces, Georgia, serif);
-  font-size: 9pt;
-  line-height: var(--leading-section);
+  font-size: 18pt;
+  font-weight: 600;
+  line-height: 1.22;
   margin: 0 auto;
-  max-width: 34em;
+  max-width: 30em;
 }
 .dossier-seriesline {
   font-size: 8pt;
