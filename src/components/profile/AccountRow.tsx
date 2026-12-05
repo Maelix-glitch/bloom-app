@@ -467,10 +467,10 @@ export function ThemesRow() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Daybreak (M-319)                                                    */
+/* Daybreak (M-319, re-founded by M-327)                               */
 /* ------------------------------------------------------------------ */
 
-const DAYBREAK_THEME_ID = "th-honey-hour";
+const DAYBREAK_THEME_ID = "th-daybreak";
 const DAYBREAK_RETURN_KEY = "bloom.daybreak.return.v1";
 
 function readDaybreakReturn(): string {
@@ -492,13 +492,14 @@ function saveDaybreakReturn(themeId: string): void {
 
 /**
  * Daybreak: the Braun Daybreak control as a one-flip theme switch.
- * It flips between the theme being worn and Honey Hour, the warmest
- * of Bloom's twelve dark themes, through the same setEquipped the
- * gallery uses — Bloom has no light mode, and the copy says so:
- * this is the warm end of the dark, not daylight. Flipping to
- * Honey Hour remembers the theme it replaced (device-local), and
- * flipping back restores it, or the Bloom default when there is
- * nothing remembered.
+ * It flips between the theme being worn and Daybreak, Bloom's light
+ * theme (M-327 — a real light theme in the theme system: warm paper,
+ * ink text, gold kept), through the same setEquipped the gallery
+ * uses. Flipping to Daybreak remembers the theme it replaced
+ * (device-local), and flipping back restores it, or the Bloom
+ * default when there is nothing remembered. The seat is a compact
+ * settings-row control (M-327: the M-319 centrepiece read as too
+ * big, and its 400px canvas was most of the flip's repaint).
  */
 export function DaybreakRow() {
   const [store, setStore] = useState(() => loadRewardsStore());
@@ -525,16 +526,16 @@ export function DaybreakRow() {
 
   return (
     <div className="dots-daybreak">
-      <p className="dots-daybreak__label">Daybreak</p>
-      <p className="dots-daybreak__line">
-        One flip between the theme you are wearing and Honey Hour, the warmest of
-        Bloom&rsquo;s dark themes. Bloom has no light mode. This is the warm end of the
-        dark, not daylight.
-      </p>
+      <div className="dots-daybreak__text">
+        <p className="dots-daybreak__label">Daybreak</p>
+        <p className="dots-daybreak__line">
+          One flip to Daybreak, Bloom&rsquo;s light theme: warm paper, ink text, gold kept.
+        </p>
+      </div>
       <DotsDaybreak
         day={isDay}
         onFlip={flip}
-        ariaLabel="Daybreak, flip between your theme and Honey Hour"
+        ariaLabel="Daybreak, flip between your theme and the light theme"
       />
     </div>
   );
