@@ -13,8 +13,9 @@
  *   · a weigh-in writes through to the same store (and shows in
  *     the history) — the feed Adaptation V2 reads;
  *   · the switch flips the same health.waterHeat.v1 preference;
- *   · clear keeps the house two-tap: first tap arms only, the
- *     second clears profile and weigh-ins.
+ *   · clear runs through the M-319 Safety Shredder sheet: opening
+ *     the sheet clears nothing; only the shredder's completed
+ *     change event clears profile and weigh-ins.
  * The write paths themselves are pinned in HealthTools.test and
  * clearBody.test; this file pins that the re-homed surface drives
  * them unchanged.
@@ -62,6 +63,19 @@ beforeEach(() => {
   window.localStorage.clear();
   resetPrefCache();
   seed();
+  /* jsdom has no matchMedia; BloomSheet asks it about phone width
+     (the same stub the PaywallSheet tests use). */
+  window.matchMedia = ((query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList) as typeof window.matchMedia;
 });
 
 afterEach(() => {
@@ -133,15 +147,20 @@ describe("BodySection — the re-homed body record (M-300, editor removed by M-3
     expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("true");
   });
 
-  it("clear keeps the two-tap: first tap arms only, second clears", () => {
+  it("clear goes through the shredder sheet: opening clears nothing, the completed shred clears", () => {
     render(<BodySection />);
     fireEvent.click(screen.getByRole("button", { name: /Clear body data/ }));
 
+    expect(screen.getByText("Clear your body record")).toBeTruthy();
     expect(getPref(BODY_KEY, parseBodyProfile, DEFAULT_BODY).heightCm).toBe(175);
     expect(getPref(WEIGHINS_KEY, parseWeighIns, [])).toHaveLength(2);
-    expect(screen.getByRole("button", { name: /Tap again to confirm/ })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Tap again to confirm/ }));
+    const shredder = document.querySelector("te-shredder");
+    expect(shredder).toBeTruthy();
+    fireEvent(
+      shredder!,
+      new CustomEvent("change", { bubbles: true, detail: { checked: true, value: 0 } }),
+    );
     expect(getPref(BODY_KEY, parseBodyProfile, DEFAULT_BODY)).toEqual(DEFAULT_BODY);
     expect(getPref(WEIGHINS_KEY, parseWeighIns, [])).toEqual([]);
   });
