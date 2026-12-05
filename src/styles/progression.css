@@ -4131,3 +4131,119 @@
 .pg-seg .pg-chip.is-on {
   background: color-mix(in oklab, var(--gold) 14%, transparent);
 }
+
+/* ---------------------------------------------------------------------------
+ * M-329 — the Cycle category inside the Themes gallery (.ctg-*).
+ * The cycle theme cards' new home, re-grounded on the app's tokens:
+ * the .ci-* originals resolve only inside a .ci root, which the
+ * Themes surface is not. Same cards, same artwork, same states —
+ * gold marks the one that is on, exactly as the gallery marks
+ * Equipped.
+ * ------------------------------------------------------------------------- */
+.ctg {
+  margin-top: var(--space-8);
+  border-top: 1px solid var(--pg-line-soft);
+  padding-top: var(--space-6);
+}
+.ctg-title {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: var(--leading-page);
+  color: var(--foreground);
+  margin: 0;
+}
+.ctg-note {
+  font-size: var(--text-support);
+  line-height: var(--leading-body);
+  color: var(--faint-strong);
+  margin: 0.35rem 0 0;
+  max-width: 60ch;
+}
+.ctg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 0.9rem;
+}
+.ctg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--muted-foreground);
+  border-radius: var(--radius-pill);
+  padding: 7px var(--space-3);
+  font-size: var(--text-support);
+  cursor: pointer;
+}
+.ctg-chip[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: color-mix(in oklab, var(--gold) 12%, transparent);
+  color: var(--foreground);
+  font-weight: 500;
+}
+.ctg-chip__dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.ctg-chip__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: block;
+}
+.ctg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+  margin-top: 0.9rem;
+}
+.ctg-card {
+  position: relative;
+  border: 1px solid var(--pg-line-soft);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  padding: 0;
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+}
+.ctg-card img {
+  display: block;
+  width: 100%;
+  height: 74px;
+  object-fit: cover;
+}
+.ctg-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px 9px;
+}
+.ctg-card__name {
+  font-size: var(--text-support);
+  font-weight: 600;
+  color: var(--foreground);
+}
+.ctg-card__mood {
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+.ctg-card[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+.ctg-card__on {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: var(--radius-pill);
+  padding: 2px 7px;
+}

@@ -1951,6 +1951,17 @@ liquid-glass.ci-navscene {
   border-radius: var(--radius-pill);
   display: flex;
   --glass-press: 1;
+  /* M-327: the seat's label colour is pinned to Bloom cream (as a
+     token definition on the control itself). The buttons inherit
+     (below), and the M-320 note already states the intent —
+     unselected labels read over the DARK aurora scene — but
+     inheritance made them take the page's text colour, so any
+     light ground (the Daybreak app theme, or Cycle's own daybreak
+     direction under a dark app theme) turned them ink-on-dark.
+     The scene never changes colour; its labels must not either.
+     The selected pill still overrides with var(--ink). */
+  --ci-nav-label: #ece8e1;
+  color: var(--ci-nav-label);
 }
 
 .ci-navcontrol button {
@@ -3116,3 +3127,415 @@ liquid-glass.ci-navscene {
 .ci-brief {
   background: transparent;
 }
+
+/* =========================================================================
+   M-330 — THE DOSSIER. The doctor report as a two-page institute
+   document: archival paper register, hairline grid discipline,
+   small-caps technical labels, tabular numerals. The future feel is
+   precision, not decoration — no neon, no glow (Bloom colour law).
+   The screen shows the same document that prints; print CSS holds
+   exactly two A4 sheets via @page + fixed sheet height.
+   ========================================================================= */
+.dossier {
+  --dossier-ink: #17150f;
+  --dossier-soft: #3d3a33;
+  --dossier-mute: #6b675c;
+  --dossier-line: #d8d2c4;
+  --dossier-line-strong: #b9b2a0;
+  --dossier-gold: #8a6a1c;
+  --dossier-paper: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.dossier-page {
+  position: relative;
+  background: var(--dossier-paper);
+  color: var(--dossier-ink);
+  width: 210mm;
+  max-width: 96vw;
+  min-height: 297mm;
+  margin: 0 auto 28px;
+  padding: 6mm 7mm 6mm;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.45);
+  font-family: var(--font-sans, Inter, system-ui, sans-serif);
+  font-size: 8pt;
+  line-height: var(--leading-section);
+}
+.dossier-runhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--dossier-ink);
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+}
+.dossier-runhead__brand {
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.dossier-runhead__series {
+  font-size: 7.5pt;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dossier-mute);
+}
+.dossier-masthead { margin-bottom: 5px; }
+.dossier-eyebrow {
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--dossier-gold);
+  margin: 0 0 6px;
+}
+.dossier-formal {
+  font-family: var(--font-display, Fraunces, Georgia, serif);
+  font-size: 9pt;
+  line-height: var(--leading-section);
+  margin: 0;
+  max-width: 34em;
+}
+.dossier-seriesline {
+  font-size: 8pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dossier-soft);
+  margin: 6px 0 0;
+}
+.dossier-kind {
+  font-size: 7.5pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dossier-mute);
+  margin: 3px 0 0;
+}
+.dossier-title {
+  font-family: var(--font-display, Fraunces, Georgia, serif);
+  font-weight: 600;
+  font-size: 12.5pt;
+  line-height: var(--leading-page);
+  margin: 8px 0 0;
+}
+.dossier-subtitle {
+  font-size: 8.6pt;
+  color: var(--dossier-soft);
+  margin: 4px 0 0;
+}
+.dossier-control {
+  border-top: var(--border-emphasis) solid var(--dossier-ink);
+  border-bottom: 1px solid var(--dossier-line-strong);
+  padding: 5px 0 4px;
+  margin-bottom: 6px;
+}
+.dossier-control__grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.7fr 1.3fr 0.95fr;
+  gap: 16px;
+}
+.dossier-control__label,
+.dossier-blocklabel {
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dossier-mute);
+  margin: 0 0 3px;
+}
+.dossier-blocklabel { margin: 6px 0 3px; }
+.dossier-control__value { font-size: 9.5pt; font-weight: 600; margin: 0; }
+.dossier-control__value--id { font-family: var(--font-mono, ui-monospace, monospace); font-size: 9.5pt; }
+.dossier-control__strip {
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dossier-soft);
+  border-top: 1px solid var(--dossier-line);
+  margin: 8px 0 0;
+  padding-top: 6px;
+}
+.dossier-integrity {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 7.5pt;
+  color: var(--dossier-mute);
+  margin: 2px 0 0;
+}
+.dossier-routing {
+  border: 1px solid var(--dossier-line-strong);
+  padding: 6px 9px 7px;
+  margin-bottom: 6px;
+}
+.dossier-routing .dossier-blocklabel { margin-top: 0; }
+.dossier-routing__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.dossier-routing__name { font-size: 10.5pt; font-weight: 600; margin: 0; }
+.dossier-routing__note { font-size: 8pt; color: var(--dossier-mute); margin: 2px 0 0; }
+.dossier-section { margin-top: 7px; }
+.dossier-h2,
+.dossier-section__title {
+  font-family: var(--font-display, Fraunces, Georgia, serif);
+  font-weight: 600;
+  font-size: 11pt;
+  margin: 0;
+}
+.dossier-section__head { border-top: 1px solid var(--dossier-ink); padding-top: 5px; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.dossier-section__line { flex-basis: 100%; }
+.dossier-section__no {
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--dossier-gold);
+  margin: 0 0 2px;
+}
+.dossier-section__line { font-size: 8.2pt; color: var(--dossier-soft); margin: 2px 0 0; }
+.dossier-prose { margin: 4px 0 0; }
+.dossier-figures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--dossier-line-strong);
+  border-bottom: 1px solid var(--dossier-line-strong);
+  margin: 7px 0 1px;
+}
+.dossier-figures--three { grid-template-columns: repeat(3, 1fr); }
+.dossier-figure { padding: 4px 7px 5px; }
+.dossier-figure + .dossier-figure { border-left: 1px solid var(--dossier-line); }
+.dossier-figure__value {
+  font-family: var(--font-display, Fraunces, Georgia, serif);
+  font-size: 17pt;
+  line-height: var(--leading-display);
+  margin: 0;
+}
+.dossier-figure__label {
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 4px 0 0;
+}
+.dossier-figure__sub { font-size: 7.5pt; color: var(--dossier-mute); margin: 1px 0 0; }
+.dossier-points { margin: 4px 0 0; padding-left: 16px; }
+.dossier-points li { margin: 1px 0; }
+.dossier-note {
+  border: 1px solid var(--dossier-line-strong);
+  padding: 4px 7px 5px;
+  margin-top: 7px;
+  font-size: 8pt;
+}
+.dossier-note p { margin: 0; }
+.dossier-note--plain { border: none; border-left: var(--border-emphasis) solid var(--dossier-gold); padding: 2px 0 2px 10px; }
+.dossier-note__title {
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+}
+.dossier-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 7.9pt;
+}
+.dossier-table th {
+  font-size: 6.6pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--dossier-soft);
+  text-align: left;
+  border-top: 1px solid var(--dossier-ink);
+  border-bottom: 1px solid var(--dossier-line-strong);
+  padding: 3px 5px 3px 0;
+}
+.dossier-table td {
+  border-bottom: 1px solid var(--dossier-line);
+  padding: 1.6px 5px 1.6px 0;
+  vertical-align: top;
+}
+.dossier-table--defs td:first-child { font-weight: 600; white-space: nowrap; }
+.dossier-calcnotes ul { margin: 1px 0 0; padding-left: 15px; font-size: 8pt; }
+.dossier-calcnotes li { margin: 1px 0; }
+.dossier-line { font-size: 8.4pt; color: var(--dossier-soft); margin: 6px 0 0; }
+.dossier-chart { margin: 3px 0 0; }
+.dossier-chart .dossier-blocklabel { margin-top: 0; }
+.dossier-chart__svg { width: 100%; height: auto; display: block; }
+.dossier-chart__axis { stroke: var(--dossier-ink); stroke-width: 1; }
+.dossier-chart__grid { stroke: var(--dossier-line); stroke-width: 1; }
+.dossier-chart__bar { fill: var(--dossier-ink); }
+.dossier-chart__tick { stroke: var(--dossier-ink); stroke-width: 1.4; }
+.dossier-chart__dot { fill: var(--dossier-gold); }
+.dossier-chart__value { font-size: 10px; font-weight: 600; fill: var(--dossier-ink); }
+.dossier-chart__date { font-size: 10px; fill: var(--dossier-mute); }
+.dossier-chart__month { font-size: 10px; fill: var(--dossier-mute); text-transform: uppercase; }
+.dossier-freq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+  margin-top: 6px;
+}
+.dossier-freq__row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--dossier-line);
+  padding: 2px 0;
+  font-size: 9pt;
+}
+.dossier-freq__note { font-size: 7.5pt; color: var(--dossier-mute); margin: 4px 0 0; }
+.dossier-latest { margin-top: 7px; }
+.dossier-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+.dossier-strip__day {
+  border: 1px solid var(--dossier-line-strong);
+  padding: 2px 5px 3px;
+  min-width: 48px;
+}
+.dossier-strip__date {
+  font-size: 7pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dossier-mute);
+  margin: 0;
+}
+.dossier-strip__flow { font-size: 8.5pt; font-weight: 600; margin: 1px 0 0; }
+.dossier-notes { margin: 3px 0 0; padding-left: 15px; font-size: 8.4pt; }
+.dossier-notes__date { font-weight: 600; }
+.dossier-declaration {
+  border: var(--border-emphasis) solid var(--dossier-ink);
+  padding: 6px 9px 7px;
+  margin-top: 8px;
+  font-size: 8pt;
+}
+.dossier-declaration p { margin: 0; }
+.dossier-systemline {
+  font-weight: 600;
+  margin-top: 6px !important;
+}
+.dossier-doccontrol {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 7pt;
+  color: var(--dossier-mute);
+  margin: 8px 0 0;
+}
+.dossier-footer {
+  position: absolute;
+  left: 9mm;
+  right: 9mm;
+  bottom: 5mm;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--dossier-line-strong);
+  padding-top: 5px;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dossier-soft);
+}
+/* Compact density for long records: tighter metrics, same document. */
+.dossier[data-density="compact"] .dossier-page { font-size: 7.6pt; }
+.dossier[data-density="compact"] .dossier-table { font-size: 7.4pt; }
+.dossier[data-density="compact"] .dossier-table td { padding-top: 1.1px; padding-bottom: 1.1px; }
+.dossier[data-density="compact"] .dossier-figure__value { font-size: 11.5pt; }
+.dossier[data-density="compact"] .dossier-section { margin-top: 6px; }
+.dossier[data-density="compact"] .dossier-note { margin-top: 6px; padding: 4px 7px 5px; font-size: 7.7pt; }
+.dossier[data-density="compact"] .dossier-declaration { font-size: 7.5pt; }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .dossier-page {
+    width: 210mm;
+    max-width: none;
+    height: 296.5mm;
+    min-height: 0;
+    margin: 0;
+    box-shadow: none;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+  .dossier-page:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
+.dossier-defs {
+  columns: 2;
+  column-gap: 26px;
+  font-size: 8pt;
+  margin-top: 2px;
+}
+.dossier-defs > div {
+  break-inside: avoid;
+  margin-bottom: 3px;
+}
+.dossier-defs dt {
+  display: inline;
+  font-weight: 600;
+}
+.dossier-defs dd {
+  display: inline;
+  margin: 0;
+  color: var(--dossier-soft);
+}
+.dossier[data-density="compact"] .dossier-defs { font-size: 7.4pt; }
+
+/* The ruled figure strip: the aggregate figures of Sections 02 and
+   03 on one ruled line — the same numbers, at dossier density. */
+.dossier-figstrip {
+  border-top: 1px solid var(--dossier-line-strong);
+  border-bottom: 1px solid var(--dossier-line-strong);
+  padding: 4px 0 5px;
+  margin: 7px 0 1px;
+  font-size: 8.4pt;
+  color: var(--dossier-soft);
+}
+.dossier-figstrip b {
+  font-family: var(--font-display, Fraunces, Georgia, serif);
+  font-weight: 600;
+  font-size: 11pt;
+  color: var(--dossier-ink);
+}
+.dossier[data-density="compact"] .dossier-calcnotes ul { font-size: 7.7pt; }
+.dossier[data-density="compact"] .dossier-calcnotes li { margin: 0; }
+
+/* Archive density: the fullest records (six or more starts with a
+   full symptom record) set one step smaller again — the archival
+   register, where precision is carried by density. */
+.dossier[data-density="archive"] .dossier-page { font-size: 7.3pt; }
+.dossier[data-density="archive"] .dossier-table { font-size: 6.9pt; }
+.dossier[data-density="archive"] .dossier-table td { padding-top: 1px; padding-bottom: 1px; }
+.dossier[data-density="archive"] .dossier-figure__value { font-size: 11pt; }
+.dossier[data-density="archive"] .dossier-note { margin-top: 6px; padding: 4px 7px 5px; font-size: 7.3pt; }
+.dossier[data-density="archive"] .dossier-declaration { font-size: 7.2pt; }
+.dossier[data-density="archive"] .dossier-defs { font-size: 7.1pt; }
+.dossier[data-density="archive"] .dossier-calcnotes ul { font-size: 7.4pt; }
+.dossier[data-density="archive"] .dossier-calcnotes li { margin: 0; }
+.dossier[data-density="archive"] .dossier-section { margin-top: 6px; }
+.dossier[data-density="archive"] .dossier-figstrip { font-size: 8pt; }
+.dossier[data-density="archive"] .dossier-figstrip b { font-size: 10.5pt; }
+
+/* Sections 02 and 03 as parallel registers (page 2): the two
+   columns are one record read side by side — the layout that lets
+   the full record hold two pages without shrinking to illegibility. */
+.dossier-pair {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+}
+.dossier-pair > .dossier-section {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.dossier[data-density="archive"] .dossier-table { line-height: var(--leading-page); }
+.dossier[data-density="archive"] .dossier-table th { font-size: 6.2pt; letter-spacing: 0.06em; }
