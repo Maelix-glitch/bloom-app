@@ -173,3 +173,201 @@ export const DEFAULT_THEME_ID = "nocturne";
 export function themeById(id: string | null | undefined): CycleTheme {
   return CYCLE_THEMES.find((t) => t.id === id) ?? CYCLE_THEMES[0]!;
 }
+
+/**
+ * The cycle-only themes (M-316, owner expansion) — twelve looks that exist
+ * ONLY on this page. Each carries its OWN dedicated artwork (abstract
+ * light-and-water, generated for its mood — see src/assets/cycle/themes/)
+ * plus a matching phase-hue set; the ground, ink and type stay on the app
+ * theme's tokens exactly like the eight directions above. Ids are
+ * `cycle:`-prefixed inside the same stored selection key
+ * (bloom.cycle.theme.v1), so no new store or sync path exists for them.
+ */
+export interface CycleOnlyTheme {
+  id: string;
+  name: string;
+  /** deep / warm / cool / bright — the mood family the gallery groups by. */
+  mood: string;
+  tagline: string;
+  description: string;
+  palette: { label: string; hex: string }[];
+}
+
+export const CYCLE_ONLY_THEMES: CycleOnlyTheme[] = [
+  {
+    id: "cycle:abyss",
+    name: "Abyss",
+    mood: "deep · calm",
+    tagline: "Moonlight sinking through deep water",
+    description:
+      "Very deep blue-green water, near-black depths, one soft gold glint far above. The quietest of the twelve.",
+    palette: [
+      { label: "Menstrual", hex: "#d4698a" },
+      { label: "Follicular", hex: "#45b8a4" },
+      { label: "Ovulation", hex: "#ecc987" },
+      { label: "Luteal", hex: "#4a90b8" },
+    ],
+  },
+  {
+    id: "cycle:ember-dusk",
+    name: "Ember Dusk",
+    mood: "warm",
+    tagline: "Last light over dark water",
+    description:
+      "Amber and rust reflections on a calm surface at dusk. An evening theme, warm without going orange.",
+    palette: [
+      { label: "Menstrual", hex: "#d96a5a" },
+      { label: "Follicular", hex: "#6fae8f" },
+      { label: "Ovulation", hex: "#f2b25c" },
+      { label: "Luteal", hex: "#a86a44" },
+    ],
+  },
+  {
+    id: "cycle:first-light",
+    name: "First Light",
+    mood: "bright",
+    tagline: "Pale dawn on still water",
+    description:
+      "Silver-gold dawn light, airy and soft. The brightest of the calm themes, for morning checks.",
+    palette: [
+      { label: "Menstrual", hex: "#c96a86" },
+      { label: "Follicular", hex: "#5fae8f" },
+      { label: "Ovulation", hex: "#d9a83f" },
+      { label: "Luteal", hex: "#5f96a8" },
+    ],
+  },
+  {
+    id: "cycle:monsoon",
+    name: "Monsoon",
+    mood: "cool",
+    tagline: "Rain rings on dark water",
+    description:
+      "Overcast light, rain rings on green-grey water. Muted and quiet, the monsoon-season read.",
+    palette: [
+      { label: "Menstrual", hex: "#c4557a" },
+      { label: "Follicular", hex: "#4fae9b" },
+      { label: "Ovulation", hex: "#e3c187" },
+      { label: "Luteal", hex: "#5f7f8c" },
+    ],
+  },
+  {
+    id: "cycle:rosewood",
+    name: "Rosewood",
+    mood: "warm · deep",
+    tagline: "Lamplight on a dark canal",
+    description:
+      "Deep warm brown-red dusk, lamplight doubled in still water. Rich, still, a little formal.",
+    palette: [
+      { label: "Menstrual", hex: "#d4697e" },
+      { label: "Follicular", hex: "#6fae8f" },
+      { label: "Ovulation", hex: "#eab54c" },
+      { label: "Luteal", hex: "#96604a" },
+    ],
+  },
+  {
+    id: "cycle:glacier",
+    name: "Glacier",
+    mood: "bright · cool",
+    tagline: "Pale light through icy shallows",
+    description:
+      "Clear pale-blue light over dark stone. Crisp and clean, the most daylight of the twelve.",
+    palette: [
+      { label: "Menstrual", hex: "#c95f82" },
+      { label: "Follicular", hex: "#3fb6a6" },
+      { label: "Ovulation", hex: "#e8c46b" },
+      { label: "Luteal", hex: "#4a90b8" },
+    ],
+  },
+  {
+    id: "cycle:velvet-night",
+    name: "Velvet Night",
+    mood: "deep",
+    tagline: "Plum-dark, luxurious, still",
+    description:
+      "Velvet darkness with a faint plum sheen on black water. The most luxurious of the deep themes.",
+    palette: [
+      { label: "Menstrual", hex: "#d4698f" },
+      { label: "Follicular", hex: "#5fae9b" },
+      { label: "Ovulation", hex: "#e3c187" },
+      { label: "Luteal", hex: "#a05f83" },
+    ],
+  },
+  {
+    id: "cycle:desert-rose",
+    name: "Desert Rose",
+    mood: "warm",
+    tagline: "Sand tones and dusk rose",
+    description:
+      "Warm shallows at golden dusk, dry calm, a soft haze over the water. Gentle and unhurried.",
+    palette: [
+      { label: "Menstrual", hex: "#d4697a" },
+      { label: "Follicular", hex: "#7fae7f" },
+      { label: "Ovulation", hex: "#e8b45c" },
+      { label: "Luteal", hex: "#b0765a" },
+    ],
+  },
+  {
+    id: "cycle:jade-garden",
+    name: "Jade Garden",
+    mood: "cool · deep",
+    tagline: "Shade and green water",
+    description:
+      "Shaded light through leaves onto dark green water. Cool, sheltered, very calm.",
+    palette: [
+      { label: "Menstrual", hex: "#c95f7e" },
+      { label: "Follicular", hex: "#4fae7f" },
+      { label: "Ovulation", hex: "#dfc06a" },
+      { label: "Luteal", hex: "#3f8c7a" },
+    ],
+  },
+  {
+    id: "cycle:stormlight",
+    name: "Stormlight",
+    mood: "cool · dramatic",
+    tagline: "Rain-washed slate light",
+    description:
+      "Slate blue-grey light breaking over dark water after rain. The most dramatic of the twelve.",
+    palette: [
+      { label: "Menstrual", hex: "#c4557a" },
+      { label: "Follicular", hex: "#4faea6" },
+      { label: "Ovulation", hex: "#e3c187" },
+      { label: "Luteal", hex: "#4f8296" },
+    ],
+  },
+  {
+    id: "cycle:honey-dusk",
+    name: "Honey Dusk",
+    mood: "warm",
+    tagline: "Soft gold, late evening",
+    description:
+      "Honeyed light on calm water at the end of the day. Soft gold everywhere, nothing sharp.",
+    palette: [
+      { label: "Menstrual", hex: "#d4696a" },
+      { label: "Follicular", hex: "#7fae6f" },
+      { label: "Ovulation", hex: "#f0b94c" },
+      { label: "Luteal", hex: "#a87f3a" },
+    ],
+  },
+  {
+    id: "cycle:pearl-mist",
+    name: "Pearl Mist",
+    mood: "bright",
+    tagline: "Pale silver light and mist",
+    description:
+      "Fine mist over pale water, luminous silver light. The lightest touch of the twelve.",
+    palette: [
+      { label: "Menstrual", hex: "#c96a86" },
+      { label: "Follicular", hex: "#5fae9b" },
+      { label: "Ovulation", hex: "#d9a83f" },
+      { label: "Luteal", hex: "#6f96a8" },
+    ],
+  },
+];
+
+export function cycleOnlyThemeById(id: string | null | undefined): CycleOnlyTheme | null {
+  return CYCLE_ONLY_THEMES.find((t) => t.id === id) ?? null;
+}
+
+export function isCycleOnlyTheme(id: string | null | undefined): boolean {
+  return typeof id === "string" && id.startsWith("cycle:");
+}

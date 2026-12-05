@@ -275,6 +275,10 @@ export function stateToRow(state: CycleState, profileId: string): Record<string,
          written here they silently reset on every other device (M-305) */
       predictionsOff: state.settings.predictionsOff === true,
       easeBeforePeriod: state.settings.easeBeforePeriod === true,
+      /* the M-316 preferences travel the same way, or they would reset on
+         every other device exactly like the pair above once did */
+      fertileReminder: state.settings.fertileReminder === true,
+      predictionDisplay: state.settings.predictionDisplay ?? "ranges",
     },
     enabled: state.enabled,
     enabled_at: state.enabledAt,
@@ -323,6 +327,8 @@ export function mergeState(local: CycleState, remote: CycleState): CycleState {
   if (modeSource.modeChangedAt) settings.modeChangedAt = modeSource.modeChangedAt;
   if (prefSource.predictionsOff === true) settings.predictionsOff = true;
   if (prefSource.easeBeforePeriod === true) settings.easeBeforePeriod = true;
+  if (prefSource.fertileReminder === true) settings.fertileReminder = true;
+  if (prefSource.predictionDisplay === "best") settings.predictionDisplay = "best";
   return {
     memory: { dismissed, snoozed },
     settings,
@@ -341,7 +347,9 @@ export function isEmptyState(s: CycleState): boolean {
     s.settings.mode === "tracking" &&
     !s.enabled &&
     s.settings.predictionsOff !== true &&
-    s.settings.easeBeforePeriod !== true
+    s.settings.easeBeforePeriod !== true &&
+    s.settings.fertileReminder !== true &&
+    s.settings.predictionDisplay !== "best"
   );
 }
 

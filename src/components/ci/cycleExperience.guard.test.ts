@@ -15,7 +15,10 @@ import { describe, expect, it } from "vitest";
  * Bloom theme was equipped. These guards pin the fixes:
  *
  *   - the header block stays removed;
- *   - the page's decoration is the equipped theme's artwork band;
+ *   - the page's decoration is its own dedicated hero artwork (M-316 —
+ *     the owner's ruling REPLACED the M-312 equipped-theme art band with
+ *     the dedicated Cycle hero; the ruling is recorded here per house
+ *     practice so the pin's history is not lost);
  *   - no continuous full-page paint effect comes back;
  *   - every direction grounds its surfaces in the app theme tokens;
  *   - the heavy panels stay memoized.
@@ -48,10 +51,18 @@ describe("cycle page experience (M-312)", () => {
     expect(page).not.toContain("estimates, not medical advice");
   });
 
-  it("the page carries the equipped theme's artwork band", () => {
-    expect(page).toContain("useThemeArt");
-    expect(page).toContain("ci-artband");
-    expect(css).toContain(".ci-artband");
+  it("the page opens on its dedicated hero artwork (M-316, replacing the M-312 art band)", () => {
+    expect(page).toContain("CycleHero");
+    expect(page).not.toContain("ci-artband");
+    expect(css).not.toContain(".ci-artband");
+    expect(css).toContain(".ci-hero");
+  });
+
+  it("no sync or account text rides the page (M-316 — the record syncs silently)", () => {
+    expect(page).not.toContain("SyncLine");
+    const hero = read("components/ci/CycleHero.tsx");
+    expect(hero.toLowerCase()).not.toContain("sync");
+    expect(hero.toLowerCase()).not.toContain("account");
   });
 
   it("the page ground comes from the token chain", () => {

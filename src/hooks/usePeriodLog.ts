@@ -171,6 +171,14 @@ export interface PeriodLogStore {
    */
   predictionsOff: boolean;
   setPredictionsOff: (off: boolean) => void;
+  /** "Ease this week" opt-in (settings.easeBeforePeriod) — Today's focus
+   *  suggests one habit instead of two on the estimated pre-period days. */
+  setEaseBeforePeriod: (on: boolean) => void;
+  /** Fertile-window reminder opt-in (settings.fertileReminder) — separate
+   *  from every other reminder; off unless the person asks for it. */
+  setFertileReminder: (on: boolean) => void;
+  /** Next-period presentation (settings.predictionDisplay). */
+  setPredictionDisplay: (display: "ranges" | "best") => void;
   /** The most recent delete / clear that can still be taken back. */
   undoable: Undoable | null;
   undo: () => void;
@@ -798,6 +806,36 @@ export function usePeriodLog(): PeriodLogStore {
       return next;
     });
   }, []);
+
+  /* The M-316 settings setters — the same one-field pattern as
+     setPredictionsOff, so every preference rides the one settings doc
+     (device + cycle_state cloud row) and no second store appears. */
+  const setEaseBeforePeriod = useCallback((on: boolean) => {
+    setSettings((prev) => {
+      const next: CycleSettings = { ...prev, easeBeforePeriod: on ? true : undefined };
+      saveCycleSettings(next);
+      return next;
+    });
+  }, []);
+
+  const setFertileReminder = useCallback((on: boolean) => {
+    setSettings((prev) => {
+      const next: CycleSettings = { ...prev, fertileReminder: on ? true : undefined };
+      saveCycleSettings(next);
+      return next;
+    });
+  }, []);
+
+  const setPredictionDisplay = useCallback((display: "ranges" | "best") => {
+    setSettings((prev) => {
+      const next: CycleSettings = {
+        ...prev,
+        predictionDisplay: display === "best" ? "best" : undefined,
+      };
+      saveCycleSettings(next);
+      return next;
+    });
+  }, []);
   const daysRef = useRef<DayLog[]>(days);
   const analysisRef = useRef(analysis);
   daysRef.current = days;
@@ -935,6 +973,9 @@ export function usePeriodLog(): PeriodLogStore {
     setMode,
     predictionsOff,
     setPredictionsOff,
+    setEaseBeforePeriod,
+    setFertileReminder,
+    setPredictionDisplay,
     undoable,
     undo,
     dismissUndo,

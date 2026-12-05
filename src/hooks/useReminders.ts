@@ -187,7 +187,10 @@ export function useReminders(): RemindersStore {
         mode: cycle.mode === "tracking" && cycle.predictionsOff ? "paused" : cycle.mode,
         nextStart: cycle.analysis.nextStart,
         daysLate: cycle.analysis.isLate ? cycle.analysis.lateBy : null,
-        fertileStart: cycle.analysis.fertileStart,
+        /* the fertile reminder is a separate opt-in (M-316): the schedule
+           only ever sees a fertile start when she has asked for it by name */
+        fertileStart:
+          cycle.settings.fertileReminder === true ? cycle.analysis.fertileStart : null,
         cycleDay: cycle.analysis.cycleDay,
         /* A period still open past its usual length: days past that usual
            end, so the schedule can offer the discreet finish-the-entry
@@ -212,6 +215,7 @@ export function useReminders(): RemindersStore {
     habitsStore.logs,
     cycle.mode,
     cycle.predictionsOff,
+    cycle.settings,
     cycle.analysis,
     cycle.logs,
     loggedToday,
