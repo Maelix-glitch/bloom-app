@@ -10,6 +10,13 @@ import { cn } from "@/lib/utils";
  * Dropdown menu (UI update U2, plan §2.2): menus float at --radius-dialog
  * with --elevation-float; the highlighted row takes the tabs' gold-deep /
  * gold language instead of the stock accent wash.
+ *
+ * M-325: the content wears explicit durations — in at --motion-standard
+ * (200ms, inside the 150–250ms dropdown band), out at 160ms, the
+ * exits-run-at-0.8× rule. tw-animate's stock animate-in/out left both
+ * at the same 150ms. The transform origin is Radix's own
+ * --radix-dropdown-menu-content-transform-origin, so the menu grows
+ * from its trigger on both entry and exit.
  */
 const DropdownMenu = DropdownMenuPrimitive.Root;
 
@@ -51,7 +58,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      "z-50 min-w-[8rem] overflow-hidden rounded-dialog border border-border bg-popover p-[var(--space-1)] text-popover-foreground shadow-float data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-dropdown-menu-content-transform-origin)",
+      "z-50 min-w-[8rem] overflow-hidden rounded-dialog border border-border bg-popover p-[var(--space-1)] text-popover-foreground shadow-float data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=open]:duration-[var(--motion-standard)] data-[state=closed]:duration-[160ms] origin-(--radix-dropdown-menu-content-transform-origin)",
       className,
     )}
     {...props}
@@ -69,7 +76,7 @@ const DropdownMenuContent = React.forwardRef<
       sideOffset={sideOffset}
       className={cn(
         "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-dialog border border-border bg-popover p-[var(--space-1)] text-popover-foreground shadow-float",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-(--radix-dropdown-menu-content-transform-origin)",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=open]:duration-[var(--motion-standard)] data-[state=closed]:duration-[160ms] origin-(--radix-dropdown-menu-content-transform-origin)",
         className,
       )}
       {...props}
