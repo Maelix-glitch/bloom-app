@@ -1900,7 +1900,23 @@ button.ci-month__cell {
  * to the M-309 no-tuning law, pinned in the glass guard. Bloom's
  * side is only the seat: the sticky perch the old tab bar kept (the
  * sections stay reachable however long the panel is) and the
- * scene's sizing. */
+ * scene's sizing.
+ *
+ * M-320 (owner catches on the M-318 captures, 2026-12-05): three
+ * seat-side corrections, the demo's values untouched. (1) The
+ * selected label takes Bloom's ink: the demo's page is light, so
+ * its selected label reads DARK on the pale pill; Bloom's buttons
+ * inherited the page's cream and the selected label washed out on
+ * the pill — .is-on now states var(--ink), the demo's pairing in
+ * Bloom's token. (2) The seat centres in the column (margin-inline:
+ * auto) — at fit-content width it hugged the left. (3) The scene
+ * host takes the pill radius: the library's :host clips its canvas
+ * to the host's own border-radius (overflow: hidden, no radius of
+ * its own), so an unrounded scene painted its artwork as a
+ * square-cornered rectangle behind the rounded glass — the sharp
+ * corners at the strip's ends. The host now carries
+ * var(--radius-pill), the same host-side radius the Overview scene
+ * and the sidebar's indicator scene already state. */
 
 .ci-navseat {
   position: sticky;
@@ -1908,6 +1924,7 @@ button.ci-month__cell {
   z-index: 12;
   width: fit-content;
   max-width: 100%;
+  margin-inline: auto;
 }
 
 liquid-glass.ci-navscene {
@@ -1921,6 +1938,9 @@ liquid-glass.ci-navscene {
      liquid-glass.css; the library stays byte-untouched. */
   min-height: 0;
   height: 48px;
+  /* M-320: the host clips the scene to its own border-radius —
+     without it the artwork painted square corners behind the pill. */
+  border-radius: var(--radius-pill);
   background: transparent;
 }
 
@@ -1949,6 +1969,14 @@ liquid-glass.ci-navscene {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* M-320: the demo's selected label is its page's dark ink on the
+   pale pill; Bloom's ink token carries the same pairing here. The
+   unselected labels keep the inherited cream — they read over the
+   dark artwork, where the demo's dark text would vanish. */
+.ci-navcontrol button.is-on {
+  color: var(--ink);
 }
 
 .ci-navcontrol__indicator {
