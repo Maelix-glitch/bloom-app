@@ -55,6 +55,7 @@ import {
   type ReactNode,
 } from "react";
 import { SectionHead } from "@/components/ui/SectionHead";
+import { DotsCartridge } from "@/components/dots/DotsControls";
 import { Link } from "@tanstack/react-router";
 import {
   Beef,
@@ -181,6 +182,11 @@ const DISH_ROLE_LABEL: Record<PlanDish["role"], string> = {
 const COMPOSE_STEPS = ["Reading your record", "Choosing your dishes", "Balancing your day"] as const;
 const COMPOSE_STEP_MS = 450;
 const COMPOSE_MIN_MS = 1400;
+/* M-319: once the plan has actually been generated, the building
+   view waits for the data cartridge's stream to settle before it
+   reveals — but never longer than this. The reveal is a courtesy
+   to the hardware's snap, not a gate on the plan. */
+const COMPOSE_REVEAL_FALLBACK_MS = 2500;
 
 function formatPlanDay(day: string): string {
   const d = new Date(`${day}T12:00:00`);
@@ -491,6 +497,14 @@ export function NutritionPlanSection() {
      composition never lands on a section that has gone away. */
   const [composeStep, setComposeStep] = useState<number | null>(null);
   const composeTimers = useRef<number[]>([]);
+  /* M-319: the data cartridge rides the composing sequence. It
+     streams while the sequence runs; `composeDone` marks the real
+     work finished (generate() has run), and the cartridge's settle
+     is what reveals the plan. Where the cartridge cannot upgrade
+     (the test environment, an old browser), `cartridgeLive` stays
+     false and the reveal is the sequence's own, exactly as before. */
+  const [composeDone, setComposeDone] = useState(false);
+  const cartridgeLive = useRef(false);
   useEffect(
     () => () => {
       for (const t of composeTimers.current) window.clearTimeout(t);
@@ -513,6 +527,8 @@ export function NutritionPlanSection() {
     }
     if (composeStep !== null) return;
     setComposeStep(0);
+    setComposeDone(false);
+    cartridgeLive.current = false;
     composeTimers.current = [
       window.setTimeout(() => setComposeStep(1), COMPOSE_STEP_MS),
       window.setTimeout(() => setComposeStep(2), COMPOSE_STEP_MS * 2),
@@ -521,7 +537,18 @@ export function NutritionPlanSection() {
           generate();
         } finally {
           composeTimers.current = [];
-          setComposeStep(null);
+          if (cartridgeLive.current) {
+            /* The plan exists. Let the cartridge's running stream
+               settle onto it (its SAVED snap then means the plan
+               landing), with a hard fallback so the reveal never
+               waits on hardware. */
+            setComposeDone(true);
+            composeTimers.current = [
+              window.setTimeout(() => setComposeStep(null), COMPOSE_REVEAL_FALLBACK_MS),
+            ];
+          } else {
+            setComposeStep(null);
+          }
         }
       }, COMPOSE_MIN_MS),
     ];
@@ -640,6 +667,22 @@ export function NutritionPlanSection() {
           <p className="nut-note">
             Built from your record and the dish library, no AI, no invented numbers.
           </p>
+          {/* M-319: the data cartridge streams under the steps for
+              as long as the composition runs. It claims no
+              percentage and no stage of its own: the steps above
+              are the progress, and the cartridge settles only when
+              the plan has actually been generated. */}
+          <div className="dots-cart">
+            <DotsCartridge
+              autoStart
+              finish={composeDone}
+              onLive={() => {
+                cartridgeLive.current = true;
+              }}
+              onSettled={() => setComposeStep(null)}
+              ariaLabel="Building your plan"
+            />
+          </div>
         </div>
       </section>
     );
