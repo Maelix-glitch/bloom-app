@@ -9,6 +9,14 @@
      rulebook). It lives in docs/BLOOM_NUTRITION_PLAN.md. -->
 Read `docs/BLOOM_NUTRITION_PLAN.md` before touching Nutrition › Plan, the sub-nav, the sidebar points card, or any `<details>`.
 
+<!-- STANDING RULE — THEME PICKERS (M-329, owner directive 2026-12-05 ~18:37 IST,
+     ordered "strong" so it is not done again): theme pickers live ONLY in the
+     Themes surface (the Themes gallery — the Settings Themes sheet and the
+     Atelier render the same one). Cycle themes appear ONLY under the Themes
+     "Cycle" category (CycleThemesCategory). Settings sections NEVER host
+     theme pickers: no theme chips, cards or galleries in any settings
+     section, Cycle's included. Pinned by themesCategory.guard.test.ts. -->
+
 # BLOOM: BUILD BRIEF v6, "Connections and the Feel Layer"
 
 ## PARENT NOTES (binding adaptations — read before the brief)
