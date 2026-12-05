@@ -381,6 +381,12 @@ const LONG_TRANSITION_ALLOWLIST: { file: string; selector: string }[] = [
   { file: "styles.css", selector: ".orbit-arc" },
   { file: "styles/motion.css", selector: ".feel-in" },
   { file: "styles/progression.css", selector: ".pg-reveal" },
+  /* M-318: the Cycle nav control's indicator slide is the zerowing
+     demo's own .55s spring, carried verbatim on the owner's
+     exact-replication order — a chartered exception, like the
+     reveals above. It animates left/width of a 48px control
+     indicator, nothing else, and stands down under reduced motion. */
+  { file: "styles/cycle.css", selector: ".ci-navcontrol__indicator[data-animate=\"true\"]" },
 ];
 
 describe("motion caps (M-206, F-22): routine transitions resolve to <= 320ms", () => {
