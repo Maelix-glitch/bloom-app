@@ -137,18 +137,18 @@ describe("strongestLinkFor", () => {
 });
 
 describe("constellationSettled — the section's gate", () => {
-  const SETTLED = { ready: true, periodHydrated: true, periodSyncState: "saved" };
-  it("opens only when the page latch AND the cycle store have settled", () => {
+  const SETTLED = { ready: true, periodHydrated: true };
+  it("opens only when the page latch AND the cycle store's device read have settled", () => {
     expect(constellationSettled(SETTLED)).toBe(true);
     expect(constellationSettled({ ...SETTLED, ready: false })).toBe(false);
     expect(constellationSettled({ ...SETTLED, periodHydrated: false })).toBe(false);
-    expect(constellationSettled({ ...SETTLED, periodSyncState: "loading" })).toBe(false);
   });
 
-  it("treats a failed or absent account check as settled, never a hang", () => {
-    expect(constellationSettled({ ...SETTLED, periodSyncState: "error" })).toBe(true);
-    expect(constellationSettled({ ...SETTLED, periodSyncState: "off" })).toBe(true);
-    expect(constellationSettled({ ...SETTLED, periodSyncState: "signed-out" })).toBe(true);
+  it("never waits on the account sync (M-328: the network is not a gate)", () => {
+    /* The gate's whole input is the two local flags — there is no
+       sync-state parameter left to pass. The source pin lives in
+       loading.guard.test.ts. */
+    expect(Object.keys(SETTLED).sort()).toEqual(["periodHydrated", "ready"]);
   });
 });
 
