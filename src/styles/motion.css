@@ -43,7 +43,8 @@
  * For content that resolves after paint — a loaded list, a computed panel.
  * A short rise reads as "this arrived", where a fade alone reads as a flicker.
  * `--bm-delay` staggers siblings; keep the total under ~250ms or the list
- * feels slow rather than considered.
+ * feels slow rather than considered. A parent carrying .bm-stagger assigns
+ * the delay to its .bm-arrive rows in 30ms steps (section 7 below).
  */
 @keyframes bm-arrive {
   from {
@@ -214,6 +215,69 @@ html.bloom-navigated .feel-in {
   }
 }
 
+/* ------------------------------------------------- 7. row stagger */
+
+/*
+ * M-325 (the twenty animation ways, way 3): list rows arrive one after
+ * another, 30ms apart — fast enough to read as one gesture, slow enough
+ * for the eye to land on each row as it settles. The sibling of
+ * .feel-stagger (60ms, for page sections): rows are smaller and more
+ * numerous, so the step is half. The cap keeps the last row's delay
+ * inside the ~250ms total the .bm-arrive note sets — past the eighth
+ * row everything shares the cap, so a long result list never turns
+ * into a waterfall. Only rows that carry .bm-arrive are staggered;
+ * lists with no row entrance of their own are untouched.
+ */
+.bm-stagger > .bm-arrive:nth-child(2) {
+  --bm-delay: 30ms;
+}
+.bm-stagger > .bm-arrive:nth-child(3) {
+  --bm-delay: 60ms;
+}
+.bm-stagger > .bm-arrive:nth-child(4) {
+  --bm-delay: 90ms;
+}
+.bm-stagger > .bm-arrive:nth-child(5) {
+  --bm-delay: 120ms;
+}
+.bm-stagger > .bm-arrive:nth-child(6) {
+  --bm-delay: 150ms;
+}
+.bm-stagger > .bm-arrive:nth-child(7) {
+  --bm-delay: 180ms;
+}
+.bm-stagger > .bm-arrive:nth-child(8) {
+  --bm-delay: 210ms;
+}
+.bm-stagger > .bm-arrive:nth-child(n + 9) {
+  --bm-delay: 240ms;
+}
+
+/* ------------------------------------------------- 8. success pulse */
+
+/*
+ * M-325 (way 8): when a save lands, the control that saved pulses ONCE —
+ * a single gentle swell, never a loop, so the confirmation is felt
+ * rather than announced twice (the label already swapped to "Saved").
+ * Transform only, at the signature duration. Applied by the control's
+ * saved state (the mood composer's .bmood-saved today); the opt-out
+ * block below stills it under reduced motion.
+ */
+@keyframes bm-pulse-once {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.bm-pulse-once {
+  animation: bm-pulse-once var(--motion-signature) var(--ease-out-expo) both;
+}
+
 /* ------------------------------------------------------------ opt out */
 
 @media (prefers-reduced-motion: reduce) {
@@ -225,6 +289,7 @@ html.bloom-navigated .feel-in {
   }
   .bm-arrive,
   .bm-changed,
+  .bm-pulse-once,
   .bm-skeleton,
   input[aria-invalid="true"],
   textarea[aria-invalid="true"],
