@@ -96,24 +96,16 @@ describe("shredder confirms (M-319)", () => {
   });
 });
 
-describe("daybreak (M-319, re-founded by M-327)", () => {
-  it("stands in the Appearance group, mapped to the light theme", () => {
-    expect(ACCOUNT).toContain("DaybreakRow");
-    expect(ACCOUNT).toContain('"th-daybreak"');
-    expect(ACCOUNT).toContain("DotsDaybreak");
-    expect(ACCOUNT).toContain("setEquipped({ themeId: DAYBREAK_THEME_ID })");
+describe("daybreak flip (M-319/M-327, REMOVED by owner order M-333)", () => {
+  it("the flip row is gone from Settings' Appearance group", () => {
+    expect(ACCOUNT).not.toContain("DaybreakRow");
+    expect(ACCOUNT).not.toContain("DotsDaybreak");
+    expect(ACCOUNT).not.toContain("bloom.daybreak.return");
   });
 
-  it("the copy claims the light theme it now actually equips", () => {
-    expect(ACCOUNT).toContain("Bloom&rsquo;s light theme");
-    expect(ACCOUNT).not.toContain("Bloom has no light mode");
-    expect(ACCOUNT).not.toContain("th-honey-hour");
-  });
-
-  it("the seat is a compact settings-row control, not the M-319 centrepiece", () => {
+  it("its seat styles are gone with it", () => {
     const dotsCss = read("styles/dots.css");
-    expect(dotsCss).toContain("max-width: 184px");
-    expect(dotsCss).not.toContain("max-width: 400px");
+    expect(dotsCss).not.toContain(".dots-daybreak");
   });
 });
 
