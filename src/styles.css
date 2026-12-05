@@ -866,6 +866,29 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Gradient grain (M-321, owner's order 2026-12-05 — "we need this"):
+   the ONE shared recipe for laying the film-grain tile OVER a large
+   CSS gradient surface, so a long dark ramp reads as a founded
+   material instead of banding into plastic steps. The ambient grain
+   above sits BEHIND the app at 3.5% and never reaches surfaces that
+   paint their own opaque gradient; this layer is placed INSIDE such
+   a surface by its component (aria-hidden, pointer-transparent,
+   static — no animation cost, no colour of its own). The reel's
+   starting point is kept: the same tile as the ambient grain, at
+   15% with mix-blend-mode: overlay. Hosts own only positioning
+   (e.g. Coach pins its layer fixed); the recipe lives here alone —
+   no per-surface copies. Treated surfaces are pinned by
+   grainLayer.guard.test.ts. */
+.grain-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 @utility numeric {
   font-family: var(--font-display);
   font-weight: 500;
@@ -3545,6 +3568,18 @@ html.bloom-navigated .mood-page .mm-hero-copy > * {
   --bloom-wallpaper-image: none;
   --bloom-wallpaper-tint: transparent;
   --bloom-fx-color: var(--gold);
+}
+
+/* M-323 (the ten animation hacks, hack 7): while a skin switch is
+   being applied, transitions are suppressed app-wide, so a theme
+   equip lands as one clean cut instead of every surface crossfading
+   through its own duration and easing. applySkin (lib/rewards/
+   customization.ts) raises this class on <html>, forces the new
+   values through, and releases the class two frames later. */
+html.bloom-skin-switching *,
+html.bloom-skin-switching *::before,
+html.bloom-skin-switching *::after {
+  transition: none !important;
 }
 
 /* ------------------------------- themes --------------------------------- */
