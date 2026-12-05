@@ -51,3 +51,45 @@ describe("loading guard: waiting surfaces hold their shape (M-202, F-01)", () =>
     expect(src).toContain("PgLoading");
   });
 });
+
+describe("loading guard: one treatment per surface (M-328)", () => {
+  it("the connections gate never waits on the account sync, and its skeleton carries no spinner", () => {
+    const gate = read("lib/home/constellation.ts");
+    expect(gate).not.toContain("periodSyncState");
+    const section = read("components/home/ConnectionConstellation.tsx");
+    expect(section).not.toContain("periodSyncState");
+    const skeleton = section.slice(
+      section.indexOf("ConnectionConstellationSkeleton"),
+      section.indexOf("/* --------------------------------- view"),
+    );
+    expect(skeleton).not.toContain("animate-spin");
+    expect(skeleton).not.toContain("Reading your record");
+    /* the loading words survive for screen readers only */
+    expect(skeleton).toContain('aria-label="Loading your connections"');
+  });
+
+  it("the habits skeleton is rows only — no spinner line rides above them", () => {
+    const src = read("components/home/HabitsSection.tsx");
+    expect(src).not.toContain("Loading your habits…");
+    expect(src).not.toContain("animate-spin");
+    expect(src).toContain('data-testid="home-habits-skeleton"');
+  });
+
+  it("no bare full-screen or bare-line reading states remain on the swept surfaces", () => {
+    const dashboard = read("routes/dashboard.tsx");
+    expect(dashboard).not.toContain("items-center justify-center bg-background");
+    expect(dashboard).toContain("Skeleton");
+    /* The phrase may survive in comments and screen-reader-only
+       spans (the M-202 rule); what is pinned is the VISIBLE form —
+       a spinner paired with the line, or the line as visible text. */
+    const mood = read("components/mood/page/MoodPage.tsx");
+    expect(mood).not.toContain('<span className="text-sm">Reading your record…</span>');
+    expect(mood).not.toMatch(/Loader2[\s\S]{0,40}Reading your record/);
+    const coach = read("components/home/CoachPanel.tsx");
+    expect(coach).not.toMatch(/Loader2[\s\S]{0,40}Reading your record/);
+    const panels = read("components/home/panels.tsx");
+    expect(panels).not.toContain('? "Reading your record…"');
+    const report = read("components/ci/DoctorSummaryPage.tsx");
+    expect(report).not.toMatch(/<p className="mt-8 text-\[13px\] ci-muted">Reading your record…<\/p>/);
+  });
+});
