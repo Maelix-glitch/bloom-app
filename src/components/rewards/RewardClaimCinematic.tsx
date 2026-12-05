@@ -63,7 +63,11 @@ export function RewardClaimCinematic({
       aria-modal="true"
       aria-labelledby="claim-title"
     >
-      <div className="claim-cinematic-backdrop" aria-hidden />
+      <div className="claim-cinematic-backdrop" aria-hidden>
+        {/* M-321: the shared gradient grain over the backdrop's
+            full-screen gradient stack (styles.css .grain-layer). */}
+        <div className="grain-layer" />
+      </div>
       <div className="claim-cinematic-grid" aria-hidden />
       <div className="claim-cinematic-stars" aria-hidden>
         {particles.map((particle, index) => (
