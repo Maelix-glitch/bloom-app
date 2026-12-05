@@ -673,7 +673,7 @@ function SearchStep({
       {!searching && recents.length > 0 ? (
         <section aria-label="Recently logged" className="mt-5">
           <h3 className="nut-group-label">Recently logged</h3>
-          <ul className="mt-2 divide-y divide-border-subtle">
+          <ul className="bm-stagger mt-2 divide-y divide-border-subtle">
             {recents.map((food) => (
               <FoodRow
                 key={food.id}
@@ -688,7 +688,7 @@ function SearchStep({
       {own.length > 0 && (searching || recents.length === 0) ? (
         <section aria-label="Your foods and recents" className="mt-5">
           <h3 className="nut-group-label">Your foods &amp; recents</h3>
-          <ul className="mt-2 divide-y divide-border-subtle">
+          <ul className="bm-stagger mt-2 divide-y divide-border-subtle">
             {own.map(({ food, source }) => (
               <FoodRow key={food.id} food={food} onChoose={() => onChoose(food, source)} />
             ))}
@@ -699,7 +699,7 @@ function SearchStep({
       {!searching && recents.length > 0 && foods.length > 0 ? (
         <section aria-label="Your foods and recents" className="mt-5">
           <h3 className="nut-group-label">Your foods</h3>
-          <ul className="mt-2 divide-y divide-border-subtle">
+          <ul className="bm-stagger mt-2 divide-y divide-border-subtle">
             {foods.map((food) => (
               <FoodRow key={food.id} food={food} onChoose={() => onChoose(food, "search")} />
             ))}
@@ -712,7 +712,7 @@ function SearchStep({
           <h3 className="nut-group-label">
             {q ? "USDA FoodData Central" : "Reference library"}
           </h3>
-          <ul className="mt-2 divide-y divide-border-subtle">
+          <ul className="bm-stagger mt-2 divide-y divide-border-subtle">
             {reference.map((food) => (
               <FoodRow key={food.id} food={food} onChoose={() => onChoose(food, "search")} />
             ))}
@@ -757,7 +757,7 @@ function FoodRow({
      layer. A user's own food keeps the name its owner gave it. */
   const display = foodDisplayName(food);
   return (
-    <li className="nut-food-row">
+    <li className="nut-food-row bm-arrive">
       {food.provenance.kind === "usda" ? (
         <FoodPhoto foodId={food.id} name={display.en} />
       ) : null}
