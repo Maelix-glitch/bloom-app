@@ -632,12 +632,15 @@ function ProfilePage() {
                   <AssessmentProfileCard />
                 </section>
 
-                {/* M-300: Your body — the four body inputs re-homed
+                {/* M-300: Your body — the body inputs re-homed
                     from Trackers (M-298's open item; owner decision
-                    2026-12-03 ~22:21 IST): the body editor, the
-                    weigh-in logger and history, the hot-day water
-                    switch and the clear-body-data control, beside
-                    the starting point they feed. */}
+                    2026-12-03 ~22:21 IST): the weigh-in logger and
+                    history, the hot-day water switch and the
+                    clear-body-data control, beside the starting
+                    point they feed. M-317 (owner order 2026-12-05):
+                    the body editor that also stood here is REMOVED —
+                    the Assessment above is the one place the body
+                    numbers are set. */}
                 <section className="pf-section" aria-label="Your body">
                   <BodySection />
                 </section>
