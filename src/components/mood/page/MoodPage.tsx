@@ -34,7 +34,6 @@ import {
   ChevronDown,
   Gift,
   Leaf,
-  Loader2,
   Quote,
   Sun,
   Zap,
@@ -658,9 +657,21 @@ function MoodJourney({
         </div>
         <div className="min-w-0 flex-1">
           {loading ? (
-            <div className="flex h-36 items-center justify-center gap-3 text-muted-foreground sm:h-56">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span className="text-sm">Reading your record…</span>
+            /* M-328: a shaped skeleton in the chart's own slot — the
+               spinner + line that used to sit here was a second,
+               shapeless treatment. */
+            <div className="flex h-36 flex-col justify-end gap-2 sm:h-56" aria-busy="true">
+              <span className="sr-only">Reading your record…</span>
+              <div className="flex flex-1 items-end gap-2" aria-hidden="true">
+                {[0.45, 0.7, 0.55, 0.85, 0.6, 0.75, 0.5].map((h, i) => (
+                  <span
+                    key={i}
+                    className="flex-1 animate-pulse rounded-t-md bg-surface-2/60"
+                    style={{ height: `${h * 100}%` }}
+                  />
+                ))}
+              </div>
+              <span className="block h-3 w-full animate-pulse rounded-full bg-surface-2/50" aria-hidden="true" />
             </div>
           ) : points.length >= 2 ? (
             <MoodJourneyChart data={points} />
