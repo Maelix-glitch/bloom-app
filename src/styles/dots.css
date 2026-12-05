@@ -69,43 +69,6 @@
   text-align: center;
 }
 
-/* The Daybreak row inside Settings' Appearance group (M-327): a
-   compact settings row — label and one line on the left, the control
-   seated on the right at switch size. */
-.dots-daybreak {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-
-.dots-daybreak__text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.dots-daybreak .dots-seat--daybreak {
-  flex: none;
-  width: 184px;
-  margin-inline: 0;
-}
-
-.dots-daybreak__label {
-  font-size: var(--text-body);
-  font-weight: 500;
-  color: var(--foreground);
-}
-
-.dots-daybreak__line {
-  font-size: var(--text-caption);
-  line-height: var(--leading-body);
-  color: var(--muted-foreground);
-  max-width: 52ch;
-}
-
 /* The cartridge's seat in the plan-building view and the report
    sheet: centred, with one quiet line under it. */
 .dots-cart {

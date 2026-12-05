@@ -57,7 +57,6 @@ import { ConsentSection } from "@/components/profile/ConsentSection";
 import { ModerationSection } from "@/components/profile/ModerationSection";
 import { TrustSection } from "@/components/profile/TrustSection";
 import { BloomSheet, SheetBody } from "@/components/ui/bloom-sheet";
-import { DotsDaybreak } from "@/components/dots/DotsControls";
 import { ThemesGallery } from "@/components/progression/ThemesGallery";
 import { CATALOG, componentsById } from "@/lib/rewards/catalog";
 import { sanitizeProfile } from "@/lib/rewards/customization";
@@ -466,81 +465,6 @@ export function ThemesRow() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Daybreak (M-319, re-founded by M-327)                               */
-/* ------------------------------------------------------------------ */
-
-const DAYBREAK_THEME_ID = "th-daybreak";
-const DAYBREAK_RETURN_KEY = "bloom.daybreak.return.v1";
-
-function readDaybreakReturn(): string {
-  try {
-    return window.localStorage.getItem(DAYBREAK_RETURN_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function saveDaybreakReturn(themeId: string): void {
-  try {
-    window.localStorage.setItem(DAYBREAK_RETURN_KEY, themeId);
-  } catch {
-    /* Storage unavailable: the flip still works; the way back just
-       lands on the Bloom default. */
-  }
-}
-
-/**
- * Daybreak: the Braun Daybreak control as a one-flip theme switch.
- * It flips between the theme being worn and Daybreak, Bloom's light
- * theme (M-327 — a real light theme in the theme system: warm paper,
- * ink text, gold kept), through the same setEquipped the gallery
- * uses. Flipping to Daybreak remembers the theme it replaced
- * (device-local), and flipping back restores it, or the Bloom
- * default when there is nothing remembered. The seat is a compact
- * settings-row control (M-327: the M-319 centrepiece read as too
- * big, and its 400px canvas was most of the flip's repaint).
- */
-export function DaybreakRow() {
-  const [store, setStore] = useState(() => loadRewardsStore());
-
-  useEffect(() => subscribeRewards(() => setStore(loadRewardsStore())), []);
-
-  const equipped = useMemo(() => sanitizeProfile(store.equipped), [store.equipped]);
-  const isDay = equipped.themeId === DAYBREAK_THEME_ID;
-
-  const flip = (day: boolean) => {
-    if (day) {
-      saveDaybreakReturn(equipped.themeId ?? "");
-      setEquipped({ themeId: DAYBREAK_THEME_ID });
-    } else {
-      const back = readDaybreakReturn();
-      /* setEquipped's runtime contract deletes a slot handed null
-         (back to the Bloom default); its Partial type does not
-         admit null, so the deletion is spelled as the store's own
-         record shape. */
-      setEquipped({ themeId: back === "" ? (null as unknown as string) : back });
-    }
-    setStore(loadRewardsStore());
-  };
-
-  return (
-    <div className="dots-daybreak">
-      <div className="dots-daybreak__text">
-        <p className="dots-daybreak__label">Daybreak</p>
-        <p className="dots-daybreak__line">
-          One flip to Daybreak, Bloom&rsquo;s light theme: warm paper, ink text, gold kept.
-        </p>
-      </div>
-      <DotsDaybreak
-        day={isDay}
-        onFlip={flip}
-        ariaLabel="Daybreak, flip between your theme and the light theme"
-      />
-    </div>
-  );
-}
-
 export function AccountRow({
   identity,
   account,
@@ -645,7 +569,6 @@ export function AccountRow({
 
       <Group label="Appearance">
         <ThemesRow />
-        <DaybreakRow />
         <Row
           icon={<IconPalette />}
           label="Accent"
