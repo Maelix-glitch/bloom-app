@@ -702,7 +702,7 @@ export function Composer({
           ) : (
             <button
               type="button"
-              className={`bmood-save${saved ? " bmood-saved" : ""}`}
+              className={`bmood-save${saved ? " bmood-saved bm-pulse-once" : ""}`}
               onClick={() => void submit()}
               disabled={!valid || saving || saved}
               data-testid="mood-composer-save"
