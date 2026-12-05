@@ -80,6 +80,43 @@
   animation: bm-changed 1.1s ease-out both;
 }
 
+/* ------------------------------------------------- 6. error shake */
+
+/*
+ * M-323 (the ten animation hacks, hack 3): a field in its error state
+ * shakes as well as reddening, so the eye lands on the problem, not
+ * just the message. It rides the hook the house already uses —
+ * aria-invalid, the same attribute the Input/Textarea primitives
+ * style their error ring from — so every form that marks an error
+ * (the sign-in gate, the cycle log, Add Food, habit and metric
+ * entry) gets the shake with no per-form wiring. Transform only,
+ * one pass when the state flips on, at the page duration.
+ */
+@keyframes bm-shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translateX(-4px);
+  }
+  40%,
+  60% {
+    transform: translateX(4px);
+  }
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+  animation: bm-shake var(--motion-page) var(--ease-out-expo) both;
+}
+
 /* ------------------------------------------------- 4. pending */
 
 /*
@@ -188,7 +225,10 @@ html.bloom-navigated .feel-in {
   }
   .bm-arrive,
   .bm-changed,
-  .bm-skeleton {
+  .bm-skeleton,
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"],
+  select[aria-invalid="true"] {
     animation: none;
   }
   /* still show the arrival, just without the movement */
