@@ -54,6 +54,9 @@ import rosewoodMood from "@/assets/themes/rosewood/mood.webp";
 import emberSidebar from "@/assets/themes/ember/sidebar.webp";
 import emberOverview from "@/assets/themes/ember/overview.webp";
 import emberMood from "@/assets/themes/ember/mood.webp";
+import daybreakSidebar from "@/assets/themes/daybreak/sidebar.webp";
+import daybreakOverview from "@/assets/themes/daybreak/overview.webp";
+import daybreakMood from "@/assets/themes/daybreak/mood.webp";
 
 export interface ThemeArtSet {
   sidebar: string;
@@ -122,6 +125,13 @@ export const THEME_ART: Record<string, ThemeArtSet> = {
     sidebar: emberSidebar,
     overview: emberOverview,
     mood: emberMood,
+  },
+  /* M-327: Daybreak's dawn set — warm paper light, generated for the
+     light theme the way the twelve dark sets were generated for theirs. */
+  "th-daybreak": {
+    sidebar: daybreakSidebar,
+    overview: daybreakOverview,
+    mood: daybreakMood,
   },
 };
 

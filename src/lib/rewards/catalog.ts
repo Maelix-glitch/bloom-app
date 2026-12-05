@@ -55,11 +55,12 @@ function component(
 }
 
 /* ------------------------------- themes ---------------------------------- */
-/* A theme is a full, dark, contrast-safe restyle of Bloom's shared surface   */
-/* tokens — it genuinely applies to every page that uses them. The twelve   */
-/* themes are free for every user (owner decision, 2026-11-24, M-238): the  */
-/* price below is 0 and equipping needs no ownership. Premium themes will   */
-/* arrive later as their own, separate set.                                 */
+/* A theme is a full, contrast-safe restyle of Bloom's shared surface
+   tokens — it genuinely applies to every page that uses them. The
+   founded themes are free for every user (owner decision, 2026-11-24,
+   M-238): the price below is 0 and equipping needs no ownership.
+   Twelve are dark; Daybreak (M-327) is the one light theme. Premium
+   themes will arrive later as their own, separate set.               */
 
 const THEMES: ComponentDef[] = [
   component(
@@ -216,6 +217,25 @@ const THEMES: ComponentDef[] = [
     "#e07b39",
     "True neutral black surfaces that refuse all tint, with every drop of warmth held in one ember-orange accent and the firelight artwork. The darkest Bloom.",
     THEME_ART["th-ember"]!.overview,
+    ["Every Bloom surface"],
+  ),
+  /* M-327: Daybreak — the line-up's one LIGHT theme (owner verdict on
+     M-319: the Daybreak flip landed on Honey Hour, "brown or red, not
+     white"). Warm paper surfaces, ink text, and Bloom's gold deepened
+     until it holds contrast on the light ground. It is a full theme
+     like the twelve — free, its own artwork, its own token block —
+     and it is what the Settings Daybreak flip equips. */
+  component(
+    "th-daybreak",
+    "theme",
+    "Daybreak",
+    "Bloom in daylight: warm paper, ink text, gold kept.",
+    "customization",
+    "premium",
+    0,
+    "#f3eee1",
+    "The light theme. Near-white warm paper instead of ink, dark warm text instead of cream, and the gold deepened so it still reads as Bloom's accent in daylight.",
+    THEME_ART["th-daybreak"]!.overview,
     ["Every Bloom surface"],
   ),
 ];
