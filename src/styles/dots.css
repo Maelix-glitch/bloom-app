@@ -1,0 +1,105 @@
+/**
+ * Dots seats (M-319) — the only Bloom-owned styling for the vendored
+ * zerowing dots controls (src/lib/dots/vendor/). The components paint
+ * themselves on their own canvas inside a shadow root; Bloom owns
+ * nothing but the seat: the box each control sits in, sized to the
+ * hardware's own aspect so the canvas never letterboxes.
+ *
+ * Aspects are the components' virtual stage sizes, from their own
+ * constructors: shredder 980x450, daybreak 960x500, stepper 920x430,
+ * cartridge 960x430.
+ */
+
+.dots-seat {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.dots-seat--shredder {
+  aspect-ratio: 980 / 450;
+  max-width: 430px;
+}
+
+.dots-seat--daybreak {
+  aspect-ratio: 960 / 500;
+  max-width: 400px;
+}
+
+.dots-seat--stepper {
+  aspect-ratio: 920 / 430;
+  max-width: 430px;
+}
+
+.dots-seat--cartridge {
+  aspect-ratio: 960 / 430;
+  max-width: 380px;
+}
+
+/* The shredder sheets' content column: heading, the consequence in
+   plain words, the control, and the way back. Spacing rides the
+   house tokens; the panel itself is BloomSheet's opaque slab. */
+.dots-shred {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.dots-shred__title {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  line-height: 1.15;
+  color: var(--foreground);
+}
+
+.dots-shred__line {
+  font-size: var(--text-support);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+  max-width: 46ch;
+}
+
+.dots-shred__hint {
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* The Daybreak block inside Settings' Appearance group: a label, one
+   honest line, then the control on its own seat. */
+.dots-daybreak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+.dots-daybreak__label {
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.dots-daybreak__line {
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  color: var(--muted-foreground);
+  max-width: 52ch;
+}
+
+/* The cartridge's seat in the plan-building view and the report
+   sheet: centred, with one quiet line under it. */
+.dots-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.dots-cart__line {
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+  text-align: center;
+}
